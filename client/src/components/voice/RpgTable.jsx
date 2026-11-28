@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSocket } from '../../context/SocketContext.jsx';
 import UserAvatar from '../UserAvatar.jsx';
 import RpgTools from './RpgTools.jsx';
+import RpgSide, { CORV } from './RpgSide.jsx';
 import '../../styles/rpg-table.css';
 
 // Call modo RPG (canal com rpgMode): a mesa. Mestre no topo, com o escudo
@@ -51,6 +52,8 @@ export function useRpgTable(channelId, rosterKey = '') {
     setChar: (userId, patch) => send('rpg:char', { userId, patch }),
     clearLog: () => send('rpg:log-clear', {}),
     pickFicha: (fichaId) => send('rpg:ficha', { fichaId }),
+    stepCal: (passo) => send('rpg:cal', { passo }),
+    setTurnos: (turnos) => send('rpg:turnos', { turnos }),
   };
 }
 
@@ -234,35 +237,44 @@ export default function RpgTable({ channelId, me, memberFor, participants, local
         {rpg.error && <p className="rpg-error" role="alert">{rpg.error}</p>}
       </div>
 
-      <aside className="rpg-log" aria-label="Histórico de rolagens">
-        <div className="rpg-log-head">
-          <strong>Histórico de rolagens</strong>
-          {iAmMaster && (s?.log?.length > 0) && <button type="button" className="rpg-link" onClick={() => { if (window.confirm('Limpar o histórico de rolagens da mesa?')) rpg.clearLog(); }}>Limpar</button>}
-        </div>
-        <div className="rpg-log-list" ref={logRef}>
-          {!s?.log?.length && <p className="rpg-log-empty">Nenhuma rolagem ainda. As rolagens da mesa aparecem aqui.</p>}
-          {(s?.log || []).map((e, i) => (
-            <div key={`${e.at}-${i}`} className={`rpg-roll${e.master ? ' is-master' : ''}`}>
-              <div className="rpg-roll-who">
-                <strong>{e.master ? (e.character || 'Mestre') : (e.character || e.name)}</strong>
-                {e.master && <span className="rpg-roll-dm"><ShieldIcon size={10} /> DM</span>}
-                {e.character && !e.master && <small>{e.name}</small>}
-                <time>{new Date(e.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time>
-              </div>
-              {e.label && <div className="rpg-roll-label">{e.label}</div>}
-              <div className="rpg-roll-body">
-                <span className="rpg-roll-dice">
-                  {(e.groups || []).flatMap((g, gi) => (g.results || []).map((r, ri) => (
-                    <span key={`${gi}-${ri}`} className={`rpg-die${r === g.sides ? ' is-max' : ''}${r === 1 ? ' is-min' : ''}`} title={`D${g.sides}`}>{r}</span>
-                  )))}
-                  {e.modifier ? <span className="rpg-mod">{e.modifier > 0 ? `+${e.modifier}` : e.modifier}</span> : null}
-                </span>
-                <span className="rpg-roll-total" title={e.notation}>{e.total}</span>
-              </div>
-              <small className="rpg-roll-not">{e.notation}</small>
+      <aside className="rpg-log" aria-label="Lateral da mesa">
+        <RpgSide
+          s={s} iAmMaster={iAmMaster} rpg={rpg}
+          seatedChars={(s?.players || []).filter(Boolean).map((uid) => ({ userId: uid, nome: s?.chars?.[uid]?.name || personOf(uid)?.displayName || 'Jogador' }))}
+          renderLog={() => (
+            <>
+            <div className="rpg-log-head">
+              <strong>Histórico de rolagens</strong>
+              {iAmMaster && (s?.log?.length > 0) && <button type="button" className="rpg-link" onClick={() => { if (window.confirm('Limpar o histórico de rolagens da mesa?')) rpg.clearLog(); }}>Limpar</button>}
             </div>
-          ))}
-        </div>
+            <div className="rpg-log-list" ref={logRef}>
+              {!s?.log?.length && <p className="rpg-log-empty">Nenhuma rolagem ainda. As rolagens da mesa aparecem aqui.</p>}
+              {(s?.log || []).map((e, i) => (
+                <div key={`${e.at}-${i}`} className={`rpg-roll${e.master ? ' is-master' : ''}`}>
+                  <div className="rpg-roll-who">
+                    <strong>{e.master ? (e.character || 'Mestre') : (e.character || e.name)}</strong>
+                    {e.master && <span className="rpg-roll-dm"><ShieldIcon size={10} /> DM</span>}
+                    {e.character && !e.master && <small>{e.name}</small>}
+                    <time>{new Date(e.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</time>
+                  </div>
+                  {e.label && <div className="rpg-roll-label">{e.label}</div>}
+                  {e.verdict && <div className="rpg-roll-verdict" style={{ color: CORV[e.verdict] }}>{e.verdict}{e.dif ? <small> · dificuldade {e.dif}</small> : null}</div>}
+                  <div className="rpg-roll-body">
+                    <span className="rpg-roll-dice">
+                      {(e.groups || []).flatMap((g, gi) => (g.results || []).map((r, ri) => (
+                        <span key={`${gi}-${ri}`} className={`rpg-die${r === g.sides ? ' is-max' : ''}${r === 1 ? ' is-min' : ''}`} title={`D${g.sides}`}>{r}</span>
+                      )))}
+                      {e.modifier ? <span className="rpg-mod">{e.modifier > 0 ? `+${e.modifier}` : e.modifier}</span> : null}
+                    </span>
+                    <span className="rpg-roll-total" title={e.notation}>{e.total}</span>
+                  </div>
+                  <small className="rpg-roll-not">{e.notation}</small>
+                </div>
+              ))}
+            </div>
+            </>
+          )}
+        />
         <button type="button" className="btn-primary rpg-roll-btn" onClick={onRollDice}>🎲 Rolar dados</button>
       </aside>
     </div>
