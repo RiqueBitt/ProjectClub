@@ -53,7 +53,20 @@ async function getTable(id) {
   const t = await readJson(KEY(id), null);
   const players = Array.isArray(t?.players) ? t.players.slice(0, SEATS) : [];
   while (players.length < SEATS) players.push(null);
-  return { master: t?.master || null, players, log: Array.isArray(t?.log) ? t.log.slice(-LOG_MAX) : [] };
+  return { master: t?.master || null, players, log: Array.isArray(t?.log) ? t.log.slice(-LOG_MAX) : [], cal: cleanCal(t?.cal), turnos: cleanTurnos(t?.turnos) };
+}
+
+// Calendário e turnos da mesa (iguais aos da Mesa do BLACKOUT): dia 1-30,
+// mês 0-11, período 0 manhã / 1 tarde / 2 noite; iniciativa com o atual.
+function cleanCal(c) {
+  return { dia: clampInt(c?.dia, 1, 30, 1), mes: clampInt(c?.mes, 0, 11, 0), per: clampInt(c?.per, 0, 2, 0) };
+}
+function cleanTurnos(t) {
+  const lista = (Array.isArray(t?.lista) ? t.lista : []).slice(0, 20).map((x, i) => ({
+    id: String(x?.id || `t${i}`).slice(0, 40), nome: cleanName(x?.nome) || 'Sem nome', ini: clampInt(x?.ini, -99, 99, 0),
+    inimigo: !!x?.inimigo, userId: x?.userId ? String(x.userId).slice(0, 60) : null,
+  }));
+  return { lista, atual: lista.length ? clampInt(t?.atual, 0, lista.length - 1, 0) : 0, rodada: clampInt(t?.rodada, 1, 999, 1) };
 }
 const saveTable = (id, t) => redis.set(KEY(id), JSON.stringify(t), 'EX', TTL);
 const getChars = (id) => readJson(CHARS(id), {});
@@ -87,7 +100,7 @@ async function snapshot(id) {
   const seated = [t.master, ...t.players].filter(Boolean);
   const sheets = {};
   for (const uid of seated) sheets[uid] = cleanChar(chars[uid]);
-  return { channelId: id, master: t.master, players: t.players, chars: sheets, log: t.log };
+  return { channelId: id, master: t.master, players: t.players, chars: sheets, log: t.log, cal: t.cal, turnos: t.turnos };
 }
 async function broadcast(io, id) {
   io.to(`voice:${id}`).emit('rpg:state', await snapshot(id));
@@ -105,6 +118,7 @@ async function onRoll(io, id, event) {
     notation: event.notation, total: event.total, label: event.label || null,
     groups: Array.isArray(event.groups) ? event.groups.map((g) => ({ sides: g.sides, results: g.results })) : [],
     modifier: event.modifier || 0,
+    verdict: event.blackout?.verdict || null, dif: event.blackout?.dif || null,
   };
   t.log = [...t.log, entry].slice(-LOG_MAX);
   await saveTable(id, t);
@@ -186,6 +200,28 @@ function register(io, socket, userId) {
       chars[userId] = cleanChar(chars[userId], { name: f.nome || '', pvMax: pv, pv, fichaId: f.id, classe: f._classe, lv: f.mesaP?.lv || 1 });
     }
     await saveChars(id, chars);
+    return {};
+  }));
+
+  // Calendário (mestre): avança/volta um período (manhã → tarde → noite →
+  // próximo dia), como o da Mesa do BLACKOUT.
+  socket.on('rpg:cal', guard(async (id, { passo }) => {
+    const t = await getTable(id);
+    if (t.master !== userId) return { error: 'Só o mestre mexe no calendário.' };
+    const d = passo === -1 ? -1 : 1;
+    let n = ((t.cal.mes * 30) + (t.cal.dia - 1)) * 3 + t.cal.per + d;
+    n = ((n % 1080) + 1080) % 1080;
+    t.cal = { per: n % 3, dia: (Math.floor(n / 3) % 30) + 1, mes: Math.floor(n / 90) };
+    await saveTable(id, t);
+    return {};
+  }));
+
+  // Turnos/iniciativa (mestre): lista inteira + quem está na vez.
+  socket.on('rpg:turnos', guard(async (id, { turnos }) => {
+    const t = await getTable(id);
+    if (t.master !== userId) return { error: 'Só o mestre controla os turnos.' };
+    t.turnos = cleanTurnos(turnos);
+    await saveTable(id, t);
     return {};
   }));
 

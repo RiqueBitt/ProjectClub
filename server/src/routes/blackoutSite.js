@@ -204,7 +204,8 @@ if(me&&me.userId){
   else if(!dono||dono===me.userId){var lf=ls.getItem(K);if(lf&&lf!=='[]'){try{req('PUT',JSON.stringify({fichas:lf,atual:ls.getItem(A)}))}catch(e){}}}
   else{rm.call(ls,K);rm.call(ls,A)}
   set.call(ls,D,me.userId);
-  function resumo(f){var r=[];try{JSON.parse(f).forEach(function(x){var pv=null;try{pv=typeof window.pvPadrao==='function'?window.pvPadrao(x):null}catch(e){}r.push({id:x.id,nome:x.nome||'',classe:(x.classe&&x.classe[0])||null,pv:pv,lv:(x.mesaP&&x.mesaP.lv)||1})})}catch(e){}return r}
+  function arte(cl){var o={img:null,cor:null};try{var A=window.arq(cl);if(!A)return o;var u=window.imgDe(A);if(u&&u.indexOf('data:')!==0)o.img=new URL(u,location.href).pathname+new URL(u,location.href).search;o.cor=window.corDe(A)}catch(e){}return o}
+  function resumo(f){var r=[];try{JSON.parse(f).forEach(function(x){var pv=null;try{pv=typeof window.pvPadrao==='function'?window.pvPadrao(x):null}catch(e){}var cl=(x.classe&&x.classe[0])||null,a=arte(cl);r.push({id:x.id,nome:x.nome||'',classe:cl,pv:pv,lv:(x.mesaP&&x.mesaP.lv)||1,img:a.img,cor:a.cor})})}catch(e){}return r}
   var t=null;function enviar(){t=null;var f=ls.getItem(K)||'[]';try{fetch('__fichas',{method:'PUT',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({fichas:f,atual:ls.getItem(A),resumo:resumo(f)})})}catch(e){}}
   window.addEventListener('load',function(){setTimeout(enviar,1500)});
   function mudou(k){if((k===K||k===A)&&this===ls){clearTimeout(t);t=setTimeout(enviar,700)}}
@@ -224,7 +225,7 @@ async function sheetsFor(userId) {
   let resumo = [];
   try { resumo = row?.resumo ? JSON.parse(row.resumo) : []; } catch { resumo = []; }
   const byId = new Map((Array.isArray(resumo) ? resumo : []).map((r) => [r.id, r]));
-  const list = (Array.isArray(fichas) ? fichas : []).map((f) => ({ ...f, _pv: byId.get(f?.id)?.pv ?? null, _classe: byId.get(f?.id)?.classe ?? null }));
+  const list = (Array.isArray(fichas) ? fichas : []).map((f) => { const r = byId.get(f?.id); return { ...f, _pv: r?.pv ?? null, _classe: r?.classe ?? null, _img: r?.img ?? null, _cor: r?.cor ?? null }; });
   return { fichas: list, atual: row?.atual || null, updatedAt: row?.updatedAt || null };
 }
 
@@ -249,6 +250,9 @@ site.put('/__fichas', express.json({ limit: '2mb' }), async (req, res) => {
   const resumo = Array.isArray(req.body?.resumo) ? JSON.stringify(req.body.resumo.slice(0, 200).map((r) => ({
     id: String(r?.id || '').slice(0, 60), nome: String(r?.nome || '').slice(0, 60), classe: r?.classe ? String(r.classe).slice(0, 60) : null,
     pv: Number.isFinite(+r?.pv) && r?.pv !== null ? Math.max(1, Math.min(99, Math.round(+r.pv))) : null, lv: Math.max(1, Math.min(99, Math.round(+r?.lv) || 1)),
+    // Arte da classe (só caminho dentro do próprio site) e a cor dela.
+    img: typeof r?.img === 'string' && r.img.startsWith('/blackout/') && r.img.length < 400 ? r.img : null,
+    cor: typeof r?.cor === 'string' && /^#[0-9a-f]{3,8}$/i.test(r.cor) ? r.cor : null,
   }))) : undefined;
   await db().blackoutSheets.upsert({
     where: { userId: req.blackoutUserId },

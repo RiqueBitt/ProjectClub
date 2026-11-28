@@ -8,21 +8,47 @@ import UserAvatar from '../UserAvatar.jsx';
 // - Fichas da mesa (quem está sentado): escolher a própria ficha (nome,
 //   classe e PV da classe vão pro lugar) e ver as fichas dos aliados.
 
-const SKIP = new Set(['id', '_id', 'mesaP', 'nome', '_pv', '_classe']);
+// Atributos e perícias do BLACKOUT (mesma ordem e cores dos cartões do site).
+const ATRIBUTOS = [
+  { nome: 'Coordenação', cor: '#ff9f1c', subs: ['Mira', 'Esquiva', 'Furtividade'] },
+  { nome: 'Físico', cor: '#ff4d4d', subs: ['Força', 'Atletismo', 'Resistência'] },
+  { nome: 'Intelecto', cor: '#4aa3ff', subs: ['Conhecimento', 'Tecnologia', 'Percepção'] },
+  { nome: 'Social', cor: '#b57bff', subs: ['Persuasão', 'Intimidação', 'Enganação'] },
+];
+const dado = (v) => { const n = parseInt(String(v ?? '').replace(/\D/g, ''), 10); return [4, 6, 8, 10, 12, 20].includes(n) ? n : null; };
+
 function FichaResumo({ f }) {
   if (!f) return <p className="rpg-tools-empty">Ainda não escolheu uma ficha no compêndio.</p>;
-  const campos = Object.entries(f)
-    .filter(([k, v]) => !SKIP.has(k) && (typeof v === 'string' || typeof v === 'number') && String(v).trim() && String(v).length < 80)
-    .slice(0, 12);
+  const at = f.atributos || {};
+  const pe = f.pericias || {};
   return (
-    <div className="rpg-ficha">
-      <div className="rpg-ficha-top"><strong>{f.nome || 'Sem nome'}</strong>{f.mesaP?.lv ? <span className="rpg-ficha-lv">Nível {f.mesaP.lv}</span> : null}</div>
-      {(f._classe || f._pv) && <div className="rpg-ficha-sub">{f._classe || 'Sem classe'}{f._pv ? ` · ${f._pv} PV` : ''}</div>}
-      {campos.length > 0 && (
-        <dl className="rpg-ficha-campos">
-          {campos.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{String(v)}</dd></div>))}
-        </dl>
-      )}
+    <div className="rpg-ficha" style={f._cor ? { '--cor': f._cor } : undefined}>
+      <div className="rpg-ficha-head">
+        <span className="rpg-ficha-ret">
+          {f._img ? <img src={f._img} alt={`Ilustração de ${f._classe || f.nome || 'personagem'}`} loading="lazy" /> : <span aria-hidden="true">{(f.nome || '?').slice(0, 1).toUpperCase()}</span>}
+        </span>
+        <div className="rpg-ficha-id">
+          <strong>{f.nome || 'Sem nome'}</strong>
+          <span className="rpg-ficha-sub">{f._classe || 'Sem classe'}</span>
+          <span className="rpg-ficha-tags">
+            <b>Nível {f.mesaP?.lv || 1}</b>
+            {f._pv ? <b className="pv">{f._pv} PV</b> : null}
+          </span>
+        </div>
+      </div>
+      <div className="rpg-attrs">
+        {ATRIBUTOS.map((A) => (
+          <section key={A.nome} className="rpg-attr" style={{ '--ac': A.cor }}>
+            <header><span>{A.nome}</span><i>{dado(at[A.nome]) ? `D${dado(at[A.nome])}` : '—'}</i></header>
+            <ul>
+              {A.subs.map((sub) => {
+                const d = dado(pe[`${A.nome}|${sub}`]);
+                return <li key={sub}><i>{d ? `D${d}` : '—'}</i><span>{sub}</span></li>;
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }
@@ -89,7 +115,7 @@ export default function RpgTools({ channelId, iAmMaster, seated, mySeat, myChar,
   const [src, setSrc] = useState(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    if (open !== 'compendio' || src) return;
+    if (!open || src) return; // a sessão também libera as fotos das classes
     openBlackoutSession().then((d) => setSrc(d?.url || '/blackout/')).catch(() => setErr('Não deu pra abrir o compêndio.'));
   }, [open, src]);
   return (
