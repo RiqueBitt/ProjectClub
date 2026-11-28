@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { PublicFooter, PublicHeader, usePublicScrollChrome } from './public/PublicChrome.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -15,6 +15,12 @@ import DownloadChooser, { DOWNLOAD_FILES } from './public/DownloadChooser';
 // a lista de canais da abertura gira sozinha, as mensagens de "Um dia no
 // clube" aceitam reações e o Pingu fica "digitando", os cartões acendem
 // onde o mouse passa e baixar solta um confete com as cores do clube.
+//
+// Vitrine de aparelhos (nov/2026): no lugar da foto única da abertura, um
+// monitor, um notebook e um celular. As molduras são só CSS (.lc-dev) e as
+// telas são fotos do app de verdade (scripts/vitrine-fotos.mjs) — nada de
+// desenho pronto nem de imagem gerada. Mais abaixo, a faixa de canais
+// (.lc-run) passa por dentro da pílula azul, como a roda da abertura deitada.
 //
 // Visual anterior (nov/2026, landing-club.css): a abertura é a própria lista de
 // canais do app, parada em "# project club" (a pílula branca do canal
@@ -122,6 +128,37 @@ function WheelSide({ items, n, pos }) {
         const far = pos === 'top' ? i === 0 : i === 1;
         return <span key={`${n}-${pos}-${i}`} className={`lc-ch lc-spin ${far ? 'is-far' : 'is-near'}`} style={{ '--d': `${i * 70}ms` }}><i>#</i>{label}</span>;
       })}
+    </div>
+  );
+}
+
+// Vitrine de aparelhos: os três sobem em sequência quando um bom pedaço dela
+// aparece (o useReveal dispara cedo demais pra isso: no primeiro pixel).
+function useStage() {
+  const ref = useRef(null);
+  // useLayoutEffect: esconde antes da primeira pintura (sem piscar).
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion() || typeof IntersectionObserver === 'undefined') return undefined;
+    el.classList.add('is-wait');
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { el.classList.add('is-in'); io.disconnect(); }
+    }, { threshold: 0.3 });
+    io.observe(el);
+    return () => { io.disconnect(); el.classList.remove('is-wait', 'is-in'); };
+  }, []);
+  return ref;
+}
+
+// Faixa de canais: a lista vai duas vezes seguidas pra emendar sem salto.
+function RunTrack() {
+  return (
+    <div className="lc-run-track">
+      {[0, 1].map((k) => (
+        <span key={k} className="lc-run-set">
+          {WHEEL.map((label) => <span key={label} className="lc-ch"><i>#</i>{label}</span>)}
+        </span>
+      ))}
     </div>
   );
 }
@@ -240,6 +277,7 @@ export default function LandingPage() {
   usePublicScrollChrome();
   useSpotlight();
   const wheel = useWheel();
+  const stageRef = useStage();
   const [platform] = useState(detectPlatform);
   const [dlToast, setDlToast] = useState(null);
   const toastTimer = useRef(0);
@@ -333,12 +371,33 @@ export default function LandingPage() {
             <WheelSide items={wheel.bottom} n={wheel.n} pos="bottom" />
             <p className="lc-lede">Canais, voz, jogos e a loja da comunidade num app só, no PC, no celular ou no navegador. De graça.</p>
           </div>
-          <div className="lc-wrap lc-shot">
-            <img src="/apps/projectclub/shots/02-chat.jpg" alt="O Project Club aberto no canal chat geral, com a lista de canais à esquerda e o painel Agora à direita" width="1600" height="1000" />
-          </div>
         </section>
 
-        {/* Apps: folha branca subindo por trás da foto. */}
+        {/* Vitrine: molduras em CSS, telas com fotos reais do app. Fica fora da
+            abertura porque a .lc-hero corta o que passa dela (cortaria as sombras). */}
+        <div ref={stageRef} className="lc-wrap lc-stage">
+          <div className="lc-dev is-pc">
+            <div className="lc-dev-screen">
+              <img src="/apps/projectclub/shots/vitrine-pc.jpg" alt="O Project Club no computador, aberto no canal chat geral, com a lista de canais à esquerda e os membros à direita" width="1600" height="1000" />
+            </div>
+            <i className="lc-dev-neck" aria-hidden="true" />
+            <i className="lc-dev-foot" aria-hidden="true" />
+          </div>
+          <div className="lc-dev is-note">
+            <div className="lc-dev-screen">
+              <div className="lc-dev-bar" aria-hidden="true"><i /><i /><i /><span>projectclub.shardweb.app</span></div>
+              <img src="/apps/projectclub/shots/vitrine-notebook.jpg" alt="Uma chamada de voz com cinco pessoas, aberta no navegador de um notebook" width="1280" height="800" loading="lazy" />
+            </div>
+            <i className="lc-dev-deck" aria-hidden="true" />
+          </div>
+          <div className="lc-dev is-phone">
+            <div className="lc-dev-screen">
+              <img src="/apps/projectclub/shots/vitrine-celular.jpg" alt="O chat geral aberto no celular" width="540" height="1099" loading="lazy" />
+            </div>
+          </div>
+        </div>
+
+        {/* Apps: a folha sobe por trás da vitrine, como a mesa dos aparelhos. */}
         <section id="apps" className="lc-sheet" aria-labelledby="apps-titulo">
           <div className="lc-wrap">
             <div className="lc-head">
@@ -395,6 +454,12 @@ export default function LandingPage() {
             </ol>
           </div>
         </section>
+
+        {/* Faixa de canais: passa por dentro da pílula azul (só enfeite). */}
+        <div className="lc-run" aria-hidden="true">
+          <div className="lc-run-row"><RunTrack /></div>
+          <div className="lc-run-row is-lit"><RunTrack /></div>
+        </div>
 
         <section id="download" className="lc-dl" aria-labelledby="dl-titulo">
           <div className="lc-wrap">
