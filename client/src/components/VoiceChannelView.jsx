@@ -9,6 +9,7 @@ import UserAvatar from './UserAvatar.jsx';
 import { idCardFramingVars } from './ProfileBanner.jsx';
 import { hasCustomNameStyle, nameStyleClassName, nameStyleProps } from '../utils/nameStyle';
 import { proxyImage } from '../utils/imageProxy';
+import { callTilePref } from '../utils/callTile';
 import { CustomIcon, hasCustomIcon } from './ChannelIcon.jsx';
 import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import { MicTest, MicSilentWarning, QualityDot } from './voice/VoiceExtras.jsx';
@@ -505,15 +506,18 @@ function VolumeControl({ name, volume, onVolume, className = '', label = 'Volume
 }
 
 function PersonTile({ uid, person, isMe, state, connecting, cameraStream, volume, onVolume, extra, quality, menuItems }) {
-  const color = person?.profileColor || 'var(--brand)';
+  const tile = callTilePref(person);
+  const color = tile.bg === 'plain' ? 'var(--bg-tertiary, #2b2d31)' : (person?.profileColor || 'var(--brand)');
+  const banner = tile.bg === 'banner' && person?.bannerUrl && !cameraStream ? person.bannerUrl : null;
+  const styledName = person && tile.name && hasCustomNameStyle(person);
   const report = useVoice()?.reportVideoViewport;
   const { openMenu } = useContextMenu();
   const hasMenu = Array.isArray(menuItems) && menuItems.length > 0;
   const modState = state.serverDeafened ? 'Ensurdecido no servidor' : state.serverMuted ? 'Silenciado no servidor' : null;
   return (
     <div
-      className={`vc-tile${state.speaking && !state.muted ? ' is-speaking' : ''}${cameraStream ? ' has-video' : ''}${connecting ? ' is-connecting' : ''}${person?.bannerUrl && !cameraStream ? ' has-banner' : ''}`}
-      style={{ '--tile-color': color, ...(person?.bannerUrl && !cameraStream ? { '--tile-banner': `url(${JSON.stringify(proxyImage(person.bannerUrl))})` } : {}) }}
+      className={`vc-tile${state.speaking && !state.muted ? ' is-speaking' : ''}${cameraStream ? ' has-video' : ''}${connecting ? ' is-connecting' : ''}${banner ? ' has-banner' : ''}${tile.bg === 'color' && !cameraStream ? ' is-colored' : ''}`}
+      style={{ '--tile-color': color, ...(banner ? { '--tile-banner': `url(${JSON.stringify(proxyImage(banner))})` } : {}) }}
       onContextMenu={hasMenu ? (e) => openMenu(e, menuItems) : undefined}
     >
       {cameraStream && !connecting ? (
@@ -532,7 +536,7 @@ function PersonTile({ uid, person, isMe, state, connecting, cameraStream, volume
         {modState ? (
           <span className="vc-label-muted vc-label-servermuted" title={modState} aria-label={modState}><Icon name="micOff" size={14} /></span>
         ) : state.muted ? <span className="vc-label-muted"><Icon name="micOff" size={14} /></span> : null}
-        <span className={`truncate ${person && hasCustomNameStyle(person) ? nameStyleClassName(person, { fullEffect: true }) : ''}`} style={person && hasCustomNameStyle(person) ? nameStyleProps(person, { fullEffect: true }) : undefined}>{person?.displayName || uid}</span>
+        <span className={`truncate ${styledName ? nameStyleClassName(person, { fullEffect: true }) : ''}`} style={styledName ? nameStyleProps(person, { fullEffect: true }) : undefined}>{person?.displayName || uid}</span>
         {isMe && <span className="vc-label-me">(você)</span>}
         {state.screenSharing && <Icon name="screen" size={14} />}
         {!connecting && <QualityDot quality={quality} />}

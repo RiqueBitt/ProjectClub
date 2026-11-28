@@ -55,7 +55,7 @@ const MAX_SPIN = 1500;
 const DRAG_DEG_PER_PX = 0.6;
 const REST_GLARE = { x: 26, y: 18 };
 
-const VARIANTS = { DEFAULT: '', GOLD: ' wcard--gold', RAINBOW: ' wcard--rainbow' };
+const VARIANTS = { DEFAULT: '', EMERALD: ' wcard--emerald', SAKURA: ' wcard--sakura', CARBON: ' wcard--carbon', GOLD: ' wcard--gold', RAINBOW: ' wcard--rainbow' };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const prefersReduced = () => typeof window !== 'undefined'
   && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

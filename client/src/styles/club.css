@@ -1383,3 +1383,8 @@ html[data-visual='club'] .anp-voice button { border-radius: 999px; height: 32px;
 html[data-visual='club'] .vc-ctrl-split > .vc-ctrl { border-radius: 999px 10px 10px 999px; }
 html[data-visual='club'] .vc-ctrl-split .cb-caret { height: 48px; width: 20px; background: transparent; border-radius: 10px 999px 999px 10px; }
 html[data-visual='club'] .vc-ctrl-split.is-danger .cb-caret { background: color-mix(in srgb, var(--red) 18%, transparent); }
+
+/* Quadradinho da call com a cor do perfil (Personalização → Quadradinho da call). */
+html[data-visual='club'] .vc-tile.is-colored {
+  background: radial-gradient(ellipse 75% 75% at 50% 45%, color-mix(in srgb, var(--tile-color) 45%, transparent), transparent 78%), var(--club-surface);
+}

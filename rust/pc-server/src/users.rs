@@ -70,6 +70,7 @@ pub const PUBLIC_FIELDS: &[(&str, &str, Ty)] = &[
     ("statusBubbleColor", "statusBubbleColor", Ty::Str),
     // clanTag e selectedPendant entram aqui (ver `public_user`)
     ("customPendantUrl", "customPendantUrl", Ty::Str),
+    ("callTileStyle", "callTileStyle", Ty::Str),
 ];
 
 /// Só da própria pessoa (além dos públicos).

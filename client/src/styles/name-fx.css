@@ -38,11 +38,50 @@
   50% { text-shadow: -2px 2px 0 #21e6ff, 0 0 16px rgba(255, 60, 200, .85); }
 }
 
+/* Rubi: reflexo correndo e o brilho vermelho pulsando. */
+.name-fx-rubi { background-size: 260% 100%; animation: name-fx-shine 2.8s ease-in-out infinite, name-fx-rubi-glow 1.8s ease-in-out infinite; }
+@keyframes name-fx-rubi-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 30, 70, .55)); }
+  50% { filter: drop-shadow(0 0 9px rgba(255, 40, 80, 1)) drop-shadow(0 0 2px #ffd1da); }
+}
+
+/* Sakura: pétalas desenhadas em CSS caindo pelo nome. */
+.name-fx-sakura { position: relative; background-size: 300% 100%; animation: name-fx-flow 7s linear infinite; }
+.name-fx-sakura::before, .name-fx-sakura::after {
+  content: ''; position: absolute; top: .02em; width: .32em; height: .22em; pointer-events: none;
+  border-radius: 0 100% 0 100%; background: #ffb3cf; -webkit-text-fill-color: initial;
+  box-shadow: .9em .3em 0 -.02em #ffc8dc, 2.1em -.1em 0 0 #ff9fc2, 3.2em .25em 0 -.04em #ffd6e6;
+  animation: name-fx-petal 3.6s linear infinite; opacity: 0;
+}
+.name-fx-sakura::before { left: 4%; }
+.name-fx-sakura::after { left: 30%; animation-delay: 1.8s; transform: scale(.8); }
+@keyframes name-fx-petal {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  15% { opacity: .95; }
+  85% { opacity: .9; }
+  100% { opacity: 0; translate: .6em 1.05em; rotate: 220deg; }
+}
+
+/* Taco: o recheio dança devagar e um taco balança do lado. */
+.name-fx-taco { animation: name-fx-taco-fill 5s linear infinite; }
+@keyframes name-fx-taco-fill { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 28px 0, -36px 0, 22px 0, 0 0; } }
+.name-fx-taco::after {
+  content: '🌮'; display: inline-block; margin-left: .25em; font-size: .9em;
+  -webkit-text-fill-color: initial; color: initial; filter: none;
+  animation: name-fx-taco-bob 1.4s ease-in-out infinite; transform-origin: 50% 80%;
+}
+@keyframes name-fx-taco-bob { 0%, 100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(10deg) translateY(-2px); } }
+
+html.pc-idle .name-fx-rubi, html.pc-idle .name-fx-sakura, html.pc-idle .name-fx-sakura::before,
+html.pc-idle .name-fx-sakura::after, html.pc-idle .name-fx-taco, html.pc-idle .name-fx-taco::after { animation-play-state: paused !important; }
+
 html.pc-idle .name-fx-flow, html.pc-idle .name-fx-flow-fast, html.pc-idle .name-fx-rise,
 html.pc-idle .name-fx-stars, html.pc-idle .name-fx-shine, html.pc-idle .name-fx-zap,
 html.pc-idle .name-fx-stripes, html.pc-idle .name-fx-vibe { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   .name-fx-flow, .name-fx-flow-fast, .name-fx-rise, .name-fx-stars, .name-fx-shine,
-  .name-fx-zap, .name-fx-stripes, .name-fx-vibe { animation: none !important; }
+  .name-fx-zap, .name-fx-stripes, .name-fx-vibe, .name-fx-rubi, .name-fx-sakura, .name-fx-taco,
+  .name-fx-taco::after { animation: none !important; }
+  .name-fx-sakura::before, .name-fx-sakura::after { display: none; }
 }

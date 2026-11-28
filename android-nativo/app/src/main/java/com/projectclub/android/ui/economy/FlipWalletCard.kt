@@ -139,6 +139,21 @@ private fun lookOf(style: String?): CardLook = when (style) {
         foil = SPECTRUM, ring = SPECTRUM,
         backInk = Color(0xFF3B3760), sigInk = Color(0xFF3B3760), pool = Color(0xFF9A7BFF), rim = Color(0x4DFFFFFF),
     )
+    "EMERALD" -> CardLook(
+        ink = Color.White, inkSoft = Color(0xB3FFFFFF), foil = null,
+        ring = listOf(Color(0xFFE9FFF4), Color(0xFF5FE0A6)),
+        backInk = Color(0xFF123D2B), sigInk = Color(0xFF123D2B), pool = Color(0xFF2FD08A), rim = Color(0x21FFFFFF),
+    )
+    "SAKURA" -> CardLook(
+        ink = Color.White, inkSoft = Color(0xD1FFFFFF), foil = null,
+        ring = listOf(Color.White, Color(0xFFFFB3CC)),
+        backInk = Color(0xFF5A1F36), sigInk = Color(0xFF5A1F36), pool = Color(0xFFFF8FB4), rim = Color(0x33FFFFFF),
+    )
+    "CARBON" -> CardLook(
+        ink = Color.White, inkSoft = Color(0xB3FFFFFF), foil = null,
+        ring = listOf(Color.White, Color(0xFFFF4D4D)),
+        backInk = Color(0xFF1D1D22), sigInk = Color(0xFF1D1D22), pool = Color(0xFFFF4D4D), rim = Color(0x40FF4D4D),
+    )
     else -> CardLook(
         ink = Color.White, inkSoft = Color(0xB3FFFFFF), foil = null,
         ring = listOf(Color.White, Color(0xFF9ECBFF)),
@@ -330,6 +345,9 @@ private fun CardFront(w: EcoWallet, me: User?, name: String, lvl: Int?, look: Ca
             when (style) {
                 "GOLD" -> Brush.linearGradient(listOf(Color(0xFF1D1B16), Color(0xFF0F0E0B), Color(0xFF050504)))
                 "RAINBOW" -> Brush.linearGradient(listOf(Color(0xFF141417), Color(0xFF08080A), Color.Black))
+                "EMERALD" -> Brush.linearGradient(0f to Color(0xFF13A06A), 0.48f to Color(0xFF0A5E3E), 1f to Color(0xFF032617))
+                "SAKURA" -> Brush.linearGradient(0f to Color(0xFFF58BB0), 0.5f to Color(0xFFD9577F), 1f to Color(0xFF8E2F53))
+                "CARBON" -> Brush.linearGradient(0f to Color(0xFF2D2D31), 0.52f to Color(0xFF161618), 1f to Color(0xFF050506))
                 else -> Brush.linearGradient(0f to Color(0xFF2552CC), 0.46f to Color(0xFF142D8C), 1f to Color(0xFF091654))
             },
         ),

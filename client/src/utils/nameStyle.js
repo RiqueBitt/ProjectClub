@@ -146,6 +146,9 @@ export const FX_STYLES = {
   FX_OURO: { style: { ...clipText, backgroundImage: 'linear-gradient(100deg, #b8860b 0%, #f5d576 30%, #fff8dc 45%, #ffffff 50%, #fff8dc 55%, #f5d576 70%, #b8860b 100%)', filter: 'drop-shadow(0 1px 1px rgba(0,0,0,.4))' }, anim: 'name-fx-shine' },
   FX_ELETRICO: { style: { color: '#bff4ff', textShadow: '0 0 4px #4fd8ff, 0 0 10px #1a8cff' }, anim: 'name-fx-zap' },
   FX_DOCE: { style: { ...clipText, backgroundImage: 'repeating-linear-gradient(45deg, #ff5fa8 0 7px, #ffffff 7px 14px)', filter: 'drop-shadow(0 1px 0 rgba(150, 20, 80, .6))' }, anim: 'name-fx-stripes' },
+  FX_RUBI: { style: { ...clipText, backgroundImage: 'linear-gradient(115deg, #5c0013 0%, #b3002d 25%, #ff3355 42%, #ffd1da 50%, #ff3355 58%, #b3002d 75%, #5c0013 100%)', filter: 'drop-shadow(0 0 4px rgba(255, 30, 70, .7))' }, anim: 'name-fx-rubi' },
+  FX_SAKURA: { style: { ...clipText, backgroundImage: 'linear-gradient(90deg, #ff8fb8, #ffd6e6, #ff6fa3, #ffd6e6, #ff8fb8)', filter: 'drop-shadow(0 1px 1px rgba(120, 20, 60, .45))' }, anim: 'name-fx-sakura' },
+  FX_TACO: { style: { ...clipText, backgroundImage: 'radial-gradient(circle at 20% 70%, #4caf2a 0 2px, transparent 2.5px), radial-gradient(circle at 65% 30%, #e53b2c 0 2px, transparent 2.5px), radial-gradient(circle at 85% 75%, #4caf2a 0 1.6px, transparent 2px), linear-gradient(180deg, #ffd766, #f2a81f 60%, #c97a0c)', backgroundSize: '14px 14px, 18px 18px, 11px 11px, 100% 100%', filter: 'drop-shadow(0 1px 0 rgba(110, 60, 0, .7))' }, anim: 'name-fx-taco' },
   FX_SYNTHWAVE: { style: { color: '#ff4fd8', textShadow: '2px 2px 0 #21e6ff, 0 0 10px rgba(255, 60, 200, .55)' }, anim: 'name-fx-vibe' },
 };
 export const isTextFx = (effect) => typeof effect === 'string' && Object.prototype.hasOwnProperty.call(FX_STYLES, effect);

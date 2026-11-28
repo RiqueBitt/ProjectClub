@@ -10,8 +10,10 @@
 // ninguém consegue inventar saldo nem ver o cartão de quem não mostrou.
 const { normalizeTier } = require('./supporters');
 
-const STYLES = ['DEFAULT', 'GOLD', 'RAINBOW'];
-const ALLOWED = { NONE: ['DEFAULT'], SUBSCRIBER: ['DEFAULT', 'GOLD'], SUPER: ['DEFAULT', 'GOLD', 'RAINBOW'] };
+// EMERALD, SAKURA e CARBON: de todo mundo (pedido do dono: "mais 3 estilos de cartão").
+const FREE = ['DEFAULT', 'EMERALD', 'SAKURA', 'CARBON'];
+const STYLES = [...FREE, 'GOLD', 'RAINBOW'];
+const ALLOWED = { NONE: FREE, SUBSCRIBER: [...FREE, 'GOLD'], SUPER: [...FREE, 'GOLD', 'RAINBOW'] };
 const TIER_DEFAULT = { NONE: 'DEFAULT', SUBSCRIBER: 'GOLD', SUPER: 'RAINBOW' };
 const SHARE_COOLDOWN_MS = 10 * 1000;
 

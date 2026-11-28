@@ -102,6 +102,7 @@ import {
 } from '../../api/endpoints';
 // Clipes (Fase 7): só baixa no app de PC com suporte, quando a aba abre.
 import ProfileEditorFrame from '../profileEditor/ProfileEditorFrame.jsx';
+import CallTileSettings from '../profileEditor/CallTileSettings.jsx';
 import { useOwnedShop, ShopTileGrid, NameFontGrid } from '../profileEditor/ProfileShopPickers.jsx';
 const ClipsSettings = lazy(() => import('../settings/ClipsSettings.jsx'));
 
@@ -1277,6 +1278,10 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
                 </div>
               </div>
             </div>
+          </section>
+          <section className="pe-group" aria-labelledby="pe-g-call">
+            <h3 className="pe-group-title" id="pe-g-call">Na call</h3>
+            <CallTileSettings user={user} setUser={setUser} />
           </section>
           <section className="pe-group" aria-labelledby="pe-g-detalhes">
             <h3 className="pe-group-title" id="pe-g-detalhes">Detalhes</h3>

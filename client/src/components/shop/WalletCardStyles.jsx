@@ -10,6 +10,9 @@ import { Ico } from '../PagesKit.jsx';
 // conferida no servidor (services/walletCard.js).
 const OPTIONS = [
   { id: 'DEFAULT', name: 'Clássico', desc: 'O cartão azul do Project Club.', need: null },
+  { id: 'EMERALD', name: 'Esmeralda', desc: 'Verde-escuro com veios de pedra preciosa.', need: null },
+  { id: 'SAKURA', name: 'Sakura', desc: 'Rosa-claro com flores de cerejeira.', need: null },
+  { id: 'CARBON', name: 'Carbono', desc: 'Fibra de carbono com detalhe vermelho.', need: null },
   { id: 'GOLD', name: 'Preto e dourado', desc: 'Exclusivo de Assinante.', need: 'Assinante' },
   { id: 'RAINBOW', name: 'Preto e arco-íris', desc: 'Exclusivo de Super Assinante.', need: 'Super Assinante' },
 ];

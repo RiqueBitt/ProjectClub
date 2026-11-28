@@ -273,6 +273,23 @@ async function broadcastUserUpdate(req, user) {
   io.to('community').except(`user:${user.id}`).emit('user:update', publicUser);
 }
 
+// Quadradinho da call (VoiceChannelView.jsx): o que aparece no cartão da
+// pessoa na chamada. bg = 'banner' | 'color' | 'plain'; name = nome com o
+// estilo escolhido (true) ou o nome comum (false). Sem nada salvo = banner
+// e nome estilizado (como era antes).
+const CALL_TILE_BG = ['banner', 'color', 'plain'];
+async function setCallTile(req, res, next) {
+  try {
+    const bg = CALL_TILE_BG.includes(req.body?.bg) ? req.body.bg : 'banner';
+    const name = req.body?.name !== false;
+    const user = await prisma.user.update({
+      where: { id: req.user.id }, data: { callTileStyle: JSON.stringify({ bg, name }) }, select: SELF_USER_FIELDS,
+    });
+    await broadcastUserUpdate(req, user);
+    res.json({ user });
+  } catch (err) { next(err); }
+}
+
 // Tag da comunidade (ex.: "🔥 FUNDADOR") — como agora só existe uma
 // comunidade, é uma tag global configurada em PlatformSettings (ver
 // platformController) que qualquer membro pode optar por exibir ou não
@@ -905,6 +922,7 @@ async function setDisplayedAchievements(req, res, next) {
 }
 
 module.exports = {
+  setCallTile,
   updateProfile, updateUsername, uploadAvatar, uploadBanner, uploadMiniProfileBanner, uploadIdCard, removeIdCard,
   setStatus, setCustomStatus, searchUsers, getUser, setActiveTag, voteProfile, setPreferredTheme, setLayoutStyle, setEmojiStyle, setChatZoom, setInterfaceZoom,
   setDisplayedAchievements, hasFullProfileAccess, hasActivityAccess, sanitizeBannerFraming, broadcastUserUpdate,

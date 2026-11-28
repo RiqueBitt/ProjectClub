@@ -35,6 +35,7 @@ router.delete('/me/id-card', ctrl.removeIdCard);
 router.patch('/me/status', ctrl.setStatus);
 router.patch('/me/custom-status', ctrl.setCustomStatus);
 router.patch('/me/tag', ctrl.setActiveTag);
+router.patch('/me/call-tile', ctrl.setCallTile);
 router.patch('/me/theme', ctrl.setPreferredTheme);
 router.patch('/me/layout-style', ctrl.setLayoutStyle);
 router.patch('/me/chat-zoom', ctrl.setChatZoom);

@@ -35,7 +35,8 @@ const ALREADY_CLAIMED: &str = "Você já resgatou a recompensa diária hoje.";
 /// `SHARE_COOLDOWN_MS` do walletCard.js.
 const SHARE_COOLDOWN: Duration = Duration::seconds(10);
 
-const STYLES: [&str; 3] = ["DEFAULT", "GOLD", "RAINBOW"];
+/// EMERALD, SAKURA e CARBON são de todo mundo (`FREE` do walletCard.js).
+const STYLES: [&str; 6] = ["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"];
 
 fn created(mut res: Response) -> Response {
     *res.status_mut() = StatusCode::CREATED;
@@ -83,9 +84,9 @@ fn effective_tier(u: &CardUser, now: NaiveDateTime) -> &'static str {
 /// `ALLOWED[tier]`.
 fn allowed_styles(tier: &str) -> &'static [&'static str] {
     match tier {
-        "SUPER" => &["DEFAULT", "GOLD", "RAINBOW"],
-        "SUBSCRIBER" => &["DEFAULT", "GOLD"],
-        _ => &["DEFAULT"],
+        "SUPER" => &["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"],
+        "SUBSCRIBER" => &["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD"],
+        _ => &["DEFAULT", "EMERALD", "SAKURA", "CARBON"],
     }
 }
 

@@ -756,3 +756,23 @@ button.room-supporter.is-none:hover { filter: brightness(1.05); }
 /* Efeitos de texto: nome bem grande na prévia, com espaço pro brilho. */
 .room-art-textfx span { font-weight: 800; letter-spacing: .01em; padding: 4px 10px; }
 .room-art-textfx.is-big span { font-size: clamp(34px, 5vw, 54px); line-height: 1.25; }
+
+/* Prévia grande de fonte e efeito de texto (LojaPage.jsx TextStage) */
+.room-tstage {
+  width: 100%; min-height: 280px; display: flex; flex-direction: column; gap: 14px; padding: 18px; box-sizing: border-box;
+  border-radius: 18px; color: #fff;
+  background: radial-gradient(70% 60% at 50% 35%, rgba(255, 255, 255, .09), rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, #17181d, #0c0d10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+.room-tstage.is-light { color: #15161a; background: radial-gradient(70% 60% at 50% 35%, #fff, rgba(255,255,255,0) 70%), linear-gradient(180deg, #eef0f5, #d9dce4); box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
+.room-tstage-hero { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 120px; padding: 8px; text-align: center; }
+.room-tstage-hero > span { font-size: clamp(30px, 6vw, 52px); line-height: 1.3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 .15em; }
+.room-tstage-sizes { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: baseline; justify-content: center; padding: 10px 12px; border-radius: 12px; background: rgba(127, 127, 127, .12); }
+.room-tstage-sizes > span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.room-tstage-sizes .t-md { font-size: 20px; }
+.room-tstage-sizes .t-sm { font-size: 14px; }
+.room-tstage-sizes .t-abc { font-size: 15px; opacity: .85; flex-basis: 100%; text-align: center; }
+.room-tstage-bar { display: flex; gap: 8px; }
+.room-tstage-bar input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: rgba(127,127,127,.12); color: inherit; font: inherit; font-size: 14px; }
+.room-tstage-bg { flex: none; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font-weight: 700; cursor: pointer; }
+@media (max-width: 560px) { .room-tstage { min-height: 240px; padding: 12px; } .room-tstage-bar { flex-direction: column; } }

@@ -29,6 +29,9 @@ private val FX = mapOf(
     "FX_OURO" to Fx(listOf(Color(0xFFB8860B), Color(0xFFF5D576), Color.White, Color(0xFFF5D576), Color(0xFFB8860B)), Color(0x66000000), ms = 3200),
     "FX_ELETRICO" to Fx(emptyList(), Color(0xFF4FD8FF), solid = Color(0xFFBFF4FF)),
     "FX_DOCE" to Fx(listOf(Color(0xFFFF5FA8), Color.White, Color(0xFFFF5FA8), Color.White), Color(0x99961450), ms = 1200),
+    "FX_RUBI" to Fx(listOf(Color(0xFF5C0013), Color(0xFFB3002D), Color(0xFFFF3355), Color(0xFFFFD1DA), Color(0xFFFF3355), Color(0xFF5C0013)), Color(0xB3FF1E46), ms = 2800),
+    "FX_SAKURA" to Fx(listOf(Color(0xFFFF8FB8), Color(0xFFFFD6E6), Color(0xFFFF6FA3), Color(0xFFFFD6E6)), Color(0x73781E3C), ms = 7000),
+    "FX_TACO" to Fx(listOf(Color(0xFFFFD766), Color(0xFFF2A81F), Color(0xFF4CAF2A), Color(0xFFF2A81F), Color(0xFFE53B2C), Color(0xFFFFD766)), Color(0xB36E3C00), ms = 4000),
     "FX_SYNTHWAVE" to Fx(emptyList(), Color(0x8CFF3CC8), solid = Color(0xFFFF4FD8), offsetShadow = Color(0xFF21E6FF)),
 )
 

@@ -25,6 +25,7 @@ CREATE TABLE `User` (
     `miniProfileColor` VARCHAR(191) NULL,
     `miniProfileButtonColor` VARCHAR(191) NULL,
     `statusBubbleColor` VARCHAR(191) NULL,
+    `callTileStyle` VARCHAR(64) NULL,
     `profileColor` VARCHAR(191) NOT NULL DEFAULT '#1877F2',
     `profileNameFont` VARCHAR(191) NOT NULL DEFAULT 'NORMAL',
     `profileNameEffect` VARCHAR(191) NOT NULL DEFAULT 'SOLID',
