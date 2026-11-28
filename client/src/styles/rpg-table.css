@@ -223,3 +223,32 @@
 .rpg-attr i, .rpg-attr li i { font-style: normal; font-size: 11px; font-weight: 900; padding: 0 5px; border-radius: 4px; border: 1px solid var(--ac); color: var(--ac); }
 .rpg-attr ul { list-style: none; margin: 0; padding: 5px 7px; display: flex; flex-direction: column; gap: 3px; }
 .rpg-attr li { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-normal); }
+
+/* ===== Mesa do BLACKOUT na call (BlackoutMesa.jsx) ===== */
+.rpg.rpg-is-mesa { display: flex; flex-direction: column; gap: 8px; grid-template-columns: none; }
+.rpg-mbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  padding: 6px 10px; border-radius: 12px; background: rgba(10, 10, 14, .72); border: 1px solid rgba(255, 180, 84, .22);
+}
+.rpg-mbar-faces { display: flex; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.rpg-mbar-who { position: relative; display: inline-flex; }
+.rpg-mbar-who.is-dm .rpg-face { box-shadow: 0 0 0 2px #ffb454; border-radius: 50%; }
+.rpg-mbar-dm { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #ffb454; color: #1a1205; }
+.rpg-mbar-act { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: #e8dcc4; }
+.rpg-mbar-st { display: inline-flex; align-items: center; gap: 5px; }
+.rpg-mbar-btn { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; }
+.rpg-to-mesa { display: block; margin: 6px auto 0; }
+
+.bo-mesa { position: relative; flex: 1 1 auto; min-height: 520px; border-radius: 14px; overflow: hidden; background: #07070a; border: 1px solid rgba(255, 255, 255, .08); }
+.bo-mesa.is-off { display: grid; place-items: center; color: #aaa; }
+.bo-mesa-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.bo-mesa-full {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 180, 84, .45);
+  background: rgba(10, 10, 14, .8); color: #ffd28a; font-weight: 700; font-size: 12px; cursor: pointer;
+}
+.bo-mesa.is-full { position: fixed; inset: 0; z-index: 9000; border-radius: 0; min-height: 0; border: 0; }
+@media (max-width: 760px) {
+  .bo-mesa { min-height: calc(100dvh - 210px); border-radius: 10px; }
+  .rpg-mbar { padding: 6px 8px; }
+  .rpg-mbar-act { gap: 8px; font-size: 12px; }
+}
