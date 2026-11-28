@@ -279,10 +279,10 @@ test('Economia nova: abas no topo, cartão com espessura, baú e missões em lin
 
 test('Loja: estilos do cartão da carteira (Assinante usa o dourado, arco-íris bloqueado)', async ({ page }) => {
   await page.route('**/api/**', handler);
-  await page.route('**/api/economy', (r) => json(r, { coins: 500, gems: 2, dailyStreak: 0, streakRequired: 5, accountLevel: 3, cardStyle: 'GOLD', cardStyles: ['DEFAULT', 'GOLD'] }));
+  await page.route('**/api/economy', (r) => json(r, { coins: 500, gems: 2, dailyStreak: 0, streakRequired: 5, accountLevel: 3, cardStyle: 'GOLD', cardStyles: ['DEFAULT', 'EMERALD', 'SAKURA', 'CARBON', 'GOLD'] }));
   await page.goto('/loja?secao=cartao');
   await expect(page.getByRole('heading', { name: 'Cartão da carteira' })).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.wcs-option')).toHaveCount(3);
+  await expect(page.locator('.wcs-option')).toHaveCount(6);
   await expect(page.locator('.wcs-option.is-current .wcard--gold')).toHaveCount(1);
   await expect(page.locator('.wcs-option.is-locked')).toHaveCount(1);
   await expect(page.locator('.wcs-option.is-locked .wcard--rainbow')).toHaveCount(1);
