@@ -130,6 +130,9 @@ const PUBLIC_USER_FIELDS = {
   // então precisa estar público aqui, não só em SELF_USER_FIELDS.
   selectedPendant: { select: { id: true, name: true, iconUrl: true } },
   customPendantUrl: true,
+  // Quadradinho da call: o que aparece no cartão da pessoa na chamada
+  // (banner no fundo, nome com estilo). Ver services/callTile.js.
+  callTileStyle: true,
 };
 
 // Everything PUBLIC_USER_FIELDS has, plus the account-owner-only fields

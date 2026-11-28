@@ -30,7 +30,7 @@ test('cartão: estilo padrão de cada categoria e escolha limitada pela categori
   assert.equal(card.styleFor({ supporterTier: 'SUBSCRIBER', walletCardStyle: 'RAINBOW' }), 'GOLD');
 
   const db = stubDb([{ id: 'ana', supporterTier: 'SUBSCRIBER' }, { id: 'bia', supporterTier: 'NONE' }]);
-  assert.deepEqual(await card.setStyle(db, 'ana', 'default'), { style: 'DEFAULT', styles: ['DEFAULT', 'GOLD'] });
+  assert.deepEqual(await card.setStyle(db, 'ana', 'default'), { style: 'DEFAULT', styles: ['DEFAULT', 'EMERALD', 'SAKURA', 'CARBON', 'GOLD'] });
   await assert.rejects(card.setStyle(db, 'ana', 'RAINBOW'), (e) => e.status === 403);
   await assert.rejects(card.setStyle(db, 'bia', 'GOLD'), (e) => e.status === 403);
   await assert.rejects(card.setStyle(db, 'bia', 'roxo'), (e) => e.status === 400);

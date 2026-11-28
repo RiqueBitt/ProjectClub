@@ -353,3 +353,52 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
 /* Cartão mostrado no chat (InternalLinkCard → kind "wallet") */
 .wcard-chat { margin-top: 6px; display: flex; flex-direction: column; gap: 4px; width: 320px; max-width: 100%; }
 .wcard-chat-caption { font-size: 12px; color: var(--text-muted); }
+
+/* ============================================================
+   Esmeralda, Sakura e Carbono (de todo mundo)
+   ============================================================ */
+.wcard--emerald {
+  --edge: #06301f; --edge-core: #8ff0c4; --edge-side: linear-gradient(180deg, #4fd69a, #0f6b45 45%, #052a1b);
+  --ring: linear-gradient(145deg, #e9fff4, #5fe0a6); --badge-bg: #eafff5; --badge-ink: #0b4a31;
+}
+.wcard--emerald .wcard-face {
+  background:
+    repeating-linear-gradient(125deg, rgba(255, 255, 255, .05) 0 calc(var(--u) * .4), rgba(255, 255, 255, 0) calc(var(--u) * .4) calc(var(--u) * 6)),
+    radial-gradient(95% 100% at 0% 0%, rgba(140, 255, 200, .38), rgba(140, 255, 200, 0) 58%),
+    linear-gradient(140deg, #13a06a 0%, #0a5e3e 48%, #032617 100%);
+}
+.wcard--emerald .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.5), rgba(255,255,255,0) 60%), linear-gradient(160deg, #bff0d8 0%, #9fe2c2 55%, #86d4b0 100%); --ink: #123d2b; --ink-soft: rgba(18, 61, 43, .72); }
+.wcard--emerald ~ .wcard-shadow { --pool: #2fd08a; }
+
+.wcard--sakura {
+  --ink: #fff; --ink-soft: rgba(255, 255, 255, .82);
+  --edge: #6b2340; --edge-core: #ffd3e2; --edge-side: linear-gradient(180deg, #ffb3cc, #d0577f 45%, #6b2340);
+  --ring: linear-gradient(145deg, #fff, #ffb3cc); --badge-bg: #fff; --badge-ink: #a8325a;
+}
+.wcard--sakura .wcard-face {
+  background:
+    radial-gradient(circle at 78% 30%, rgba(255, 255, 255, .55) 0 calc(var(--u) * 1.4), rgba(255, 255, 255, 0) calc(var(--u) * 1.5)),
+    radial-gradient(circle at 88% 62%, rgba(255, 255, 255, .45) 0 calc(var(--u) * 1), rgba(255, 255, 255, 0) calc(var(--u) * 1.1)),
+    radial-gradient(circle at 64% 76%, rgba(255, 255, 255, .35) 0 calc(var(--u) * .8), rgba(255, 255, 255, 0) calc(var(--u) * .9)),
+    radial-gradient(95% 100% at 0% 0%, rgba(255, 230, 240, .6), rgba(255, 230, 240, 0) 58%),
+    linear-gradient(140deg, #f58bb0 0%, #d9577f 50%, #8e2f53 100%);
+}
+.wcard--sakura .wcard-watermark { color: rgba(255, 255, 255, .22); }
+.wcard--sakura .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%), linear-gradient(160deg, #ffe3ec 0%, #ffcadb 55%, #f7b4ca 100%); --ink: #5a1f36; --ink-soft: rgba(90, 31, 54, .72); }
+.wcard--sakura ~ .wcard-shadow { --pool: #ff8fb4; }
+
+.wcard--carbon {
+  --edge: #0b0b0c; --edge-core: #ff4d4d; --edge-side: linear-gradient(180deg, #4a4a4f, #1a1a1d 45%, #070708);
+  --ring: linear-gradient(145deg, #fff, #ff4d4d); --badge-bg: #ff3b3b; --badge-ink: #fff;
+}
+.wcard--carbon .wcard-face {
+  background:
+    linear-gradient(90deg, rgba(255, 59, 59, 0) 0 72%, rgba(255, 59, 59, .85) 72% 73.2%, rgba(255, 59, 59, 0) 73.2%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 calc(var(--u) * 1), rgba(0, 0, 0, .25) calc(var(--u) * 1) calc(var(--u) * 2)),
+    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .035) 0 calc(var(--u) * 1), rgba(0, 0, 0, .2) calc(var(--u) * 1) calc(var(--u) * 2)),
+    linear-gradient(140deg, #2d2d31 0%, #161618 52%, #050506 100%);
+}
+.wcard--carbon .wcard-art::before { background: none; }
+.wcard--carbon .wcard-bank-mark, .wcard--carbon .wcard-contactless { color: #ff5a5a; }
+.wcard--carbon .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.45), rgba(255,255,255,0) 60%), linear-gradient(160deg, #d9d9de 0%, #bfbfc6 55%, #a9a9b2 100%); --ink: #1d1d22; --ink-soft: rgba(29, 29, 34, .72); }
+.wcard--carbon ~ .wcard-shadow { --pool: #ff4d4d; }

@@ -83,7 +83,7 @@ async fn me_completo() {
         tagText youtubeUrl steamUrl robloxUrl xUrl profileNameFont profileNameEffect profileNameColor \
         profileNameColor2 profileNameColors accountLevel accountXp displayedAchievements displayedAchievementsMini \
         idCardUrl idCardFraming relationshipPartnerId profileSectionOrder levelBarColor profileSectionOpacity \
-        miniProfileColor miniProfileButtonColor statusBubbleColor clanTag selectedPendant customPendantUrl email \
+        miniProfileColor miniProfileButtonColor statusBubbleColor clanTag selectedPendant customPendantUrl callTileStyle email \
         emailVerified twoFactorEnabled isPlatformBanned platformBanReason suspendedUntil timeoutUntil \
         accountDisabledAt birthDate preferredTheme layoutStyle chatZoom interfaceZoom emojiStyle \
         friendRequestPrivacy usernameChangedAt";

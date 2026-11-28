@@ -340,3 +340,25 @@ html.reduced-motion-pref .settings-sk-block { animation: none; }
   .settings-info-row { flex-wrap: wrap; }
   .settings-mic-test { flex-direction: column; align-items: stretch; }
 }
+
+/* Personalização → Quadradinho da call (profileEditor/CallTileSettings.jsx) */
+.ctile-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-top: 10px; }
+.ctile-preview {
+  width: 220px; aspect-ratio: 16 / 10; border-radius: 16px; position: relative; overflow: hidden; flex: none;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse 75% 75% at 50% 45%, color-mix(in srgb, var(--ct-color) 40%, transparent), transparent 78%), var(--bg-secondary);
+  border: 1px solid var(--border);
+}
+.ctile-preview.has-banner { background: linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,.65)), var(--ct-banner) center / cover no-repeat, var(--bg-secondary); }
+.ctile-name {
+  position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: 12.5px; font-weight: 700; color: #fff; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.55);
+}
+.ctile-opts { display: flex; flex-direction: column; gap: 8px; min-width: 220px; flex: 1; }
+.ctile-label { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.ctile-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ctile-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-tertiary, transparent); color: var(--text); font-weight: 600; cursor: pointer; }
+.ctile-chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.ctile-toggle { display: flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
+.ctile-note { font-size: 12px; }
+.ctile-err { color: var(--danger, #ed4245); font-size: 12.5px; }

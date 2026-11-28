@@ -20,6 +20,9 @@ const BUILTIN_TEXT_EFFECTS = [
   { key: 'ouro', name: 'Ouro Real', description: 'Letras de ouro com um reflexo de luz passando de tempos em tempos.', priceCoins: 5000, rarity: 'LENDARIA' },
   { key: 'eletrico', name: 'Elétrico', description: 'Azul elétrico com o brilho piscando como uma descarga de energia.', priceCoins: 3000, rarity: 'EPICA' },
   { key: 'doce', name: 'Bala Listrada', description: 'Listras rosa e brancas andando pelo nome, como bala de festa.', priceCoins: 2000, rarity: 'INCOMUM' },
+  { key: 'rubi', name: 'Rubi', description: 'Vermelho rubi lapidado que brilha e pulsa como pedra preciosa.', priceCoins: 4000, rarity: 'EPICA' },
+  { key: 'sakura', name: 'Sakura', description: 'Rosa de cerejeira com pétalas caindo devagar pelo nome, estilo japonês.', priceCoins: 4000, rarity: 'EPICA' },
+  { key: 'taco', name: 'Taco', description: 'Nome de tortilha crocante com alface e tomate, e um taco balançando do lado.', priceCoins: 2500, rarity: 'RARA' },
   { key: 'synthwave', name: 'Synthwave', description: 'Rosa neon com uma sombra ciano que vibra no ritmo dos anos 80.', priceCoins: 3000, rarity: 'EPICA' },
 ];
 const TEXT_EFFECT_KEYS = BUILTIN_TEXT_EFFECTS.map((e) => e.key);

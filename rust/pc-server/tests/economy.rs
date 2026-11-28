@@ -93,7 +93,10 @@ async fn carteira_e_cartao() {
     assert_eq!(body["streakRequired"], 5);
     assert!(body["nextDailyAt"].is_string());
     assert_eq!(body["cardStyle"], "DEFAULT");
-    assert_eq!(body["cardStyles"], json!(["DEFAULT"]));
+    assert_eq!(
+        body["cardStyles"],
+        json!(["DEFAULT", "EMERALD", "SAKURA", "CARBON"])
+    );
 
     // estilo: inválido 400, dourado sem assinatura 403, arco-íris 403
     let (st, b) = call(
@@ -149,7 +152,7 @@ async fn carteira_e_cartao() {
     assert_eq!(st, 200);
     assert_eq!(
         b,
-        json!({ "style": "GOLD", "styles": ["DEFAULT", "GOLD", "RAINBOW"] })
+        json!({ "style": "GOLD", "styles": ["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"] })
     );
     let (_, body) = call(&env, "GET", "/api/economy", &me, Value::Null).await;
     assert_eq!(body["cardStyle"], "GOLD");

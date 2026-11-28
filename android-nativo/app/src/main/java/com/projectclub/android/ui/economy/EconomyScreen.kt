@@ -415,6 +415,9 @@ private fun SeasonCard(s: com.projectclub.android.data.SeasonInfo, busy: String?
 
 private val CARD_STYLES = listOf(
     Triple("DEFAULT", "Clássico", null),
+    Triple("EMERALD", "Esmeralda", null),
+    Triple("SAKURA", "Sakura", null),
+    Triple("CARBON", "Carbono", null),
     Triple("GOLD", "Dourado", "Assinante"),
     Triple("RAINBOW", "Arco-íris", "Super Assinante"),
 )
@@ -431,6 +434,9 @@ private fun CardStylePicker(w: EcoWallet, busy: String?, onPick: (String) -> Uni
                 val swatch = when (id) {
                     "GOLD" -> Brush.linearGradient(listOf(Color(0xFF1D1B16), Color(0xFF050504)))
                     "RAINBOW" -> Brush.sweepGradient(listOf(Color(0xFFFF5D7A), Color(0xFFFFB65C), Color(0xFF5CF7A6), Color(0xFF5CC8FF), Color(0xFF9A7BFF), Color(0xFFFF5D7A)))
+                    "EMERALD" -> Brush.linearGradient(listOf(Color(0xFF13A06A), Color(0xFF032617)))
+                    "SAKURA" -> Brush.linearGradient(listOf(Color(0xFFF58BB0), Color(0xFF8E2F53)))
+                    "CARBON" -> Brush.linearGradient(listOf(Color(0xFF2D2D31), Color(0xFF050506)))
                     else -> Brush.linearGradient(listOf(Color(0xFF2552CC), Color(0xFF091654)))
                 }
                 Column(

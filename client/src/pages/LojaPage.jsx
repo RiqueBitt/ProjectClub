@@ -960,14 +960,41 @@ function OwnedPage({ list, go, ctx }) {
   );
 }
 
+// Palco grande da prévia de fonte/efeito: o nome em destaque num fundo
+// escuro ou claro (dá pra trocar), em três tamanhos, e uma caixinha pra
+// testar com qualquer texto.
+function TextStage({ user, shown, fx = false }) {
+  const [text, setText] = useState('');
+  const [light, setLight] = useState(false);
+  const name = text.trim() || user?.displayName || 'Seu nome';
+  const props = { style: nameStyleProps(shown, { fullEffect: fx }), className: fx ? nameStyleClassName(shown, { fullEffect: true }) : '' };
+  return (
+    <div className={`room-tstage${light ? ' is-light' : ''}`}>
+      <div className="room-tstage-hero"><span {...props}>{name}</span></div>
+      <div className="room-tstage-sizes" aria-label="Em tamanhos menores">
+        <span className="t-md"><span {...props}>{name}</span></span>
+        <span className="t-sm"><span {...props}>{name}</span></span>
+        {!fx && <span className="t-abc"><span style={nameStyleProps(shown)}>Aa Bb Cc Dd Ee 0123</span></span>}
+      </div>
+      <div className="room-tstage-bar">
+        <input type="text" maxLength={32} value={text} onChange={(e) => setText(e.target.value)} placeholder="Testar com outro texto…" aria-label="Testar com outro texto" />
+        <button type="button" className="room-tstage-bg" onClick={() => setLight((v) => !v)} aria-pressed={light} title="Trocar o fundo">
+          {light ? 'Fundo escuro' : 'Fundo claro'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ---------- Card ----------
 function Preview({ item, user, mode = 'card' }) {
   if (item.kind === 'textfx') {
     const shown = { ...user, profileNameEffect: item.fx };
     if (mode === 'mini') return <MockProfile user={user} nameFx={item.fx} size="mini" />;
     if (mode === 'chat') return <ChatPreview user={shown} lines={['olha o efeito novo no meu nome ✨', 'no perfil ele fica animado']} />;
+    if (mode === 'big') return <TextStage user={user} shown={shown} fx />;
     return (
-      <div className={`room-art-font room-art-textfx${mode !== 'card' ? ' is-big' : ''}`}>
+      <div className="room-art-font room-art-textfx">
         <span style={nameStyleProps(shown, { fullEffect: true })} className={nameStyleClassName(shown, { fullEffect: true })}>{user?.displayName || 'Seu nome'}</span>
         <small>Efeito animado no nome</small>
       </div>
@@ -976,8 +1003,10 @@ function Preview({ item, user, mode = 'card' }) {
   if (item.kind === 'font') {
     const shown = { ...user, profileFont: fontValue(item) };
     if (mode === 'mini') return <MockProfile user={shown} size="mini" />;
+    if (mode === 'chat') return <ChatPreview user={shown} lines={['testando a fonte nova no meu nome', 'ficou bom?']} />;
+    if (mode === 'big') return <TextStage user={user} shown={shown} />;
     return (
-      <div className={`room-art-font${mode !== 'card' ? ' is-big' : ''}`}>
+      <div className="room-art-font">
         <span style={nameStyleProps(shown)}>{user?.displayName || 'Seu nome'}</span>
         <small style={nameStyleProps({ profileFont: fontValue(item) })}>Aa Bb Cc 123</small>
       </div>
@@ -1229,7 +1258,7 @@ const PREVIEW_MODES = {
   deco: [['big', 'Avatar', 'user'], ['mini', 'Mini perfil', 'frame'], ['chat', 'No chat', 'chat']],
   effect: [['mini', 'Mini perfil', 'frame'], ['full', 'Perfil completo', 'monitor'], ['phone', 'Celular', 'phone']],
   textfx: [['big', 'Nome', 'font'], ['mini', 'Mini perfil', 'frame'], ['chat', 'No chat', 'chat']],
-  font: [['big', 'Nome', 'font'], ['mini', 'Mini perfil', 'frame']],
+  font: [['big', 'Nome', 'font'], ['mini', 'Mini perfil', 'frame'], ['chat', 'No chat', 'chat']],
   style: [['mini', 'Mini perfil', 'frame'], ['full', 'Perfil completo', 'monitor'], ['phone', 'Celular', 'phone']],
   back: [['big', 'Verso', 'cards']],
 };

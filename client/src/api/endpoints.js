@@ -55,6 +55,7 @@ export const unlinkOAuthAccount = (provider) => api.delete(`/auth/oauth/accounts
 // --- Users / profile ---
 export const updateProfile = (payload) => api.patch('/users/me', payload).then((r) => r.data);
 export const setActiveTag = (active) => api.patch('/users/me/tag', { active }).then((r) => r.data);
+export const setCallTile = (prefs) => api.patch('/users/me/call-tile', prefs).then((r) => r.data);
 export const setPreferredTheme = (theme) => api.patch('/users/me/theme', { theme }).then((r) => r.data);
 export const setLayoutStyle = (layoutStyle) => api.patch('/users/me/layout-style', { layoutStyle }).then((r) => r.data);
 export const setChatZoom = (zoom) => api.patch('/users/me/chat-zoom', { zoom }).then((r) => r.data);

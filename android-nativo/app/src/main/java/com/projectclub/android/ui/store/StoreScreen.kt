@@ -574,6 +574,9 @@ private fun slugify(input: String): String =
  */
 private val CARD_OPTIONS = listOf(
     Triple("DEFAULT", "Clássico", "O cartão azul do Project Club."),
+    Triple("EMERALD", "Esmeralda", "Verde-escuro com veios de pedra preciosa."),
+    Triple("SAKURA", "Sakura", "Rosa-claro com flores de cerejeira."),
+    Triple("CARBON", "Carbono", "Fibra de carbono com detalhe vermelho."),
     Triple("GOLD", "Preto e dourado", "Exclusivo de Assinante."),
     Triple("RAINBOW", "Preto e arco-íris", "Exclusivo de Super Assinante."),
 )
