@@ -55,6 +55,13 @@ Fontes da Loja (coleção **Fonte Mania**, antes "Pixels Galore"): os arquivos v
 o servidor cria os itens no boot (`server/src/services/pixelsGalore.js`). Fonte nova = adicionar
 nas duas listas e conferir a licença (uso comercial).
 
+Vitrine de aparelhos da página inicial (`client/src/pages/LandingPage.jsx`, `.lc-stage`): o monitor, o
+notebook e o celular são molduras em CSS e as telas são **do app de verdade**
+(`client/public/apps/projectclub/shots/vitrine-*.jpg`): no monitor e no celular, prints que o dono tirou
+(app do PC e app de Android); no notebook, a tela de call montada com a comunidade real e as pessoas que
+o dono escolheu. Pra trocar qualquer uma: `client/scripts/vitrine-fotos.mjs` (o começo do arquivo explica).
+Os dados reais usados na foto da call ficam **fora do repositório** (são perfis de pessoas).
+
 ## Rust na frente do Node
 
 A reescrita em Rust vai entrando aos poucos (plano e o que já foi portado: `rust/PLANO.md`).

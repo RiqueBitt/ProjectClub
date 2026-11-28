@@ -189,9 +189,19 @@ html .lp.lp-classic :focus-visible { outline: 2px solid var(--pc-brand) !importa
 .lp-classic .lc-alt a:hover, .lp-classic .lc-alt button:hover { color: var(--pc-brand); }
 .lp-classic .lc-lede { color: var(--pc-text-2); }
 .lp-classic .lc-lede::first-line { color: var(--pc-text); }
-.lp-classic .lc-shot img {
-  border-color: var(--pc-line-2); background: var(--pc-2); border-radius: 18px;
-  box-shadow: 0 50px 140px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(76, 159, 255, .14), 0 0 120px -40px rgba(76, 159, 255, .55);
+/* Vitrine de aparelhos: as cores do clube acesas atrás de cada um (rosa no
+   notebook, azul no monitor, verde no celular), como a aurora da abertura. */
+.lp-classic .lc-stage::before {
+  content: ''; position: absolute; inset: 4% -4% 6%; z-index: -1; pointer-events: none; filter: blur(60px); opacity: .85;
+  background:
+    radial-gradient(34% 56% at 16% 72%, rgba(235, 69, 159, .34), transparent 70%),
+    radial-gradient(46% 62% at 50% 44%, rgba(76, 159, 255, .5), transparent 70%),
+    radial-gradient(22% 52% at 90% 66%, rgba(35, 165, 90, .4), transparent 70%);
+}
+/* O monitor ganha o brilho azul que a foto única tinha. */
+.lp-classic .is-pc .lc-dev-screen {
+  box-shadow: 0 0 0 1px var(--pc-line-2), inset 0 0 0 1px rgba(255, 255, 255, .05),
+    0 50px 140px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(76, 159, 255, .14), 0 0 130px -36px rgba(76, 159, 255, .6);
 }
 
 /* ---------- Apps: "folha" grafite com grade de pontinhos ---------- */

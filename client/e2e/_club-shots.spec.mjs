@@ -1,9 +1,18 @@
+import fs from 'node:fs';
+import nodePath from 'node:path';
 import { test } from '@playwright/test';
 import { handler, imageHandler } from './mock-api.mjs';
 
 // Fotos das telas principais no visual novo (estilo fundido), em cada tema.
 // Ferramenta de conferência — só roda com CLUB_SHOTS=<pasta>.
 //   CLUB_SHOTS=shots-local CLUB_THEME=claro CLUB_ACCENT=roxo npx playwright test e2e/_club-shots.spec.mjs --project=pc
+// Fotos da vitrine do site (public/apps/projectclub/shots, ver scripts/vitrine-fotos.mjs):
+//   CLUB_CLEAN=1  tira o banner de teste ("PROJECT CLUB" desenhado) das respostas
+//   CLUB_VIEW=1600x1000  troca o tamanho da janela
+//   CLUB_MORE=1  conversa um pouco mais longa (no celular a abertura do canal sai da tela)
+//   CLUB_REAL=<pasta>  comunidade e perfis de verdade no lugar dos de exemplo. A pasta fica FORA do
+//     repositório (são dados de pessoas): dados.json { community, roles, categories, users{'1'..'5'},
+//     roleIds, me }, media/ (os arquivos de /media) e fonts/ (Nome.woff2 das fontes de nome).
 test.skip(!process.env.CLUB_SHOTS, 'só com CLUB_SHOTS');
 
 const OUT = process.env.CLUB_SHOTS;
@@ -11,6 +20,10 @@ const THEME = process.env.CLUB_THEME || 'preto';
 const ACCENT = process.env.CLUB_ACCENT || 'azul';
 const VISUAL = process.env.CLUB_VISUAL || 'novo';
 const ONLY = (process.env.CLUB_ONLY || '').split(',').filter(Boolean);
+const CLEAN = process.env.CLUB_CLEAN === '1';
+const VIEW = /^(\d+)x(\d+)$/.exec(process.env.CLUB_VIEW || '');
+const REAL_DIR = process.env.CLUB_REAL || '';
+const REAL = REAL_DIR ? JSON.parse(fs.readFileSync(nodePath.join(REAL_DIR, 'dados.json'), 'utf8')) : null;
 
 const now = Date.now();
 const av = (a, b) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/></svg>`)}`;
@@ -28,6 +41,11 @@ const MESSAGES = [
   m('s3', kaio, 'baixei o modpack pelo Mod Manager, já tá rodando aqui', 41, { reactions: [rx('🔥', rique), rx('🔥', lia)], reactionCounts: { '🔥': 3 } }),
   m('s4', nina, 'quem vai de mestre na mesa de RPG sexta?', 33),
   m('s6', lia, 'eu! e separa a sacerdotisa pra mim 🙏', 28, { reactions: [rx('😂', kaio)], reactionCounts: { '😂': 2 } }),
+  ...(process.env.CLUB_MORE === '1' ? [
+    m('s8', nina, 'tem jogo de graça essa semana, já deixei salvo no Game Hub', 22, { reactions: [rx('🎮', kaio)], reactionCounts: { '🎮': 4 } }),
+    m('s9', lia, 'troquei minhas moedas por uma moldura nova na Loja', 17),
+    m('s10', rique, 'abri a call 1, vou compartilhar a tela', 11),
+  ] : []),
   m('s7', lori, 'Lembrete: o evento de figurinhas começa amanhã 🎉', 6, { reactions: [rx('🎉', rique), rx('🎉', nina)], reactionCounts: { '🎉': 14 } }),
 ];
 
@@ -100,11 +118,46 @@ const fakeSocket = ({ screen = false } = {}) => (ws) => {
       return;
     }
     if (msg.startsWith('42["voice:rosters"')) {
-      ws.send(`42${JSON.stringify(['voice:rosters', ROSTERS])}`);
+      // "Ao vivo" na barra lateral só na foto em que alguém mostra a tela.
+      const rosters = Object.fromEntries(Object.entries(ROSTERS).map(([id, r]) => [id, { ...r, participants: r.participants.map((x) => ({ ...x, screenSharing: x.screenSharing && screen })) }]));
+      ws.send(`42${JSON.stringify(['voice:rosters', rosters])}`);
       setTimeout(() => ws.send(`42${JSON.stringify(['voice:speaking', { channelId: 'v1', userId: '5', speaking: true }])}`), 200);
     }
   });
 };
+
+// CLUB_CLEAN: some o banner de teste (igual ao _app-shot.spec.mjs).
+const clean = (v) => {
+  if (typeof v === 'string') return v.includes('PROJECT%20CLUB') || v.includes('PROJECT CLUB</text>') ? null : v;
+  if (Array.isArray(v)) return v.map(clean);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, clean(x)]));
+  return v;
+};
+// CLUB_REAL: troca os dados de exemplo pelos de verdade em qualquer resposta
+// (a comunidade inteira, e cada pessoa pelo id de exemplo).
+const realize = (v) => {
+  if (Array.isArray(v)) return v.map(realize);
+  if (!v || typeof v !== 'object') return v;
+  const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, realize(x)]));
+  if (Array.isArray(o.categories) && Array.isArray(o.members) && Array.isArray(o.roles)) {
+    o.categories = REAL.categories; o.roles = REAL.roles; o.channels = [];
+    o.community = { ...o.community, ...REAL.community };
+    o.members = o.members.filter((m) => REAL.users[m.user?.id]).map((m) => ({ ...m, roleIds: REAL.roleIds[m.user.id] || [] }));
+  }
+  const real = typeof o.id === 'string' && ('displayName' in o || 'username' in o) ? REAL.users[o.id] : null;
+  if (!real) return o;
+  const { isBot, customStatus, customStatusEmoji, idCardUrl, bannerUrl, customPendantUrl, ...rest } = o;
+  return { ...rest, status: 'ONLINE', ...real, ...(o.email && o.id === '1' ? REAL.me : {}) };
+};
+// O tipo sai do conteúdo (um .gif pode estar guardado parado, como PNG).
+const kindOf = (b, file) => (b[0] === 0x89 ? 'image/png' : b[0] === 0xff ? 'image/jpeg' : b.subarray(0, 3).toString() === 'GIF' ? 'image/gif' : b.subarray(8, 12).toString() === 'WEBP' ? 'image/webp' : file.endsWith('.woff2') ? 'font/woff2' : 'application/octet-stream');
+const realFile = (dir) => (route) => {
+  const file = nodePath.join(REAL_DIR, dir, nodePath.basename(new URL(route.request().url()).pathname));
+  if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
+  const body = fs.readFileSync(file);
+  return route.fulfill({ status: 200, contentType: kindOf(body, file), body });
+};
+const PLAIN_BANNER = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="260"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1f2b"/><stop offset="1" stop-color="#0b0b0c"/></linearGradient></defs><rect width="600" height="260" fill="url(#g)"/></svg>';
 
 const joinCall = async (page) => {
   await page.getByRole('button', { name: /Entrar na chamada/ }).click();
@@ -163,12 +216,29 @@ for (const [name, path, ready, act] of PAGES) {
       if (p === '/messages' && url.searchParams.get('channelId') === 'ch2') {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ messages: MESSAGES }) });
       }
-      return handler(route);
+      if (!CLEAN && !REAL) return handler(route);
+      const fix = (body) => { const a = CLEAN ? clean(body) : body; return REAL ? realize(a) : a; };
+      return handler({
+        request: () => route.request(),
+        fulfill: (o) => { try { return route.fulfill({ ...o, body: JSON.stringify(fix(JSON.parse(o.body))) }); } catch { return route.fulfill(o); } },
+        continue: (...a) => route.continue(...a), abort: (...a) => route.abort(...a), fetch: (...a) => route.fetch(...a),
+      });
     });
     await page.route('**/socket.io/**', (r) => r.abort());
     if (process.env.CLUB_SOCKET !== '0') await page.routeWebSocket(/socket\.io/, fakeSocket({ screen: name === 'tela' }));
-    await page.route('**/mock-img/**', imageHandler);
+    await page.route('**/mock-img/**', CLEAN ? (route) => imageHandler({
+      request: () => route.request(),
+      fulfill: (o) => route.fulfill(String(o.body).includes('PROJECT CLUB') ? { ...o, body: PLAIN_BANNER } : o),
+    }) : imageHandler);
+    if (VIEW) await page.setViewportSize({ width: Number(VIEW[1]), height: Number(VIEW[2]) });
     await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+    if (REAL) {
+      await page.route('**/media/**', realFile('media'));
+      // Fontes de nome (vêm do Google Fonts no app): as que estiverem em fonts/.
+      const fonts = fs.existsSync(nodePath.join(REAL_DIR, 'fonts')) ? fs.readdirSync(nodePath.join(REAL_DIR, 'fonts')).filter((f) => f.endsWith('.woff2')) : [];
+      await page.route(/fonts\.googleapis\.com\/css2/, (r) => r.fulfill({ status: 200, contentType: 'text/css', body: fonts.map((f) => `@font-face{font-family:'${f.replace(/\.woff2$/, '').replace(/-/g, ' ')}';src:url(https://fonts.gstatic.com/vitrine/${f}) format('woff2');font-display:block}`).join('\n') }));
+      await page.route(/fonts\.gstatic\.com\/vitrine\//, realFile('fonts'));
+    }
     await page.route(/\/assets\/mediasoupEngine[^/]*\.js$/, (r) => r.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_ENGINE }));
     await page.goto(path);
     await page.locator(ready).first().waitFor({ timeout: 30000 }).catch(() => {});
