@@ -1000,6 +1000,7 @@ function initSockets(httpServer) {
     // Rolagem de dados na call (popup de 2 s pra todos) — ver diceRoll.js.
     require('./diceRoll').register(io, socket, userId);
     rpgTable.register(io, socket, userId); // call modo RPG (mesa, fichas, histórico)
+    require('./blackoutMesa').register(io, socket, userId); // Mesa do BLACKOUT na call
     // Sala de estudos (Pomodoro compartilhado na call) — ver focusRoom.js.
     require('./focusRoom').register(io, socket, userId);
 

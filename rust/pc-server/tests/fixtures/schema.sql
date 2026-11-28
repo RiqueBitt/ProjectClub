@@ -4459,6 +4459,13 @@ CREATE TABLE `WalletCardShare` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `BlackoutMesa` (
+  `channelId` VARCHAR(191) NOT NULL,
+  `data` LONGTEXT NOT NULL,
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`channelId`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `BlackoutSheets` (
   `userId` VARCHAR(191) NOT NULL,
   `fichas` LONGTEXT NOT NULL,

@@ -181,7 +181,7 @@ const CONTA_JS = `(function(){
 // call do Project Club; cada resultado vai pro app (postMessage).
 if(location.search.indexOf('pc=dados')>=0){
   var st=document.createElement('style');
-  st.textContent='body>*:not(#rolagem):not(script):not(style){display:none!important}#rolagem{display:block!important}#rolagem .cap,#rolagem .roleta{display:none!important}#rolagem .wrap{padding-top:6px!important}html,body{background:#0b0b0d!important;margin:0}';
+  st.textContent='body>*:not(#rolagem):not(script):not(style){display:none!important}#rolagem{display:block!important}#rolagem .cap{display:none!important}#rolagem .wrap{padding-top:6px!important}html,body{background:#0b0b0d!important;margin:0}';
   document.head.appendChild(st);
   document.addEventListener('DOMContentLoaded',function(){
     var r=document.getElementById('rolagem');if(!r)return;
@@ -197,7 +197,7 @@ if(location.search.indexOf('pc=dados')>=0){
 }
 var K='bo_gh_fichas',A='bo_gh_atual',D='bo_gh_dono',ls=window.localStorage,set=Storage.prototype.setItem,rm=Storage.prototype.removeItem;
 function req(m,b){var x=new XMLHttpRequest();x.open(m,'__fichas',false);x.setRequestHeader('Content-Type','application/json');x.send(b||null);return x.status===200?JSON.parse(x.responseText||'null'):null}
-var me=null;try{me=req('GET')}catch(e){}
+var me=null;if(!window.__boMesaModo)try{me=req('GET')}catch(e){}
 if(me&&me.userId){
   var dono=ls.getItem(D);
   if(me.fichas!=null){set.call(ls,K,me.fichas);if(me.atual)set.call(ls,A,me.atual);else rm.call(ls,A)}
@@ -214,6 +214,9 @@ if(me&&me.userId){
   window.addEventListener('pagehide',function(){if(t){clearTimeout(t);enviar()}});
 }
 })();`;
+
+// Modo mesa (?pc=mesa) vem antes: monta o window.claude que o site usa.
+const CONTA_JS_FULL = `${require('./blackoutMesaShim')}\n${CONTA_JS}`;
 
 async function readSheets(userId) {
   try { return await db().blackoutSheets.findUnique({ where: { userId } }); } catch { return null; }
@@ -236,7 +239,7 @@ site.use((req, res, next) => {
   next();
 });
 site.use(gate);
-site.get('/__conta.js', (req, res) => res.type('application/javascript').send(CONTA_JS));
+site.get('/__conta.js', (req, res) => res.type('application/javascript').send(CONTA_JS_FULL));
 site.get('/__fichas', async (req, res) => {
   const row = await readSheets(req.blackoutUserId);
   res.json({ userId: req.blackoutUserId, fichas: row ? row.fichas : null, atual: row?.atual || null });
