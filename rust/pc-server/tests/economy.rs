@@ -93,7 +93,10 @@ async fn carteira_e_cartao() {
     assert_eq!(body["streakRequired"], 5);
     assert!(body["nextDailyAt"].is_string());
     assert_eq!(body["cardStyle"], "DEFAULT");
-    assert_eq!(body["cardStyles"], json!(["DEFAULT", "EMERALD", "SAKURA", "CARBON"]));
+    assert_eq!(
+        body["cardStyles"],
+        json!(["DEFAULT", "EMERALD", "SAKURA", "CARBON"])
+    );
 
     // estilo: inválido 400, dourado sem assinatura 403, arco-íris 403
     let (st, b) = call(
