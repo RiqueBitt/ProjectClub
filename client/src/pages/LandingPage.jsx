@@ -18,8 +18,9 @@ import DownloadChooser, { DOWNLOAD_FILES } from './public/DownloadChooser';
 //
 // Vitrine de aparelhos (nov/2026): no lugar da foto única da abertura, um
 // monitor, um notebook e um celular. As molduras são só CSS (.lc-dev) e as
-// telas são fotos do app de verdade (scripts/vitrine-fotos.mjs) — nada de
-// desenho pronto nem de imagem gerada. Mais abaixo, a faixa de canais
+// telas são do app de verdade: no monitor e no celular, prints que o dono
+// tirou (app do PC e app de Android); no notebook, a call montada com a
+// comunidade real (scripts/vitrine-fotos.mjs). Mais abaixo, a faixa de canais
 // (.lc-run) passa por dentro da pílula azul, como a roda da abertura deitada.
 //
 // Visual anterior (nov/2026, landing-club.css): a abertura é a própria lista de
@@ -378,7 +379,7 @@ export default function LandingPage() {
         <div ref={stageRef} className="lc-wrap lc-stage">
           <div className="lc-dev is-pc">
             <div className="lc-dev-screen">
-              <img src="/apps/projectclub/shots/vitrine-pc.jpg" alt="O Project Club no computador, aberto no canal chat geral, com a lista de canais à esquerda e os membros à direita" width="1600" height="1000" />
+              <img src="/apps/projectclub/shots/vitrine-pc.jpg" alt="O app do Project Club no computador, aberto no Chat geral, com os canais à esquerda e os membros à direita" width="1600" height="858" />
             </div>
             <i className="lc-dev-neck" aria-hidden="true" />
             <i className="lc-dev-foot" aria-hidden="true" />
@@ -386,13 +387,13 @@ export default function LandingPage() {
           <div className="lc-dev is-note">
             <div className="lc-dev-screen">
               <div className="lc-dev-bar" aria-hidden="true"><i /><i /><i /><span>projectclub.shardweb.app</span></div>
-              <img src="/apps/projectclub/shots/vitrine-notebook.jpg" alt="Uma chamada de voz com cinco pessoas, aberta no navegador de um notebook" width="1280" height="800" loading="lazy" />
+              <img src="/apps/projectclub/shots/vitrine-notebook.jpg" alt="A Chamada geral com cinco pessoas, cada uma com sua foto e seu banner, aberta no navegador de um notebook" width="1280" height="686" loading="lazy" />
             </div>
             <i className="lc-dev-deck" aria-hidden="true" />
           </div>
           <div className="lc-dev is-phone">
             <div className="lc-dev-screen">
-              <img src="/apps/projectclub/shots/vitrine-celular.jpg" alt="O chat geral aberto no celular" width="540" height="1099" loading="lazy" />
+              <img src="/apps/projectclub/shots/vitrine-celular.jpg" alt="O Chat geral no app de Android" width="540" height="1171" loading="lazy" />
             </div>
           </div>
         </div>

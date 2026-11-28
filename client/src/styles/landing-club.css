@@ -138,7 +138,7 @@
 }
 
 /* Celular */
-.lc-dev.is-phone { position: absolute; right: 3%; bottom: clamp(10px, 1.4vw, 18px); width: 13.5%; z-index: 3; }
+.lc-dev.is-phone { position: absolute; right: 3%; bottom: clamp(10px, 1.4vw, 18px); width: 12.5%; z-index: 3; }
 .is-phone .lc-dev-screen { --dv-edge: clamp(3px, .42vw, 5.5px); border-radius: clamp(10px, 2vw, 26px); }
 .is-phone .lc-dev-screen img { border-radius: clamp(8px, 1.65vw, 21px); }
 
@@ -292,7 +292,7 @@
   /* Vitrine no celular: monitor de ponta a ponta e o celular na frente. */
   .lc-dev.is-note { display: none; }
   .lc-dev.is-pc { width: 100%; margin-left: 0; }
-  .lc-dev.is-phone { right: 4%; width: 27%; }
+  .lc-dev.is-phone { right: 4%; width: 24%; }
   .lc-stage { --dv-edge: 4px; --dv-round: 9px; }
   .lc-run { margin-top: 100px; }
 }
