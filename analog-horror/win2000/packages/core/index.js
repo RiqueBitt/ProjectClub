@@ -229,8 +229,46 @@ export class VirtualFileSystem {
       format: "win2k-virtual-disk",
       version: 1,
       revision: this.revision,
-      nodes: [...this.nodes.values()].map((n) => ({ ...n })),
+      // Project Club: arquivos da história (external) vêm do servidor a cada vez; não vão pro disco do navegador.
+      nodes: [...this.nodes.values()].filter((n) => !n.external).map((n) => ({ ...n })),
     };
+  }
+  /**
+   * Project Club (analog horror): monta as pastas e arquivos de um capítulo
+   * vindos do servidor (/api/ah/manifesto). Ficam só na memória (external) e
+   * não substituem arquivo que a pessoa já tenha criado no mesmo lugar.
+   */
+  mountExternal(list = []) {
+    let added = 0;
+    for (const n of list) {
+      const path = normalizePath(n.path);
+      const key = path.toLowerCase();
+      const old = this.nodes.get(key);
+      if (old && !old.external) {
+        if (n.type === "folder" && old.type === "folder") continue;
+        continue;
+      }
+      const now = Date.now();
+      // Datas fictícias vêm como texto sem fuso: lidas na hora local, aparecem exatamente como escritas.
+      const when = (v) => (typeof v === "string" ? new Date(v).getTime() : v) || null;
+      this.nodes.set(key, {
+        path,
+        name: basename(path) || path,
+        type: n.type === "folder" ? "folder" : "file",
+        content: n.type === "folder" ? "" : n.url || n.content || "",
+        mime: n.mime || (n.type === "folder" ? undefined : "text/plain"),
+        created: when(n.created) || now,
+        modified: when(n.modified) || when(n.created) || now,
+        hidden: !!n.hidden,
+        external: true,
+        remote: !!n.url,
+        remoteSize: n.size || null,
+        meta: n.meta || null,
+      });
+      added++;
+    }
+    if (added) this.bus.emit("fs:change", { revision: this.revision });
+    return added;
   }
   get(path) {
     return this.nodes.get(normalizePath(path).toLowerCase());
@@ -242,7 +280,7 @@ export class VirtualFileSystem {
     const n = this.get(path);
     if (!n)
       throw new Error(`The system cannot find the path specified: ${path}`);
-    return { ...n, size: encoder.encode(n.content || "").length };
+    return { ...n, size: n.remoteSize ?? encoder.encode(n.content || "").length };
   }
   list(path, { includeHidden = false } = {}) {
     path = normalizePath(path).toLowerCase();
@@ -254,7 +292,7 @@ export class VirtualFileSystem {
           !n.trashed &&
           (includeHidden || !n.hidden),
       )
-      .map((n) => ({ ...n, size: encoder.encode(n.content || "").length }))
+      .map((n) => ({ ...n, size: n.remoteSize ?? encoder.encode(n.content || "").length }))
       .sort(
         (a, b) =>
           (a.type === "folder" ? 0 : 1) - (b.type === "folder" ? 0 : 1) ||

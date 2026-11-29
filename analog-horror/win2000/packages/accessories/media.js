@@ -814,7 +814,8 @@ export function openImaging(ctx, { path = null } = {}) {
     status = statusBar("Ready");
   const load = (p) => {
     const node = ctx.fs.stat(p);
-    if (!node.content.startsWith("data:image/"))
+    // Project Club: imagem da história vem do servidor por endereço (remote).
+    if (!node.content.startsWith("data:image/") && !(node.remote && node.mime?.startsWith("image/")))
       throw new Error("Select an image file.");
     current = p;
     image.src = node.content;

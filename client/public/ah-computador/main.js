@@ -524,6 +524,19 @@ ctx.printImage = (data) => {
   if (!/^data:image\//.test(data)) throw new Error("Invalid image.");
   printHTML('<img src="' + escapeHTML(data) + '">');
 };
+// Project Club (analog horror): pastas e arquivos dos capítulos publicados,
+// buscados no servidor a cada vez que o computador liga. Sem servidor (ou em
+// teste local), o computador liga normal, só sem a história.
+async function mountStory() {
+  try {
+    const r = await fetch("/api/ah/manifesto", { cache: "no-store", credentials: "same-origin" });
+    if (!r.ok) return;
+    const data = await r.json();
+    fs.mountExternal(Array.isArray(data.nodes) ? data.nodes : []);
+  } catch (e) {
+    console.info("Sem capítulos agora:", e.message);
+  }
+}
 async function start() {
   try {
     await fs.init();
@@ -543,6 +556,7 @@ async function start() {
     );
     return;
   }
+  await mountStory();
   await ctx.renderer.init();
   applyTheme(settings);
   ctx.shell = new DesktopShell(ctx).init();
