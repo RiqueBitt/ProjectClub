@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { openBlackoutSession } from '../../api/endpoints';
+import '../../styles/blackout-mesa.css';
 
 // A Mesa do site do BLACKOUT (página /mesa/<id>, pages/MesaPage.jsx): mapa 3D com tokens,
 // lugares dos jogadores, fichas com trilhas e level up, aba do Mestre,
