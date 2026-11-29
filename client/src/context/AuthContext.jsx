@@ -26,6 +26,11 @@ export function isAuthRejection(err) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   useEffect(() => { setProfileStyleViewer(user?.id); }, [user?.id]);
+  // App do PC: o nível da conta aparece no status do Discord
+  // (desktop/discordPresence.js). No site comum não existe electronAPI.
+  useEffect(() => {
+    try { window.electronAPI?.discordInfo?.(user ? { level: user.accountLevel } : null); } catch { /* app antigo */ }
+  }, [user?.id, user?.accountLevel]);
   // Links bonitos (/dm/<@>): quem é "eu" numa DM 1:1. Direto no render
   // (idempotente) pra já valer na primeira pintura das rotas filhas.
   setPrettyLinksMe(user?.id);

@@ -48,8 +48,13 @@ numa release nova (`vX.Y.Z`).
   administrador. Configuração: `desktop/package.json` (`win`, `nsis`, `nsisWeb`) e `desktop/build/installer.nsh`.
 - A release da versão é criada uma vez só, no começo (job `compute-version`); os builds só sobem os arquivos nela.
   (Antes cada build criava a sua ao mesmo tempo e a v1.52.0 saiu repetida: nenhuma virou a "mais recente".)
-- Presença no Discord ("Jogando Project Club" com botão que abre o site): `desktop/discordPresence.js`. Usa o
-  Application ID público do app "Project Club" no Discord Developer (nome e ícone se trocam lá). Não precisa de segredo.
+- Presença no Discord ("Jogando Project Club"): `desktop/discordPresence.js`. Mostra o que a pessoa está fazendo
+  (pela página aberta no app), a call em que está (nome, quantas pessoas, mudo/surdo, tempo) ou o jogo aberto (nome e
+  capa da Steam), com o nível da conta (o site manda por `electronAPI.discordInfo`). A arte grande muda conforme o que
+  está fazendo (`client/public/discord/arte-*.png`, gerada por `desktop/scripts/discord-icones.mjs`), o logo fica no
+  círculo pequeno, e tem os botões
+  "Abrir o Project Club" e "Baixar o app". Usa o Application ID público do app "Project Club" no Discord Developer
+  (nome e ícone grande se trocam lá). Não precisa de segredo.
 - Mexeu no instalador? O workflow "Instalador do Windows (teste)" roda no Pull Request e instala de verdade num
   Windows limpo, inclusive por cima da versão antiga (`desktop/scripts/check-installer.js`).
 

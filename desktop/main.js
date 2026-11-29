@@ -635,6 +635,7 @@ if (!gotLock) {
       activityDetectionRunning = false;
       activityDetector().stopActivityDetection();
       currentActivity = null;
+      discordPresence.setGame(null);
       // Avisa o site que a atividade parou (senão o "jogando X" antigo
       // continuaria aparecendo pro resto da comunidade até expirar
       // sozinho no servidor).
@@ -992,6 +993,10 @@ if (!gotLock) {
     // Página recarregou/caiu no meio de uma transmissão: solta o microfone
     // virtual do venmic (o site novo não sabe que ele estava ligado).
     mainWindow.webContents.on('render-process-gone', () => { screenAudio.stop(); globalPtt.configure({ enabled: false }); });
+    // Presença no Discord: o que a pessoa está fazendo segue a página aberta.
+    const presenceView = () => { try { discordPresence.setView(mainWindow.webContents.getURL()); } catch { /* janela fechando */ } };
+    mainWindow.webContents.on('did-navigate', presenceView);
+    mainWindow.webContents.on('did-navigate-in-page', presenceView);
     mainWindow.webContents.on('did-start-navigation', (details) => {
       if (details?.isMainFrame && !details?.isSameDocument) { screenAudio.stop(); globalPtt.configure({ enabled: false }); }
     });
@@ -1025,6 +1030,7 @@ if (!gotLock) {
       activityCallback = (activity) => {
         currentActivity = activity;
         if (clipsInstance) clipsInstance.onActivity(activity); // Clipes no modo "Jogo"
+        discordPresence.setGame(activity); // "Jogando X" no status do Discord
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.webContents.send('activity:detected', activity);
         }
@@ -1786,7 +1792,9 @@ if (!gotLock) {
   // Sobreposição de voz (quem está na call e quem fala) — ver voiceOverlay.js.
   const voiceOverlay = require('./voiceOverlay');
   voiceOverlay.init({ BrowserWindow, screen, app, getSettings: () => desktopSettings, getActivity: () => currentActivity });
-  secureOn('overlay:voice', (_event, payload) => { voiceOverlay.update(payload); });
+  secureOn('overlay:voice', (_event, payload) => { voiceOverlay.update(payload); discordPresence.setVoice(payload); });
+  // Nível da conta pro status do Discord (o site manda quando a conta carrega/muda).
+  secureOn('discord:info', (_event, payload) => { discordPresence.setInfo(payload && typeof payload === 'object' ? payload : null); });
   app.on('before-quit', () => voiceOverlay.destroy());
 
   // Item pedido: "compartilhar tela não funciona no .exe" — o Electron
