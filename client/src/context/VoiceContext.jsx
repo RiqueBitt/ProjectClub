@@ -13,6 +13,7 @@ import { getExtra, useExtra } from '../utils/extraPrefs';
 import { getPreferredMicId, setPreferredMicId } from '../utils/audioDevices';
 import { getVoiceJoin, reportVoiceConnectFailure } from '../api/endpoints';
 import { failureCode, withTimeout, isProviderFailure } from '../voice/resilience.js';
+import { dropFromRoster, ghostChannelsOfMe, canResyncNow, ROSTER_RESYNC_MS, ROSTER_AFTER_LEAVE_MS } from '../voice/rosterHeal.js';
 import { getVoicePref, onVoicePrefsChange, setVoicePref, makeReactionRateLimiter, isValidReaction, micInputGainFromPrefs, pttReleaseFromPrefs } from '../utils/voicePrefs';
 import { buildScreenShareConfig, SCREEN_QUALITY_PRESETS, ALLOWED_FPS } from '../utils/screenShareTracks';
 // Mídia: SÓ o servidor de mídia próprio (media-server/, mediasoup) — ver
@@ -276,6 +277,9 @@ export function VoiceProvider({ children }) {
   const [streamVolumes, setStreamVolumes] = useState(loadSavedStreamVolumes);
   const [roster, setRoster] = useState({});
   const [rosterStartedAt, setRosterStartedAt] = useState({});
+  // Espelho da lista (lido ao sair da call e no conserto sozinho — voice/rosterHeal.js).
+  const rosterRef = useRef(roster);
+  useEffect(() => { rosterRef.current = roster; }, [roster]);
   const [rosterSpeaking, setRosterSpeaking] = useState({});
   const [incomingCall, setIncomingCall] = useState(null);
 
@@ -732,6 +736,17 @@ export function VoiceProvider({ children }) {
     const current = callRef.current;
     if (!current) return;
     socket?.emit('voice:leave', { channelId: current.channelId });
+    // Saí: sumo da minha própria lista NA HORA, sem depender de o aviso do
+    // servidor chegar (era assim que a pessoa ficava se vendo na call, com
+    // o tempo contando). Logo depois vem o retrato do servidor pra
+    // confirmar — se eu continuo na call por outro aparelho, ele me devolve.
+    const leftChannelId = current.channelId;
+    const dropped = dropFromRoster(rosterRef.current, leftChannelId, user?.id);
+    if (dropped.changed) {
+      setRoster((s) => dropFromRoster(s, leftChannelId, user?.id).roster);
+      if (dropped.emptied) setRosterStartedAt((s) => { const next = { ...s }; delete next[leftChannelId]; return next; });
+    }
+    setTimeout(() => { if (socket?.connected) socket.emit('voice:rosters'); }, ROSTER_AFTER_LEAVE_MS);
     if (!isAmbientChannel(current.channelId)) playSound('callLeave');
     stopCallForegroundService();
     Object.values(soundboardAudiosRef.current).forEach((el) => { try { el.pause(); el.src = ''; } catch { /* ok */ } });
@@ -773,7 +788,7 @@ export function VoiceProvider({ children }) {
     setRecordingConsents({});
     pttTalkingRef.current = false;
     setPttTalking(false);
-  }, [socket, teardownEngine]);
+  }, [socket, teardownEngine, user?.id]);
   useEffect(() => { leaveChannelRef.current = leaveChannel; }, [leaveChannel]);
 
   const toggleMute = useCallback(async () => {
@@ -1099,7 +1114,12 @@ export function VoiceProvider({ children }) {
     if (!socket) return;
 
     const onJoined = ({ channelId, participants: existing, myRole: role, sync, afk }) => {
-      if (callRef.current?.channelId !== channelId) return;
+      if (callRef.current?.channelId !== channelId) {
+        // O servidor confirmou a entrada numa call em que este aparelho já
+        // não está (entrei e saí rápido): avisa, senão eu ficava na lista.
+        if (joiningChannelIdRef.current !== channelId) socket.emit('voice:not-here', { channelId });
+        return;
+      }
       // Canal AFK da comunidade: fica mudo enquanto estiver lá (o servidor
       // também não deixa falar); ao sair volta o mudo de antes.
       afkChannelRef.current = afk ? channelId : null;
@@ -1468,6 +1488,46 @@ export function VoiceProvider({ children }) {
       window.removeEventListener('pagehide', onPageHide);
     };
   }, [socket, callChannelId]);
+
+  // ---------- Lista das calls: conserto sozinho (voice/rosterHeal.js) ----------
+  // (1) Eu apareço numa call em que este aparelho não está (nem está
+  // entrando): avisa o servidor. Ele só me tira se a vaga for DESTA conexão
+  // — se estou na call por outro aparelho, nada muda. Uma vez por aparição.
+  const toldGhostRef = useRef(new Set());
+  useEffect(() => {
+    // Desconectado: não marca como avisado (ao reconectar chega o retrato e isto roda de novo).
+    if (!socket?.connected || !user?.id) return;
+    const { tell, told } = ghostChannelsOfMe({
+      roster, myId: user.id,
+      activeChannelId: callRef.current?.channelId || null,
+      joiningChannelId: joiningChannelIdRef.current,
+      told: toldGhostRef.current,
+    });
+    toldGhostRef.current = told;
+    tell.forEach((channelId) => socket.emit('voice:not-here', { channelId }));
+  }, [roster, socket, user?.id]);
+  // (2) Retrato completo de tempos em tempos e ao voltar pra janela: se um
+  // aviso de entrada/saída se perdeu, a lista se acerta sozinha em vez de
+  // ficar errada até recarregar.
+  useEffect(() => {
+    if (!socket) return undefined;
+    let lastAt = Date.now(); // o retrato inicial já foi pedido ao conectar
+    const ask = (minGapMs) => {
+      const visible = typeof document === 'undefined' || document.visibilityState === 'visible';
+      if (!canResyncNow({ connected: socket.connected, visible, lastAt, minGapMs })) return;
+      lastAt = Date.now();
+      socket.emit('voice:rosters');
+    };
+    const iv = setInterval(() => ask(ROSTER_RESYNC_MS - 1000), ROSTER_RESYNC_MS);
+    const onBack = () => ask();
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('focus', onBack);
+    return () => {
+      clearInterval(iv);
+      document.removeEventListener('visibilitychange', onBack);
+      window.removeEventListener('focus', onBack);
+    };
+  }, [socket]);
 
   // ---------- Recuperação da mídia NO MEIO da chamada ----------
   // Quando a mídia do servidor próprio cai e não volta sozinha (engine

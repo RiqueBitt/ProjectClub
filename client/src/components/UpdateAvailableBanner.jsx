@@ -6,11 +6,17 @@ import { RESTART_EVENT, BACK_EVENT, isServerRestarting } from '../utils/serverRe
 import { useVoice } from '../context/VoiceContext.jsx';
 import '../styles/speed.css';
 
-// Aviso discreto "Nova versão do Project Club disponível" (só no site —
-// Electron e Android têm o próprio atualizador). "Atualizar" recarrega;
-// "Depois" esconde até sair uma versão mais nova que essa.
+// Aviso discreto "Nova versão do Project Club disponível". "Atualizar"
+// recarrega; "Depois" esconde até sair uma versão mais nova que essa.
+//
+// Vale no site E no app do computador. BUG CORRIGIDO ("publiquei e no app
+// continua igual"): o app do PC abre o site ao vivo, mas ficava de fora
+// deste aviso — e o instalador dele só muda quando o próprio app muda.
+// Resultado: depois de uma publicação, quem estava com o app aberto seguia
+// na tela antiga até fechar e abrir de novo, sem saber. Só o app Android
+// antigo (Capacitor) fica de fora: ele já recarrega sozinho ao voltar pro
+// app (utils/nativeUpdateCheck.js).
 function isNativeShell() {
-  if (typeof window !== 'undefined' && window.electronAPI) return true;
   try { return Capacitor.isNativePlatform(); } catch { return false; }
 }
 
