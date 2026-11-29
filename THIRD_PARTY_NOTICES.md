@@ -13,7 +13,7 @@ uiohook-napi — https://github.com/SnosMe/uiohook-napi — MIT; inclui libuioho
 Mumble (BSD-3-Clause), Galene (MIT) — referências
 Inspiração (ideias, sem código copiado): Vesktop/Equibop (GPL-3.0), Element Call, Spacebar, Revolt vortex (AGPL-3.0), Janus (GPL-3.0), eduMEET (MIT).
 
-Tabler Icons — https://github.com/tabler/tabler-icons — MIT (ícones das insígnias e conquistas, site e app Android)
+Tabler Icons — https://github.com/tabler/tabler-icons — MIT (ícones das insígnias e conquistas, site e app Android; ícones de cargo em `client/public/role-icons`)
 
 ## OpenVPN Community (app de Windows — VPN)
 

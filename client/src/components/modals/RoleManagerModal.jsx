@@ -284,14 +284,13 @@ export default function RoleManagerModal({ onClose }) {
                   <div className="pm-preview">
                     <UserAvatar user={user} size={32} noDecoration />
                     <span className="pm-preview-name" style={gradient ? { backgroundImage: cur.color, WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' } : { color: cur.color }}>{user?.displayName || user?.username}</span>
-                    {selected.icon && (selected.icon.startsWith('/') ? <img src={selected.icon} alt="" className="pm-role-icon" /> : <span>{selected.icon}</span>)}
                     <span className="pm-dim">prévia</span>
                   </div>
                 </div>
 
                 <div className="pm-field">
                   <span>ÍCONE DO CARGO</span>
-                  <p className="pm-row-desc">Um emoji ou uma imagem (PNG, GIF ou WebP). Aparece ao lado do nome do membro e na frente do nome do cargo na lista de membros. Salva na hora.</p>
+                  <p className="pm-row-desc">Um emoji ou uma imagem (PNG, GIF ou WebP). Aparece na frente do nome do cargo, na lista de membros e no perfil. Salva na hora.</p>
                   <div className="pm-icon-row">
                     <div className="pm-icon-box">{selected.icon ? (selected.icon.startsWith('/') ? <img src={selected.icon} alt="" /> : <span>{selected.icon}</span>) : <span className="pm-dim">—</span>}</div>
                     <input className="pm-emoji-in" key={`e-${selected.id}-${selected.icon}`} defaultValue={selected.icon?.startsWith('/') ? '' : (selected.icon || '')} maxLength={8} placeholder="emoji" disabled={!editable} onBlur={(e) => { if (e.target.value !== (selected.icon?.startsWith('/') ? '' : (selected.icon || ''))) setEmojiIcon(e.target.value); }} />

@@ -178,14 +178,9 @@ function MemberGroup({ label, name, role, members, roles, dim, cargosEnabled }) 
           <div className="member-row-text">
             <span className="member-row-nameline">
             <span className={`truncate member-row-name ${hasCustomNameStyle(m.user) ? nameStyleClassName(m.user) : ''}`} style={hasCustomNameStyle(m.user) ? nameStyleProps(m.user) : roleTextStyle(cargosEnabled ? highestColoredRole(m, roles)?.color : null)}>
-              {/* BUG CORRIGIDO ("ícone de cargo do lado do nome"): se o
-                  ícone do cargo for uma IMAGEM enviada (caminho tipo
-                  "/uploads/xyz.png"), colocar ela direto dentro do texto
-                  mostrava o CAMINHO como texto literal em vez de exibir
-                  a imagem — só emoji funcionava. Agora renderiza os
-                  dois formatos certinho, igual já faz no editor de
-                  cargos. */}
-              <RoleIcon icon={m.role?.icon} />
+              {/* O ícone do cargo NÃO vem mais aqui, do lado do nome (pedido
+                  do dono, nov/2026): fica só na frente do nome do cargo,
+                  no título do grupo ali em cima. */}
               {m.user.displayName}
             </span>
             {/* Destaque de Assinante / Super Assinante na lista de membros. */}

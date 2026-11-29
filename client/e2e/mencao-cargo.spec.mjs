@@ -5,7 +5,8 @@ import { handler, imageHandler } from './mock-api.mjs';
 //    miniperfil dela (utils/richTextRender.jsx).
 // 2) Lista de membros: o título do grupo de um cargo traz o ícone do cargo
 //    antes do nome ("👑 RiqueBitt — 1") e, se o cargo pedir (coloredHeader),
-//    o nome sai na cor do cargo (MembersList.jsx).
+//    o nome sai na cor do cargo (MembersList.jsx). O ícone do cargo não
+//    aparece mais do lado do nome de cada pessoa.
 
 const now = Date.now();
 // Deixa os cargos do servidor de mentira com ícone; só o primeiro pede cor.
@@ -81,4 +82,20 @@ test('lista de membros: ícone do cargo antes do nome e cor só no cargo que ped
   expect(colors[0].name).not.toBe(colors[0].label);
   // Grupos sem cargo (Disponível/Offline) continuam como eram.
   await expect(list.locator('.member-group-label:not(.has-role)').first()).toBeVisible();
+  // O ícone fica só no título do cargo: do lado do nome de cada pessoa não tem mais.
+  await expect(list.locator('.member-row').first()).toBeVisible();
+  await expect(list.locator('.member-row .role-icon-emoji, .member-row .role-icon-inline')).toHaveCount(0);
+  await expect(list.locator('.member-row-name').first()).not.toContainText('👑');
+});
+
+// Ícones de cargo em traço (client/public/role-icons): um por cargo da comunidade.
+test('ícones de cargo prontos: os arquivos existem e são SVG', async ({ page }) => {
+  for (const name of ['fundador', 'ia', 'super-assinante', 'assinante', 'apoiador', 'amigos', 'jogatina', 'rpg', 'rockeiro', 'clipes', 'madrugada', 'aniversariante']) {
+    const res = await page.request.get(`/role-icons/${name}.svg`);
+    expect(res.status(), name).toBe(200);
+    const body = await res.text();
+    expect(body, name).toContain('<svg');
+    expect(body, name).toContain('viewBox="0 0 24 24"');
+    expect(body, name).not.toMatch(/<script|href=/i);
+  }
 });
