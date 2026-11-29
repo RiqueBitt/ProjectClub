@@ -62,7 +62,7 @@ export default function MembersList({ onToggle }) {
   for (const role of hoisted) {
     const inRole = online.filter((m) => m.role?.id === role.id);
     inRole.forEach((m) => used.add(m.user.id));
-    if (inRole.length > 0) groups.push({ label: `${label(role.name)} — ${inRole.length}`, members: inRole });
+    if (inRole.length > 0) groups.push({ label: `${label(role.name)} — ${inRole.length}`, name: label(role.name), role, members: inRole });
   }
   const restOnline = online.filter((m) => !used.has(m.user.id));
 
@@ -86,7 +86,7 @@ export default function MembersList({ onToggle }) {
       </div>
       {!communityLoaded && members.length === 0 && <ListSkeleton variant="members" rows={9} label="Carregando membros…" />}
       {groups.map((g) => (
-        <MemberGroup key={g.label} label={g.label} members={g.members} roles={roles} cargosEnabled={cargosEnabled} />
+        <MemberGroup key={g.role.id} label={g.label} name={g.name} role={g.role} members={g.members} roles={roles} cargosEnabled={cargosEnabled} />
       ))}
       <MemberGroup label={`${n2 ? 'Disponível' : 'ONLINE'} — ${restOnline.length}`} members={restOnline} roles={roles} cargosEnabled={cargosEnabled} />
       <MemberGroup label={`${n2 ? 'Offline' : 'OFFLINE'} — ${offline.length}`} members={offline} roles={roles} dim cargosEnabled={cargosEnabled} />
@@ -94,7 +94,7 @@ export default function MembersList({ onToggle }) {
   );
 }
 
-function MemberGroup({ label, members, roles, dim, cargosEnabled }) {
+function MemberGroup({ label, name, role, members, roles, dim, cargosEnabled }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { openMenu } = useContextMenu();
@@ -152,7 +152,16 @@ function MemberGroup({ label, members, roles, dim, cargosEnabled }) {
 
   return (
     <div className="member-group">
-      <div className="member-group-label">{label}</div>
+      {/* Grupo de um cargo: o ícone do cargo vem antes do nome ("{ícone}
+          Fundador — 1") e, se o cargo pedir (coloredHeader), o nome sai na
+          cor ou no degradê dele. */}
+      {role ? (
+        <div className="member-group-label has-role">
+          <RoleIcon icon={role.icon} />
+          <span className="member-group-role" style={role.coloredHeader ? roleTextStyle(role.color) : undefined}>{name}</span>
+          {label.slice(name.length)}
+        </div>
+      ) : <div className="member-group-label">{label}</div>}
       {members.map((m) => (
         <div
           key={m.user.id}

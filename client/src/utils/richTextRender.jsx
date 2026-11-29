@@ -13,7 +13,8 @@
 //  3. "@everyone", "@here", "@DisplayName" and "@RoleName" (exact match
 //     against the channel's member list / this server's mentionable roles)
 //     get a highlighted mention chip: a yellow box for @everyone/@here/a
-//     person, with a tiny avatar for a person specifically, or the role's
+//     person (a person's chip is a button that opens their mini profile),
+//     with a tiny avatar for a person specifically, or the role's
 //     own color (weak box fill + full-strength text, gradient roles
 //     included) for a role. There's no structured mention syntax in this
 //     app (messages are just text), so this is a best-effort text match,
@@ -204,6 +205,20 @@ function renderInline(text, ctx, keyPrefix) {
           >
             <span style={roleTextStyle(role.color)}>@{name}</span>
           </span>,
+        );
+      } else if (ctx.memberInfoByName[name]?.id) {
+        // Menção a uma pessoa: clicar abre o miniperfil dela (igual clicar
+        // na foto de quem mandou a mensagem). @everyone/@here e nome que
+        // não é de ninguém da lista continuam só o selo.
+        const personId = ctx.memberInfoByName[name].id;
+        nodes.push(
+          <button
+            key={key} type="button" className="mention-chip mention-chip-user" data-profile-id={personId}
+            title={`Ver o perfil de ${name}`}
+            onClick={(e) => { e.stopPropagation(); useStore.getState().openMiniProfile(personId, e.currentTarget.getBoundingClientRect()); }}
+          >
+            @{name}
+          </button>,
         );
       } else {
         nodes.push(<span key={key} className="mention-chip">@{name}</span>);

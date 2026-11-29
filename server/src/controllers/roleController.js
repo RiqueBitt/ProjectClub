@@ -61,6 +61,7 @@ async function updateRole(req, res, next) {
     if (req.body.color !== undefined) data.color = req.body.color;
     if (req.body.icon !== undefined) data.icon = req.body.icon;
     if (req.body.hoist !== undefined) data.hoist = !!req.body.hoist;
+    if (req.body.coloredHeader !== undefined) data.coloredHeader = !!req.body.coloredHeader;
     if (req.body.mentionable !== undefined) data.mentionable = !!req.body.mentionable;
     if (Array.isArray(req.body.permissions) || typeof req.body.permissionsBits === 'string') {
       const requestedBits = Array.isArray(req.body.permissions)
@@ -165,6 +166,7 @@ async function duplicateRole(req, res, next) {
           color: original.color,
           icon: original.icon,
           hoist: original.hoist,
+          coloredHeader: original.coloredHeader,
           mentionable: original.mentionable,
           permissions: original.permissions,
           position: original.position,
