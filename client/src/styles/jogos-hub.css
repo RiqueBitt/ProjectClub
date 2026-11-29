@@ -137,3 +137,35 @@
 .jh-tool.t-deals { --t: #a3e635; }
 @media (max-width: 860px) { .jh-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .jh-tools { grid-template-columns: 1fr; } }
+
+/* Destaque do BLACKOUT (JogosHub.jsx BlackoutFeature) */
+.jh-bo {
+  position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px;
+  padding: 26px 28px; border-radius: 22px; color: #efe6d2;
+  background:
+    radial-gradient(70% 120% at 0% 0%, rgba(255, 180, 84, .22), transparent 60%),
+    radial-gradient(60% 90% at 100% 100%, rgba(215, 38, 61, .25), transparent 65%),
+    linear-gradient(135deg, #16110b, #0b0b0e 60%, #120709);
+  border: 1px solid rgba(255, 180, 84, .28); box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+}
+.jh-bo-art { position: absolute; right: 300px; bottom: -60px; color: rgba(255, 180, 84, .08); transform: rotate(-12deg); pointer-events: none; }
+.jh-bo-main { position: relative; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.jh-bo-kicker { font-size: 11.5px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #ffb454; }
+.jh-bo-title { margin: 0; font-size: clamp(38px, 6vw, 64px); line-height: .95; font-weight: 900; letter-spacing: .08em; color: #fff; text-shadow: 0 0 30px rgba(255, 180, 84, .35); }
+.jh-bo-sub { margin: 0; max-width: 520px; font-size: 14.5px; line-height: 1.5; color: #cfc4ae; }
+.jh-bo-feats { margin: 4px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; font-size: 13.5px; color: #e4d9c3; }
+.jh-bo-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.jh-bo-btn { min-height: 40px; padding: 0 18px; border-radius: 10px; border: 1px solid rgba(255, 180, 84, .4); background: rgba(0, 0, 0, .3); color: #ffd28a; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.jh-bo-btn:hover { border-color: #ffb454; color: #fff; }
+.jh-bo-btn.is-pri { background: linear-gradient(180deg, #ffc66d, #e0922a); border-color: #ffc66d; color: #1a1205; }
+.jh-bo-side { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 255, 255, .07); }
+.jh-bo-side h3 { margin: 0 0 2px; font-size: 12px; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #9d927d; }
+.jh-bo-dim { margin: 0; font-size: 13px; color: #9d927d; }
+.jh-bo-mesa { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 11px; border-radius: 8px; text-align: left; cursor: pointer; font: inherit; color: #efe6d2; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06); border-left: 3px solid #ffb454; }
+.jh-bo-mesa:hover { background: rgba(255, 180, 84, .1); }
+.jh-bo-mesa small { color: #9d927d; font-size: 12px; }
+@media (max-width: 900px) {
+  .jh-bo { grid-template-columns: 1fr; padding: 20px; }
+  .jh-bo-art { right: -40px; }
+  .jh-bo-feats { grid-template-columns: 1fr; }
+}

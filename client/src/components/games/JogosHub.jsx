@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { api } from '../../api/client';
 import { useStore } from '../../store/useStore';
 import { getGameLibrary } from '../../api/games';
 import { getDeals, getHotlist, listBuilds, listClips, listParties } from '../../api/gameHub';
@@ -39,6 +40,47 @@ function SectionHead({ icon, title, to, linkLabel }) {
       <h2 className="jh-h2"><Ico name={icon} size={20} /> {title}</h2>
       {to && <button type="button" className="jh-link" onClick={() => navigate(to)}>{linkLabel} <Ico name="arrow" size={14} /></button>}
     </div>
+  );
+}
+
+// Destaque do BLACKOUT (RPG do clube): abrir mesa, compêndio e as suas mesas.
+function BlackoutFeature({ navigate }) {
+  const [mesas, setMesas] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    api.get('/blackout/mesas').then((r) => { if (alive) setMesas(r.data?.mesas || []); }).catch(() => { if (alive) setMesas([]); });
+    return () => { alive = false; };
+  }, []);
+  return (
+    <section className="jh-bo" aria-labelledby="jh-bo-h">
+      <span className="jh-bo-art" aria-hidden="true"><Ico name="dice" size={230} /></span>
+      <div className="jh-bo-main">
+        <span className="jh-bo-kicker">RPG do Project Club</span>
+        <h2 className="jh-bo-title" id="jh-bo-h">BLACKOUT</h2>
+        <p className="jh-bo-sub">Fantasia urbana no Brasil depois do Apagão. Crie seu personagem, abra uma mesa e jogue com os amigos.</p>
+        <ul className="jh-bo-feats">
+          <li>🗺️ Mesa em 3D ou 2D, com tokens e neblina</li>
+          <li>📜 Fichas com trilhas, poderes e level up</li>
+          <li>🎲 Dois dados, dificuldade, estresse e a roleta</li>
+          <li>🎙️ Voz e câmera com quem você convidar</li>
+        </ul>
+        <div className="jh-bo-cta">
+          <button type="button" className="jh-bo-btn is-pri" onClick={() => navigate('/compendio-blackout?mesa=1')}>Abrir uma mesa</button>
+          <button type="button" className="jh-bo-btn" onClick={() => navigate('/compendio-blackout')}>Ver o compêndio</button>
+        </div>
+      </div>
+      <div className="jh-bo-side">
+        <h3>Suas mesas</h3>
+        {!mesas && <p className="jh-bo-dim">Carregando…</p>}
+        {mesas && !mesas.length && <p className="jh-bo-dim">Nenhuma mesa ainda. Abra uma e convide a galera, ou espere um convite no privado.</p>}
+        {(mesas || []).slice(0, 4).map((m) => (
+          <button key={m.id} type="button" className="jh-bo-mesa" onClick={() => navigate(`/mesa/${m.id}`)}>
+            <strong>{m.name}</strong>
+            <small>{m.isMaster ? 'Você é o mestre' : 'Convidado'} · {m.members.length} na mesa</small>
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -139,6 +181,8 @@ export default function JogosHub() {
           </div>
         )}
       </section>
+
+      <BlackoutFeature navigate={navigate} />
 
       {/* Hotlist do mês */}
       <section className="jh-block" aria-labelledby="jh-hot-h">

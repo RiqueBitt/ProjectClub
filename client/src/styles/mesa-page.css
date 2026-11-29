@@ -56,3 +56,7 @@ body.pc-mesa-open .call-bar.cb {
   .mesa-top { padding: 5px 8px; }
   .mesa-top-who { display: none; }
 }
+.mesa-vista { display: inline-flex; border: 1px solid #3a3f47; border-radius: 4px; overflow: hidden; }
+.mesa-vista button { padding: 4px 10px; border: 0; background: #15171b; color: #b9b0a0; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.mesa-vista button + button { border-left: 1px solid #3a3f47; }
+.mesa-vista button.is-on { background: linear-gradient(180deg, #ffc66d, #e0922a); color: #1a1205; }
