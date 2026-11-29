@@ -415,9 +415,9 @@ private fun SeasonCard(s: com.projectclub.android.data.SeasonInfo, busy: String?
 
 private val CARD_STYLES = listOf(
     Triple("DEFAULT", "Clássico", null),
-    Triple("EMERALD", "Esmeralda", null),
-    Triple("SAKURA", "Sakura", null),
-    Triple("CARBON", "Carbono", null),
+    Triple("EMERALD", "Esmeralda", "Na Loja"),
+    Triple("SAKURA", "Sakura", "Na Loja"),
+    Triple("CARBON", "Carbono", "Na Loja"),
     Triple("GOLD", "Dourado", "Assinante"),
     Triple("RAINBOW", "Arco-íris", "Super Assinante"),
 )

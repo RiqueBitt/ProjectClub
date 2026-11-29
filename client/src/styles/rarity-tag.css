@@ -1,0 +1,38 @@
+/* Letreiro de raridade (components/shop/RarityTag.jsx). Fonte Lilita One
+   (licença OFL, em /fonts/cartoon), letra cheia em degradê e sombra macia
+   embaixo — igual às artes que o dono mandou, só que em texto (fica nítido
+   em qualquer tamanho e tela). */
+@font-face { font-family: 'Lilita One'; src: url('/fonts/cartoon/lilita-one.ttf') format('truetype'); font-display: swap; }
+.rarity-tag.rarity-tag {
+  display: inline-block; vertical-align: middle; white-space: nowrap;
+  font-family: 'Lilita One', 'Arial Black', system-ui, sans-serif; font-weight: 400; font-style: normal;
+  font-size: var(--rt-size, 16px); line-height: 1.12; letter-spacing: .012em; text-transform: none;
+  padding: 0 .08em .06em; margin: -.04em 0;
+  color: transparent; -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+  /* contorno escuro bem fino pra ler em fundo claro e escuro */
+  -webkit-text-stroke: max(.6px, calc(var(--rt-size, 16px) * .018)) rgba(0, 0, 0, .28);
+  paint-order: stroke fill;
+  filter: drop-shadow(.05em .07em .06em rgba(0, 0, 0, .42));
+}
+.rarity-tag.rarity-tag.r-COMUM { background-image: linear-gradient(180deg, #8cf74a 0%, #34d32b 46%, #0f9a1c 100%); }
+.rarity-tag.rarity-tag.r-INCOMUM { background-image: linear-gradient(180deg, #eaf7ff 0%, #b4cadc 48%, #7590a8 100%); }
+.rarity-tag.rarity-tag.r-RARA { background-image: linear-gradient(180deg, #86f5ff 0%, #24cbf4 46%, #1591e6 100%); }
+.rarity-tag.rarity-tag.r-EPICA { background-image: linear-gradient(180deg, #f765ff 0%, #d12df0 50%, #9620e0 100%); }
+.rarity-tag.rarity-tag.r-MITICA { background-image: linear-gradient(180deg, #ff3349 0%, #ff1f68 50%, #ff43a8 100%); }
+.rarity-tag.rarity-tag.r-LENDARIA { background-image: linear-gradient(180deg, #fff43d 0%, #ffd21a 46%, #ffa90f 100%); }
+.rarity-tag.rarity-tag.r-ULTRA {
+  background-image: linear-gradient(90deg, #6a12c9 0%, #c21aa8 20%, #ff3b6b 36%, #ff8a1e 50%, #ffd21a 64%, #9ef03a 80%, #4cf2a8 100%);
+  background-size: 100% 100%;
+}
+/* No escuro a sombra preta some: a raridade alta ganha um brilho na cor dela. */
+:root:not([data-theme='light']):not([data-theme='facebook']) .rarity-tag.rarity-tag.r-LENDARIA { filter: drop-shadow(.05em .07em .06em rgba(0, 0, 0, .5)) drop-shadow(0 0 .22em rgba(255, 196, 40, .28)); }
+:root:not([data-theme='light']):not([data-theme='facebook']) .rarity-tag.rarity-tag.r-ULTRA { filter: drop-shadow(.05em .07em .06em rgba(0, 0, 0, .5)) drop-shadow(0 0 .25em rgba(214, 80, 255, .3)); }
+.flags-rarity { display: flex; align-items: center; gap: 12px; } .flags-rarity select { flex: 1; min-width: 0; }
+/* Painel da staff → Loja → Cartões */
+.shopadm-cards .shopadm-card-art { display: flex; justify-content: center; padding: 10px 6px 0; min-height: 0; height: auto; background: none; }
+.shopadm-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.shopadm-card-title h3 { margin: 0; }
+.shop-grid.shopadm-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+.shopadm-cards .shop-card { text-align: left; align-items: stretch; }
+.shopadm-cards .shopadm-card-art .wcard-stage { align-items: center; }

@@ -343,10 +343,17 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
   border-radius: 16px; background: var(--room-raised, var(--bg-secondary)); border: 1px solid var(--room-line, var(--border));
 }
 .wcs-option.is-current { border-color: var(--room-accent, var(--brand)); box-shadow: 0 0 0 1px var(--room-accent, var(--brand)); }
-.wcs-option.is-locked .wcard-stage { filter: saturate(.55) brightness(.8); }
-.wcs-info { display: flex; flex-direction: column; gap: 2px; }
-.wcs-info strong { font-size: 15px; }
-.wcs-info span { font-size: 13px; color: var(--room-muted, var(--text-muted)); }
+.wcs-option.is-exclusive .wcard-stage { filter: saturate(.55) brightness(.8); }
+.wcs-info { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.wcs-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.wcs-info strong { font-size: 15.5px; letter-spacing: -.005em; }
+.wcs-info span { font-size: 13px; line-height: 1.4; color: var(--room-muted, var(--text-muted)); }
+.wcs-info .wcs-limited { color: var(--yellow, #f0b232); font-weight: 600; }
+.wcs-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.wcs-buy { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.wcs-buy img { width: 15px !important; height: 15px !important; }
+.wcs-off { font-size: 12px; font-weight: 800; color: #fff; background: #e5484d; padding: 3px 8px; border-radius: 999px; }
+.wcs-soldout { font-size: 13px; font-weight: 700; color: var(--room-muted, var(--text-muted)); }
 .wcs-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
 .wcs-error { color: var(--red); font-size: 13.5px; }
 
@@ -355,50 +362,123 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
 .wcard-chat-caption { font-size: 12px; color: var(--text-muted); }
 
 /* ============================================================
-   Esmeralda, Sakura e Carbono (de todo mundo)
+   Cartões da Loja: Esmeralda, Sakura e Carbono
+   (itens da Loja — services/walletCard.js; preço e raridade pelo painel)
    ============================================================ */
+
+/* Esmeralda: pedra lapidada (facetas que pegam a luz conforme gira),
+   verde profundo e detalhes em ouro. */
 .wcard--emerald {
-  --edge: #06301f; --edge-core: #8ff0c4; --edge-side: linear-gradient(180deg, #4fd69a, #0f6b45 45%, #052a1b);
-  --ring: linear-gradient(145deg, #e9fff4, #5fe0a6); --badge-bg: #eafff5; --badge-ink: #0b4a31;
+  --ink: #f2fff8; --ink-soft: rgba(226, 255, 240, .72);
+  --edge: #04281a; --edge-core: #e9cf86; --edge-side: linear-gradient(180deg, #f3dc95, #1b8a5c 30%, #0a4a31 60%, #03190f);
+  --ring: linear-gradient(145deg, #fff3c9, #c9a24a); --badge-bg: #eafff5; --badge-ink: #0b4a31;
+  --gold: linear-gradient(100deg, #fff4cc 0%, #dcae4a 30%, #fff1ba 52%, #b98a2c 76%, #f6dc8c 100%);
 }
 .wcard--emerald .wcard-face {
   background:
-    repeating-linear-gradient(125deg, rgba(255, 255, 255, .05) 0 calc(var(--u) * .4), rgba(255, 255, 255, 0) calc(var(--u) * .4) calc(var(--u) * 6)),
-    radial-gradient(95% 100% at 0% 0%, rgba(140, 255, 200, .38), rgba(140, 255, 200, 0) 58%),
-    linear-gradient(140deg, #13a06a 0%, #0a5e3e 48%, #032617 100%);
+    radial-gradient(70% 90% at 0% 0%, rgba(150, 255, 205, .32), rgba(150, 255, 205, 0) 60%),
+    radial-gradient(60% 80% at 100% 100%, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(140deg, #18a874 0%, #0c6a46 42%, #063d28 72%, #02170f 100%);
+  box-shadow: inset 0 0 0 1px rgba(233, 207, 134, .38), inset 0 1px 0 rgba(255, 244, 200, .45), inset 0 -1px 0 rgba(0, 0, 0, .45);
 }
-.wcard--emerald .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.5), rgba(255,255,255,0) 60%), linear-gradient(160deg, #bff0d8 0%, #9fe2c2 55%, #86d4b0 100%); --ink: #123d2b; --ink-soft: rgba(18, 61, 43, .72); }
+/* Facetas: um leque de cortes saindo de um ponto à direita; giram junto com a luz (--holo). */
+.wcard--emerald .wcard-art::before {
+  -webkit-mask-image: radial-gradient(48% 70% at 84% 50%, #000 10%, transparent 100%); mask-image: radial-gradient(48% 70% at 84% 50%, #000 10%, transparent 100%);
+  background:
+    conic-gradient(from calc(8deg + var(--holo, 0deg) * .35) at 82% 46%,
+      rgba(255, 255, 255, .07) 0 7%, rgba(0, 0, 0, .07) 7% 15%, rgba(190, 255, 225, .06) 15% 23%, rgba(0, 0, 0, .1) 23% 31%,
+      rgba(255, 255, 255, .05) 31% 40%, rgba(0, 0, 0, .06) 40% 48%, rgba(170, 255, 215, .07) 48% 57%, rgba(0, 0, 0, .09) 57% 66%,
+      rgba(255, 255, 255, .06) 66% 75%, rgba(0, 0, 0, .07) 75% 84%, rgba(200, 255, 230, .05) 84% 92%, rgba(0, 0, 0, .08) 92% 100%);
+}
+/* Fio de ouro por dentro da borda. */
+.wcard--emerald .wcard-art::after {
+  content: ''; position: absolute; inset: calc(var(--u) * 2.2); border-radius: calc(var(--r) - var(--u) * 2.2);
+  border: calc(var(--u) * .2) solid rgba(233, 207, 134, .5); opacity: 1; mix-blend-mode: normal; background: none;
+}
+.wcard--emerald .wcard-watermark { color: rgba(233, 207, 134, .14); }
+.wcard--emerald .wcard-bank-mark, .wcard--emerald .wcard-contactless { color: #e9cf86; }
+.wcard--emerald .wcard-bank, .wcard--emerald .wcard-brand-name {
+  background: var(--gold); background-size: 240% 100%; background-position: var(--gx, 26%) 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+}
+.wcard--emerald .wcard-brand-gem { background: rgba(233, 207, 134, .14); box-shadow: inset 0 0 0 calc(var(--u) * .3) #e9cf86; color: #f6dc8c; }
+.wcard--emerald .wcard-back {
+  --ink: #0f3a28; --ink-soft: rgba(15, 58, 40, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #d4f6e4 0%, #aee8cb 55%, #8fd8b4 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .55), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(10, 60, 40, .25);
+}
 .wcard--emerald ~ .wcard-shadow { --pool: #2fd08a; }
 
+/* Sakura: rosa de cerejeira em degradê (do pêssego ao vinho), galho com
+   flores no canto e brilho perolado que corre com o giro. */
 .wcard--sakura {
-  --ink: #fff; --ink-soft: rgba(255, 255, 255, .82);
-  --edge: #6b2340; --edge-core: #ffd3e2; --edge-side: linear-gradient(180deg, #ffb3cc, #d0577f 45%, #6b2340);
-  --ring: linear-gradient(145deg, #fff, #ffb3cc); --badge-bg: #fff; --badge-ink: #a8325a;
+  --ink: #fff; --ink-soft: rgba(255, 240, 246, .8);
+  --edge: #5c1a35; --edge-core: #ffe0ea; --edge-side: linear-gradient(180deg, #ffd0de, #d65d86 45%, #5c1a35);
+  --ring: linear-gradient(145deg, #fff, #ffc2d4); --badge-bg: #fff; --badge-ink: #a8325a;
 }
 .wcard--sakura .wcard-face {
   background:
-    radial-gradient(circle at 78% 30%, rgba(255, 255, 255, .55) 0 calc(var(--u) * 1.4), rgba(255, 255, 255, 0) calc(var(--u) * 1.5)),
-    radial-gradient(circle at 88% 62%, rgba(255, 255, 255, .45) 0 calc(var(--u) * 1), rgba(255, 255, 255, 0) calc(var(--u) * 1.1)),
-    radial-gradient(circle at 64% 76%, rgba(255, 255, 255, .35) 0 calc(var(--u) * .8), rgba(255, 255, 255, 0) calc(var(--u) * .9)),
-    radial-gradient(95% 100% at 0% 0%, rgba(255, 230, 240, .6), rgba(255, 230, 240, 0) 58%),
-    linear-gradient(140deg, #f58bb0 0%, #d9577f 50%, #8e2f53 100%);
+    radial-gradient(90% 100% at 0% 0%, rgba(255, 226, 214, .7), rgba(255, 226, 214, 0) 55%),
+    linear-gradient(140deg, #f7a1b8 0%, #e06a92 38%, #b23f6b 70%, #6e1d42 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(80, 10, 40, .45);
 }
-.wcard--sakura .wcard-watermark { color: rgba(255, 255, 255, .22); }
-.wcard--sakura .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%), linear-gradient(160deg, #ffe3ec 0%, #ffcadb 55%, #f7b4ca 100%); --ink: #5a1f36; --ink-soft: rgba(90, 31, 54, .72); }
+.wcard--sakura .wcard-art::before {
+  -webkit-mask-image: none; mask-image: none; inset: 0 auto auto 34%; width: 44%; height: 34%; opacity: .92;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='110' viewBox='0 0 300 110'%3E%3Cpath d='M300 -6 C268 18 236 30 196 44 S120 70 70 92 M236 30 C228 50 214 60 196 70 M150 58 C140 40 128 30 110 24' fill='none' stroke='%236a1d3a' stroke-opacity='.4' stroke-width='4' stroke-linecap='round'/%3E%3Cg opacity='0.85' fill='%23fff5f8'%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%2810 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%2882 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%28154 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%28226 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%28298 196 44%29'/%3E%3C/g%3E%3Ccircle cx='196' cy='44' r='2.9' fill='%23ffcf73' opacity='0.85'/%3E%3Cg opacity='0.75' fill='%23fff5f8'%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%2840 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28112 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28184 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28256 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28328 196 72%29'/%3E%3C/g%3E%3Ccircle cx='196' cy='72' r='2.4' fill='%23ffcf73' opacity='0.75'/%3E%3Cg opacity='0.7' fill='%23fff5f8'%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28-15 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%2857 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28129 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28201 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28273 110 24%29'/%3E%3C/g%3E%3Ccircle cx='110' cy='24' r='2.2' fill='%23ffcf73' opacity='0.7'/%3E%3Cg opacity='0.8' fill='%23fff5f8'%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%2825 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%2897 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%28169 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%28241 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%28313 150 60%29'/%3E%3C/g%3E%3Ccircle cx='150' cy='60' r='2.6' fill='%23ffcf73' opacity='0.8'/%3E%3Cg opacity='0.8' fill='%23fff5f8'%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%285 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%2877 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%28149 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%28221 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%28293 250 22%29'/%3E%3C/g%3E%3Ccircle cx='250' cy='22' r='2.4' fill='%23ffcf73' opacity='0.8'/%3E%3Cg opacity='0.6' fill='%23fff5f8'%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%2860 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28132 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28204 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28276 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28348 70 92%29'/%3E%3C/g%3E%3Ccircle cx='70' cy='92' r='1.7' fill='%23ffcf73' opacity='0.6'/%3E%3Cg opacity='0.4' fill='%23fff5f8'%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%2812 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%2884 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%28156 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%28228 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%28300 40 70%29'/%3E%3C/g%3E%3Ccircle cx='40' cy='70' r='1.0' fill='%23ffcf73' opacity='0.4'/%3E%3Cg opacity='0.5' fill='%23fff5f8'%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%2840 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28112 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28184 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28256 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28328 282 40%29'/%3E%3C/g%3E%3Ccircle cx='282' cy='40' r='1.2' fill='%23ffcf73' opacity='0.5'/%3E%3C/svg%3E") center top / contain no-repeat;
+  filter: drop-shadow(0 calc(var(--u) * .5) calc(var(--u) * 1) rgba(90, 10, 45, .25));
+}
+/* Pérola: um véu iridescente leve que muda de cor com a inclinação. */
+.wcard--sakura .wcard-art {
+  background: linear-gradient(calc(115deg + var(--holo, 0deg) * .4), rgba(255, 255, 255, 0) 20%, rgba(255, 236, 246, .16) 38%, rgba(214, 236, 255, .12) 50%, rgba(255, 246, 214, .12) 60%, rgba(255, 255, 255, 0) 78%);
+}
+.wcard--sakura .wcard-watermark { display: none; }
+.wcard--sakura .wcard-bal b, .wcard--sakura .wcard-holder strong { text-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.2) rgba(90, 10, 45, .45); }
+.wcard--sakura .wcard-back {
+  --ink: #5a1f36; --ink-soft: rgba(90, 31, 54, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ffeef3 0%, #ffd6e2 55%, #f9bfd1 100%);
+}
+.wcard--sakura .wcard-back .wcard-star { color: #fff; background: rgba(214, 93, 134, .4); }
 .wcard--sakura ~ .wcard-shadow { --pool: #ff8fb4; }
 
+/* Carbono: trama de fibra de verdade (sarja 2x2), verniz e filete vermelho
+   de pista na base — nada passando por cima do saldo. */
 .wcard--carbon {
-  --edge: #0b0b0c; --edge-core: #ff4d4d; --edge-side: linear-gradient(180deg, #4a4a4f, #1a1a1d 45%, #070708);
+  --ink: #f4f4f6; --ink-soft: rgba(230, 230, 236, .66);
+  --edge: #0b0b0c; --edge-core: #ff3b3b; --edge-side: linear-gradient(180deg, #4a4a4f, #1a1a1d 45%, #070708);
   --ring: linear-gradient(145deg, #fff, #ff4d4d); --badge-bg: #ff3b3b; --badge-ink: #fff;
+  --weave: calc(var(--u) * 1.05);
 }
 .wcard--carbon .wcard-face {
   background:
-    linear-gradient(90deg, rgba(255, 59, 59, 0) 0 72%, rgba(255, 59, 59, .85) 72% 73.2%, rgba(255, 59, 59, 0) 73.2%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 calc(var(--u) * 1), rgba(0, 0, 0, .25) calc(var(--u) * 1) calc(var(--u) * 2)),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .035) 0 calc(var(--u) * 1), rgba(0, 0, 0, .2) calc(var(--u) * 1) calc(var(--u) * 2)),
-    linear-gradient(140deg, #2d2d31 0%, #161618 52%, #050506 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, .35) 100%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .3) 0 calc(var(--weave) * .06), rgba(0, 0, 0, 0) calc(var(--weave) * .06) var(--weave)),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 calc(var(--weave) * .06), rgba(0, 0, 0, 0) calc(var(--weave) * .06) var(--weave)),
+    conic-gradient(from 90deg at 50% 50%, #2c2c31 0 25%, #1b1b1e 25% 50%, #26262b 50% 75%, #161618 75% 100%) 0 0 / calc(var(--weave) * 2) calc(var(--weave) * 2),
+    #161618;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .6);
 }
-.wcard--carbon .wcard-art::before { background: none; }
-.wcard--carbon .wcard-bank-mark, .wcard--carbon .wcard-contactless { color: #ff5a5a; }
-.wcard--carbon .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.45), rgba(255,255,255,0) 60%), linear-gradient(160deg, #d9d9de 0%, #bfbfc6 55%, #a9a9b2 100%); --ink: #1d1d22; --ink-soft: rgba(29, 29, 34, .72); }
+/* Filete vermelho e brilho do verniz. */
+.wcard--carbon .wcard-art::before {
+  -webkit-mask-image: none; mask-image: none;
+  background:
+    linear-gradient(0deg, #ff2d2d 0 calc(var(--u) * .9), rgba(255, 45, 45, 0) calc(var(--u) * .9)),
+    linear-gradient(0deg, rgba(255, 45, 45, .0) calc(var(--u) * 1.6), rgba(255, 45, 45, .5) calc(var(--u) * 1.6) calc(var(--u) * 1.9), rgba(255, 45, 45, 0) calc(var(--u) * 1.9)),
+    linear-gradient(calc(100deg + var(--holo, 0deg) * .3), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .07) 46%, rgba(255, 255, 255, 0) 60%);
+}
+.wcard--carbon .wcard-watermark { color: rgba(255, 255, 255, .06); }
+.wcard--carbon .wcard-bank-mark, .wcard--carbon .wcard-contactless { color: #ff4a4a; }
+.wcard--carbon .wcard-brand-gem { background: rgba(255, 59, 59, .16); box-shadow: inset 0 0 0 calc(var(--u) * .3) #ff4a4a; color: #ff7a7a; }
+.wcard--carbon .wcard-chip { color: rgba(40, 46, 60, .6); background: linear-gradient(135deg, #f4f7fb 0%, #9aa7ba 38%, #eef2f8 58%, #7f8da3 100%); box-shadow: inset 0 0 0 calc(var(--u) * .18) rgba(20, 26, 40, .4), 0 calc(var(--u) * .3) calc(var(--u) * .8) rgba(0, 0, 0, .3); }
+.wcard--carbon .wcard-back {
+  --ink: #1d1d22; --ink-soft: rgba(29, 29, 34, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #e2e2e7 0%, #c8c8cf 55%, #b0b0b9 100%);
+}
+.wcard--carbon .wcard-back .wcard-star { color: #fff; background: rgba(255, 59, 59, .75); }
 .wcard--carbon ~ .wcard-shadow { --pool: #ff4d4d; }
+
+/* Clássico: linhas de segurança finas (guilhochê) no lugar do anel simples. */
+.wcard:not([class*='wcard--']) .wcard-art::before {
+  background:
+    repeating-radial-gradient(circle at 104% 56%, rgba(255, 255, 255, .075) 0 calc(var(--u) * .2), rgba(255, 255, 255, 0) calc(var(--u) * .2) calc(var(--u) * 2.5)),
+    repeating-radial-gradient(circle at 70% 130%, rgba(160, 210, 255, .06) 0 calc(var(--u) * .15), rgba(160, 210, 255, 0) calc(var(--u) * .15) calc(var(--u) * 1.8));
+}

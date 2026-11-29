@@ -5,6 +5,9 @@ import { Ico } from '../PagesKit.jsx';
 import { MockProfile, decoValue } from './ShopPreviews.jsx';
 import ShopItemFlagsFields, { FLAGS_EMPTY, flagsFrom } from './ShopItemFlagsFields.jsx';
 import UserPicker from './UserPicker.jsx';
+import RarityTag from './RarityTag.jsx';
+import WalletCard from '../WalletCard.jsx';
+import { RARITY_LABEL, RARITY_ORDER } from '../../utils/shopRarity';
 import {
   adminListShopItems, adminSaveShopItem, adminDeleteShopItem,
   adminShopCatalog, adminGrantItem, adminRevokeItem,
@@ -15,7 +18,7 @@ import { nameStyleProps } from '../../utils/nameStyle';
 import { proxyImage } from '../../utils/imageProxy';
 import { PROFILE_STYLES } from '../../utils/profileStyle';
 
-// Painel da staff → Loja: Fontes do nome, Estilos de perfil e "Dar item".
+// Painel da staff → Loja: Fontes do nome, Estilos de perfil, Cartões da carteira e "Dar item".
 
 const errMsg = (e) => e?.response?.data?.error || 'Não deu certo, tente de novo.';
 const priceText = (i) => [i.priceCoins != null && `${i.priceCoins} moedas`, i.priceGems != null && `${i.priceGems} gemas`].filter(Boolean).join(' · ') || 'Sem preço';
@@ -246,16 +249,17 @@ export function StylesAdmin({ collections }) {
 }
 
 // Edição rápida no próprio cartão: preço, coleção e estoque.
-function QuickStyleEdit({ item, collections, onSaved, onError }) {
-  const [f, setF] = useState(() => ({ priceCoins: item.priceCoins ?? '', priceGems: item.priceGems ?? '', collectionId: item.collectionId || '', stock: item.stock ?? '' }));
+function QuickStyleEdit({ item, collections, onSaved, onError, withRarity = false }) {
+  const fromItem = () => ({ priceCoins: item.priceCoins ?? '', priceGems: item.priceGems ?? '', collectionId: item.collectionId || '', stock: item.stock ?? '', ...(withRarity ? { rarity: item.rarity || '' } : {}) });
+  const [f, setF] = useState(fromItem);
   const [busy, setBusy] = useState(false);
-  const fromItem = () => ({ priceCoins: item.priceCoins ?? '', priceGems: item.priceGems ?? '', collectionId: item.collectionId || '', stock: item.stock ?? '' });
   // Só atualiza do servidor quando a pessoa não está no meio de uma edição.
   const dirtyRef = useRef(false);
   useEffect(() => { if (!dirtyRef.current) setF(fromItem()); }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k) => (e) => { dirtyRef.current = true; setF((s) => ({ ...s, [k]: e.target.value })); };
   const dirty = String(f.priceCoins) !== String(item.priceCoins ?? '') || String(f.priceGems) !== String(item.priceGems ?? '')
-    || f.collectionId !== (item.collectionId || '') || String(f.stock) !== String(item.stock ?? '');
+    || f.collectionId !== (item.collectionId || '') || String(f.stock) !== String(item.stock ?? '')
+    || (withRarity && f.rarity !== (item.rarity || ''));
   const save = async () => {
     setBusy(true);
     try { await adminSaveShopItem(item.id, f); dirtyRef.current = false; onSaved(`"${item.name}" salvo.`); } catch (e) { onError(errMsg(e)); }
@@ -272,25 +276,120 @@ function QuickStyleEdit({ item, collections, onSaved, onError }) {
         </select>
       </label>
       <label><span>Estoque</span><input type="number" min="0" inputMode="numeric" value={f.stock} onChange={set('stock')} placeholder="ilimitado" /></label>
+      {withRarity && (
+        <label className="wide"><span>Raridade</span>
+          <select value={f.rarity} onChange={set('rarity')}>
+            <option value="">Automática (pelo preço)</option>
+            {RARITY_ORDER.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
+          </select>
+        </label>
+      )}
       <button type="button" className="shop-btn primary" disabled={!dirty || busy} onClick={save}>{busy ? 'Salvando…' : dirty ? 'Salvar' : 'Salvo'}</button>
     </div>
   );
 }
 
+// ---------- Cartões da carteira ----------
+// Os cartões (services/walletCard.js) já vêm prontos: aqui a staff escolhe
+// preço em moedas/gemas, raridade, estoque, se está à venda e dá pra alguém.
+// O Clássico é de todo mundo e não aparece aqui. Dourado e Arco-íris são
+// liberados pela assinatura (Exclusivo); a staff também pode dar.
+const cardStyleOf = (i) => (i?.data?.style || (i?.key || '').replace(/^card:/, '')).toUpperCase();
+export function CardsAdmin({ collections, onGive }) {
+  const { user } = useAuth();
+  const { items, error, setError, load } = useItems('CARD');
+  const [editing, setEditing] = useState(null);
+  const [form, setForm] = useState(BASE);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+  const set = setter(setForm);
+  const current = useMemo(() => (items || []).find((d) => d.id === editing), [items, editing]);
+  const start = (d) => { setError(''); setEditing(d.id); setForm(formFrom(d)); };
+  const save = async () => {
+    if (!form.name.trim()) { setError('Dê um nome pro cartão.'); return; }
+    setSaving(true); setError('');
+    try {
+      const fields = { ...form };
+      delete fields.sold;
+      await adminSaveShopItem(editing, fields);
+      setEditing(null); setMsg(`"${form.name}" salvo.`); await load();
+    } catch (e) { setError(errMsg(e)); }
+    setSaving(false);
+  };
+  const quickToggle = async (d) => {
+    try {
+      await adminSaveShopItem(d.id, { active: !d.active });
+      setMsg(d.active ? `"${d.name}" saiu da Loja.` : `"${d.name}" está à venda na Loja.`);
+      await load();
+    } catch (e) { setError(errMsg(e)); }
+  };
+  const art = (d) => <WalletCard user={user} coins={12500} gems={42} level={user?.accountLevel || 1} variant={cardStyleOf(d)} compact hint={false} />;
+
+  if (editing && current) {
+    return (
+      <>
+        {error && <div className="shop-notice bad">{error}</div>}
+        <div className="fx-editor">
+          <div className="fx-previews"><span className="fx-preview-label">Prévia</span>{art(current)}</div>
+          <div className="deco-form">
+            <label>Nome na Loja<input value={form.name} onChange={set('name')} maxLength={60} /></label>
+            <small className="shop-muted">O desenho do cartão é fixo; aqui você escolhe como ele é vendido. Quem já tem continua usando mesmo se sair da Loja.</small>
+            <CommonFields form={form} set={set} collections={collections} />
+            <div className="deco-actions">
+              <span style={{ flex: 1 }} />
+              <button type="button" className="shop-btn ghost" onClick={() => setEditing(null)} disabled={saving}>Cancelar</button>
+              <button type="button" className="shop-btn primary" onClick={save} disabled={saving}>{saving ? 'Salvando…' : 'Salvar cartão'}</button>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      {error && <div className="shop-notice bad">{error}</div>}
+      {msg && <div className="shop-notice">{msg}</div>}
+      <p className="shop-muted">Cartões da carteira (Economia e "Mostrar cartão" no chat). O Clássico é de todo mundo. Mude preço, raridade e estoque direto no cartão; "Dar a alguém" entrega de graça.</p>
+      {!items ? <p className="shop-muted">Carregando…</p> : items.length === 0 ? (
+        <p className="shop-muted">Os cartões aparecem aqui depois que o servidor reinicia com a versão nova.</p>
+      ) : (
+        <div className="shop-grid shopadm-cards">
+          {items.map((d) => (
+            <article key={d.id} className={`shop-card${d.active ? '' : ' off'}`}>
+              <div className="shop-card-art shopadm-card-art">{art(d)}</div>
+              <div className="shopadm-card-title"><h3>{d.name}</h3>{d.rarity && <RarityTag rarity={d.rarity} size={17} />}</div>
+              <small className="shop-muted">
+                {d.exclusiveTier ? `Exclusivo de ${d.exclusiveTier === 'SUPER' ? 'Super Assinante' : 'Assinante'}` : priceText(d)} · {d._count?.owners || 0} donos{stockText(d)} · {d.active ? 'na Loja' : 'fora da Loja'}
+              </small>
+              <QuickStyleEdit item={d} collections={collections} withRarity onSaved={(m) => { setMsg(m); load(); }} onError={setError} />
+              <div className="shop-prices">
+                <button type="button" className="shop-btn ghost" onClick={() => start(d)}>Mais opções</button>
+                {onGive && <button type="button" className="shop-btn ghost" onClick={() => onGive(d)}><Ico name="gift" size={14} /> Dar a alguém</button>}
+                <button type="button" className={`shop-btn ${d.active ? 'danger' : 'primary'}`} onClick={() => quickToggle(d)}>{d.active ? 'Tirar da Loja' : 'Pôr na Loja'}</button>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
 // ---------- Dar item a alguém ----------
-const KIND_LABEL = { deco: 'Moldura', effect: 'Efeito', font: 'Fonte', style: 'Estilo' };
+const KIND_LABEL = { deco: 'Moldura', effect: 'Efeito', font: 'Fonte', style: 'Estilo', textfx: 'Efeito de texto', card: 'Cartão' };
 
 function CatalogArt({ item, user }) {
   if (item.kind === 'deco') return <UserAvatar user={{ ...user, avatarDecoration: decoValue(item) }} size={40} />;
   if (item.kind === 'effect') return <img src={proxyImage(item.imageUrl)} alt="" />;
   if (item.kind === 'font') return <span style={nameStyleProps({ profileFont: fontRaw(item) })}>Aa</span>;
+  if (item.kind === 'card') return <Ico name="walletcard" size={20} />;
   return <Ico name="palette" size={20} />;
 }
 
-export function GrantItemsAdmin() {
+export function GrantItemsAdmin({ initialKind = 'all', initialItem = null }) {
   const { user: me } = useAuth();
   const [catalog, setCatalog] = useState(null);
-  const [kind, setKind] = useState('all');
+  const [kind, setKind] = useState(initialKind);
   const [iq, setIq] = useState('');
   const [item, setItem] = useState(null);
   const [target, setTarget] = useState(null);
@@ -298,7 +397,13 @@ export function GrantItemsAdmin() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
 
-  useEffect(() => { adminShopCatalog().then((d) => setCatalog(d.items || [])).catch((e) => setMsg({ bad: true, text: errMsg(e) })); }, []);
+  useEffect(() => {
+    adminShopCatalog().then((d) => {
+      setCatalog(d.items || []);
+      // Veio de "Dar a alguém" num item: já deixa ele escolhido.
+      if (initialItem) setItem((d.items || []).find((i) => i.id === initialItem.id && i.kind === initialItem.kind) || null);
+    }).catch((e) => setMsg({ bad: true, text: errMsg(e) }));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const list = (catalog || []).filter((i) => (kind === 'all' || i.kind === kind) && (!iq.trim() || i.name.toLowerCase().includes(iq.trim().toLowerCase())));
   const soldOut = item && item.stock != null && item.sold >= item.stock;
 

@@ -98,10 +98,11 @@ function chromeMaterial() {
 const RARITY = {
   COMUM: { label: 'Comum', top: '#f4f6f9', base: '#c3cad4', line: '#3d4552' },
   INCOMUM: { label: 'Incomum', top: '#9dffb4', base: '#33cc63', line: '#0d4a22' },
-  RARA: { label: 'Rara', top: '#a9dcff', base: '#3a8dff', line: '#0f2f6e' },
-  EPICA: { label: 'Épica', top: '#f0c4ff', base: '#a64dff', line: '#3b0d6b' },
-  LENDARIA: { label: 'Lendária', top: '#ffe98a', base: '#ffad1f', line: '#6b3a00' },
-  MITICA: { label: 'Mítica', top: '#ffffff', base: '#ff7ad9', line: '#3a1260', rainbow: true },
+  RARA: { label: 'Raro', top: '#a9dcff', base: '#3a8dff', line: '#0f2f6e' },
+  EPICA: { label: 'Épico', top: '#f0c4ff', base: '#a64dff', line: '#3b0d6b' },
+  MITICA: { label: 'Mítico', top: '#ffb3c4', base: '#ff2f62', line: '#5a0a24' },
+  LENDARIA: { label: 'Lendário', top: '#ffe98a', base: '#ffad1f', line: '#6b3a00' },
+  ULTRA: { label: 'Ultra Lendário', top: '#ffffff', base: '#ff7ad9', line: '#3a1260', rainbow: true },
 };
 const BAND_W = W * 0.9;
 const BAND_H = 1.16;

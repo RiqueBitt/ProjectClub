@@ -277,13 +277,42 @@ test('Economia nova: abas no topo, cartão com espessura, baú e missões em lin
   await expect(page).toHaveURL(/\/progresso\?tab=missoes/);
 });
 
-test('Loja: estilos do cartão da carteira (Assinante usa o dourado, arco-íris bloqueado)', async ({ page }) => {
+test('Loja: cartões da carteira com preço, raridade e compra (Assinante usa o dourado, arco-íris bloqueado)', async ({ page }) => {
   await page.route('**/api/**', handler);
-  await page.route('**/api/economy', (r) => json(r, { coins: 500, gems: 2, dailyStreak: 0, streakRequired: 5, accountLevel: 3, cardStyle: 'GOLD', cardStyles: ['DEFAULT', 'EMERALD', 'SAKURA', 'CARBON', 'GOLD'] }));
+  let eco = { coins: 2000, gems: 2, dailyStreak: 0, streakRequired: 5, accountLevel: 3, cardStyle: 'GOLD', cardStyles: ['DEFAULT', 'EMERALD', 'GOLD'] };
+  await page.route('**/api/economy', (r) => json(r, eco));
+  const pricing = (c, g) => ({ coins: { base: c, final: c, discount: 0 }, gems: { base: g, final: g, discount: 0 }, discount: 0 });
+  const card = (id, style, name, rarity, extra = {}) => ({ id, kind: 'CARD', key: `card:${style}`, name, data: { style }, rarity, active: true, inShop: true, owned: false, ...extra });
+  let cards = [
+    card('c1', 'EMERALD', 'Cartão Esmeralda', 'RARA', { owned: true, pricing: pricing(1500, 15) }),
+    card('c2', 'SAKURA', 'Cartão Sakura', 'RARA', { pricing: pricing(1500, 15) }),
+    card('c3', 'CARBON', 'Cartão Carbono', 'EPICA', { pricing: pricing(3000, 30) }),
+    card('c4', 'GOLD', 'Cartão Preto e Dourado', 'LENDARIA', { exclusiveTier: 'SUBSCRIBER', owned: true, pricing: null }),
+    card('c5', 'RAINBOW', 'Cartão Preto e Arco-íris', 'ULTRA', { exclusiveTier: 'SUPER', pricing: null }),
+  ];
+  await page.route('**/api/decorations/shop', (r) => json(r, { decorations: [], effects: [], fonts: [], styles: [], textEffects: [], collections: [], cards, coins: eco.coins, gems: eco.gems, supporter: {}, banners: [], deals: {} }));
+  let bought = null;
+  await page.route('**/api/decorations/cards/*/buy', (r) => {
+    bought = { id: r.request().url().split('/').slice(-2)[0], ...r.request().postDataJSON() };
+    eco = { ...eco, coins: eco.coins - 1500, cardStyles: ['DEFAULT', 'EMERALD', 'SAKURA', 'GOLD'] };
+    cards = cards.map((c) => (c.id === 'c2' ? { ...c, owned: true } : c));
+    return json(r, { ok: true, paid: 1500, currency: 'coins', coins: eco.coins, gems: eco.gems });
+  });
   await page.goto('/loja?secao=cartao');
   await expect(page.getByRole('heading', { name: 'Cartão da carteira' })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.wcs-option')).toHaveCount(6);
   await expect(page.locator('.wcs-option.is-current .wcard--gold')).toHaveCount(1);
-  await expect(page.locator('.wcs-option.is-locked')).toHaveCount(1);
-  await expect(page.locator('.wcs-option.is-locked .wcard--rainbow')).toHaveCount(1);
+  // Letreiro de raridade em cada cartão (texto de verdade, não imagem).
+  await expect(page.locator('.wcs-option .rarity-tag')).toHaveCount(6);
+  await expect(page.locator('.wcs-option .rarity-tag.r-ULTRA')).toHaveText('Ultra Lendário');
+  await expect(page.locator('.wcs-option.is-exclusive .wcard--rainbow')).toHaveCount(1);
+  // Comprar o Sakura com moedas (confirma antes) e já poder usar.
+  const sakura = page.locator('.wcs-option').filter({ hasText: 'Cartão Sakura' });
+  await expect(sakura.locator('.wcs-buy').first()).toContainText('1.500');
+  // Carbono custa 3.000 e a pessoa tem 2.000: botão de moedas desligado.
+  await expect(page.locator('.wcs-option').filter({ hasText: 'Cartão Carbono' }).locator('.wcs-buy').first()).toBeDisabled();
+  await sakura.locator('.wcs-buy').first().click();
+  await sakura.getByRole('button', { name: /Confirmar/ }).click();
+  await expect(sakura.getByRole('button', { name: 'Usar este' })).toBeVisible();
+  expect(bought).toEqual({ id: 'c2', currency: 'coins', expectedPrice: 1500 });
 });
