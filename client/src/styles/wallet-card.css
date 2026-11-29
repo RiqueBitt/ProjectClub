@@ -536,3 +536,101 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
 .wcard--rainbow .wcard-holder { align-items: flex-end; text-align: right; }
 .wcard-artsvg-holo { mix-blend-mode: screen; opacity: .8; transform: translateX(calc(var(--holo, 0deg) / 1deg * .15%)); }
 .wcard--rainbow .wcard-art::before { z-index: 1; }
+
+/* ============================================================
+   Mais 3 cartões (nov/2026): Oceano, Neon 80 e Magma.
+   ============================================================ */
+
+/* --- Oceano: fundo do mar; a foto numa escotilha de latão, grande, no alto. --- */
+.wcard--ocean {
+  --ink: #f0fdff; --ink-soft: rgba(220, 250, 255, .74);
+  --edge: #052c3d; --edge-core: #f3d98c; --edge-side: linear-gradient(180deg, #5fe6f0, #0b6f86 45%, #042235);
+  --ring: radial-gradient(circle, #f6e2a1 55%, #b8862f 75%, #6a4a12 100%);
+}
+.wcard--ocean .wcard-face {
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgba(120, 240, 255, .35), rgba(120, 240, 255, 0) 70%),
+    linear-gradient(180deg, #1aa6c0 0%, #0b6f8f 42%, #06405f 75%, #032338 100%);
+  box-shadow: inset 0 0 0 1px rgba(190, 250, 255, .2), inset 0 1px 0 rgba(220, 255, 255, .5), inset 0 -1px 0 rgba(0, 0, 0, .45);
+}
+.wcard--ocean .wcard-art::before { display: none; }
+.wcard--ocean .wcard-photo {
+  position: relative; width: calc(var(--u) * 19); height: calc(var(--u) * 19); padding: calc(var(--u) * 1.8);
+  margin-top: calc(var(--u) * -1); overflow: visible;
+  box-shadow: inset 0 0 0 calc(var(--u) * .4) rgba(80, 50, 10, .5), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 20, 40, .55);
+}
+.wcard--ocean .wcard-photo .avatar { box-shadow: inset 0 0 calc(var(--u) * 2) rgba(0, 60, 90, .6); }
+.wcard--ocean .wcard-porthole { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wcard--ocean .wcard-mid { margin-top: calc(var(--u) * -7); }
+.wcard--ocean .wcard-bank-mark, .wcard--ocean .wcard-contactless { color: #9ff3ff; }
+.wcard--ocean .wcard-bal b, .wcard--ocean .wcard-holder strong { text-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.4) rgba(0, 30, 60, .6); }
+.wcard--ocean .wcard-back {
+  --ink: #0b3a4a; --ink-soft: rgba(11, 58, 74, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #d2f6fb 0%, #a8e6f0 55%, #84d3e2 100%);
+}
+.wcard--ocean ~ .wcard-shadow { --pool: #21c3dc; }
+
+/* --- Neon 80: letreiro de fliperama brilhando; foto num quadrado neon. --- */
+.wcard--synthwave {
+  --ink: #fff0fb; --ink-soft: rgba(255, 220, 248, .72);
+  --edge: #1a0630; --edge-core: #ff3fd0; --edge-side: linear-gradient(180deg, #7df9ff, #ff3fd0 50%, #2a0a45);
+  --ring: linear-gradient(145deg, #7df9ff, #ff3fd0);
+}
+.wcard--synthwave .wcard-face {
+  background: linear-gradient(180deg, #1b0638 0%, #3d0b63 38%, #8a1b7f 58%, #2a0a45 64%, #12031f 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 63, 208, .45), inset 0 1px 0 rgba(125, 249, 255, .45), inset 0 -1px 0 rgba(0, 0, 0, .5);
+}
+.wcard--synthwave .wcard-art::before { display: none; }
+.wcard--synthwave .wcard-bank, .wcard--synthwave .wcard-bal b, .wcard--synthwave .wcard-holder strong, .wcard--synthwave .wcard-brand-name {
+  font-family: 'Orbitron', 'Space Grotesk', system-ui, sans-serif;
+}
+.wcard--synthwave .wcard-bank { text-transform: uppercase; letter-spacing: .12em; font-size: calc(var(--u) * 3.2); color: #7df9ff; text-shadow: 0 0 calc(var(--u) * 1) rgba(125, 249, 255, .8); }
+.wcard--synthwave .wcard-bal b {
+  font-weight: 700; font-size: calc(var(--u) * 7); color: #fff;
+  text-shadow: 0 0 calc(var(--u) * .6) #ff3fd0, 0 0 calc(var(--u) * 2) rgba(255, 63, 208, .9), 0 0 calc(var(--u) * 4) rgba(255, 63, 208, .5);
+}
+.wcard--synthwave .wcard-holder strong { color: #7df9ff; text-shadow: 0 0 calc(var(--u) * 1) rgba(125, 249, 255, .7); }
+.wcard--synthwave .wcard-photo {
+  border-radius: calc(var(--u) * 2.4); padding: calc(var(--u) * .5);
+  box-shadow: 0 0 calc(var(--u) * 1.4) #ff3fd0, 0 0 calc(var(--u) * 3.5) rgba(125, 249, 255, .55);
+}
+.wcard--synthwave .wcard-photo .avatar, .wcard--synthwave .wcard-photo .avatar > img, .wcard--synthwave .wcard-photo .avatar > svg { border-radius: calc(var(--u) * 1.9) !important; }
+.wcard--synthwave .wcard-bank-mark, .wcard--synthwave .wcard-contactless { color: #7df9ff; }
+.wcard--synthwave .wcard-brand-gem { background: rgba(255, 63, 208, .18); box-shadow: inset 0 0 0 calc(var(--u) * .3) #ff3fd0, 0 0 calc(var(--u) * 1.2) rgba(255, 63, 208, .7); color: #ffb3ef; }
+.wcard--synthwave .wcard-back {
+  --ink: #3a0f5e; --ink-soft: rgba(58, 15, 94, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ffd9f4 0%, #e8c4ff 55%, #b9e9ff 100%);
+}
+.wcard--synthwave ~ .wcard-shadow { --pool: #ff3fd0; }
+
+/* --- Magma: saldo em folha de fogo, foto num aro derretido, tudo mais embaixo. --- */
+.wcard--magma {
+  --ink: #fff1e2; --ink-soft: rgba(255, 220, 190, .7);
+  --edge: #140805; --edge-core: #ff7a1e; --edge-side: linear-gradient(180deg, #ffb347, #c2370a 45%, #1a0805);
+  --ring: conic-gradient(from var(--holo, 0deg), #ffe08a, #ff8a1e, #c2370a, #ff4d00, #ffe08a);
+  --fire: linear-gradient(180deg, #fff2b0 0%, #ffc14a 38%, #ff7a1e 70%, #e0400c 100%);
+}
+.wcard--magma .wcard-face {
+  background:
+    radial-gradient(60% 60% at 15% 10%, rgba(120, 100, 90, .25), rgba(120, 100, 90, 0) 70%),
+    repeating-radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .02) 0 calc(var(--u) * .4), rgba(0, 0, 0, .05) calc(var(--u) * .4) calc(var(--u) * 1.1)),
+    linear-gradient(150deg, #2b2320 0%, #191311 50%, #0b0706 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 40, .3), inset 0 1px 0 rgba(255, 190, 120, .3), inset 0 -1px 0 rgba(0, 0, 0, .6);
+}
+.wcard--magma .wcard-art::before { display: none; }
+.wcard--magma .wcard-balances { margin-top: calc(var(--u) * 7.2); }
+.wcard--magma .wcard-bal b {
+  font-weight: 700; font-size: calc(var(--u) * 8.6);
+  background: var(--fire); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 90, 20, .55));
+}
+.wcard--magma .wcard-bank { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; font-size: calc(var(--u) * 3.3); color: #ffb347; }
+.wcard--magma .wcard-photo { box-shadow: 0 0 calc(var(--u) * 2.5) rgba(255, 90, 20, .65), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, .5); }
+.wcard--magma .wcard-bank-mark, .wcard--magma .wcard-contactless { color: #ff8a1e; }
+.wcard--magma .wcard-brand-gem { background: rgba(255, 120, 30, .16); box-shadow: inset 0 0 0 calc(var(--u) * .3) #ff8a1e; color: #ffc14a; }
+.wcard--magma .wcard-chip { color: rgba(40, 30, 26, .6); background: linear-gradient(135deg, #e9e4e0 0%, #8f8681 38%, #dcd5d0 58%, #6f6762 100%); }
+.wcard--magma .wcard-back {
+  --ink: #3a1708; --ink-soft: rgba(58, 23, 8, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ffe3c7 0%, #ffc28f 55%, #f39a5e 100%);
+}
+.wcard--magma ~ .wcard-shadow { --pool: #ff5a1f; }

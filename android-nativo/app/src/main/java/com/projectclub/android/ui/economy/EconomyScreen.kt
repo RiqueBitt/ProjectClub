@@ -418,6 +418,9 @@ private val CARD_STYLES = listOf(
     Triple("EMERALD", "Esmeralda", "Na Loja"),
     Triple("SAKURA", "Sakura", "Na Loja"),
     Triple("CARBON", "Carbono", "Na Loja"),
+    Triple("OCEAN", "Oceano", "Na Loja"),
+    Triple("SYNTHWAVE", "Neon 80", "Na Loja"),
+    Triple("MAGMA", "Magma", "Na Loja"),
     Triple("GOLD", "Dourado", "Assinante"),
     Triple("RAINBOW", "Arco-íris", "Super Assinante"),
 )
@@ -427,7 +430,8 @@ private fun CardStylePicker(w: EcoWallet, busy: String?, onPick: (String) -> Uni
     val current = w.cardStyle ?: "DEFAULT"
     Column {
         Text("Estilo do cartão", color = PC.Muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 4.dp, bottom = 6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // 9 estilos: a fileira rola de lado.
+        Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CARD_STYLES.forEach { (id, label, need) ->
                 val unlocked = id in w.cardStyles || id == "DEFAULT"
                 val on = id == current
@@ -437,10 +441,13 @@ private fun CardStylePicker(w: EcoWallet, busy: String?, onPick: (String) -> Uni
                     "EMERALD" -> Brush.linearGradient(listOf(Color(0xFF13A06A), Color(0xFF032617)))
                     "SAKURA" -> Brush.linearGradient(listOf(Color(0xFFF58BB0), Color(0xFF8E2F53)))
                     "CARBON" -> Brush.linearGradient(listOf(Color(0xFF2D2D31), Color(0xFF050506)))
+                    "OCEAN" -> Brush.linearGradient(listOf(Color(0xFF1AA6C0), Color(0xFF032338)))
+                    "SYNTHWAVE" -> Brush.linearGradient(listOf(Color(0xFF3D0B63), Color(0xFFFF3FD0)))
+                    "MAGMA" -> Brush.linearGradient(listOf(Color(0xFF2B2320), Color(0xFFFF5A1F)))
                     else -> Brush.linearGradient(listOf(Color(0xFF2552CC), Color(0xFF091654)))
                 }
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                    Modifier.width(96.dp).clip(RoundedCornerShape(14.dp))
                         .background(if (on) PC.Surface3 else PC.Surface)
                         .border(1.5.dp, if (on) PC.Brand else PC.Line, RoundedCornerShape(14.dp))
                         .clickable(enabled = unlocked && !on && busy == null) { onPick(id) }

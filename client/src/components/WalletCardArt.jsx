@@ -148,7 +148,84 @@ function Rainbow() {
   );
 }
 
-const ART = { EMERALD: Emerald, SAKURA: Sakura, CARBON: Carbon, GOLD: Gold, RAINBOW: Rainbow };
+// Oceano: raios de luz descendo, ondas em camadas no fundo e bolhas subindo.
+function Ocean() {
+  const bubbles = [[180, 820, 14], [240, 700, 9], [300, 900, 18], [880, 760, 11], [940, 640, 7], [1010, 860, 15], [1480, 620, 10], [1520, 760, 16], [700, 880, 8], [560, 940, 12]];
+  return (
+    <svg className="wcard-artsvg" viewBox={VB} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wc-oc-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#bff6ff" stopOpacity=".32" /><stop offset="1" stopColor="#bff6ff" stopOpacity="0" /></linearGradient>
+      </defs>
+      <g fill="url(#wc-oc-ray)">
+        <polygon points="520,0 640,0 860,1000 620,1000" /><polygon points="760,0 830,0 1120,1000 980,1000" /><polygon points="300,0 380,0 470,1000 330,1000" opacity=".7" />
+      </g>
+      <path d="M0 760 C140 700 260 820 400 770 S660 690 800 760 S1060 840 1200 770 S1460 700 1586 750 L1586 1000 L0 1000Z" fill="#0d7c8f" opacity=".55" />
+      <path d="M0 840 C170 790 300 890 470 845 S760 780 930 840 S1240 910 1400 850 S1540 820 1586 830 L1586 1000 L0 1000Z" fill="#0a5f75" opacity=".7" />
+      <path d="M0 920 C200 880 360 960 560 925 S900 870 1100 920 S1420 960 1586 915 L1586 1000 L0 1000Z" fill="#073f57" />
+      {/* algas */}
+      <g fill="none" stroke="#1fb39a" strokeWidth="14" strokeLinecap="round" opacity=".55">
+        <path d="M1380 1000 C1350 930 1420 880 1385 810 S1410 700 1380 650" /><path d="M1430 1000 C1460 940 1400 890 1440 830" />
+        <path d="M120 1000 C90 940 150 900 115 840" />
+      </g>
+      <g fill="none" stroke="#dffbff" strokeWidth="3.5" opacity=".55">
+        {bubbles.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}
+      </g>
+    </svg>
+  );
+}
+
+// Neon 80: sol listrado no horizonte, montanhas e a grade de chão em perspectiva.
+function Synthwave() {
+  const hz = 640;
+  const vlines = Array.from({ length: 19 }, (_, i) => { const x = -900 + i * 188; return <line key={`v${i}`} x1={793 + (x - 793) * 0.18} y1={hz} x2={x} y2="1000" />; });
+  const hlines = [0.04, 0.11, 0.21, 0.35, 0.55, 0.82].map((t, i) => <line key={`h${i}`} x1="0" x2="1586" y1={hz + t * 360} y2={hz + t * 360} />);
+  return (
+    <svg className="wcard-artsvg" viewBox={VB} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wc-sw-sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ffe45c" /><stop offset=".55" stopColor="#ff7a3d" /><stop offset="1" stopColor="#ff2d95" /></linearGradient>
+        <linearGradient id="wc-sw-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2a0a45" /><stop offset="1" stopColor="#12031f" /></linearGradient>
+        <mask id="wc-sw-cut">
+          <rect width="1586" height="1000" fill="#fff" />
+          {[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} x="0" y={455 + i * 32} width="1586" height={6 + i * 3.4} fill="#000" />)}
+        </mask>
+      </defs>
+      <circle cx="1330" cy={hz - 10} r="260" fill="url(#wc-sw-sun)" mask="url(#wc-sw-cut)" opacity=".95" />
+      <path d={`M980 ${hz} L1080 540 L1150 590 L1230 520 L1330 ${hz - 40} L1420 560 L1500 ${hz - 70} L1586 560 L1586 ${hz} Z`} fill="#3a0f5e" />
+      <path d={`M980 ${hz} L1080 540 L1150 590`} fill="none" stroke="#ff4fd8" strokeWidth="3" opacity=".7" />
+      <rect x="0" y={hz} width="1586" height={1000 - hz} fill="url(#wc-sw-floor)" />
+      <g stroke="#ff3fd0" strokeWidth="3.5" opacity=".75">{vlines}{hlines}</g>
+      <line x1="0" x2="1586" y1={hz} y2={hz} stroke="#7df9ff" strokeWidth="5" opacity=".9" />
+    </svg>
+  );
+}
+
+// Magma: rocha escura rachada, lava acesa nas rachaduras e brasas subindo.
+function Magma() {
+  const cracks = [
+    'M1586 120 L1420 210 L1380 330 L1240 380 L1190 520 L1030 590 L980 760 L840 830 L800 1000',
+    'M1380 330 L1500 420 L1586 400', 'M1190 520 L1300 640 L1290 800 L1400 900 L1430 1000', 'M1030 590 L900 520 L760 560',
+    'M980 760 L1100 830 L1120 1000',
+    'M1240 380 L1160 250 L1200 120 L1140 0',
+  ];
+  const embers = [[1100, 300, 6], [1250, 180, 4], [1450, 520, 5], [900, 420, 3.5], [1350, 760, 4.5], [700, 700, 3], [1520, 260, 3.5], [1000, 880, 5]];
+  return (
+    <svg className="wcard-artsvg" viewBox={VB} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <filter id="wc-mg-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="12" /></filter>
+        <radialGradient id="wc-mg-heat" cx=".8" cy=".6" r=".6"><stop offset="0" stopColor="#ff5a1f" stopOpacity=".38" /><stop offset="1" stopColor="#ff5a1f" stopOpacity="0" /></radialGradient>
+      </defs>
+      <rect width="1586" height="1000" fill="url(#wc-mg-heat)" />
+      <g fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <g stroke="#ff4d00" strokeWidth="26" opacity=".75" filter="url(#wc-mg-glow)">{cracks.map((d) => <path key={d} d={d} />)}</g>
+        <g stroke="#ff8a1e" strokeWidth="9">{cracks.map((d) => <path key={d} d={d} />)}</g>
+        <g stroke="#ffe08a" strokeWidth="3">{cracks.map((d) => <path key={d} d={d} />)}</g>
+      </g>
+      <g fill="#ffb347">{embers.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} />)}</g>
+    </svg>
+  );
+}
+
+const ART = { EMERALD: Emerald, SAKURA: Sakura, CARBON: Carbon, OCEAN: Ocean, SYNTHWAVE: Synthwave, MAGMA: Magma, GOLD: Gold, RAINBOW: Rainbow };
 
 export default function WalletCardArt({ variant }) {
   const Art = ART[variant];

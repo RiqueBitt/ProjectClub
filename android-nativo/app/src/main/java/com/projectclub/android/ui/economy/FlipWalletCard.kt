@@ -154,6 +154,22 @@ private fun lookOf(style: String?): CardLook = when (style) {
         ring = listOf(Color.White, Color(0xFFFF4D4D)),
         backInk = Color(0xFF1D1D22), sigInk = Color(0xFF1D1D22), pool = Color(0xFFFF4D4D), rim = Color(0x40FF4D4D),
     )
+    "OCEAN" -> CardLook(
+        ink = Color.White, inkSoft = Color(0xBDDCFAFF), foil = null,
+        ring = listOf(Color(0xFFF6E2A1), Color(0xFFB8862F)),
+        backInk = Color(0xFF0B3A4A), sigInk = Color(0xFF0B3A4A), pool = Color(0xFF21C3DC), rim = Color(0x33BEFAFF),
+    )
+    "SYNTHWAVE" -> CardLook(
+        ink = Color(0xFFFFF0FB), inkSoft = Color(0xB8FFDCF8), foil = null,
+        ring = listOf(Color(0xFF7DF9FF), Color(0xFFFF3FD0)),
+        backInk = Color(0xFF3A0F5E), sigInk = Color(0xFF3A0F5E), pool = Color(0xFFFF3FD0), rim = Color(0x73FF3FD0),
+    )
+    "MAGMA" -> CardLook(
+        ink = Color(0xFFFFF1E2), inkSoft = Color(0xB3FFDCBE),
+        foil = listOf(Color(0xFFFFF2B0), Color(0xFFFFC14A), Color(0xFFFF7A1E), Color(0xFFE0400C)),
+        ring = listOf(Color(0xFFFFE08A), Color(0xFFFF4D00)),
+        backInk = Color(0xFF3A1708), sigInk = Color(0xFF3A1708), pool = Color(0xFFFF5A1F), rim = Color(0x4DFF7828),
+    )
     else -> CardLook(
         ink = Color.White, inkSoft = Color(0xB3FFFFFF), foil = null,
         ring = listOf(Color.White, Color(0xFF9ECBFF)),
@@ -348,6 +364,9 @@ private fun CardFront(w: EcoWallet, me: User?, name: String, lvl: Int?, look: Ca
                 "EMERALD" -> Brush.linearGradient(0f to Color(0xFF13A06A), 0.48f to Color(0xFF0A5E3E), 1f to Color(0xFF032617))
                 "SAKURA" -> Brush.linearGradient(0f to Color(0xFFF58BB0), 0.5f to Color(0xFFD9577F), 1f to Color(0xFF8E2F53))
                 "CARBON" -> Brush.linearGradient(0f to Color(0xFF2D2D31), 0.52f to Color(0xFF161618), 1f to Color(0xFF050506))
+                "OCEAN" -> Brush.verticalGradient(0f to Color(0xFF1AA6C0), 0.42f to Color(0xFF0B6F8F), 0.75f to Color(0xFF06405F), 1f to Color(0xFF032338))
+                "SYNTHWAVE" -> Brush.verticalGradient(0f to Color(0xFF1B0638), 0.38f to Color(0xFF3D0B63), 0.58f to Color(0xFF8A1B7F), 0.64f to Color(0xFF2A0A45), 1f to Color(0xFF12031F))
+                "MAGMA" -> Brush.linearGradient(0f to Color(0xFF2B2320), 0.5f to Color(0xFF191311), 1f to Color(0xFF0B0706))
                 else -> Brush.linearGradient(0f to Color(0xFF2552CC), 0.46f to Color(0xFF142D8C), 1f to Color(0xFF091654))
             },
         ),

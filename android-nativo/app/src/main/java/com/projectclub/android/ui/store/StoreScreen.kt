@@ -578,6 +578,9 @@ private val CARD_OPTIONS = listOf(
     Triple("EMERALD", "Esmeralda", "Verde-escuro com veios de pedra preciosa."),
     Triple("SAKURA", "Sakura", "Rosa-claro com flores de cerejeira."),
     Triple("CARBON", "Carbono", "Fibra de carbono com detalhe vermelho."),
+    Triple("OCEAN", "Oceano", "Fundo do mar turquesa com ondas e bolhas."),
+    Triple("SYNTHWAVE", "Neon 80", "Pôr do sol de fliperama com grade neon."),
+    Triple("MAGMA", "Magma", "Rocha vulcânica com lava acesa."),
     Triple("GOLD", "Preto e dourado", "Exclusivo de Assinante."),
     Triple("RAINBOW", "Preto e arco-íris", "Exclusivo de Super Assinante."),
 )

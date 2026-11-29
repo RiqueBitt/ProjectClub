@@ -68,6 +68,18 @@ function Laurel() {
   );
 }
 
+// Parafusos da escotilha em volta da foto (cartão Oceano).
+function Porthole() {
+  return (
+    <svg className="wcard-porthole" viewBox="0 0 100 100" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4 + Math.PI / 8;
+        return <circle key={i} cx={50 + Math.cos(a) * 46} cy={50 + Math.sin(a) * 46} r="3.6" fill="#f3d98c" stroke="#6a4a12" strokeWidth=".9" />;
+      })}
+    </svg>
+  );
+}
+
 // Molas do giro (graus e graus por segundo).
 const STIFFNESS = 150;
 const DAMPING = 17;
@@ -75,7 +87,7 @@ const MAX_SPIN = 1500;
 const DRAG_DEG_PER_PX = 0.6;
 const REST_GLARE = { x: 26, y: 18 };
 
-const VARIANTS = { DEFAULT: '', EMERALD: ' wcard--emerald', SAKURA: ' wcard--sakura', CARBON: ' wcard--carbon', GOLD: ' wcard--gold', RAINBOW: ' wcard--rainbow' };
+const VARIANTS = { DEFAULT: '', EMERALD: ' wcard--emerald', SAKURA: ' wcard--sakura', CARBON: ' wcard--carbon', OCEAN: ' wcard--ocean', SYNTHWAVE: ' wcard--synthwave', MAGMA: ' wcard--magma', GOLD: ' wcard--gold', RAINBOW: ' wcard--rainbow' };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const prefersReduced = () => typeof window !== 'undefined'
   && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -256,6 +268,7 @@ export default function WalletCard({ user, coins, gems, level, variant = 'DEFAUL
                   <span className="wcard-photo">
                     <UserAvatar user={user} size={64} noDecoration style={{ width: '100%', height: '100%' }} />
                     {variant === 'GOLD' && <Laurel />}
+                    {variant === 'OCEAN' && <Porthole />}
                   </span>
                 </div>
                 <div className="wcard-mid" aria-hidden="true">

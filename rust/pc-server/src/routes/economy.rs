@@ -37,7 +37,17 @@ const SHARE_COOLDOWN: Duration = Duration::seconds(10);
 
 /// `STYLES` do walletCard.js. DEFAULT é de todo mundo; os outros são cartões
 /// da Loja (ShopItem kind CARD) ou liberados pela categoria (GOLD/RAINBOW).
-const STYLES: [&str; 6] = ["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"];
+const STYLES: [&str; 9] = [
+    "DEFAULT",
+    "EMERALD",
+    "SAKURA",
+    "CARBON",
+    "OCEAN",
+    "SYNTHWAVE",
+    "MAGMA",
+    "GOLD",
+    "RAINBOW",
+];
 
 fn created(mut res: Response) -> Response {
     *res.status_mut() = StatusCode::CREATED;
@@ -955,6 +965,11 @@ mod tests {
             Some("EMERALD")
         );
         assert_eq!(style_of_item(Some("card:ROXO"), None), None);
+        assert_eq!(style_of_item(Some("card:MAGMA"), None), Some("MAGMA"));
+        assert_eq!(
+            allowed_styles("SUPER", &["SYNTHWAVE", "OCEAN"]),
+            vec!["DEFAULT", "OCEAN", "SYNTHWAVE", "GOLD", "RAINBOW"]
+        );
     }
 
     #[test]

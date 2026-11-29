@@ -83,7 +83,7 @@ test('cartões no boot: cria os itens uma vez e dá o item a quem já usava o ca
     userShopItem: { create: async ({ data }) => { owns.push(data); return data; } },
   };
   const r = await card.ensureCardItems(db);
-  assert.equal(r.created, 5);
+  assert.equal(r.created, 8);
   assert.equal(r.granted, 1);
   assert.deepEqual(owns, [{ userId: 'a', itemId: items.find((i) => i.key === 'card:SAKURA').id }]);
   const gold = items.find((i) => i.key === 'card:GOLD');
