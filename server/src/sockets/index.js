@@ -3,6 +3,10 @@ const { limitSocketEvents } = require('./eventRateLimit');
 const { Server } = require('socket.io');
 const { verifyAccessToken } = require('../services/tokens');
 const tokenRevocation = require('../services/tokenRevocation');
+
+// Preferências da conta que um aparelho pode avisar aos outros da mesma
+// pessoa (evento 'self:prefs'). Mesma lista de userController.setEmojiStyle.
+const SELF_PREF_VALUES = { emojiStyle: ['native', 'twemoji', 'noto', 'fluent', 'openmoji'] };
 const prisma = require('../config/prisma');
 const env = require('../config/env');
 const { getEffectivePermissions, channelHasRestrictions, getRoleCeiling } = require('../services/authz');
@@ -548,6 +552,18 @@ function initSockets(httpServer) {
       if (!typingBucket()) return;
       if (!(await canRelayTyping({ conversationId, channelId }))) return;
       socket.to(roomFor({ conversationId, channelId })).emit('typing:stop', { userId, conversationId, channelId });
+    });
+
+    // "Mudo o estilo dos emojis e no PC continua o antigo por alguns
+    // minutos": os outros aparelhos da pessoa só viam a troca no próximo
+    // refresh periódico (até 60s, ou mais com a aba em segundo plano).
+    // Agora o aparelho que trocou avisa — DEPOIS de salvar na conta — e os
+    // outros aparelhos da mesma conta aplicam na hora. Só repassa valores
+    // conhecidos e só pra própria pessoa (sala user:<id>).
+    socket.on('self:prefs', (prefs) => {
+      const out = {};
+      if (prefs && SELF_PREF_VALUES.emojiStyle.includes(prefs.emojiStyle)) out.emojiStyle = prefs.emojiStyle;
+      if (Object.keys(out).length) socket.to(`user:${userId}`).emit('self:prefs', out);
     });
 
     socket.on('presence:set', async (status) => {

@@ -86,6 +86,13 @@ notebook e o celular são molduras em CSS e as telas são **do app de verdade**
 o dono escolheu. Pra trocar qualquer uma: `client/scripts/vitrine-fotos.mjs` (o começo do arquivo explica).
 Os dados reais usados na foto da call ficam **fora do repositório** (são perfis de pessoas).
 
+Temas de emoji (Configurações → Aparência → Estilo de emoji): cada tema tem uma **folha** com todos os emojis do
+seletor numa imagem só (`client/src/assets/emoji-atlas/<tema>-atlas.webp` + `.json`, gerada por
+`client/scripts/emoji-atlas.mjs` a partir dos mesmos pacotes npm do CDN). O app baixa a folha logo ao abrir e
+desenha o emoji direto dela (`StyledEmoji.jsx`, `utils/emojiStyle.js`); emoji fora da folha (tons de pele,
+raros) ou grande (> 40px) usa a imagem avulsa do CDN. Trocar o tema avisa na hora os outros aparelhos da
+mesma conta (evento de socket `self:prefs`).
+
 Página escondida `/2000` (`client/src/pages/Retro2000Page.jsx`, `styles/retro2000.css`): a página de download e o
 Blog no jeito de um portal dos anos 2000 (também `/2000/blog` e `/2000/blog/<artigo>`). Nenhum link do site leva
 até ela e ela pede pra não ser indexada. O conteúdo é o de verdade: arquivos de download, apps, conversa e perguntas
