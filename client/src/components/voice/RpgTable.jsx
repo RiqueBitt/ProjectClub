@@ -167,39 +167,6 @@ export default function RpgTable({ channelId, me, memberFor, participants, local
   useEffect(() => { const el = logRef.current; if (el) el.scrollTop = el.scrollHeight; }, [s?.log?.length]);
 
   const master = s?.master;
-  // Mesa do site do BLACKOUT (padrão) ou a mesa clássica da call.
-  const [view, setView] = useState(() => { try { return localStorage.getItem('pc-rpg-view') || 'mesa'; } catch { return 'mesa'; } });
-  const pickView = (v) => { setView(v); try { localStorage.setItem('pc-rpg-view', v); } catch { /* ok */ } };
-  const people = useMemo(() => [me.id, ...Object.keys(participants || {})].filter((u, i, a) => a.indexOf(u) === i), [me.id, participants]);
-
-  if (view === 'mesa') {
-    return (
-      <div className="rpg rpg-is-mesa" data-testid="rpg-table">
-        <div className="rpg-mbar">
-          <div className="rpg-mbar-faces" aria-label="Quem está na call">
-            {people.map((uid) => (
-              <span key={uid} className={`rpg-mbar-who${uid === master ? ' is-dm' : ''}`} title={`${personOf(uid)?.displayName || 'Jogador'}${uid === master ? ' · Mestre' : ''}`}>
-                <Face uid={uid} person={personOf(uid)} speaking={speakingOf(uid)} muted={mutedOf(uid)} size={30} />
-                {uid === master && <span className="rpg-mbar-dm"><ShieldIcon size={10} /></span>}
-              </span>
-            ))}
-          </div>
-          <div className="rpg-mbar-act">
-            {master ? (
-              <span className="rpg-mbar-st"><ShieldIcon size={13} /> Mestre: <strong>{master === me.id ? 'você' : (personOf(master)?.displayName || 'Mestre')}</strong></span>
-            ) : (
-              <button type="button" className="btn-secondary rpg-mbar-btn" onClick={() => rpg.sit('master')}><ShieldIcon size={13} /> Ser o mestre</button>
-            )}
-            {master === me.id && <button type="button" className="rpg-link" onClick={() => rpg.sit(null)}>Deixar de ser mestre</button>}
-            <button type="button" className="rpg-link" onClick={() => pickView('classica')}>Mesa clássica</button>
-          </div>
-        </div>
-        {rpg.error && <p className="rpg-error" role="alert">{rpg.error}</p>}
-        <BlackoutMesa channelId={channelId} master={master} nameOf={(uid) => personOf(uid)?.displayName} />
-      </div>
-    );
-  }
-
   return (
     <div className="rpg" data-testid="rpg-table">
       <div className="rpg-board">
@@ -221,12 +188,8 @@ export default function RpgTable({ channelId, me, memberFor, participants, local
             )}
           </div>
           <div className="rpg-screen">
-            {stage || (
-              <div className="rpg-screen-empty">
-                <strong>Mesa de RPG</strong>
-                <span>O mestre pode transmitir a tela (mapa, cena…) ou abrir um vídeo ou música em Atividades.</span>
-              </div>
-            )}
+            {/* A mesa 3D do BLACKOUT é a própria mesa; uma tela/vídeo transmitido entra no lugar. */}
+            {stage || <BlackoutMesa channelId={channelId} master={master} nameOf={(uid) => personOf(uid)?.displayName} />}
           </div>
         </section>
 
@@ -268,7 +231,6 @@ export default function RpgTable({ channelId, me, memberFor, participants, local
           </div>
         )}
         {seated && <button type="button" className="rpg-stand" onClick={() => rpg.sit(null)}>Levantar da mesa</button>}
-        <button type="button" className="rpg-link rpg-to-mesa" onClick={() => pickView('mesa')}>Abrir a Mesa do BLACKOUT (mapa 3D)</button>
         {rpg.error && <p className="rpg-error" role="alert">{rpg.error}</p>}
       </div>
 

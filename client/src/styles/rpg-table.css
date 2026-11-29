@@ -247,8 +247,19 @@
   background: rgba(10, 10, 14, .8); color: #ffd28a; font-weight: 700; font-size: 12px; cursor: pointer;
 }
 .bo-mesa.is-full { position: fixed; inset: 0; z-index: 9000; border-radius: 0; min-height: 0; border: 0; }
+/* A mesa 3D é o tampo da mesa da call: borda de madeira em volta, mestre na cabeceira. */
+.rpg-top:has(.bo-mesa) { padding-top: 112px; min-height: 560px; }
+.rpg-screen:has(.bo-mesa) {
+  padding: 10px; border-radius: 26px; border: 0;
+  background: linear-gradient(160deg, #5a3a1e, #3a2412 45%, #24160a);
+  box-shadow: inset 0 2px 0 rgba(255, 220, 160, .25), inset 0 -3px 0 rgba(0, 0, 0, .45), 0 18px 40px rgba(0, 0, 0, .45);
+}
+.rpg-screen .bo-mesa { flex: 1; min-height: 440px; border-radius: 18px; border-color: rgba(0, 0, 0, .6); box-shadow: inset 0 0 30px rgba(0, 0, 0, .8); }
 @media (max-width: 760px) {
-  .bo-mesa { min-height: calc(100dvh - 210px); border-radius: 10px; }
+  .rpg-top:has(.bo-mesa) { min-height: 0; padding-top: 104px; }
+  .rpg-screen:has(.bo-mesa) { padding: 6px; border-radius: 18px; }
+  .rpg-screen .bo-mesa { min-height: 62vh; }
+  .bo-mesa { border-radius: 10px; }
   .rpg-mbar { padding: 6px 8px; }
   .rpg-mbar-act { gap: 8px; font-size: 12px; }
 }
