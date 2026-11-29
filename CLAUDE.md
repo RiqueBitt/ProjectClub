@@ -46,6 +46,10 @@ numa release nova (`vX.Y.Z`).
 - Windows: instalador pequeno (`ProjectClub-Setup-Windows.exe`, tipo "nsis-web") com telas em português. Ele baixa
   o app (`.7z`) da release da própria versão e instala em `%LOCALAPPDATA%\Programs\Project Club`, sem pedir
   administrador. Configuração: `desktop/package.json` (`win`, `nsis`, `nsisWeb`) e `desktop/build/installer.nsh`.
+- A release da versão é criada uma vez só, no começo (job `compute-version`); os builds só sobem os arquivos nela.
+  (Antes cada build criava a sua ao mesmo tempo e a v1.52.0 saiu repetida: nenhuma virou a "mais recente".)
+- Presença no Discord ("Jogando Project Club" com botão que abre o site): `desktop/discordPresence.js`. Usa o
+  Application ID público do app "Project Club" no Discord Developer (nome e ícone se trocam lá). Não precisa de segredo.
 - Mexeu no instalador? O workflow "Instalador do Windows (teste)" roda no Pull Request e instala de verdade num
   Windows limpo, inclusive por cima da versão antiga (`desktop/scripts/check-installer.js`).
 

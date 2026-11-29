@@ -1,0 +1,152 @@
+'use strict';
+// Presença no Discord ("Jogando Project Club"), com um botão que abre o site.
+//
+// Enquanto o app do PC está aberto, ele conversa com o Discord do próprio
+// computador pelo canal local que o Discord abre pra isso (o mesmo que os
+// jogos usam): no Windows é o pipe \\?\pipe\discord-ipc-N, no Linux um
+// socket discord-ipc-N na pasta temporária. Nada passa pela internet e não
+// precisa de senha nem de token: só o número público do aplicativo
+// (Application ID) que foi criado no Discord Developer.
+//
+// Se o Discord estiver fechado, tenta de novo de tempos em tempos, sem
+// atrapalhar nada. Quando o app fecha, a presença some sozinha (o Discord
+// limpa ao perder a conexão).
+
+const net = require('net');
+const path = require('path');
+
+// Application ID do aplicativo "Project Club" no Discord Developer.
+// É público (aparece em qualquer link de convite); NÃO é o Client Secret.
+const DEFAULT_CLIENT_ID = '1576602436347502732';
+const SITE_URL = 'https://projectclub.com.br';
+const LOGO_URL = 'https://projectclub.com.br/icon-512.png';
+const RETRY_MS = 30000;
+
+const OP = { HANDSHAKE: 0, FRAME: 1, CLOSE: 2, PING: 3, PONG: 4 };
+
+function encode(op, data) {
+  const json = Buffer.from(JSON.stringify(data), 'utf8');
+  const head = Buffer.alloc(8);
+  head.writeInt32LE(op, 0);
+  head.writeInt32LE(json.length, 4);
+  return Buffer.concat([head, json]);
+}
+
+// Junta os pedaços que chegam e devolve as mensagens completas.
+function createDecoder(onMessage) {
+  let buf = Buffer.alloc(0);
+  return (chunk) => {
+    buf = Buffer.concat([buf, chunk]);
+    while (buf.length >= 8) {
+      const op = buf.readInt32LE(0);
+      const len = buf.readInt32LE(4);
+      if (len < 0 || len > 1 << 20) { buf = Buffer.alloc(0); return; }
+      if (buf.length < 8 + len) return;
+      const body = buf.subarray(8, 8 + len).toString('utf8');
+      buf = buf.subarray(8 + len);
+      let data = null;
+      try { data = JSON.parse(body); } catch { data = null; }
+      onMessage(op, data);
+    }
+  };
+}
+
+function ipcPaths(platform = process.platform, env = process.env) {
+  const out = [];
+  if (platform === 'win32') {
+    for (let i = 0; i < 10; i++) out.push(`\\\\?\\pipe\\discord-ipc-${i}`);
+    return out;
+  }
+  const base = env.XDG_RUNTIME_DIR || env.TMPDIR || env.TMP || env.TEMP || '/tmp';
+  // Discord normal, Flatpak e Snap.
+  const dirs = [base, path.join(base, 'app', 'com.discordapp.Discord'), path.join(base, 'snap.discord')];
+  for (const dir of dirs) for (let i = 0; i < 10; i++) out.push(path.join(dir, `discord-ipc-${i}`));
+  return out;
+}
+
+function buildActivity({ startedAt, siteUrl = SITE_URL, logoUrl = LOGO_URL } = {}) {
+  return {
+    details: 'No clube com a turma',
+    timestamps: startedAt ? { start: startedAt } : undefined,
+    assets: { large_image: logoUrl, large_text: 'Project Club' },
+    buttons: [{ label: 'Abrir o Project Club', url: siteUrl }],
+    instance: false,
+  };
+}
+
+function createDiscordPresence({
+  clientId = process.env.PC_DISCORD_CLIENT_ID || DEFAULT_CLIENT_ID,
+  paths = ipcPaths(),
+  connect = (p) => net.createConnection(p),
+  retryMs = RETRY_MS,
+  pid = process.pid,
+  log = (...a) => console.log('[discord]', ...a),
+} = {}) {
+  let socket = null;
+  let ready = false;
+  let stopped = true;
+  let retryTimer = null;
+  let nonce = 0;
+  const startedAt = Date.now();
+
+  function send(op, data) {
+    if (socket && !socket.destroyed) socket.write(encode(op, data));
+  }
+
+  function setActivity() {
+    send(OP.FRAME, { cmd: 'SET_ACTIVITY', args: { pid, activity: buildActivity({ startedAt }) }, nonce: String(++nonce) });
+  }
+
+  function scheduleRetry() {
+    if (stopped || retryTimer) return;
+    retryTimer = setTimeout(() => { retryTimer = null; tryConnect(0); }, retryMs);
+    if (retryTimer.unref) retryTimer.unref();
+  }
+
+  function drop() {
+    ready = false;
+    if (socket) { socket.removeAllListeners(); socket.on('error', () => {}); socket.destroy(); socket = null; }
+  }
+
+  function tryConnect(i) {
+    if (stopped) return;
+    if (i >= paths.length) { scheduleRetry(); return; }
+    let s;
+    try { s = connect(paths[i]); } catch { tryConnect(i + 1); return; }
+    let opened = false;
+    s.once('error', () => { if (!opened) { s.destroy(); tryConnect(i + 1); } });
+    s.once('connect', () => {
+      opened = true;
+      socket = s;
+      s.on('data', createDecoder((op, data) => {
+        if (op === OP.PING) { send(OP.PONG, data); return; }
+        if (op === OP.CLOSE) { log('o Discord fechou a conversa:', data?.message || data?.code || ''); drop(); scheduleRetry(); return; }
+        if (op !== OP.FRAME || !data) return;
+        if (data.cmd === 'DISPATCH' && data.evt === 'READY') { ready = true; setActivity(); return; }
+        if (data.evt === 'ERROR') log('erro do Discord:', data.data?.message || '');
+      }));
+      s.on('error', () => {});
+      s.on('close', () => { drop(); scheduleRetry(); });
+      send(OP.HANDSHAKE, { v: 1, client_id: clientId });
+    });
+  }
+
+  return {
+    enabled: Boolean(clientId),
+    start() {
+      if (!clientId || !stopped) return false;
+      stopped = false;
+      tryConnect(0);
+      return true;
+    },
+    stop() {
+      stopped = true;
+      if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      if (socket && ready) send(OP.FRAME, { cmd: 'SET_ACTIVITY', args: { pid }, nonce: String(++nonce) });
+      drop();
+    },
+    isReady: () => ready,
+  };
+}
+
+module.exports = { createDiscordPresence, buildActivity, ipcPaths, encode, createDecoder, DEFAULT_CLIENT_ID, SITE_URL };

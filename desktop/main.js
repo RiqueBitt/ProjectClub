@@ -69,6 +69,8 @@ const folderModpacks = lazy('./folderModpacks');
 // bloqueio de anúncios/rastreadores e privacidade ao estilo LibreWolf.
 const browserEngine = lazy('./browserEngine');
 const vpnManager = lazy('./vpnManager');
+// "Jogando Project Club" no Discord, com botão que abre o site (discordPresence.js).
+const discordPresence = require('./discordPresence').createDiscordPresence();
 
 // URL do site hospedado — trocar aqui se o domínio mudar um dia. Fica só
 // nesse único lugar de propósito.
@@ -2108,6 +2110,7 @@ if (!gotLock) {
 
   app.whenReady().then(() => {
     setTimeout(recoverFpack, 4000);
+    discordPresence.start();
     setupScreenShareHandler();
     try {
       session.defaultSession.protocol.handle('pcclip', (request) => require('./clipsLibrary').handleRequest(request, clipsMgr().folder()));
@@ -2225,5 +2228,5 @@ if (!gotLock) {
   });
 
   app.on('before-quit', () => { isQuitting = true; });
-  app.on('will-quit', () => { if (clipsInstance) clipsInstance.shutdown(); screenAudio.stop(); globalPtt.stop(); globalShortcut.unregisterAll(); if (activityDetectionRunning) activityDetector().stopActivityDetection(); });
+  app.on('will-quit', () => { discordPresence.stop(); if (clipsInstance) clipsInstance.shutdown(); screenAudio.stop(); globalPtt.stop(); globalShortcut.unregisterAll(); if (activityDetectionRunning) activityDetector().stopActivityDetection(); });
 }
