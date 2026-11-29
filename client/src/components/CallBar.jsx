@@ -352,7 +352,9 @@ export default function CallBar() {
           disabled={!viewPath || onCallView} data-tip={onCallView ? undefined : 'Abrir a chamada'}
           aria-label={onCallView ? (call.channelName || 'Chamada') : 'Abrir a chamada'}
         >
-          {hasCustomIcon(callChannel) ? <CustomIcon item={callChannel} className="cb-chan-custom-icon" /> : <CallIcon name="speaker" size={14} />}
+          {String(call?.channelId || '').startsWith('bomesa:')
+            ? <img src="/apps/blackout/icon.png" alt="" className="cb-chan-game-icon" width="16" height="16" style={{ borderRadius: 4, objectFit: 'cover' }} />
+            : hasCustomIcon(callChannel) ? <CustomIcon item={callChannel} className="cb-chan-custom-icon" /> : <CallIcon name="speaker" size={14} />}
           <span className="truncate">{call.channelName}</span>
           {!onCallView && <CallIcon name="chevron" size={14} className="cb-chan-go" />}
         </button>
