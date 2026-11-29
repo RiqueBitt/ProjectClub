@@ -33,11 +33,12 @@ test('abre pela foto lá embaixo, mostra a prévia ao vivo e fecha com Esc', asy
 
   // Organizado em grupos; sem pinguins, sem "Itens da Loja", sem cor do miniperfil.
   const side = page.locator('.pe-side');
-  // Ordem: Foto, Banner logo embaixo, Nome… (sem molduras de avatar).
+  // Ordem: Foto, Sobre você logo embaixo, Banner, Nome… (sem molduras de avatar).
   const titles = side.locator('.pe-group-title');
   await expect(titles.nth(0)).toHaveText('Foto');
-  await expect(titles.nth(1)).toHaveText('Banner');
-  await expect(titles.nth(2)).toHaveText('Nome exibido');
+  await expect(titles.nth(1)).toHaveText('Sobre você');
+  await expect(titles.nth(2)).toHaveText('Banner');
+  await expect(titles.nth(3)).toHaveText('Nome exibido');
   for (const g of ['Estilo do perfil', 'Sobre você', 'Conexões']) await expect(side.locator('.pe-group-title', { hasText: g })).toBeVisible();
   await expect(side.getByText('Moldura do avatar')).toHaveCount(0);
   // Cor do perfil só aparece com o visual padrão (sem estilo da Loja).

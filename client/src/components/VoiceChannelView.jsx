@@ -516,7 +516,7 @@ function PersonTile({ uid, person, isMe, state, connecting, cameraStream, volume
   return (
     <div
       className={`vc-tile${state.speaking && !state.muted ? ' is-speaking' : ''}${cameraStream ? ' has-video' : ''}${connecting ? ' is-connecting' : ''}${banner ? ' has-banner' : ''}${tile.bg === 'color' && !cameraStream ? ' is-colored' : ''}${tile.frame !== 'none' ? ` vc-frame-${tile.frame}` : ''}${tile.dim && banner ? ' is-dimmed' : ''}`}
-      style={{ '--tile-color': color, ...(tile.ring ? { '--tile-ring': tile.ring } : {}), ...(banner ? { '--tile-banner': `url(${JSON.stringify(proxyImage(banner))})` } : {}) }}
+      style={{ '--tile-color': color, ...(tile.ring ? { '--tile-ring': tile.ring } : {}), ...(tile.wave ? { '--tile-wave': tile.wave } : {}), ...(banner ? { '--tile-banner': `url(${JSON.stringify(proxyImage(banner))})` } : {}) }}
       onContextMenu={hasMenu ? (e) => openMenu(e, menuItems) : undefined}
     >
       {cameraStream && !connecting ? (

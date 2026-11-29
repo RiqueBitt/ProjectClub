@@ -1141,7 +1141,7 @@ html[data-visual='club'] .vc-tile.is-speaking .vc-tile-avatar { transform: none;
 html[data-visual='club'] .vc-tile.is-speaking .vc-tile-avatar::before,
 html[data-visual='club'] .vc-tile.is-speaking .vc-tile-avatar::after {
   content: ''; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
-  border: 2px solid var(--green); animation: club-voice-wave 1.8s cubic-bezier(.2, .6, .3, 1) infinite;
+  border: 2px solid var(--tile-wave, var(--green)); animation: club-voice-wave 1.8s cubic-bezier(.2, .6, .3, 1) infinite;
 }
 html[data-visual='club'] .vc-tile.is-speaking .vc-tile-avatar::after { animation-delay: .9s; }
 @keyframes club-voice-wave { 0% { transform: scale(1); opacity: .75; } 100% { transform: scale(1.5); opacity: 0; } }

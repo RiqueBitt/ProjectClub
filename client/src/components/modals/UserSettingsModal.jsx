@@ -1029,6 +1029,59 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
               </div>
             </div>
           </section>
+          {/* Sobre mim logo embaixo da foto (pedido do dono). */}
+          <section className="pe-group" aria-labelledby="pe-g-sobre">
+            <h3 className="pe-group-title" id="pe-g-sobre">Sobre você</h3>
+            <div className="pe-card">
+              <label>
+                <span className="settings-label-row">PRONOMES <CharCount value={form.pronouns} max={40} /></span>
+                <input name="pronouns" value={form.pronouns} onChange={onChange} maxLength={40} placeholder="ele/dele, ela/dela..." />
+              </label>
+              <label>
+                <span className="settings-label-row">BIOGRAFIA <CharCount value={form.bio} max={190} /></span>
+                <div className="bio-input-row">
+                  <textarea name="bio" value={form.bio} onChange={onChange} maxLength={190} placeholder="Conte um pouco sobre você" />
+                  <div className="composer-picker-anchor">
+                    <button type="button" className="icon-btn" title="Emoji" onClick={() => setBioEmojiOpen((v) => !v)}><img className="ui-icon" src={emojiPickerIcon} alt="" /></button>
+                    {bioEmojiOpen && <EmojiPicker serverEmojis={useStore.getState().usableEmojis} onPick={insertBioEmoji} onClose={() => setBioEmojiOpen(false)} />}
+                  </div>
+                </div>
+              </label>
+            </div>
+            {/* Status: a presença (Online, Ausente…) e a frase personalizada juntas. */}
+            <div className="settings-block">
+              <h4>Status personalizado</h4>
+              <span className="pe-sub-label">Presença</span>
+              <StatusPicker />
+              <p className="dim">Escolher qualquer um diferente de Online desativa o "ausente automático" — só volta a valer quando você escolher Online de novo.</p>
+              <span className="pe-sub-label">Frase do status</span>
+              <label>
+                <div className="bio-input-row">
+                  <input name="customStatus" value={form.customStatus} onChange={onChange} maxLength={128} placeholder="O que você está pensando?" />
+                  <div className="composer-picker-anchor">
+                    <button ref={statusEmojiBtnRef} type="button" className="icon-btn" title="Emoji do status" onClick={() => setStatusEmojiOpen((v) => !v)}>
+                      {form.customStatusEmoji || <SIcon name="smile" size={18} />}
+                    </button>
+                    {statusEmojiOpen && createPortal(
+                      <div ref={statusEmojiPickerRef} style={{ display: 'contents' }}>
+                        <EmojiPicker
+                          variant="reaction"
+                          serverEmojis={useStore.getState().usableEmojis}
+                          style={statusEmojiPickerStyle || {}}
+                          onPick={(e) => { setForm((f) => ({ ...f, customStatusEmoji: e })); setStatusEmojiOpen(false); }}
+                          onClose={() => setStatusEmojiOpen(false)}
+                        />
+                      </div>,
+                      document.body,
+                    )}
+                  </div>
+                </div>
+              </label>
+              {(form.customStatus || form.customStatusEmoji) && (
+                <button type="button" className="btn-link settings-inline-link" onClick={() => setForm((f) => ({ ...f, customStatus: '', customStatusEmoji: '' }))}>Limpar status</button>
+              )}
+            </div>
+          </section>
           <section className="pe-group" aria-labelledby="pe-g-banners">
             <h3 className="pe-group-title" id="pe-g-banners">Banner</h3>
             <div className="pe-banners">
@@ -1081,7 +1134,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
                   const u = { ...previewUser, profileNameEffect: f.value };
                   const on = form.profileNameEffect === f.value;
                   return {
-                    key: `e:${f.value}`, on,
+                    key: `e:${f.value}`, on, name: f.label,
                     node: (
                       <button type="button" role="radio" aria-checked={on} className={`pe-font${on ? ' is-on' : ''}`} onClick={() => setForm((st) => ({ ...st, profileNameEffect: f.value }))}>
                         <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={nameStyleProps(u, { fullEffect: true })}>Abc</span>
@@ -1094,7 +1147,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
                   const u = { ...previewUser, profileNameEffect: i.fx };
                   const on = form.profileNameEffect === i.fx;
                   return {
-                    key: `t:${i.id}`, on,
+                    key: `t:${i.id}`, on, name: i.name,
                     node: (
                       <button
                         type="button" role="radio" aria-checked={on} className={`pe-font is-shop${on ? ' is-on' : ''}`} disabled={!!shop.busy || !i.fx}
@@ -1191,58 +1244,6 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
             </div>
             )}
             {shop.msg && <p className={`pe-shop-msg${shop.msg.bad ? ' is-bad' : ''}`} role="status">{shop.msg.text}</p>}
-          </section>
-          <section className="pe-group" aria-labelledby="pe-g-sobre">
-            <h3 className="pe-group-title" id="pe-g-sobre">Sobre você</h3>
-            <div className="pe-card">
-              <label>
-                <span className="settings-label-row">PRONOMES <CharCount value={form.pronouns} max={40} /></span>
-                <input name="pronouns" value={form.pronouns} onChange={onChange} maxLength={40} placeholder="ele/dele, ela/dela..." />
-              </label>
-              <label>
-                <span className="settings-label-row">BIOGRAFIA <CharCount value={form.bio} max={190} /></span>
-                <div className="bio-input-row">
-                  <textarea name="bio" value={form.bio} onChange={onChange} maxLength={190} placeholder="Conte um pouco sobre você" />
-                  <div className="composer-picker-anchor">
-                    <button type="button" className="icon-btn" title="Emoji" onClick={() => setBioEmojiOpen((v) => !v)}><img className="ui-icon" src={emojiPickerIcon} alt="" /></button>
-                    {bioEmojiOpen && <EmojiPicker serverEmojis={useStore.getState().usableEmojis} onPick={insertBioEmoji} onClose={() => setBioEmojiOpen(false)} />}
-                  </div>
-                </div>
-              </label>
-            </div>
-            <div className="settings-block">
-              <h4>Status de presença</h4>
-              <p className="dim">Escolher qualquer um diferente de Online desativa o "ausente automático" — só volta a valer quando você escolher Online de novo.</p>
-              <StatusPicker />
-            </div>
-            <div className="settings-block">
-              <h4>Status personalizado</h4>
-              <label>
-                <div className="bio-input-row">
-                  <input name="customStatus" value={form.customStatus} onChange={onChange} maxLength={128} placeholder="O que você está pensando?" />
-                  <div className="composer-picker-anchor">
-                    <button ref={statusEmojiBtnRef} type="button" className="icon-btn" title="Emoji do status" onClick={() => setStatusEmojiOpen((v) => !v)}>
-                      {form.customStatusEmoji || <SIcon name="smile" size={18} />}
-                    </button>
-                    {statusEmojiOpen && createPortal(
-                      <div ref={statusEmojiPickerRef} style={{ display: 'contents' }}>
-                        <EmojiPicker
-                          variant="reaction"
-                          serverEmojis={useStore.getState().usableEmojis}
-                          style={statusEmojiPickerStyle || {}}
-                          onPick={(e) => { setForm((f) => ({ ...f, customStatusEmoji: e })); setStatusEmojiOpen(false); }}
-                          onClose={() => setStatusEmojiOpen(false)}
-                        />
-                      </div>,
-                      document.body,
-                    )}
-                  </div>
-                </div>
-              </label>
-              {(form.customStatus || form.customStatusEmoji) && (
-                <button type="button" className="btn-link settings-inline-link" onClick={() => setForm((f) => ({ ...f, customStatus: '', customStatusEmoji: '' }))}>Limpar status</button>
-              )}
-            </div>
           </section>
           <section className="pe-group" aria-labelledby="pe-g-detalhes">
             <h3 className="pe-group-title" id="pe-g-detalhes">Detalhes</h3>
