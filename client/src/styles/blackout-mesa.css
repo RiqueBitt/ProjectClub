@@ -1,0 +1,10 @@
+/* Mesa do BLACKOUT em iframe (components/voice/BlackoutMesa.jsx). */
+.bo-mesa { position: relative; flex: 1 1 auto; min-height: 520px; border-radius: 14px; overflow: hidden; background: #07070a; border: 1px solid rgba(255, 255, 255, .08); }
+.bo-mesa.is-off { display: grid; place-items: center; color: #aaa; }
+.bo-mesa-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.bo-mesa-full {
+  position: absolute; right: 10px; bottom: 10px; z-index: 2; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255, 180, 84, .45);
+  background: rgba(10, 10, 14, .8); color: #ffd28a; font-weight: 700; font-size: 12px; cursor: pointer;
+}
+.bo-mesa.is-full { position: fixed; inset: 0; z-index: 9000; border-radius: 0; min-height: 0; border: 0; }
+/* A mesa 3D é o tampo da mesa da call: borda de madeira em volta, mestre na cabeceira. */
