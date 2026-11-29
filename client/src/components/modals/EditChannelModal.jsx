@@ -40,7 +40,7 @@ export default function EditChannelModal({ channel, onClose, onDeleted }) {
   const [type, setType] = useState(channel.type);
   const [isPrivate, setIsPrivate] = useState(!!channel.isPrivate);
   const [userLimit, setUserLimit] = useState(channel.userLimit ?? '');
-  const [rpgMode, setRpgMode] = useState(!!channel.rpgMode);
+  const [rpgMode, setRpgMode] = useState(false);
   const [slowModeSeconds, setSlowModeSeconds] = useState(channel.slowModeSeconds ?? '');
   const { user } = useAuth();
   const categories = useStore((s) => s.categories);
@@ -70,7 +70,7 @@ export default function EditChannelModal({ channel, onClose, onDeleted }) {
       await updateChannel(channel.id, {
         name: cleanName, topic, type, isPrivate,
         userLimit: isVoiceLike && !(rpgMode && type === 'VOICE') ? userLimit : undefined,
-        rpgMode: type === 'VOICE' ? rpgMode : false,
+        rpgMode: false,
         slowModeSeconds: !isVoiceLike ? (slowModeSeconds || null) : undefined,
       });
       // Ícone: só manda se mudou (o socket channel:update avisa todo mundo).
@@ -124,7 +124,8 @@ export default function EditChannelModal({ channel, onClose, onDeleted }) {
           TIPO
           <ChannelTypePicker types={TYPES} value={type} onChange={setType} />
         </label>
-        {type === 'VOICE' && (
+        {/* Call modo RPG desligada por enquanto: as mesas abrem no site do BLACKOUT. */}
+        {false && type === 'VOICE' && (
           <label className="channel-rpg-toggle">
             <span className="channel-rpg-row">
               <input type="checkbox" checked={rpgMode} onChange={(e) => setRpgMode(e.target.checked)} />

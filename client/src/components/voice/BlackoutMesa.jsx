@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { openBlackoutSession } from '../../api/endpoints';
 
-// A Mesa do site do BLACKOUT dentro da call de RPG: mapa 3D com tokens,
+// A Mesa do site do BLACKOUT (página /mesa/<id>, pages/MesaPage.jsx): mapa 3D com tokens,
 // lugares dos jogadores, fichas com trilhas e level up, aba do Mestre,
 // rolagens de 2 dados com dificuldade, rerolagem por estresse e a roleta.
 //
 // O site roda num iframe (/blackout/?pc=mesa&ch=<canal>) e pede um banco
 // compartilhado; esta ponte (window.__boMesa) liga esse banco ao servidor
 // pela conexão da call (server/src/sockets/blackoutMesa.js).
-function makeBridge(socket, channelId, nameOf) {
+function makeBridge(socket, channelId, nameOf, videos) {
   const docL = new Set();
   const roomL = new Set();
   const onDoc = (e) => { if (e?.channelId === channelId) docL.forEach((f) => f(e.path, e.data)); };
@@ -31,6 +31,8 @@ function makeBridge(socket, channelId, nameOf) {
     onDoc: (f) => { docL.add(f); return () => docL.delete(f); },
     onRoom: (f) => { roomL.add(f); return () => roomL.delete(f); },
     profiles: (ids) => Object.fromEntries(ids.map((id) => [id, { name: nameOf(id) }])),
+    // Câmeras da call ({ userId: MediaStream }) pro lugar da arte da classe.
+    videos: () => videos() || {},
     dispose: () => {
       socket.off('bomesa:doc', onDoc);
       socket.off('bomesa:room', onRoom);
@@ -39,7 +41,7 @@ function makeBridge(socket, channelId, nameOf) {
   };
 }
 
-export default function BlackoutMesa({ channelId, master, nameOf }) {
+export default function BlackoutMesa({ channelId, master, nameOf, videos }) {
   const { socket } = useSocket() || {};
   const [gen, setGen] = useState(0);
   const [full, setFull] = useState(false);
@@ -52,13 +54,15 @@ export default function BlackoutMesa({ channelId, master, nameOf }) {
   }, []);
   const nameRef = useRef(nameOf);
   nameRef.current = nameOf;
+  const videosRef = useRef(videos);
+  videosRef.current = videos;
 
   useEffect(() => {
     if (!socket || !channelId) return undefined;
     const bridges = [];
     window.__boMesa = (ch) => {
       if (ch !== channelId) return null;
-      const b = makeBridge(socket, channelId, (id) => nameRef.current?.(id) || 'Jogador');
+      const b = makeBridge(socket, channelId, (id) => nameRef.current?.(id) || 'Jogador', () => videosRef.current?.());
       bridges.push(b);
       return b;
     };

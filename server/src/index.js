@@ -156,6 +156,9 @@ backfillPollTopicPermissions().catch((err) => {
 require('./services/instances').seedDefaultInstances();
 // Compêndio BLACKOUT: baixa do GitHub (repo privado, chave nas variáveis do app).
 require('./services/blackoutSync').start();
+// Calls de RPG saíram por enquanto (pedido do dono: as mesas agora são abertas
+// no site do BLACKOUT). Canal que estava no modo RPG volta a ser call comum.
+require('./config/prisma').channel.updateMany({ where: { rpgMode: true }, data: { rpgMode: false } }).catch(() => {});
 // Emojis do Club Penguin (coleção "Club Penguin") — a única parte do CP que
 // ficou (pedido do dono, nov/2026). Recria as que faltarem.
 // Emojis do MSN (coleção "MSN") também — ver services/cpEmotes.js.

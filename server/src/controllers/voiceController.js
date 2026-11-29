@@ -21,6 +21,9 @@ async function assertRoomAccess(req, channelName) {
   if (clean.startsWith('praca:')) {
     // Voz da ilha do Club Penguin: o jogo foi removido (nov/2026).
     const e = new Error('Sala de voz inválida.'); e.status = 404; throw e;
+  } else if (clean.startsWith('bomesa:')) {
+    const tables = require('../services/blackoutTables');
+    if (!tables.canEnter(await tables.get(clean.slice(7)), req.user.id)) { const e = new Error('Você não foi convidado pra esta mesa.'); e.status = 403; throw e; }
   } else if (clean.startsWith('clan:')) {
     const clanId = clean.slice('clan:'.length);
     if (req.user.clanId !== clanId) { const e = new Error('Você não é membro deste clã.'); e.status = 403; throw e; }

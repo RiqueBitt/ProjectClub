@@ -29,3 +29,19 @@ test('mesa: só aceita os documentos da mesa (nunca o conteúdo do compêndio)',
   for (const no of ['cfg/conteudo', 'mesaTokens/', 'users/x', 'mesaTokens/a/b', '../x', 'mesaGM/lob by'])
     assert.ok(!PATH.test(no), no);
 });
+
+test('mesa: só entra o mestre e quem foi convidado', () => {
+  const t = require('../src/services/blackoutTables');
+  const mesa = { masterId: 'm', members: JSON.stringify(['a', 'b']) };
+  assert.ok(t.canEnter(mesa, 'm'));
+  assert.ok(t.canEnter(mesa, 'a'));
+  assert.ok(!t.canEnter(mesa, 'x'));
+  assert.ok(!t.canEnter(null, 'm'));
+  assert.deepEqual(t.membersOf({ members: 'quebrado' }), []);
+});
+
+test('mesa: o lobby de mesas do site é JavaScript válido e não roda nos modos ?pc=', () => {
+  const lobby = require('../src/routes/blackoutLobbyShim');
+  assert.doesNotThrow(() => new Function(lobby));
+  assert.match(lobby, /pc=/);
+});

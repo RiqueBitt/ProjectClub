@@ -1,0 +1,58 @@
+/* Mesa do BLACKOUT (pages/MesaPage.jsx): a tela inteira é a mesa e, embaixo,
+   só a barra da chamada (a mesma CallBar do app, esticada de ponta a ponta). */
+body.pc-mesa-open { --mesa-bar: 68px; }
+.mesa-page {
+  position: fixed; inset: 0 0 var(--mesa-bar, 68px) 0; z-index: 940;
+  display: flex; flex-direction: column; background: #07070a; color: #e8dcc4;
+}
+.mesa-page.is-msg { inset: 0; align-items: center; justify-content: center; gap: 14px; font-size: 15px; }
+body.pc-mesa-open .call-bar.cb {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 941; width: auto; min-height: var(--mesa-bar);
+  box-sizing: border-box; background: #050507; border-top: 1px solid rgba(255, 180, 84, .18);
+}
+.mesa-page .bo-mesa { flex: 1; min-height: 0; border-radius: 0; border: 0; }
+.mesa-page .bo-mesa-full { display: none; }
+
+.mesa-top {
+  display: flex; align-items: center; gap: 10px; padding: 6px 12px; flex: none;
+  background: #050507; border-bottom: 1px solid rgba(255, 180, 84, .18); font-size: 13px;
+}
+.mesa-top-n { font-weight: 800; letter-spacing: .03em; color: #ffd28a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mesa-top-who { display: flex; gap: 4px; flex: 1; min-width: 0; overflow: hidden; }
+.mesa-top-who > span { display: inline-flex; border-radius: 50%; }
+.mesa-top-who > span.is-dm { box-shadow: 0 0 0 2px #ffb454; }
+
+.mesa-bt {
+  padding: 8px 14px; border-radius: 4px; border: 1px solid #3a3f47; background: #15171b; color: #e8dcc4;
+  font: inherit; font-weight: 700; letter-spacing: .04em; cursor: pointer; white-space: nowrap;
+}
+.mesa-bt:hover:not(:disabled) { border-color: #ffb454; color: #fff; }
+.mesa-bt:disabled { opacity: .5; cursor: not-allowed; }
+.mesa-bt.is-pri { background: linear-gradient(180deg, #ffc66d, #e0922a); border-color: #ffc66d; color: #1a1205; }
+.mesa-bt.is-sm { padding: 5px 10px; font-size: 12px; }
+
+.mesa-modal-bg { position: fixed; inset: 0; z-index: 960; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .7); }
+.mesa-modal {
+  width: min(460px, 100%); max-height: min(640px, 90vh); display: flex; flex-direction: column; gap: 10px; padding: 20px;
+  background: linear-gradient(180deg, #16181d, #0d0e11); border: 1px solid #3a3f47; border-radius: 6px;
+  box-shadow: 0 0 0 1px #000, 0 24px 60px rgba(0, 0, 0, .7); color: #e8dcc4;
+}
+.mesa-modal h2 { margin: 0; font-size: 18px; letter-spacing: .06em; text-transform: uppercase; color: #ffd28a; }
+.mesa-modal p { margin: 0; font-size: 13.5px; color: #b9b0a0; }
+.mesa-amigos { flex: 1; min-height: 120px; overflow: auto; display: flex; flex-direction: column; gap: 4px; }
+.mesa-amigo { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 4px; border: 1px solid transparent; cursor: pointer; }
+.mesa-amigo:hover { background: rgba(255, 255, 255, .04); }
+.mesa-amigo.is-on { border-color: rgba(255, 180, 84, .5); background: rgba(255, 180, 84, .08); }
+.mesa-amigo.is-in { opacity: .6; cursor: default; }
+.mesa-amigo input { accent-color: #ffb454; }
+.mesa-amigo-n { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.mesa-amigo-n small { color: #8d8576; }
+.mesa-tag { font-size: 11px; font-weight: 800; color: #ffb454; text-transform: uppercase; }
+.mesa-modal-ac { display: flex; justify-content: flex-end; gap: 8px; }
+.mesa-err { color: #ff7a6b !important; }
+.mesa-dim { color: #8d8576 !important; }
+@media (max-width: 700px) {
+  body.pc-mesa-open { --mesa-bar: 112px; }
+  .mesa-top { padding: 5px 8px; }
+  .mesa-top-who { display: none; }
+}
