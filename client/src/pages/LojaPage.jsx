@@ -45,7 +45,8 @@ import '../styles/community4.css';
 // servidor, a compra manda o preço que a pessoa confirmou e o servidor
 // recusa se o valor mudou, e o que se compra cai direto no inventário.
 
-const CARDS_WAR_ON = isFeatureEnabled('cardsWar');
+// Cartas (versos e pacotes da Guerra das Cartas) saíram da Loja (pedido do dono).
+const CARDS_WAR_ON = false && isFeatureEnabled('cardsWar');
 const DEFAULT_BACK = 'back:classico';
 const BUY = { deco: buyDecoration, effect: buyEffect, font: buyFont, style: buyStyle, textfx: buyTextEffect };
 const EQUIP = { deco: equipDecoration, effect: equipEffect, font: equipFont, style: equipStyle, textfx: equipTextEffect };

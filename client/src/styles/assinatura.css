@@ -107,3 +107,7 @@
 }
 @media (min-width: 821px) and (max-width: 1100px) { .sub-highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .sub-hero-glow { animation: none; } }
+
+/* Área VIP (quem assina) */
+.sub-vip-kicker { display: inline-flex; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; color: #2a1800; background: linear-gradient(90deg, var(--sub-gold), var(--sub-gold-2)); box-shadow: 0 0 24px rgba(245, 197, 66, .35); }
+.sub-page.is-vip .sub-hero { background: radial-gradient(120% 90% at 50% 0%, #6b4a0f 0%, #3a2408 38%, #140d05 72%, var(--bg-primary) 100%); }

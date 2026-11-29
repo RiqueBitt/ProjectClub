@@ -351,7 +351,7 @@ html[data-theme='amoled'] :is(
   .settings-block, .pc-layout-panel, .poll-card, .vc-lobby-card, .error-boundary-card,
   [class$='-card']:not(.mini-profile-card):not([class*='avatar']), [class*='-card ']:not(.mini-profile-card):not([class*='avatar']),
   [class*='-hero'], [class*='-tile']:not([class*='gif-picker'])
-):not(.lp *) {
+):not(.lp *):not(.sub-hero):not(.sub-hero *) {
   border-color: var(--lit-border-color);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.015), 0 0 18px -8px color-mix(in srgb, var(--brand) 18%, transparent);
 }
