@@ -8,6 +8,7 @@ import { useStore, isChannelUnread, channelNotifyPrefs } from '../store/useStore
 import { notificationMenuItems } from '../utils/notificationPrefs';
 import { categoryKey, isOverrideMuted, muteRemainingLabel } from '../utils/notificationLevels';
 import { useAuth } from '../context/AuthContext.jsx';
+import ActiveMesas from './ActiveMesas.jsx';
 import { useVoice } from '../context/VoiceContext.jsx';
 import { useContextMenu } from '../context/ContextMenuContext.jsx';
 import { deleteCategory, reorderCategories, reorderChannels, markChannelRead } from '../api/endpoints';
@@ -322,6 +323,8 @@ export default function ChannelSidebar({
       {topSlot}
 
       <nav className="sidebar-list" aria-label="Canais" onContextMenu={onListContextMenu}>
+        {/* Mesas de BLACKOUT acontecendo agora (só convidados entram). */}
+        <ActiveMesas />
         {/* Canais em destaque (Eventos, Feed, Galeria) — sempre no topo. */}
         <FeaturedChannels canManage={canManage} />
         {!communityLoaded && channels.length === 0 && categories.length === 0 && <ListSkeleton variant="channels" label="Carregando canais…" />}

@@ -977,6 +977,14 @@ function initSockets(httpServer) {
     // um retrato inicial. Quem abria/recarregava o site via todas as
     // salas vazias até a próxima mudança. O cliente pede isso ao conectar
     // (e a cada reconexão) e substitui o que tinha.
+    // Mesas do BLACKOUT com gente dentro (topo da lista de canais).
+    socket.on('bomesa:active', async (_p, ack) => {
+      try {
+        const list = await require('../services/blackoutTables').activeList(voiceStore);
+        if (typeof ack === 'function') ack({ mesas: list }); else socket.emit('bomesa:active', { mesas: list });
+      } catch { if (typeof ack === 'function') ack({ mesas: [] }); }
+    });
+
     socket.on('voice:rosters', async () => {
       try {
         const me = await prisma.user.findUnique({ where: { id: userId }, select: { clanId: true } });
@@ -1379,8 +1387,13 @@ function initSockets(httpServer) {
       try {
         const sb = require('../services/soundboard');
         if (!channelId || !(await voiceStore.hasParticipant(channelId, userId))) return reply({ ok: false, reason: 'Entre na call para tocar sons.' });
-        if (String(channelId).startsWith('praca:') || String(channelId).startsWith('bomesa:')) return reply({ ok: false, reason: 'Sem soundboard aqui.' });
-        if (!String(channelId).startsWith('dm:') && !String(channelId).startsWith('clan:')) {
+        if (String(channelId).startsWith('praca:')) return reply({ ok: false, reason: 'Sem soundboard aqui.' });
+        // Mesa do BLACKOUT: só o mestre toca sons.
+        if (String(channelId).startsWith('bomesa:')) {
+          const t = await require('../services/blackoutTables').get(String(channelId).slice(7));
+          if (!t || t.masterId !== userId) return reply({ ok: false, reason: 'Só o mestre usa o soundboard da mesa.' });
+        }
+        if (!String(channelId).startsWith('dm:') && !String(channelId).startsWith('clan:') && !String(channelId).startsWith('bomesa:')) {
           const perms = await getEffectivePermissions(userId, channelId);
           if (!has(perms, 'USE_SOUNDBOARD')) return reply({ ok: false, reason: 'Você não tem permissão para usar o soundboard aqui.' });
         }
@@ -1804,6 +1817,8 @@ function initSockets(httpServer) {
 
   async function broadcastRoster(io, channelId) {
     const room = await voiceStore.getRoom(channelId);
+    // Mesa do BLACKOUT: a comunidade vê a mesa no topo dos canais (só convidados entram).
+    if (channelId.startsWith('bomesa:')) require('../services/blackoutTables').announce(io, channelId.slice(7), Object.keys(room)).catch(() => {});
     const participants = Object.entries(room).map(([uid, p]) => ({
       userId: uid, muted: p.muted, deafened: p.deafened, video: p.video, screenSharing: p.screenSharing, role: p.role, serverMuted: !!p.serverMuted, serverDeafened: !!p.serverDeafened,
     }));

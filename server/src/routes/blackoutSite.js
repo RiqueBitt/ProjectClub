@@ -138,6 +138,7 @@ api.get('/mesas/:id/amigos', requireAuth, (req, res) => send(res, (async () => {
   return { amigos: users };
 })()));
 api.post('/mesas/:id/convidar', requireAuth, (req, res) => send(res, tables.invite(req.app.get('io'), req.params.id, req.user.id, req.body?.userIds)));
+api.post('/mesas/:id/remover', requireAuth, (req, res) => send(res, tables.removeMembers(req.params.id, req.user.id, req.body?.userIds)));
 api.delete('/mesas/:id', requireAuth, (req, res) => send(res, tables.leave(req.params.id, req.user.id)));
 
 api.get('/status', requireAuth, (req, res) => {

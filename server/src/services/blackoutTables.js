@@ -108,4 +108,37 @@ async function leave(id, userId) {
   return { left: true };
 }
 
-module.exports = { get, view, listFor, create, invite, leave, canEnter, membersOf, friendIdsOf };
+// Mestre tira convidados da mesa.
+async function removeMembers(id, userId, userIds) {
+  const t = await get(id);
+  if (!t) throw httpError(404, 'Mesa não encontrada.');
+  if (t.masterId !== userId) throw httpError(403, 'Só o mestre muda os convidados.');
+  const out = new Set((Array.isArray(userIds) ? userIds : []).filter((u) => typeof u === 'string'));
+  await prisma.blackoutTable.update({ where: { id }, data: { members: JSON.stringify(membersOf(t).filter((u) => !out.has(u))) } });
+  return view(await get(id), userId);
+}
+
+// Mesas com gente na voz: aparecem pra comunidade no topo dos canais.
+const live = new Map(); // mesaId -> { id, name, masterId, members, people }
+function pub(t, people) { return { id: t.id, name: t.name, masterId: t.masterId, members: membersOf(t), people }; }
+async function announce(io, id, people) {
+  const t = await get(id);
+  if (!t || !people.length) { live.delete(id); io.to('community').emit('bomesa:active-update', { id, people: [] }); return; }
+  const m = pub(t, people);
+  live.set(id, m);
+  io.to('community').emit('bomesa:active-update', m);
+}
+async function activeList(voiceStore) {
+  const out = [];
+  for (const [id] of live) {
+    // eslint-disable-next-line no-await-in-loop
+    const people = Object.keys(await voiceStore.getRoom(`bomesa:${id}`).catch(() => ({})));
+    // eslint-disable-next-line no-await-in-loop
+    const t = people.length ? await get(id) : null;
+    if (!t) { live.delete(id); continue; }
+    out.push(pub(t, people));
+  }
+  return out;
+}
+
+module.exports = { get, view, listFor, create, invite, leave, removeMembers, announce, activeList, canEnter, membersOf, friendIdsOf };
