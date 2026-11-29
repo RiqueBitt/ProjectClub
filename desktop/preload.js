@@ -41,6 +41,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   // Chamada de voz começou/terminou: com chamada ativa o app não reduz a
   // prioridade da janela em segundo plano (áudio e timers em dia).
   setVoiceCallActive: (active) => ipcRenderer.send('voice:active', !!active),
+  // Status do Discord: o site manda o nível da conta (desktop/discordPresence.js).
+  discordInfo: (info) => ipcRenderer.send('discord:info', info && typeof info === 'object' ? { level: Number(info.level) || 0 } : null),
   // Som do PC na transmissão de tela, no Linux (PipeWire/venmic). Fluxo do
   // site: `await supported()` → `await start()` → getUserMedia no
   // dispositivo cujo rótulo contém 'vencord-screen-share' → `stop()` ao

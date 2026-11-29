@@ -34,22 +34,26 @@ test('sem Application ID fica desligado e não tenta conectar', () => {
   assert.strictEqual(tried, false);
 });
 
-test('atividade tem a logo, o que a pessoa está fazendo e os dois botões', () => {
-  const a = buildActivity({ startedAt: 123, view: viewFromUrl('https://projectclub.com.br/loja/colecao/x') });
+test('atividade: arte grande do que a pessoa está fazendo, logo pequeno com o nível e os dois botões', () => {
+  const a = buildActivity({ startedAt: 123, view: viewFromUrl('https://projectclub.com.br/loja/colecao/x'), info: { level: 12 } });
   assert.deepStrictEqual(a.buttons, [{ label: 'Abrir o Project Club', url: SITE_URL }, { label: 'Baixar o app', url: `${SITE_URL}/site#download` }]);
-  assert.match(a.assets.large_image, /^https:\/\/.+\.png$/);
   assert.strictEqual(a.details, 'Dando uma olhada na Loja');
-  assert.strictEqual(a.assets.small_image, `${SITE_URL}/discord/loja.png`);
+  assert.strictEqual(a.state, 'Nível 12 · no app do PC');
+  assert.strictEqual(a.assets.large_image, `${SITE_URL}/discord/arte-loja.png`);
+  assert.match(a.assets.small_image, /^https:\/\/.+\.png$/);
+  assert.strictEqual(a.assets.small_text, 'Project Club · Nível 12');
   assert.strictEqual(a.timestamps.start, 123);
   for (const b of a.buttons) assert.ok(b.label.length <= 32, 'o Discord corta rótulo de botão com mais de 32 letras');
   for (const t of [a.details, a.state, a.assets.large_text, a.assets.small_text]) assert.ok(t.length >= 2 && t.length <= 128);
+  assert.strictEqual(buildActivity({ view: viewFromUrl('https://x.test/loja') }).state, 'No app do PC');
 });
 
-test('cada ícone pequeno usado existe em client/public/discord', () => {
+test('cada arte usada existe em client/public/discord', () => {
   const dir = path.join(__dirname, '..', '..', 'client', 'public', 'discord');
   const urls = ['/channels/1', '/dm/2', '/loja', '/economia', '/jogos', '/perfil/3', '/eventos', '/forum', '/clans', '/figurinhas', '/login', '/qualquer']
-    .map((u) => buildActivity({ view: viewFromUrl(`https://x.test${u}`) }).assets.small_image);
-  for (const v of [{ me: true }, { me: true, muted: true }, { me: true, deafened: true }]) urls.push(buildActivity({ voice: { channelName: 'Sala', people: [v] } }).assets.small_image);
+    .map((u) => buildActivity({ view: viewFromUrl(`https://x.test${u}`) }).assets.large_image);
+  for (const v of [{ me: true }, { me: true, muted: true }, { me: true, deafened: true }]) urls.push(buildActivity({ voice: { channelName: 'Sala', people: [v] } }).assets.large_image);
+  urls.push(buildActivity({ game: { name: 'Jogo sem capa' } }).assets.large_image);
   for (const u of urls) assert.ok(fs.existsSync(path.join(dir, path.basename(u))), u);
 });
 
@@ -65,12 +69,24 @@ test('em call: nome da call, quantas pessoas, mudo/surdo e o tempo desde que ent
   const a = buildActivity({ startedAt: 1, voice: { channelName: 'Jogatina', since: 500, people: [{ me: true, muted: true }, {}, {}] } });
   assert.strictEqual(a.details, 'Em call · Jogatina');
   assert.strictEqual(a.state, 'Conversando com 2 pessoas');
-  assert.strictEqual(a.assets.small_text, 'Microfone desligado');
+  assert.strictEqual(a.assets.large_text, 'Na call (microfone desligado)');
   assert.strictEqual(a.timestamps.start, 500);
   const sozinho = buildActivity({ voice: { channelName: 'Sala', people: [{ me: true, deafened: true }] } });
   assert.strictEqual(sozinho.state, 'Esperando a galera chegar');
-  assert.strictEqual(sozinho.assets.small_text, 'Som desligado');
+  assert.match(sozinho.assets.large_image, /arte-call-surdo\.png$/);
   assert.ok(buildActivity({ voice: { channelName: 'x'.repeat(300), people: [] } }).details.length <= 128);
+});
+
+test('jogando: nome e capa do jogo; se também estiver em call, a call vai na segunda linha', () => {
+  const capa = 'https://cdn.akamai.steamstatic.com/steam/apps/10/header.jpg';
+  const a = buildActivity({ game: { name: 'Counter-Strike', imageUrl: capa, startedAt: 77 } });
+  assert.strictEqual(a.details, 'Jogando Counter-Strike');
+  assert.strictEqual(a.state, 'Com a turma do Project Club');
+  assert.strictEqual(a.assets.large_image, capa);
+  assert.strictEqual(a.timestamps.start, 77);
+  const b = buildActivity({ game: { name: 'CS', imageUrl: 'file:///c:/x.png' }, voice: { channelName: 'Sala', people: [{ me: true }] } });
+  assert.strictEqual(b.state, 'Em call · Sala');
+  assert.match(b.assets.large_image, /arte-jogos\.png$/, 'capa que não é https não vai pro Discord');
 });
 
 test('caminhos do Discord: pipes no Windows, sockets no Linux (inclui Flatpak)', () => {

@@ -635,6 +635,7 @@ if (!gotLock) {
       activityDetectionRunning = false;
       activityDetector().stopActivityDetection();
       currentActivity = null;
+      discordPresence.setGame(null);
       // Avisa o site que a atividade parou (senão o "jogando X" antigo
       // continuaria aparecendo pro resto da comunidade até expirar
       // sozinho no servidor).
@@ -1029,6 +1030,7 @@ if (!gotLock) {
       activityCallback = (activity) => {
         currentActivity = activity;
         if (clipsInstance) clipsInstance.onActivity(activity); // Clipes no modo "Jogo"
+        discordPresence.setGame(activity); // "Jogando X" no status do Discord
         if (mainWindow && !mainWindow.isDestroyed()) {
           mainWindow.webContents.send('activity:detected', activity);
         }
@@ -1791,6 +1793,8 @@ if (!gotLock) {
   const voiceOverlay = require('./voiceOverlay');
   voiceOverlay.init({ BrowserWindow, screen, app, getSettings: () => desktopSettings, getActivity: () => currentActivity });
   secureOn('overlay:voice', (_event, payload) => { voiceOverlay.update(payload); discordPresence.setVoice(payload); });
+  // Nível da conta pro status do Discord (o site manda quando a conta carrega/muda).
+  secureOn('discord:info', (_event, payload) => { discordPresence.setInfo(payload && typeof payload === 'object' ? payload : null); });
   app.on('before-quit', () => voiceOverlay.destroy());
 
   // Item pedido: "compartilhar tela não funciona no .exe" — o Electron

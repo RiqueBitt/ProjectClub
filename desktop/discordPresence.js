@@ -101,33 +101,52 @@ const fit = (t) => {
   return s.length > 128 ? `${s.slice(0, 127)}…` : s;
 };
 
+const https = (u) => (typeof u === 'string' && /^https:\/\/\S+$/.test(u) && u.length <= 256 ? u : null);
+
 // voice: o mesmo retrato que vai pra sobreposição de voz do app
-// ({ channelName, people: [{ me, muted, deafened }] }), ou null fora de call.
-function buildActivity({ startedAt, view, voice, siteUrl = SITE_URL, logoUrl = LOGO_URL } = {}) {
-  const icons = `${siteUrl}/discord`;
+// ({ channelName, people: [{ me, muted, deafened }], since }), ou null.
+// game: jogo aberto no PC (detector de jogos do app: { name, imageUrl, startedAt }).
+// info: dados da conta que o site manda ({ level }).
+function buildActivity({ startedAt, view, voice, game, info, siteUrl = SITE_URL, logoUrl = LOGO_URL } = {}) {
+  const art = (name) => `${siteUrl}/discord/arte-${name}.png`;
+  const level = info && Number.isInteger(info.level) && info.level > 0 ? info.level : null;
   const activity = {
-    assets: { large_image: logoUrl, large_text: 'Project Club — comunidade, chat, calls e jogos' },
+    assets: {
+      // O logo fica no círculo pequeno; o quadrado grande mostra o que a
+      // pessoa está fazendo agora.
+      small_image: logoUrl,
+      small_text: level ? `Project Club · Nível ${level}` : 'Project Club',
+    },
     buttons: [
       { label: 'Abrir o Project Club', url: siteUrl },
       { label: 'Baixar o app', url: `${siteUrl}/site#download` },
     ],
     instance: false,
   };
-  if (voice && voice.channelName) {
-    const people = Array.isArray(voice.people) ? voice.people : [];
-    const me = people.find((x) => x && x.me) || {};
-    const others = Math.max(0, people.length - 1);
+  const people = voice && Array.isArray(voice.people) ? voice.people : [];
+  const me = people.find((x) => x && x.me) || {};
+  const others = Math.max(0, people.length - 1);
+  const inCall = !!(voice && voice.channelName);
+  const callLine = others === 0 ? 'Esperando a galera chegar' : `Conversando com ${others} ${others === 1 ? 'pessoa' : 'pessoas'}`;
+  const gameName = game && fit(game.name);
+
+  if (gameName) {
+    activity.details = fit(`Jogando ${gameName}`);
+    activity.state = inCall ? fit(`Em call · ${voice.channelName}`) : 'Com a turma do Project Club';
+    Object.assign(activity.assets, { large_image: https(game.imageUrl) || art('jogos'), large_text: gameName });
+    if (game.startedAt) activity.timestamps = { start: game.startedAt };
+  } else if (inCall) {
+    const callArt = me.deafened ? 'call-surdo' : me.muted ? 'call-mudo' : 'call';
+    const callText = me.deafened ? 'Na call (som desligado)' : me.muted ? 'Na call (microfone desligado)' : 'Na call';
     activity.details = fit(`Em call · ${voice.channelName}`);
-    activity.state = others === 0 ? 'Esperando a galera chegar' : `Conversando com ${others} ${others === 1 ? 'pessoa' : 'pessoas'}`;
-    if (me.deafened) Object.assign(activity.assets, { small_image: `${icons}/call-surdo.png`, small_text: 'Som desligado' });
-    else if (me.muted) Object.assign(activity.assets, { small_image: `${icons}/call-mudo.png`, small_text: 'Microfone desligado' });
-    else Object.assign(activity.assets, { small_image: `${icons}/call.png`, small_text: 'Na call' });
+    activity.state = callLine;
+    Object.assign(activity.assets, { large_image: art(callArt), large_text: callText });
     if (voice.since) activity.timestamps = { start: voice.since };
   } else {
     const v = view || DEFAULT_VIEW;
     activity.details = fit(v.details);
-    activity.state = 'No app do PC';
-    Object.assign(activity.assets, { small_image: `${icons}/${v.icon}.png`, small_text: v.text });
+    activity.state = level ? `Nível ${level} · no app do PC` : 'No app do PC';
+    Object.assign(activity.assets, { large_image: art(v.icon), large_text: v.text });
   }
   if (!activity.timestamps && startedAt) activity.timestamps = { start: startedAt };
   return activity;
@@ -152,6 +171,8 @@ function createDiscordPresence({
   const startedAt = Date.now();
   let view = DEFAULT_VIEW;
   let voice = null; // { channelName, people, since }
+  let game = null; // { name, imageUrl, startedAt }
+  let info = null; // { level }
   let lastSentKey = '';
   let lastSentAt = 0;
   let pushTimer = null;
@@ -161,7 +182,7 @@ function createDiscordPresence({
   }
 
   function setActivity() {
-    const activity = buildActivity({ startedAt, view, voice });
+    const activity = buildActivity({ startedAt, view, voice, game, info });
     lastSentKey = JSON.stringify(activity);
     lastSentAt = now();
     send(OP.FRAME, { cmd: 'SET_ACTIVITY', args: { pid, activity }, nonce: String(++nonce) });
@@ -175,7 +196,7 @@ function createDiscordPresence({
     pushTimer = setTimeout(() => {
       pushTimer = null;
       if (!ready) return;
-      if (JSON.stringify(buildActivity({ startedAt, view, voice })) !== lastSentKey) setActivity();
+      if (JSON.stringify(buildActivity({ startedAt, view, voice, game, info })) !== lastSentKey) setActivity();
     }, wait);
     if (pushTimer.unref) pushTimer.unref();
   }
@@ -235,6 +256,21 @@ function createDiscordPresence({
       const next = viewFromUrl(url);
       if (next.details === view.details) return;
       view = next;
+      schedulePush();
+    },
+    // Jogo aberto no PC (detector de jogos do app), ou null.
+    setGame(activity) {
+      const g = activity && (activity.type === 'game' ? activity : activity.playingGame);
+      const next = g && g.name ? { name: String(g.name), imageUrl: g.imageUrl || null, startedAt: g.startedAt || (game && game.name === g.name ? game.startedAt : now()) } : null;
+      if ((next && next.name) === (game && game.name)) return;
+      game = next;
+      schedulePush();
+    },
+    // Dados da conta que o site manda (nível).
+    setInfo(payload) {
+      const level = payload && Number.isInteger(payload.level) ? payload.level : null;
+      if ((info && info.level) === level) return;
+      info = level ? { level } : null;
       schedulePush();
     },
     // Retrato da call (o mesmo da sobreposição de voz), ou null ao sair.
