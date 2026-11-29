@@ -7,6 +7,8 @@ import '../styles/landing-mono.css';
 import '../styles/landing-club.css';
 import '../styles/public-classic.css';
 import DownloadChooser, { DOWNLOAD_FILES } from './public/DownloadChooser';
+import DownloadPanel from './public/DownloadPanel.jsx';
+import DeviceFrame from './public/DeviceFrame.jsx';
 
 // Página inicial pública (vitrine + download).
 //
@@ -22,6 +24,7 @@ import DownloadChooser, { DOWNLOAD_FILES } from './public/DownloadChooser';
 // tirou (app do PC e app de Android); no notebook, a call montada com a
 // comunidade real (scripts/vitrine-fotos.mjs). Mais abaixo, a faixa de canais
 // (.lc-run) passa por dentro da pílula azul, como a roda da abertura deitada.
+// O download é um painel só, com uma aba por sistema (public/DownloadPanel.jsx).
 //
 // Visual anterior (nov/2026, landing-club.css): a abertura é a própria lista de
 // canais do app, parada em "# project club" (a pílula branca do canal
@@ -377,25 +380,9 @@ export default function LandingPage() {
         {/* Vitrine: molduras em CSS, telas com fotos reais do app. Fica fora da
             abertura porque a .lc-hero corta o que passa dela (cortaria as sombras). */}
         <div ref={stageRef} className="lc-wrap lc-stage">
-          <div className="lc-dev is-pc">
-            <div className="lc-dev-screen">
-              <img src="/apps/projectclub/shots/vitrine-pc.jpg" alt="O app do Project Club no computador, aberto no Chat geral, com os canais à esquerda e os membros à direita" width="1600" height="858" />
-            </div>
-            <i className="lc-dev-neck" aria-hidden="true" />
-            <i className="lc-dev-foot" aria-hidden="true" />
-          </div>
-          <div className="lc-dev is-note">
-            <div className="lc-dev-screen">
-              <div className="lc-dev-bar" aria-hidden="true"><i /><i /><i /><span>projectclub.shardweb.app</span></div>
-              <img src="/apps/projectclub/shots/vitrine-notebook.jpg" alt="A Chamada geral com cinco pessoas, cada uma com sua foto e seu banner, aberta no navegador de um notebook" width="1280" height="686" loading="lazy" />
-            </div>
-            <i className="lc-dev-deck" aria-hidden="true" />
-          </div>
-          <div className="lc-dev is-phone">
-            <div className="lc-dev-screen">
-              <img src="/apps/projectclub/shots/vitrine-celular.jpg" alt="O Chat geral no app de Android" width="540" height="1171" loading="lazy" />
-            </div>
-          </div>
+          <DeviceFrame kind="pc" lazy={false} alt="O app do Project Club no computador, aberto no Chat geral, com os canais à esquerda e os membros à direita" />
+          <DeviceFrame kind="note" alt="A Chamada geral com cinco pessoas, cada uma com sua foto e seu banner, aberta no navegador de um notebook" />
+          <DeviceFrame kind="phone" alt="O Chat geral no app de Android" />
         </div>
 
         {/* Apps: a folha sobe por trás da vitrine, como a mesa dos aparelhos. */}
@@ -468,32 +455,7 @@ export default function LandingPage() {
               <h2 id="dl-titulo" className="lp-reveal">Escolha o seu sistema</h2>
               <p className="lp-reveal">O app de computador traz o Mod Manager. No celular e no navegador fica tudo o resto.</p>
             </div>
-            <ul className="lc-dl-list">
-              {[
-                { key: 'windows', name: 'Windows', desc: '64 bits (Windows 10 e 11) ou 32 bits e PC antigo (Lite, do Windows 7 em diante)', choose: 'windows' },
-                { key: 'linux', name: 'Linux', desc: 'AppImage, roda na maioria das distros', href: DOWNLOADS.linux },
-                { key: 'android', name: 'Android', desc: '.apk universal, 64 ou 32 bits. Android 6 ou mais novo', choose: 'android' },
-                { key: 'browser', name: 'Navegador', desc: 'Sem instalar nada' },
-              ].map((d, i) => {
-                const mine = platform === d.key || (d.key === 'windows' && platform === 'lite');
-                const inner = (
-                  <>
-                    <span className="lc-dl-name"><Mark name={d.icon || d.key} size={22} />{d.name}{mine && <em>seu sistema</em>}</span>
-                    <span className="lc-dl-desc">{d.desc}</span>
-                    <span className="lc-dl-go">{d.href || d.choose ? 'Baixar' : (user ? 'Abrir' : 'Entrar')}</span>
-                  </>
-                );
-                return (
-                  <li key={d.key} className="lp-reveal" style={{ '--i': i }}>
-                    {d.choose
-                      ? <button type="button" className={`lc-dl-row lc-spot${mine ? ' is-mine' : ''}`} onClick={() => setChooser(d.choose)} aria-haspopup="dialog">{inner}</button>
-                      : d.href
-                        ? <a className={`lc-dl-row lc-spot${mine ? ' is-mine' : ''}`} href={d.href} download onClick={(e) => onDownload(e, d.key)}>{inner}</a>
-                        : <button type="button" className="lc-dl-row lc-spot" onClick={goLogin}>{inner}</button>}
-                  </li>
-                );
-              })}
-            </ul>
+            <DownloadPanel platform={platform} user={user} onDownload={onDownload} onLogin={goLogin} Icon={Mark} />
           </div>
         </section>
 

@@ -29,20 +29,20 @@ test('vitrine: os aparelhos aparecem com as fotos do app e não vazam pros lados
   // Entrou na tela: os aparelhos sobem e ficam visíveis.
   await expect(stage).toHaveClass(/is-in/);
   const phone = info.project.name === 'celular';
-  await expect(page.locator('.lc-dev.is-pc')).toBeVisible();
-  await expect(page.locator('.lc-dev.is-phone')).toBeVisible();
+  await expect(page.locator('.lc-stage > .lc-dev.is-pc')).toBeVisible();
+  await expect(page.locator('.lc-stage > .lc-dev.is-phone')).toBeVisible();
   // No celular o notebook sai (não cabe); no PC ficam os três.
-  if (phone) await expect(page.locator('.lc-dev.is-note')).toBeHidden();
-  else await expect(page.locator('.lc-dev.is-note')).toBeVisible();
+  if (phone) await expect(page.locator('.lc-stage > .lc-dev.is-note')).toBeHidden();
+  else await expect(page.locator('.lc-stage > .lc-dev.is-note')).toBeVisible();
 
-  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.lc-dev')]
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.lc-stage > .lc-dev')]
     .filter((d) => getComputedStyle(d).display !== 'none')
     .every((d) => { const img = d.querySelector('img'); return img.complete && img.naturalWidth > 0 && getComputedStyle(d).opacity === '1'; }))).toBe(true);
 
   const info2 = await page.evaluate(() => {
     const lp = document.querySelector('.lp');
     const st = document.querySelector('.lc-stage').getBoundingClientRect();
-    const devs = [...document.querySelectorAll('.lc-dev')].filter((d) => getComputedStyle(d).display !== 'none').map((d) => {
+    const devs = [...document.querySelectorAll('.lc-stage > .lc-dev')].filter((d) => getComputedStyle(d).display !== 'none').map((d) => {
       const r = d.getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, src: d.querySelector('img').getAttribute('src'), alt: d.querySelector('img').alt };
     });
@@ -88,7 +88,7 @@ test('reduzir movimento: vitrine já aparece parada e a faixa não anda', async 
   await expect(stage).toBeAttached({ timeout: 20_000 });
   await expect(stage).not.toHaveClass(/is-wait/);
   const state = await page.evaluate(() => ({
-    devs: [...document.querySelectorAll('.lc-dev')].filter((d) => getComputedStyle(d).display !== 'none').map((d) => getComputedStyle(d).opacity),
+    devs: [...document.querySelectorAll('.lc-stage > .lc-dev')].filter((d) => getComputedStyle(d).display !== 'none').map((d) => getComputedStyle(d).opacity),
     anim: getComputedStyle(document.querySelector('.lc-run-track')).animationName,
     lit: getComputedStyle(document.querySelector('.lc-run-row.is-lit')).display,
   }));
