@@ -76,6 +76,11 @@ export const uploadAvatar = (file, crop) => {
   fd.append('avatar', file);
   return api.post('/users/me/avatar', fd).then((r) => r.data);
 };
+export const uploadCallTileImage = (file) => {
+  const fd = new FormData();
+  fd.append('image', file);
+  return api.post('/users/me/call-tile/image', fd).then((r) => r.data);
+};
 export const uploadBanner = (file, framing) => {
   const fd = new FormData();
   if (framing) fd.append('framing', framing); // enquadramento "x,y,zoom" (GIF)

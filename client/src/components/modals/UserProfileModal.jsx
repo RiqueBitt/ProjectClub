@@ -1270,7 +1270,6 @@ export default function UserProfileModal({ embedded = false, previewUser = null 
           ...profileAccentVars(user.profileColor),
           // Item pedido: "opacidade das caixas das colunas" — 0-100
           // salvo no banco vira 0-1 aqui (formato que rgba() espera).
-          '--profile-section-opacity': user.profileSectionOpacity != null ? user.profileSectionOpacity / 100 : undefined,
         } : undefined}
       >
         {!embedded && <button className="icon-btn profile-modal-close" onClick={closeProfile} aria-label="Fechar perfil" title="Fechar"><img className="ui-icon" src={cancelIcon} alt="" /></button>}
@@ -1404,7 +1403,7 @@ export default function UserProfileModal({ embedded = false, previewUser = null 
                     <div className="pf-stat pfl-level" title={`${levelPct}% para o próximo nível`}>
                       <span className="pf-stat-text"><b>{user.accountLevel ?? 1}</b><span>Nível</span></span>
                       <span className="profile-level-progress-track" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin={0} aria-valuemax={100} aria-valuenow={levelPct}>
-                        <span className="profile-level-progress-fill" style={{ width: `${levelPct}%`, background: user.levelBarColor || undefined }} />
+                        <span className="profile-level-progress-fill" style={{ width: `${levelPct}%`, background: user.profileColor || undefined }} />
                       </span>
                     </div>
                     <div className="pf-stat">

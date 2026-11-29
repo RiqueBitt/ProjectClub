@@ -1,29 +1,40 @@
 import { useState } from 'react';
-import { setCallTile } from '../../api/endpoints';
+import { setCallTile, uploadCallTileImage } from '../../api/endpoints';
 import UserAvatar from '../UserAvatar.jsx';
 import { hasCustomNameStyle, nameStyleClassName, nameStyleProps } from '../../utils/nameStyle';
 import { proxyImage } from '../../utils/imageProxy';
 import { callTilePref } from '../../utils/callTile';
 
-// Personalização de perfil → "Quadradinho da call": o que aparece no seu
-// cartão quando você está numa chamada (fundo e nome).
+// Personalização → Exclusivo para assinantes → "Quadradinho da call": o seu
+// cartão quando você está numa chamada (fundo, imagem, moldura, cor ao falar,
+// nome). Quem não assina fica com o "Simples" (utils/callTile.js).
 const BG = [
-  { id: 'banner', label: 'Banner', hint: 'Seu banner no fundo' },
+  { id: 'banner', label: 'Banner', hint: 'O banner do seu perfil no fundo' },
+  { id: 'image', label: 'Imagem minha', hint: 'Uma imagem ou GIF que você escolher' },
   { id: 'color', label: 'Cor do perfil', hint: 'Um brilho na sua cor' },
   { id: 'plain', label: 'Simples', hint: 'Fundo neutro' },
+];
+const FRAMES = [
+  { id: 'none', label: 'Nenhuma' },
+  { id: 'glow', label: 'Brilho' },
+  { id: 'neon', label: 'Neon' },
+  { id: 'gold', label: 'Dourada' },
 ];
 
 export default function CallTileSettings({ user, setUser }) {
   const pref = callTilePref(user);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  const save = async (patch) => {
+  const run = async (fn) => {
     setBusy(true); setErr('');
-    try { const r = await setCallTile({ ...pref, ...patch }); setUser?.(r.user); }
-    catch { setErr('Não foi possível salvar.'); }
+    try { const r = await fn(); setUser?.(r.user); }
+    catch (e) { setErr(e?.response?.data?.error || 'Não foi possível salvar.'); }
     finally { setBusy(false); }
   };
-  const banner = pref.bg === 'banner' && user?.bannerUrl ? proxyImage(user.bannerUrl) : null;
+  const save = (patch) => run(() => setCallTile({ bg: pref.bg, name: pref.name, frame: pref.frame, ring: pref.ring, dim: pref.dim, ...patch }));
+  const pickImage = (file) => run(() => uploadCallTileImage(file));
+  const bgUrl = pref.bg === 'image' ? pref.img : pref.bg === 'banner' ? user?.bannerUrl : null;
+  const banner = bgUrl ? proxyImage(bgUrl) : null;
   const styled = pref.name && hasCustomNameStyle(user);
   const color = pref.bg === 'plain' ? '#2b2d31' : (user?.profileColor || '#1877F2');
   return (
@@ -32,8 +43,8 @@ export default function CallTileSettings({ user, setUser }) {
       <p className="dim">Como o seu cartão aparece pra todo mundo quando você está numa chamada de voz.</p>
       <div className="ctile-row">
         <div
-          className={`ctile-preview${banner ? ' has-banner' : ''}`}
-          style={{ '--ct-color': color, ...(banner ? { '--ct-banner': `url(${JSON.stringify(banner)})` } : {}) }}
+          className={`ctile-preview${banner ? ' has-banner' : ''}${pref.dim && banner ? ' is-dimmed' : ''} ctile-f-${pref.frame}`}
+          style={{ '--ct-color': color, ...(pref.ring ? { '--ct-ring': pref.ring } : {}), ...(banner ? { '--ct-banner': `url(${JSON.stringify(banner)})` } : {}) }}
           aria-label="Prévia do quadradinho"
         >
           <UserAvatar user={user} size={56} />
@@ -43,13 +54,33 @@ export default function CallTileSettings({ user, setUser }) {
           <span className="ctile-label">Fundo</span>
           <div className="ctile-chips" role="radiogroup" aria-label="Fundo">
             {BG.map((o) => (
-              <button key={o.id} type="button" role="radio" aria-checked={pref.bg === o.id} disabled={busy}
-                className={`ctile-chip${pref.bg === o.id ? ' is-on' : ''}`} onClick={() => save({ bg: o.id })} title={o.hint}>
+              <button key={o.id} type="button" role="radio" aria-checked={pref.bg === o.id} disabled={busy || (o.id === 'image' && !pref.img)}
+                className={`ctile-chip${pref.bg === o.id ? ' is-on' : ''}`} onClick={() => save({ bg: o.id })} title={o.id === 'image' && !pref.img ? 'Envie uma imagem primeiro' : o.hint}>
                 {o.label}
               </button>
             ))}
           </div>
+          <label className={`btn-secondary ctile-upload${busy ? ' is-busy' : ''}`}>
+            {pref.img ? 'Trocar a minha imagem' : 'Enviar uma imagem ou GIF'}
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden disabled={busy} onChange={(e) => { const f = e.target.files[0]; if (f) pickImage(f); e.target.value = ''; }} />
+          </label>
           {pref.bg === 'banner' && !user?.bannerUrl && <span className="dim ctile-note">Você ainda não tem banner: vai aparecer a cor do perfil.</span>}
+          <span className="ctile-label">Moldura</span>
+          <div className="ctile-chips" role="radiogroup" aria-label="Moldura">
+            {FRAMES.map((o) => (
+              <button key={o.id} type="button" role="radio" aria-checked={pref.frame === o.id} disabled={busy}
+                className={`ctile-chip${pref.frame === o.id ? ' is-on' : ''}`} onClick={() => save({ frame: o.id })}>{o.label}</button>
+            ))}
+          </div>
+          <span className="ctile-label">Contorno quando você fala</span>
+          <div className="ctile-ring">
+            <input type="color" value={pref.ring || '#23a55a'} disabled={busy} onChange={(e) => save({ ring: e.target.value })} aria-label="Cor do contorno quando você fala" />
+            {pref.ring && <button type="button" className="btn-link" disabled={busy} onClick={() => save({ ring: '' })}>Voltar pro verde</button>}
+          </div>
+          <label className="ctile-toggle">
+            <input type="checkbox" checked={pref.dim} disabled={busy} onChange={(e) => save({ dim: e.target.checked })} />
+            Escurecer a imagem de fundo (o nome aparece melhor)
+          </label>
           <label className="ctile-toggle">
             <input type="checkbox" checked={pref.name} disabled={busy} onChange={(e) => save({ name: e.target.checked })} />
             Mostrar o nome com fonte e efeito personalizados

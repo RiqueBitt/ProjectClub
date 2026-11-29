@@ -541,7 +541,9 @@ export default function MiniProfileCard({ preview = null } = {}) {
                 // porém um pouco mais escura" — --btn-shadow-color
                 // acompanha, pra sombra nunca ficar destoando (ver
                 // .btn-primary em global.css).
-                ...(user.miniProfileButtonColor ? { background: user.miniProfileButtonColor, '--btn-shadow-color': user.miniProfileButtonColor } : {}),
+                // Sem opção de cor própria (pedido do dono): acompanha a cor do perfil
+                // ou, sem ela, a cor do tema.
+                ...(user.profileColor ? { background: user.profileColor, '--btn-shadow-color': user.profileColor } : {}),
               }}
               onClick={() => { if (preview) return; openProfile(renderedUserId); closeMiniProfile(); }}
             >

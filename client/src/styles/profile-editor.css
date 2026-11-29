@@ -168,3 +168,24 @@
 .pe-banner-actions .btn-secondary { padding: 6px 10px; font-size: 12.5px; }
 .pe-banner .settings-upload-hint { font-size: 11px; }
 @media (max-width: 520px) { .pe-banners { grid-template-columns: 1fr; } }
+
+/* "Ver mais" das fontes e efeitos (ProfileShopPickers.jsx MoreGrid) */
+.pe-more { border-style: dashed !important; }
+.pe-more .pe-font-sample { font-weight: 900; color: var(--brand); }
+.pe-more-bg { position: fixed; inset: 0; z-index: 10060; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .6); }
+.pe-more-box { width: min(720px, 100%); max-height: min(80vh, 760px); display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 14px; background: var(--bg-secondary, #1e1f22); border: 1px solid var(--border, rgba(255,255,255,.1)); box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+.pe-more-hd { display: flex; align-items: center; justify-content: space-between; }
+.pe-more-hd h3 { margin: 0; font-size: 17px; }
+.pe-more-x { background: none; border: 0; font-size: 26px; line-height: 1; color: var(--text-muted); cursor: pointer; }
+.pe-more-all { overflow: auto; padding: 2px; }
+
+/* Exclusivo para assinantes (UserSettingsModal → Personalização) */
+.pe-vip { position: relative; border-radius: 14px; }
+.pe-vip .pe-group-title { display: flex; align-items: center; gap: 8px; }
+.pe-vip-lock {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 10px; border-radius: 12px;
+  background: linear-gradient(135deg, rgba(245, 197, 66, .14), rgba(255, 159, 28, .06)); border: 1px solid rgba(245, 197, 66, .4);
+}
+.pe-vip-lock > span { font-size: 22px; }
+.pe-vip-lock p { margin: 0; flex: 1; min-width: 200px; font-size: 13.5px; }
+.pe-vip.is-locked .pe-vip-body { opacity: .45; filter: grayscale(.6); pointer-events: none; user-select: none; }

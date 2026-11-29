@@ -7,6 +7,7 @@ import { isDmPath } from '../utils/prettyLinks';
 import { useCommunityEvents } from '../utils/useCommunityEvents';
 import { useSectionBadges, sectionCount, badgeLabel } from '../utils/sectionBadges';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useVipTier, isVip } from '../utils/vipTier';
 import { useBadges } from '../utils/navBadges';
 import '../styles/channels.css';
 import '../styles/socialx.css';
@@ -141,9 +142,10 @@ export default function FeaturedChannels({ canManage }) {
   const disabledSystems = useStore((st) => st.disabledSystems) || [];
   const isNormal2 = useStore((st) => st.layoutStyle) === 'normal2';
   const { user } = useAuth();
+  const vipTier = useVipTier();
   const countFor = useBadges(user);
   const instanceId = useStore((st) => st.community?.instance) || 'publica';
-  const vip = user?.supporterTier === 'SUBSCRIBER' || user?.supporterTier === 'SUPER';
+  const vip = isVip(vipTier);
   // Quem assina vê a Assinatura como "Área VIP".
   const items = FEATURED.filter((f) => (!f.instance || f.instance === instanceId) && (!f.n2Only || isNormal2) && isVisible(f.key) && !(f.key === 'arena' && disabledSystems.includes('cartas') && !canManage));
   const itemsShown = items.map((f) => (f.key === 'assinatura' && vip ? { ...f, label: 'Área VIP', sub: 'Suas vantagens', hint: 'Área VIP: suas vantagens de assinante' } : f));

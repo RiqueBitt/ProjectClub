@@ -6768,3 +6768,9 @@ h2 > .ui-stroke-icon:first-child, h3 > .ui-stroke-icon:first-child, h4 > .ui-str
 /* Contador elevado ao lado do título das páginas: só aparece no visual
    Minimalista (styles/club.css, que vem sob demanda). */
 .club-count { display: none; }
+
+/* Conexões (Personalização): os campos não podem passar da caixa. */
+.profile-edit-connections-grid { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); min-width: 0; }
+.profile-edit-connections-grid > label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.profile-edit-connections-grid input { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.profile-edit-connections-grid .connection-label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }

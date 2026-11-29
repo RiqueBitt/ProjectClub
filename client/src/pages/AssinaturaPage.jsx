@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Ico } from '../components/PagesKit.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useStore } from '../store/useStore';
 import { getShop } from '../api/decorations';
 import { PLANS, COMPARE, TIER_NAME } from '../utils/subscriptionPlans';
 import '../styles/assinatura.css';
@@ -15,8 +16,8 @@ const HIGHLIGHTS = [
   { icon: 'trophy', title: 'Passe do clube', text: 'A temporada do passe com recompensas a cada nível, só para quem assina.' },
   { icon: 'store', title: 'Loja exclusiva', text: 'Itens que não são vendidos: ficam liberados enquanto você assina.' },
   { icon: 'sticker', title: 'Figurinhas personalizadas', text: 'Suas próprias figurinhas para usar no chat: 5 ou 15, conforme o plano.' },
-  { icon: 'palette', title: 'Customização de chamada', text: 'Deixe a sua call com a sua cara: fundo, cores e o visual do seu quadradinho.' },
-  { icon: 'house', title: 'Servidor particular', text: 'Um espaço só seu e dos seus amigos dentro do Project Club.' },
+  { icon: 'palette', title: 'Customização de chamada', text: 'O seu quadradinho na call com banner ou imagem sua, moldura, cor ao falar e mais.' },
+  { icon: 'house', title: 'Servidor particular', text: 'Um espaço só seu e dos seus amigos dentro do Project Club, exclusivo do Super Assinante.' },
   { icon: 'cards', title: 'BLACKOUT +', text: 'Vantagens extras no RPG do clube para quem é Super Assinante.' },
   { icon: 'crown', title: 'Insígnia, decoração e destaque', text: 'Insígnia e decoração de avatar exclusivas e destaque na lista de membros.' },
 ];
@@ -42,7 +43,8 @@ export default function AssinaturaPage() {
   const [open, setOpen] = useState(0);
   const plansRef = useRef(null);
   useEffect(() => { getShop().then((d) => setSupporter(d?.supporter || { tier: 'NONE' })).catch(() => setSupporter({ tier: 'NONE' })); }, []);
-  const tier = supporter?.tier || 'NONE';
+  const asFree = useStore((st) => st.devAsFree); // Modo dev: ver como não assinante
+  const tier = asFree ? 'NONE' : (supporter?.tier || 'NONE');
   const subscribed = tier !== 'NONE';
 
   return (

@@ -65,6 +65,7 @@ import { STATUS_LABEL } from '../../utils/status';
 import PresenceDot from '../PresenceDot.jsx';
 import { usePromptDialog } from '../../utils/usePromptDialog.jsx';
 import { useStore } from '../../store/useStore';
+import { useVipTier, isVip } from '../../utils/vipTier';
 import { proxyImage } from '../../utils/imageProxy';
 import ImageCropperModal from './ImageCropperModal.jsx';
 import BannerImage, { PROFILE_BANNER_ASPECT, MINI_BANNER_ASPECT, ID_CARD_ASPECT } from '../ProfileBanner.jsx';
@@ -103,7 +104,7 @@ import {
 // Clipes (Fase 7): só baixa no app de PC com suporte, quando a aba abre.
 import ProfileEditorFrame from '../profileEditor/ProfileEditorFrame.jsx';
 import CallTileSettings from '../profileEditor/CallTileSettings.jsx';
-import { useOwnedShop, ShopTileGrid, NameFontGrid } from '../profileEditor/ProfileShopPickers.jsx';
+import { useOwnedShop, ShopTileGrid, NameFontGrid, MoreGrid } from '../profileEditor/ProfileShopPickers.jsx';
 const ClipsSettings = lazy(() => import('../settings/ClipsSettings.jsx'));
 
 // Item pedido: separar "Edição do Perfil" das "Configurações gerais" da
@@ -221,6 +222,8 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
   const { user, setUser, logout } = useAuth();
   const socketCtx = useSocket();
   const navigate = useNavigate();
+  const devAsFree = useStore((s) => s.devAsFree);
+  const vipTier = useVipTier();
   // Seletor com comparação rasa: antes era useStore() sem seletor, que
   // re-renderizava este modal inteiro a CADA mudança do store (mensagem
   // chegando, alguém digitando, presença...) enquanto ele estava aberto.
@@ -411,11 +414,6 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
   // (o mesmo valor fixo que já existia no CSS antes dessa opção
   // existir, ver .profile-section em global.css) quando a pessoa
   // nunca mexeu nisso.
-  const [sectionOpacity, setSectionOpacity] = useState(user.profileSectionOpacity ?? 3);
-  const saveSectionOpacity = async (value) => {
-    const { user: updated } = await trackSave(updateProfile({ profileSectionOpacity: value }));
-    setUser(updated);
-  };
 
   // Item pedido: "centralizar em Configurações" — tag da comunidade
   // (voltou pra cá) e enquetes de perfil (criar/apagar — a exibição +
@@ -1074,34 +1072,43 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
             <h4 className="pe-sub">Fonte <small>padrão e compradas na Loja</small></h4>
             <NameFontGrid form={form} setForm={setForm} shop={shop} user={user} />
             <h4 className="pe-sub">Efeito do nome</h4>
-            <div className="pe-font-grid pe-effect-grid" role="radiogroup" aria-label="Efeito do nome">
-              {NAME_EFFECTS.map((f) => {
-                const u = { ...previewUser, profileNameEffect: f.value };
-                const on = form.profileNameEffect === f.value;
-                return (
-                  <button type="button" key={f.value} role="radio" aria-checked={on} className={`pe-font${on ? ' is-on' : ''}`} onClick={() => setForm((st) => ({ ...st, profileNameEffect: f.value }))}>
-                    <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={nameStyleProps(u, { fullEffect: true })}>Abc</span>
-                    <span className="pe-font-label">{f.label}</span>
-                  </button>
-                );
-              })}
-              {/* Efeitos de texto comprados na Loja: equipam na hora (o salvar
-                  do perfil só aceita os grátis, então o form acompanha). */}
-              {(shop.owned?.textfx || []).map((i) => {
-                const u = { ...previewUser, profileNameEffect: i.fx };
-                const on = form.profileNameEffect === i.fx;
-                return (
-                  <button
-                    type="button" key={i.id} role="radio" aria-checked={on} className={`pe-font is-shop${on ? ' is-on' : ''}`} disabled={!!shop.busy || !i.fx}
-                    title={i.description || i.name}
-                    onClick={async () => { if (on) return; await shop.equip('textfx', i); setForm((st) => ({ ...st, profileNameEffect: i.fx })); }}
-                  >
-                    <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={nameStyleProps(u, { fullEffect: true })}>Abc</span>
-                    <span className="pe-font-label">{i.name}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* As 5 mais novas + "Ver mais" (todas numa janela). Os efeitos de
+                texto da Loja equipam na hora (o salvar do perfil só aceita os grátis). */}
+            <MoreGrid
+              className="pe-font-grid pe-effect-grid" label="Efeito do nome"
+              entries={[
+                ...NAME_EFFECTS.map((f) => {
+                  const u = { ...previewUser, profileNameEffect: f.value };
+                  const on = form.profileNameEffect === f.value;
+                  return {
+                    key: `e:${f.value}`, on,
+                    node: (
+                      <button type="button" role="radio" aria-checked={on} className={`pe-font${on ? ' is-on' : ''}`} onClick={() => setForm((st) => ({ ...st, profileNameEffect: f.value }))}>
+                        <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={nameStyleProps(u, { fullEffect: true })}>Abc</span>
+                        <span className="pe-font-label">{f.label}</span>
+                      </button>
+                    ),
+                  };
+                }),
+                ...(shop.owned?.textfx || []).map((i) => {
+                  const u = { ...previewUser, profileNameEffect: i.fx };
+                  const on = form.profileNameEffect === i.fx;
+                  return {
+                    key: `t:${i.id}`, on,
+                    node: (
+                      <button
+                        type="button" role="radio" aria-checked={on} className={`pe-font is-shop${on ? ' is-on' : ''}`} disabled={!!shop.busy || !i.fx}
+                        title={i.description || i.name}
+                        onClick={async () => { if (on) return; await shop.equip('textfx', i); setForm((st) => ({ ...st, profileNameEffect: i.fx })); }}
+                      >
+                        <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={nameStyleProps(u, { fullEffect: true })}>Abc</span>
+                        <span className="pe-font-label">{i.name}</span>
+                      </button>
+                    ),
+                  };
+                }),
+              ].reverse()}
+            />
             {isTextFx(form.profileNameEffect) ? (
               <p className="pe-group-desc">Esse efeito da Loja tem cores próprias.</p>
             ) : (
@@ -1237,99 +1244,8 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
               )}
             </div>
           </section>
-          <section className="pe-group" aria-labelledby="pe-g-placa">
-            <h3 className="pe-group-title" id="pe-g-placa">Placa e pingente</h3>
-            <div className="settings-block">
-              <h4>Placa de identificação</h4>
-              <p className="dim">Uma imagem ou GIF que aparece no fundo da sua linha, na lista de membros de qualquer servidor que você participa — outras pessoas veem essa imagem ali.</p>
-              <div className="id-card-settings-row">
-                {user.idCardUrl && <img src={user.idCardUrl} alt="" className="id-card-settings-preview" />}
-                <label className="btn-secondary">
-                  {user.idCardUrl ? 'Trocar imagem' : 'Escolher imagem ou GIF'}
-                  <input
-                    type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden
-                    onChange={(e) => { const f = e.target.files[0]; if (f) openIdCardEditor(f); e.target.value = ''; }}
-                  />
-                </label>
-                {user.idCardUrl && (
-                  <button type="button" className="btn-secondary" onClick={adjustCurrentIdCard}>Ajustar posição/zoom</button>
-                )}
-                {user.idCardUrl && (
-                  <button className="btn-link danger" onClick={removeIdCardNow}>Remover</button>
-                )}
-              </div>
-            </div>
-            <div className="settings-block">
-              <h4>Pingente</h4>
-              <p className="dim">Uma imagenzinha sua (pode ser GIF animado) que aparece ao lado do seu nome no chat, no miniperfil e no perfil completo.</p>
-              <div className="pendant-editor">
-                <div className="pendant-editor-preview">
-                  {user.customPendantUrl
-                    ? <img src={proxyImage(user.customPendantUrl)} alt="Seu pingente" />
-                    : <span aria-hidden="true">+</span>}
-                </div>
-                <div className="pendant-editor-side">
-                  <div className="pendant-editor-sample">
-                    <strong>{user.displayName}</strong>
-                    {user.customPendantUrl && <img src={proxyImage(user.customPendantUrl)} alt="" className="pendant-icon" style={{ width: 20, height: 20 }} />}
-                  </div>
-                  <div className="pendant-editor-actions">
-                    <label className={`btn-primary pendant-editor-upload${pendantSaving ? ' is-busy' : ''}`}>
-                      {pendantSaving ? 'Enviando…' : user.customPendantUrl ? 'Trocar imagem' : 'Enviar imagem'}
-                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden disabled={pendantSaving} onChange={(e) => { const f = e.target.files[0]; if (f) uploadCustomPendant(f); e.target.value = ''; }} />
-                    </label>
-                    {user.customPendantUrl && <button type="button" className="btn-link" disabled={pendantSaving} onClick={clearCustomPendant}>Remover</button>}
-                  </div>
-                  <span className="dim settings-upload-hint">PNG, JPG, WEBP ou GIF · até 10 MB · imagem quadrada fica melhor</span>
-                  {pendantError && <span className="pendant-editor-error" role="alert">{pendantError}</span>}
-                </div>
-              </div>
-            </div>
-          </section>
-          <section className="pe-group" aria-labelledby="pe-g-call">
-            <h3 className="pe-group-title" id="pe-g-call">Na call</h3>
-            <CallTileSettings user={user} setUser={setUser} />
-          </section>
           <section className="pe-group" aria-labelledby="pe-g-detalhes">
             <h3 className="pe-group-title" id="pe-g-detalhes">Detalhes</h3>
-            <div className="settings-block">
-              <h4>Cor do botão "Ver perfil completo"</h4>
-              <div className="role-color-row profile-color-row">
-                <label>
-                  COR DO BOTÃO
-                  <input type="color" value={form.miniProfileButtonColor || '#4C9FFF'} onChange={(e) => setForm((f) => ({ ...f, miniProfileButtonColor: e.target.value }))} />
-                </label>
-                {form.miniProfileButtonColor && (
-                  <button type="button" className="btn-link" onClick={() => setForm((f) => ({ ...f, miniProfileButtonColor: '' }))}>Usar cor padrão</button>
-                )}
-              </div>
-            </div>
-            <div className="settings-block">
-              <h4>Cor da barra de nível</h4>
-              <p className="dim">A barra de progresso de nível no seu perfil é verde por padrão — escolha outra cor se preferir.</p>
-              <div className="role-color-row profile-color-row">
-                <label>
-                  COR DA BARRA
-                  <input type="color" value={form.levelBarColor || '#23a55a'} onChange={(e) => setForm((f) => ({ ...f, levelBarColor: e.target.value }))} />
-                </label>
-                <span className="settings-level-preview" aria-hidden="true"><i style={{ background: form.levelBarColor || 'var(--green)' }} /></span>
-                {form.levelBarColor && (
-                  <button type="button" className="btn-link" onClick={() => setForm((f) => ({ ...f, levelBarColor: '' }))}>Usar verde padrão</button>
-                )}
-              </div>
-            </div>
-            <div className="settings-block">
-              <h4>Opacidade das caixas do perfil</h4>
-              <p className="dim">Controla o quanto o fundo das seções (Sobre, Recados, etc) aparece — 0 deixa invisível, valores altos deixam bem visível.</p>
-              <div className="birthday-picker-row">
-                <input
-                  type="range" min={0} max={100} step={5}
-                  value={sectionOpacity}
-                  onChange={(e) => { const v = Number(e.target.value); setSectionOpacity(v); saveSectionOpacity(v); }}
-                />
-                <span className="dim" style={{ minWidth: 36, textAlign: 'right' }}>{sectionOpacity}%</span>
-              </div>
-            </div>
             {myClan?.tags?.length > 0 && (
               <div className="settings-block">
                 <h4>Tag do clube</h4>
@@ -1381,6 +1297,67 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
                   {!looksLikeLink(form.xUrl) && <FieldError>Isso não parece um link. Exemplo: https://site.com/seu-perfil</FieldError>}
                 </label>
               </div>
+            </div>
+          </section>
+          {/* Exclusivos de assinante: quadradinho da call, pingente e placa.
+              Quem não assina vê bloqueado (o servidor também confere). */}
+          <section className={`pe-group pe-vip${isVip(vipTier) ? '' : ' is-locked'}`} aria-labelledby="pe-g-vip">
+            <h3 className="pe-group-title" id="pe-g-vip"><span className="pe-vip-crown" aria-hidden="true">👑</span> Exclusivo para assinantes</h3>
+            {!isVip(vipTier) && (
+              <div className="pe-vip-lock">
+                <span aria-hidden="true">🔒</span>
+                <p><strong>Quadradinho da call, pingente e placa de identificação</strong> são exclusivos de quem assina o Project Club.</p>
+                <button type="button" className="btn-primary" onClick={() => { onClose?.(); navigate('/assinatura'); }}>Ver planos</button>
+              </div>
+            )}
+            <div className="pe-vip-body" aria-disabled={!isVip(vipTier)}>
+              <CallTileSettings user={user} setUser={setUser} />
+            <div className="settings-block">
+              <h4>Placa de identificação</h4>
+              <p className="dim">Uma imagem ou GIF que aparece no fundo da sua linha, na lista de membros de qualquer servidor que você participa — outras pessoas veem essa imagem ali.</p>
+              <div className="id-card-settings-row">
+                {user.idCardUrl && <img src={user.idCardUrl} alt="" className="id-card-settings-preview" />}
+                <label className="btn-secondary">
+                  {user.idCardUrl ? 'Trocar imagem' : 'Escolher imagem ou GIF'}
+                  <input
+                    type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden
+                    onChange={(e) => { const f = e.target.files[0]; if (f) openIdCardEditor(f); e.target.value = ''; }}
+                  />
+                </label>
+                {user.idCardUrl && (
+                  <button type="button" className="btn-secondary" onClick={adjustCurrentIdCard}>Ajustar posição/zoom</button>
+                )}
+                {user.idCardUrl && (
+                  <button className="btn-link danger" onClick={removeIdCardNow}>Remover</button>
+                )}
+              </div>
+            </div>
+            <div className="settings-block">
+              <h4>Pingente</h4>
+              <p className="dim">Uma imagenzinha sua (pode ser GIF animado) que aparece ao lado do seu nome no chat, no miniperfil e no perfil completo.</p>
+              <div className="pendant-editor">
+                <div className="pendant-editor-preview">
+                  {user.customPendantUrl
+                    ? <img src={proxyImage(user.customPendantUrl)} alt="Seu pingente" />
+                    : <span aria-hidden="true">+</span>}
+                </div>
+                <div className="pendant-editor-side">
+                  <div className="pendant-editor-sample">
+                    <strong>{user.displayName}</strong>
+                    {user.customPendantUrl && <img src={proxyImage(user.customPendantUrl)} alt="" className="pendant-icon" style={{ width: 20, height: 20 }} />}
+                  </div>
+                  <div className="pendant-editor-actions">
+                    <label className={`btn-primary pendant-editor-upload${pendantSaving ? ' is-busy' : ''}`}>
+                      {pendantSaving ? 'Enviando…' : user.customPendantUrl ? 'Trocar imagem' : 'Enviar imagem'}
+                      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden disabled={pendantSaving} onChange={(e) => { const f = e.target.files[0]; if (f) uploadCustomPendant(f); e.target.value = ''; }} />
+                    </label>
+                    {user.customPendantUrl && <button type="button" className="btn-link" disabled={pendantSaving} onClick={clearCustomPendant}>Remover</button>}
+                  </div>
+                  <span className="dim settings-upload-hint">PNG, JPG, WEBP ou GIF · até 10 MB · imagem quadrada fica melhor</span>
+                  {pendantError && <span className="pendant-editor-error" role="alert">{pendantError}</span>}
+                </div>
+              </div>
+            </div>
             </div>
           </section>
         </div>
@@ -2081,6 +2058,15 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
                 </div>
                 <Toggle on={userSettings.developerMode} onChange={(v) => updateUserSetting('developerMode', v)} label={TOGGLE_LABEL.developerMode} />
               </div>
+              {userSettings.developerMode && (
+                <div className="settings-block settings-toggle-row">
+                  <div>
+                    <h4>Ver o servidor como não assinante</h4>
+                    <p className="dim">Só na sua tela: esconde as vantagens da sua assinatura (Área VIP, exclusivos da Personalização) pra você ver como fica pra quem não assina.</p>
+                  </div>
+                  <Toggle on={devAsFree} onChange={(v) => useStore.getState().setDevAsFree(v)} label="Ver o servidor como não assinante" />
+                </div>
+              )}
 
               {/* Item pedido: "Atalhos personalizados... UserShortcut...
                   Antes de salvar: verificar se já existe outro comando

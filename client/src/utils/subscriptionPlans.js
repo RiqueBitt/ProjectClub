@@ -14,7 +14,6 @@ export const PLANS = [
       ['Decoração exclusiva de ', 'Assinante'],
       'Destaque na lista de membros',
       'Customização de chamada',
-      'Servidor particular',
     ],
   },
   {
@@ -27,6 +26,7 @@ export const PLANS = [
       ['Insígnia exclusiva de ', 'Super Assinante'],
       ['Decoração exclusiva de ', 'Super Assinante'],
       ['', 'BLACKOUT +'],
+      'Servidor particular',
     ],
   },
 ];
@@ -43,7 +43,7 @@ export const COMPARE = [
   ['Decoração de avatar exclusiva', false, 'Assinante', 'Super Assinante'],
   ['Destaque na lista de membros', false, true, true],
   ['Customização de chamada', false, true, true],
-  ['Servidor particular', false, true, true],
+  ['Servidor particular', false, false, true],
   ['BLACKOUT +', false, false, true],
 ];
 

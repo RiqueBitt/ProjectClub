@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import UserAvatar from '../UserAvatar.jsx';
 import { Ico } from '../PagesKit.jsx';
@@ -95,6 +96,52 @@ export function ShopTileGrid({ kind, shop, user }) {
 }
 
 /**
+ * Lista curta de escolhas: as 5 mais novas (e a que está em uso), mais um
+ * quadrado "Ver mais" que abre todas numa janela. entries vem da mais nova
+ * pra mais velha: [{ key, on, node }].
+ */
+export function MoreGrid({ entries, label, className = 'pe-font-grid' }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return undefined;
+    const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', esc);
+    return () => window.removeEventListener('keydown', esc);
+  }, [open]);
+  const first = entries.slice(0, 5);
+  const sel = entries.find((e) => e.on);
+  const shown = sel && !first.includes(sel) ? [sel, ...first.slice(0, 4)] : first;
+  const rest = entries.length - shown.length;
+  return (
+    <>
+      <div className={className} role="radiogroup" aria-label={label}>
+        {shown.map((e) => <Fragment key={e.key}>{e.node}</Fragment>)}
+        {rest > 0 && (
+          <button type="button" className="pe-font pe-more" onClick={() => setOpen(true)}>
+            <span className="pe-font-sample">+{rest}</span>
+            <span className="pe-font-label">Ver mais</span>
+          </button>
+        )}
+      </div>
+      {open && createPortal(
+        <div className="pe-more-bg" onMouseDown={(ev) => { if (ev.target === ev.currentTarget) setOpen(false); }}>
+          <div className="pe-more-box" role="dialog" aria-modal="true" aria-label={label}>
+            <div className="pe-more-hd">
+              <h3>{label}</h3>
+              <button type="button" className="pe-more-x" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
+            </div>
+            <div className={`${className} pe-more-all`} role="radiogroup" aria-label={label} onClick={(ev) => { if (ev.target.closest('button')) setTimeout(() => setOpen(false), 120); }}>
+              {entries.map((e) => <Fragment key={e.key}>{e.node}</Fragment>)}
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}
+
+/**
  * Fonte do nome: as fontes padrão e as compradas na Loja numa lista só.
  * Padrão = campo profileNameFont (salva com o resto do perfil); comprada =
  * equipar na Loja (profileFont, que tem prioridade). Escolher uma padrão
@@ -105,34 +152,39 @@ export function NameFontGrid({ form, setForm, shop, user }) {
   const shopOn = !!shop.data?.equippedFontId;
   const sample = form.displayName || user?.displayName || 'Abc';
   const base = { ...form, profileFont: null };
-  return (
-    <div className="pe-font-grid" role="radiogroup" aria-label="Fonte do nome">
-      {NAME_FONTS.map((f) => {
-        const on = !shopOn && form.profileNameFont === f.value;
-        const u = { ...base, profileNameFont: f.value };
-        return (
+  const entries = [
+    ...NAME_FONTS.map((f) => {
+      const on = !shopOn && form.profileNameFont === f.value;
+      const u = { ...base, profileNameFont: f.value };
+      return {
+        key: `f:${f.value}`, on,
+        node: (
           <button
-            key={f.value} type="button" role="radio" aria-checked={on} className={`pe-font${on ? ' is-on' : ''}`} disabled={!!shop.busy}
-            onClick={() => { setForm((s) => ({ ...s, profileNameFont: f.value })); if (shopOn) shop.equip('font', null); }}
+            type="button" role="radio" aria-checked={on} className={`pe-font${on ? ' is-on' : ''}`} disabled={!!shop.busy}
+            onClick={() => { setForm((st) => ({ ...st, profileNameFont: f.value })); if (shopOn) shop.equip('font', null); }}
           >
             <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={{ ...nameStyleProps(u, { fullEffect: true }), fontFamily: FONT_FAMILY[f.value] }}>{sample}</span>
             <span className="pe-font-label">{f.label}</span>
           </button>
-        );
-      })}
-      {shopFonts.map((i) => {
-        const on = shop.data?.equippedFontId === i.id;
-        const u = { ...form, profileFont: fontValue(i) };
-        return (
+        ),
+      };
+    }),
+    ...shopFonts.map((i) => {
+      const on = shop.data?.equippedFontId === i.id;
+      const u = { ...form, profileFont: fontValue(i) };
+      return {
+        key: `s:${i.id}`, on,
+        node: (
           <button
-            key={i.id} type="button" role="radio" aria-checked={on} className={`pe-font is-shop${on ? ' is-on' : ''}`} disabled={!!shop.busy}
+            type="button" role="radio" aria-checked={on} className={`pe-font is-shop${on ? ' is-on' : ''}`} disabled={!!shop.busy}
             onClick={() => !on && shop.equip('font', i)} title={i.description || i.name}
           >
             <span className={`pe-font-sample ${nameStyleClassName(u, { fullEffect: true })}`} style={nameStyleProps(u, { fullEffect: true })}>{sample}</span>
             <span className="pe-font-label">{i.name}</span>
           </button>
-        );
-      })}
-    </div>
-  );
+        ),
+      };
+    }),
+  ].reverse(); // mais novas primeiro
+  return <MoreGrid entries={entries} label="Fonte do nome" />;
 }

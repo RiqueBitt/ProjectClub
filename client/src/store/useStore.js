@@ -50,6 +50,9 @@ const FORCED_THEME = 'amoled';
 // membros, conversas DM, mensagens por sala, amigos, presença, digitação e
 // pedaços de estado de UI (canal ativo, tema etc).
 export const useStore = create((set, get) => ({
+  // Modo desenvolvedor → "Ver o servidor como não assinante" (só na sua tela).
+  devAsFree: (() => { try { return localStorage.getItem('pc.dev.asFree') === '1'; } catch { return false; } })(),
+  setDevAsFree: (v) => { try { localStorage.setItem('pc.dev.asFree', v ? '1' : '0'); } catch { /* ok */ } set({ devAsFree: !!v }); },
   categories: [], // categorias globais, cada uma com channels: [...]
   channels: [], // canais sem categoria (categoryId null) ficam soltos aqui também, pra facilitar buscas
   members: [], // todo mundo da comunidade — { user, roles: [...] } (substitui o antigo server.members)

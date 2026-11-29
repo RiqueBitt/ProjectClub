@@ -637,3 +637,13 @@ body:has(.vc-dock) .call-bar.cb .cb-controls { display: none; }
 }
 .cc-btn.primary { background: #e8b93c; border-color: #e8b93c; color: #3b2410; }
 .cc-btn:focus-visible { outline: 2px solid #e8b93c; outline-offset: 2px; }
+
+/* Quadradinho da call personalizado (assinantes, utils/callTile.js) */
+.vc-tile.is-speaking { --vc-ring: var(--tile-ring, var(--green)); }
+html .vc-tile.is-speaking[style*='--tile-ring'] { box-shadow: inset 0 0 0 2px var(--tile-ring) !important; border-color: transparent !important; }
+html .vc-tile.has-banner.is-dimmed { background: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .85)), var(--tile-banner) center / cover no-repeat, var(--bg-secondary) !important; }
+html .vc-tile.vc-frame-glow { outline: 2px solid color-mix(in srgb, var(--tile-color) 80%, white); outline-offset: -2px; box-shadow: 0 0 22px -2px color-mix(in srgb, var(--tile-color) 70%, transparent); }
+html .vc-tile.vc-frame-neon { outline: 2px solid #3cf0ff; outline-offset: -2px; box-shadow: 0 0 14px #3cf0ff, inset 0 0 14px rgba(60, 240, 255, .35); animation: vc-neon 2.4s ease-in-out infinite; }
+@keyframes vc-neon { 50% { box-shadow: 0 0 22px #ff3cf2, inset 0 0 18px rgba(255, 60, 242, .35); outline-color: #ff3cf2; } }
+html .vc-tile.vc-frame-gold { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 0 1px #7a5a10, 0 0 24px -4px rgba(245, 197, 66, .7); }
+@media (prefers-reduced-motion: reduce) { html .vc-tile.vc-frame-neon { animation: none; } }

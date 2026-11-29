@@ -273,20 +273,59 @@ async function broadcastUserUpdate(req, user) {
   io.to('community').except(`user:${user.id}`).emit('user:update', publicUser);
 }
 
-// Quadradinho da call (VoiceChannelView.jsx): o que aparece no cartão da
-// pessoa na chamada. bg = 'banner' | 'color' | 'plain'; name = nome com o
-// estilo escolhido (true) ou o nome comum (false). Sem nada salvo = banner
-// e nome estilizado (como era antes).
-const CALL_TILE_BG = ['banner', 'color', 'plain'];
+// Exclusivos de assinante (Personalização → Exclusivo para assinantes):
+// quadradinho da call, pingente e placa de identificação.
+const VIP_TIERS = new Set(['SUBSCRIBER', 'SUPER']);
+async function requireVip(req, res) {
+  const u = await prisma.user.findUnique({ where: { id: req.user.id }, select: { supporterTier: true } });
+  if (VIP_TIERS.has(u?.supporterTier)) return true;
+  res.status(403).json({ error: 'Isso é exclusivo para assinantes.' });
+  return false;
+}
+
+// Quadradinho da call (VoiceChannelView.jsx, client/utils/callTile.js):
+// bg 'banner' | 'image' | 'color' | 'plain'; img = imagem escolhida;
+// name = nome estilizado; frame = moldura; ring = cor ao falar; dim = escurecer.
+const CALL_TILE_BG = ['banner', 'image', 'color', 'plain'];
+const CALL_TILE_FRAMES = ['none', 'glow', 'neon', 'gold'];
+// Guardado curto (a coluna tem 64 letras): { b, n, f, r, d } — aceita o
+// formato antigo { bg, name } ao ler. A imagem fica em callTileImage.
+function readCallTile(raw) {
+  let v = {};
+  try { v = JSON.parse(raw || '{}') || {}; } catch { v = {}; }
+  return { bg: v.b ?? v.bg, name: v.n ?? v.name, frame: v.f, ring: v.r, dim: v.d };
+}
+async function saveCallTile(req, res, patch, img) {
+  const cur = await prisma.user.findUnique({ where: { id: req.user.id }, select: { callTileStyle: true, callTileImage: true } });
+  const p = { ...readCallTile(cur?.callTileStyle), ...patch };
+  const out = {
+    b: CALL_TILE_BG.includes(p.bg) ? p.bg : 'banner',
+    n: p.name === false || p.name === 0 ? 0 : 1,
+    f: CALL_TILE_FRAMES.includes(p.frame) ? p.frame : 'none',
+    r: /^#[0-9a-f]{6}$/i.test(p.ring || '') ? p.ring : '',
+    d: p.dim ? 1 : 0,
+  };
+  const data = { callTileStyle: JSON.stringify(out) };
+  if (img !== undefined) data.callTileImage = img;
+  const user = await prisma.user.update({ where: { id: req.user.id }, data, select: SELF_USER_FIELDS });
+  await broadcastUserUpdate(req, user);
+  res.json({ user });
+}
 async function setCallTile(req, res, next) {
   try {
-    const bg = CALL_TILE_BG.includes(req.body?.bg) ? req.body.bg : 'banner';
-    const name = req.body?.name !== false;
-    const user = await prisma.user.update({
-      where: { id: req.user.id }, data: { callTileStyle: JSON.stringify({ bg, name }) }, select: SELF_USER_FIELDS,
-    });
-    await broadcastUserUpdate(req, user);
-    res.json({ user });
+    if (!(await requireVip(req, res))) return;
+    const b = req.body || {};
+    const patch = {};
+    for (const k of ['bg', 'name', 'frame', 'ring', 'dim']) if (k in b) patch[k] = b[k];
+    await saveCallTile(req, res, patch);
+  } catch (err) { next(err); }
+}
+async function uploadCallTileImage(req, res, next) {
+  try {
+    if (!(await requireVip(req, res))) return;
+    if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo enviado.' });
+    if (String(req.file.url).length > 600) return res.status(400).json({ error: 'Imagem com endereço grande demais.' });
+    await saveCallTile(req, res, { bg: 'image' }, req.file.url);
   } catch (err) { next(err); }
 }
 
@@ -431,6 +470,7 @@ async function uploadMiniProfileBanner(req, res, next) {
 // gets, so it updates live in anyone's member list who's looking at it.
 async function uploadIdCard(req, res, next) {
   try {
+    if (!(await requireVip(req, res))) return;
     if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo enviado.' });
     const idCardUrl = req.file.url;
     // Enquadramento opcional escolhido no editor ao enviar; ao trocar de
@@ -923,6 +963,8 @@ async function setDisplayedAchievements(req, res, next) {
 
 module.exports = {
   setCallTile,
+  uploadCallTileImage,
+  requireVip,
   updateProfile, updateUsername, uploadAvatar, uploadBanner, uploadMiniProfileBanner, uploadIdCard, removeIdCard,
   setStatus, setCustomStatus, searchUsers, getUser, setActiveTag, voteProfile, setPreferredTheme, setLayoutStyle, setEmojiStyle, setChatZoom, setInterfaceZoom,
   setDisplayedAchievements, hasFullProfileAccess, hasActivityAccess, sanitizeBannerFraming, broadcastUserUpdate,

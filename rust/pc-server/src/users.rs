@@ -71,6 +71,7 @@ pub const PUBLIC_FIELDS: &[(&str, &str, Ty)] = &[
     // clanTag e selectedPendant entram aqui (ver `public_user`)
     ("customPendantUrl", "customPendantUrl", Ty::Str),
     ("callTileStyle", "callTileStyle", Ty::Str),
+    ("callTileImage", "callTileImage", Ty::Str),
 ];
 
 /// Só da própria pessoa (além dos públicos).

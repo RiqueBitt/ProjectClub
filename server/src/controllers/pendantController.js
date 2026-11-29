@@ -46,6 +46,7 @@ async function selectMyPendant(req, res, next) {
 // antes (selectedPendantId), pelo mesmo motivo inverso.
 async function uploadMyCustomPendant(req, res, next) {
   try {
+    if (!(await require('./userController').requireVip(req, res))) return;
     if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo enviado.' });
     const user = await prisma.user.update({
       where: { id: req.user.id },
