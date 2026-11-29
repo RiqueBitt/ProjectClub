@@ -73,6 +73,7 @@ export function loadEmojiSet(style) {
 // Re-renderiza quem usa emoji quando o índice de um tema termina de carregar.
 export function useEmojiSet(style) {
   if (SETS[style] && !indexes[style]) loadEmojiSet(style);
+  if (SETS[style] && !atlases[style] && !atlasFailed[style]) loadEmojiAtlas(style);
   return useSyncExternalStore(
     (cb) => { listeners.add(cb); return () => listeners.delete(cb); },
     () => version,
@@ -88,3 +89,84 @@ export function emojiImageUrl(emoji, style) {
   const file = index.get(emojiKey(emoji));
   return file ? `${set.base}${file}.svg` : null;
 }
+
+// ---------------------------------------------------------------------------
+// Folha de emojis (sprite atlas) — "o emoji está carregando lentamente,
+// corrija pra carregar instantaneamente".
+//
+// Antes cada emoji do seletor era uma imagem própria no CDN: ~1900 downloads
+// e cada emoji mostrava primeiro o desenho do sistema e só trocava pro tema
+// quando a imagem dele chegava. Agora cada tema tem UMA imagem com todos os
+// emojis do seletor (scripts/emoji-atlas.mjs), servida pelo próprio site com
+// hash no nome (cache de 1 ano). Ela é baixada assim que o app abre (ou na
+// hora em que a pessoa troca de tema) e, depois disso, qualquer emoji do
+// tema aparece no mesmo quadro — sem rede. Emoji que não está na folha
+// (tons de pele, raros) continua usando a imagem avulsa de antes.
+const ATLAS_FILES = import.meta.glob('../assets/emoji-atlas/*-atlas.{json,webp}', { query: '?url', import: 'default', eager: true });
+const atlasUrl = (style, ext) => ATLAS_FILES[`../assets/emoji-atlas/${style}-atlas.${ext}`] || null;
+
+const atlases = {}; // style -> { step, pad, cell, w, h, url, pos: Map(chave -> [x, y]) }
+const atlasLoading = {};
+const atlasFailed = {};
+
+// Baixa e decodifica a folha do tema (uma vez por sessão). Também é chamado
+// "de leve" ao passar o mouse sobre um tema nas configurações, pra que a
+// troca já seja instantânea no clique.
+export function loadEmojiAtlas(style) {
+  if (!SETS[style] || atlases[style] || atlasLoading[style]) return atlasLoading[style] || Promise.resolve();
+  const jsonUrl = atlasUrl(style, 'json');
+  const imgUrl = atlasUrl(style, 'webp');
+  if (!jsonUrl || !imgUrl) { atlasFailed[style] = true; return Promise.resolve(); }
+  loadEmojiSet(style); // o índice das imagens avulsas vem junto (emoji fora da folha)
+  atlasLoading[style] = Promise.all([
+    fetch(jsonUrl).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
+    new Promise((resolve, reject) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => { (img.decode ? img.decode().catch(() => {}) : Promise.resolve()).then(() => resolve(img)); };
+      img.onerror = reject;
+      img.src = imgUrl;
+    }),
+  ]).then(([meta, img]) => {
+    const step = meta.cell + meta.pad * 2;
+    const pos = new Map();
+    meta.keys.forEach((k, i) => pos.set(k, [(i % meta.cols) * step + meta.pad, Math.floor(i / meta.cols) * step + meta.pad]));
+    atlases[style] = { cell: meta.cell, w: meta.width, h: meta.height, url: imgUrl, pos, img };
+    delete atlasLoading[style];
+    notify();
+  }).catch(() => {
+    // Sem a folha (offline etc.): fica com as imagens avulsas, como antes.
+    delete atlasLoading[style];
+    atlasFailed[style] = true;
+    notify();
+  });
+  return atlasLoading[style];
+}
+
+// Estado da folha do tema: 'ready', 'loading' ou 'none' (sem folha/falhou).
+export function emojiAtlasState(style) {
+  if (atlases[style]) return 'ready';
+  if (atlasFailed[style] || !SETS[style]) return 'none';
+  return 'loading';
+}
+
+// Estilo CSS que desenha o emoji direto da folha (em "em", então vale pra
+// qualquer tamanho de fonte), ou null se o emoji não está na folha.
+export function emojiAtlasStyle(emoji, style) {
+  const a = atlases[style];
+  if (!a || !emoji) return null;
+  const p = a.pos.get(emojiKey(emoji));
+  if (!p) return null;
+  const c = a.cell;
+  return {
+    backgroundImage: `url("${a.url}")`,
+    backgroundSize: `${a.w / c}em ${a.h / c}em`,
+    backgroundPosition: `${-p[0] / c}em ${-p[1] / c}em`,
+  };
+}
+
+// Imagens avulsas que já carregaram uma vez nesta sessão: na próxima vez o
+// emoji vai direto pra imagem, sem passar pelo desenho do sistema.
+const loadedUrls = new Set();
+export const markEmojiUrlLoaded = (url) => { if (url) loadedUrls.add(url); };
+export const isEmojiUrlLoaded = (url) => !!url && loadedUrls.has(url);

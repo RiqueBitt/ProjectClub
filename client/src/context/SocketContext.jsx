@@ -523,6 +523,15 @@ export function SocketProvider({ children }) {
     // evento era emitido mas ninguém no cliente escutava ele, então a UI
     // (AppRail escondendo ícones, a nova seção "Cor do perfil" em
     // UserSettingsModal) só reagia depois de recarregar a página inteira.
+    // Outro aparelho desta mesma conta trocou o estilo de emoji (ver
+    // pickEmojiStyleSetting em UserSettingsModal e 'self:prefs' no
+    // servidor): aplica aqui na hora, sem esperar o refresh periódico.
+    socket.on('self:prefs', (prefs = {}) => {
+      if (typeof prefs.emojiStyle === 'string' && prefs.emojiStyle !== useStore.getState().emojiStyle) {
+        useStore.getState().setEmojiStyle(prefs.emojiStyle);
+        setUser((prev) => (prev ? { ...prev, emojiStyle: prefs.emojiStyle } : prev));
+      }
+    });
     socket.on('system:toggles-update', ({ disabledSystems }) => {
       useStore.getState().setDisabledSystems(disabledSystems || []);
     });

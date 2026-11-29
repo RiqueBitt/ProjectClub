@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../store/useStore';
-import { emojiImageUrl, useEmojiSet } from '../utils/emojiStyle';
+import { emojiAtlasState, emojiAtlasStyle, emojiImageUrl, isEmojiUrlLoaded, markEmojiUrlLoaded, useEmojiSet } from '../utils/emojiStyle';
+import '../styles/styled-emoji.css';
 
 // Item pedido: "5 variantes de visual dos meus emoji" — usado no lugar
 // de {emoji} puro em qualquer lugar que precisa respeitar o estilo
@@ -51,31 +52,60 @@ function watchVisible(el, onVisible) {
   return () => { visibleCallbacks.delete(el); sharedObserver?.unobserve(el); };
 }
 
+// Emoji acima disso (px) usa a imagem avulsa (SVG nítido em qualquer
+// tamanho); até isso, a folha de 48px fica perfeita mesmo em tela 2x.
+const ATLAS_MAX_SIZE = 40;
+
 export default function StyledEmoji({ emoji, size, className }) {
   const style = useStore((s) => s.emojiStyle);
-  const [loaded, setLoaded] = useState(false);
+  useEmojiSet(style); // carrega o índice + a folha do tema e re-renderiza quando chegam
+  const sizeStyle = size ? { fontSize: size } : undefined;
+  if (style === 'native' || !emoji) return <span className={className} style={sizeStyle}>{emoji}</span>;
+
+  const big = typeof size === 'number' && size > ATLAS_MAX_SIZE;
+  if (!big) {
+    // Caminho rápido: o emoji sai direto da folha do tema, já baixada — no
+    // mesmo quadro, sem rede. O texto continua dentro (transparente) pra
+    // copiar/selecionar a mensagem continuar trazendo o emoji de verdade.
+    const atlas = emojiAtlasStyle(emoji, style);
+    if (atlas) {
+      return (
+        <span role="img" aria-label={emoji} className={`styled-emoji styled-emoji-atlas ${className || ''}`} style={size ? { ...atlas, fontSize: size } : atlas}>
+          {emoji}
+        </span>
+      );
+    }
+    // A folha ainda está chegando (só acontece logo ao abrir o app ou ao
+    // trocar de tema): espera ela em vez de disparar um download por emoji.
+    if (emojiAtlasState(style) === 'loading') return <span className={className} style={sizeStyle}>{emoji}</span>;
+  }
+  return <ImageEmoji emoji={emoji} size={size} className={className} style={style} />;
+}
+
+// Emoji fora da folha (tons de pele, raros) ou grande: imagem avulsa do CDN.
+function ImageEmoji({ emoji, size, className, style }) {
+  const url = emojiImageUrl(emoji, style);
+  const [loaded, setLoaded] = useState(() => isEmojiUrlLoaded(url));
   const [failed, setFailed] = useState(false);
   const [inView, setInView] = useState(false);
   const ref = useRef(null);
-  useEmojiSet(style); // carrega o índice do tema e re-renderiza quando chegar
-  const url = style !== 'native' ? emojiImageUrl(emoji, style) : null;
 
   // Reseta ao trocar de emoji/estilo — sem isso, uma instância de
   // componente reaproveitada pra outro emoji ficaria presa no estado
   // (loaded/failed) do emoji anterior até a próxima falha/sucesso.
-  useEffect(() => { setLoaded(false); setFailed(false); }, [emoji, style]);
+  useEffect(() => { setLoaded(isEmojiUrlLoaded(url)); setFailed(false); }, [url]);
 
   useEffect(() => {
-    if (!url || inView || !ref.current) return undefined;
+    if (!url || loaded || inView || !ref.current) return undefined;
     return watchVisible(ref.current, () => setInView(true));
-  }, [url, inView]);
+  }, [url, loaded, inView]);
 
   if (!url || failed || !loaded) {
     return (
       <span ref={ref} className={className} style={size ? { fontSize: size } : undefined}>
         {emoji}
         {url && !failed && inView && (
-          <img src={url} alt="" draggable={false} style={{ position: 'absolute', width: 0, height: 0, opacity: 0, pointerEvents: 'none' }} onLoad={() => setLoaded(true)} onError={() => setFailed(true)} />
+          <img src={url} alt="" draggable={false} style={{ position: 'absolute', width: 0, height: 0, opacity: 0, pointerEvents: 'none' }} onLoad={() => { markEmojiUrlLoaded(url); setLoaded(true); }} onError={() => setFailed(true)} />
         )}
       </span>
     );

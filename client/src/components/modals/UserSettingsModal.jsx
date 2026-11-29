@@ -48,7 +48,7 @@ import UserAvatar from '../UserAvatar.jsx';
 import { usePopoverCoordination } from '../../utils/popoverCoordinator';
 import { isGradientColor, gradientStops, makeGradient } from '../../utils/roleColor';
 import { NAME_FONTS, NAME_EFFECTS, nameStyleProps, nameStyleClassName, FONT_FAMILY, DEFAULT_MULTI_COLORS, isTextFx } from '../../utils/nameStyle';
-import { EMOJI_STYLE_OPTIONS, emojiImageUrl, useEmojiSet } from '../../utils/emojiStyle';
+import { EMOJI_STYLE_OPTIONS, emojiImageUrl, loadEmojiAtlas, useEmojiSet } from '../../utils/emojiStyle';
 import { isEyeDropperSupported, pickColorFromScreen } from '../../utils/eyeDropper';
 
 // Item pedido: "sistema... você pode escolher as cores de tudo" —
@@ -219,6 +219,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
   const isProfileEditor = mode === 'profile';
   const { t: translate } = useTranslation();
   const { user, setUser, logout } = useAuth();
+  const socketCtx = useSocket();
   const navigate = useNavigate();
   // Seletor com comparação rasa: antes era useStore() sem seletor, que
   // re-renderizava este modal inteiro a CADA mudança do store (mensagem
@@ -541,9 +542,15 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
 
   // Item pedido: "5 variantes de visual dos meus emoji" — mesmo padrão
   // de pickTheme acima.
+  // Troca na hora aqui; depois de salvar na conta, avisa os outros
+  // aparelhos da mesma pessoa (app do PC, celular...) pelo socket — antes
+  // eles só viam a troca no próximo refresh periódico (minutos depois).
   const pickEmojiStyleSetting = (s) => {
     setEmojiStyleStore(s);
-    trackSave(setEmojiStyleApi(s)).catch(() => {});
+    trackSave(setEmojiStyleApi(s)).then(({ user: updated } = {}) => {
+      if (updated) setUser((prev) => (prev ? { ...prev, emojiStyle: updated.emojiStyle } : prev));
+      socketCtx?.socket?.emit('self:prefs', { emojiStyle: s });
+    }).catch(() => {});
   };
 
   const usernameChangedAtMs = user.usernameChangedAt ? new Date(user.usernameChangedAt).getTime() : 0;
@@ -1691,6 +1698,10 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
                   type="button" key={opt.value}
                   className={`emoji-style-option ${emojiStyle === opt.value ? 'active' : ''}`}
                   onClick={() => pickEmojiStyleSetting(opt.value)}
+                  // Já vai baixando a folha do tema ao passar o mouse/encostar:
+                  // no clique a troca é instantânea.
+                  onPointerEnter={() => loadEmojiAtlas(opt.value)}
+                  onFocus={() => loadEmojiAtlas(opt.value)}
                 >
                   <EmojiStylePreview style={opt.value} />
                   <span>{opt.label}</span>

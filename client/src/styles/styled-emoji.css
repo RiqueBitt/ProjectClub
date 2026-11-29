@@ -1,0 +1,17 @@
+/* Emoji desenhado da folha do tema (utils/emojiStyle.js → emojiAtlasStyle).
+   Tudo em "em": acompanha o tamanho da fonte onde o emoji está. O texto do
+   emoji fica dentro, invisível, só pra copiar/selecionar funcionar. */
+.styled-emoji-atlas {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1em;
+  vertical-align: middle;
+  background-repeat: no-repeat;
+  color: transparent;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 0;
+  flex-shrink: 0;
+}
+.styled-emoji-atlas::selection { color: transparent; }

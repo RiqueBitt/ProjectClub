@@ -6,6 +6,7 @@ import { trackSave } from '../utils/saveIndicator';
 import { resolveChannelPrefs, channelKey, categoryKey } from '../utils/notificationLevels';
 import { loadLocalLayoutPrefs, normalizeLayoutPrefs, saveLocalLayoutPrefs, scheduleServerSave, loadFocusMode, saveFocusMode } from '../utils/appearance';
 import { mergeThreadSummary } from '../utils/chatFeatures';
+import { loadEmojiAtlas } from '../utils/emojiStyle';
 
 // Função estável (comparada por identidade no coordenador de menus) que
 // fecha o miniperfil quando outro menu flutuante abre.
@@ -437,6 +438,7 @@ export const useStore = create((set, get) => ({
   },
   setEmojiStyle: (emojiStyle) => {
     try { localStorage.setItem('emojiStyle', emojiStyle); } catch { /* localStorage indisponível — ainda fica salvo na conta, ver setEmojiStyle no backend */ }
+    loadEmojiAtlas(emojiStyle); // já começa a baixar a folha do tema novo (ver utils/emojiStyle.js)
     set({ emojiStyle });
   },
   // Item pedido: "em aparência adicione uma nova opção de layout, a
@@ -865,6 +867,15 @@ export const useStore = create((set, get) => ({
     return {};
   }),
 }));
+
+// Folha de emojis do tema salvo: baixa logo que o navegador fica livre
+// depois de abrir o app, pra que o seletor de emoji (e os emojis do chat)
+// já abram com tudo desenhado, sem esperar rede.
+if (typeof window !== 'undefined') {
+  const warm = () => loadEmojiAtlas(useStore.getState().emojiStyle);
+  if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 3000 });
+  else setTimeout(warm, 1500);
+}
 
 // Memória do chat: só as MAX_CACHED_ROOMS salas usadas mais recentemente
 // ficam com mensagens na memória (antes, cada canal/DM visitado ficava

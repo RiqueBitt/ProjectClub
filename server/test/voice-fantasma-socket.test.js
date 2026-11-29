@@ -224,3 +224,25 @@ test('retrato completo (voice:rosters) segue mostrando quem está em call', asyn
   ana.emit('voice:leave', { channelId: OPEN });
   await settledEmpty(OPEN, ana, caio);
 });
+
+// Não é de voz, mas usa o mesmo servidor de verdade: "mudo o estilo dos
+// emojis e no PC continua o antigo por minutos" — o aparelho que trocou avisa
+// os outros aparelhos DA MESMA pessoa na hora (e só eles; valor desconhecido
+// não passa).
+test('self:prefs: troca de estilo de emoji chega na hora nos outros aparelhos da mesma conta', async () => {
+  const pc = await open('rique'); // outro aparelho do rique
+  const got = { pc: [], rique: [], ana: [] };
+  pc.on('self:prefs', (p) => got.pc.push(p));
+  rique.on('self:prefs', (p) => got.rique.push(p));
+  ana.on('self:prefs', (p) => got.ana.push(p));
+  rique.emit('self:prefs', { emojiStyle: 'noto' });
+  await until(() => got.pc.length === 1, 'o PC recebeu');
+  assert.deepEqual(got.pc[0], { emojiStyle: 'noto' });
+  rique.emit('self:prefs', { emojiStyle: '<script>' });
+  rique.emit('self:prefs', null);
+  await sleep(200);
+  assert.equal(got.pc.length, 1, 'valor inválido não é repassado');
+  assert.equal(got.rique.length, 0, 'quem trocou não recebe de volta');
+  assert.equal(got.ana.length, 0, 'outra pessoa não recebe');
+  pc.disconnect();
+});
