@@ -150,7 +150,7 @@
 .vc-tile.is-speaking .vc-tile-avatar::before,
 .vc-tile.is-speaking .vc-tile-avatar::after {
   content: ''; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none;
-  border: 2px solid var(--green); animation: vc-wave 1.8s cubic-bezier(.2, .6, .3, 1) infinite;
+  border: 2px solid var(--tile-wave, var(--green)); animation: vc-wave 1.8s cubic-bezier(.2, .6, .3, 1) infinite;
 }
 .vc-tile.is-speaking .vc-tile-avatar::after { animation-delay: .9s; }
 @keyframes vc-wave { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.45); opacity: 0; } }

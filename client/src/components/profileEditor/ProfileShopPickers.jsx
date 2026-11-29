@@ -102,8 +102,9 @@ export function ShopTileGrid({ kind, shop, user }) {
  */
 export function MoreGrid({ entries, label, className = 'pe-font-grid' }) {
   const [open, setOpen] = useState(false);
+  const [q, setQ] = useState('');
   useEffect(() => {
-    if (!open) return undefined;
+    if (!open) { setQ(''); return undefined; }
     const esc = (e) => { if (e.key === 'Escape') setOpen(false); };
     window.addEventListener('keydown', esc);
     return () => window.removeEventListener('keydown', esc);
@@ -127,11 +128,12 @@ export function MoreGrid({ entries, label, className = 'pe-font-grid' }) {
         <div className="pe-more-bg" onMouseDown={(ev) => { if (ev.target === ev.currentTarget) setOpen(false); }}>
           <div className="pe-more-box" role="dialog" aria-modal="true" aria-label={label}>
             <div className="pe-more-hd">
-              <h3>{label}</h3>
+              <h3>{label} <small>{entries.length}</small></h3>
               <button type="button" className="pe-more-x" onClick={() => setOpen(false)} aria-label="Fechar">×</button>
             </div>
+            <input className="pe-more-q" type="search" value={q} onChange={(ev) => setQ(ev.target.value)} placeholder="Procurar pelo nome…" aria-label="Procurar" autoFocus />
             <div className={`${className} pe-more-all`} role="radiogroup" aria-label={label} onClick={(ev) => { if (ev.target.closest('button')) setTimeout(() => setOpen(false), 120); }}>
-              {entries.map((e) => <Fragment key={e.key}>{e.node}</Fragment>)}
+              {entries.filter((e) => !q.trim() || String(e.name || '').toLowerCase().includes(q.trim().toLowerCase())).map((e) => <Fragment key={e.key}>{e.node}</Fragment>)}
             </div>
           </div>
         </div>,
@@ -157,7 +159,7 @@ export function NameFontGrid({ form, setForm, shop, user }) {
       const on = !shopOn && form.profileNameFont === f.value;
       const u = { ...base, profileNameFont: f.value };
       return {
-        key: `f:${f.value}`, on,
+        key: `f:${f.value}`, on, name: f.label,
         node: (
           <button
             type="button" role="radio" aria-checked={on} className={`pe-font${on ? ' is-on' : ''}`} disabled={!!shop.busy}
@@ -173,7 +175,7 @@ export function NameFontGrid({ form, setForm, shop, user }) {
       const on = shop.data?.equippedFontId === i.id;
       const u = { ...form, profileFont: fontValue(i) };
       return {
-        key: `s:${i.id}`, on,
+        key: `s:${i.id}`, on, name: i.name,
         node: (
           <button
             type="button" role="radio" aria-checked={on} className={`pe-font is-shop${on ? ' is-on' : ''}`} disabled={!!shop.busy}

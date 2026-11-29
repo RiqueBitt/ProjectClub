@@ -369,3 +369,7 @@ html.reduced-motion-pref .settings-sk-block { animation: none; }
 .ctile-f-glow { outline: 2px solid color-mix(in srgb, var(--ct-color) 80%, white); outline-offset: -2px; box-shadow: 0 0 22px -2px color-mix(in srgb, var(--ct-color) 70%, transparent), inset 0 0 0 2px var(--ct-ring, transparent); }
 .ctile-f-neon { outline: 2px solid #3cf0ff; outline-offset: -2px; box-shadow: 0 0 14px #3cf0ff, inset 0 0 14px rgba(60, 240, 255, .35); }
 .ctile-f-gold { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 0 1px #7a5a10, 0 0 24px -4px rgba(245, 197, 66, .7); }
+.ctile-wave-demo { position: relative; width: 22px; height: 22px; border-radius: 50%; background: var(--bg-tertiary, #2b2d31); flex: none; }
+.ctile-wave-demo i { position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--ct-wave); animation: ctile-wave 1.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+.ctile-wave-demo i + i { animation-delay: .9s; }
+@keyframes ctile-wave { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(1.6); opacity: 0; } }

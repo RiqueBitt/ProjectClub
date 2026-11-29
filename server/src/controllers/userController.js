@@ -293,7 +293,7 @@ const CALL_TILE_FRAMES = ['none', 'glow', 'neon', 'gold'];
 function readCallTile(raw) {
   let v = {};
   try { v = JSON.parse(raw || '{}') || {}; } catch { v = {}; }
-  return { bg: v.b ?? v.bg, name: v.n ?? v.name, frame: v.f, ring: v.r, dim: v.d };
+  return { bg: v.b ?? v.bg, name: v.n ?? v.name, frame: v.f, ring: v.r, dim: v.d, wave: v.w };
 }
 async function saveCallTile(req, res, patch, img) {
   const cur = await prisma.user.findUnique({ where: { id: req.user.id }, select: { callTileStyle: true, callTileImage: true } });
@@ -304,6 +304,7 @@ async function saveCallTile(req, res, patch, img) {
     f: CALL_TILE_FRAMES.includes(p.frame) ? p.frame : 'none',
     r: /^#[0-9a-f]{6}$/i.test(p.ring || '') ? p.ring : '',
     d: p.dim ? 1 : 0,
+    w: /^#[0-9a-f]{6}$/i.test(p.wave || '') ? p.wave : '', // cor da onda de áudio (separada do contorno)
   };
   const data = { callTileStyle: JSON.stringify(out) };
   if (img !== undefined) data.callTileImage = img;
@@ -316,7 +317,7 @@ async function setCallTile(req, res, next) {
     if (!(await requireVip(req, res))) return;
     const b = req.body || {};
     const patch = {};
-    for (const k of ['bg', 'name', 'frame', 'ring', 'dim']) if (k in b) patch[k] = b[k];
+    for (const k of ['bg', 'name', 'frame', 'ring', 'dim', 'wave']) if (k in b) patch[k] = b[k];
     await saveCallTile(req, res, patch);
   } catch (err) { next(err); }
 }

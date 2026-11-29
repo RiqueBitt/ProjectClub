@@ -31,7 +31,7 @@ export default function CallTileSettings({ user, setUser }) {
     catch (e) { setErr(e?.response?.data?.error || 'Não foi possível salvar.'); }
     finally { setBusy(false); }
   };
-  const save = (patch) => run(() => setCallTile({ bg: pref.bg, name: pref.name, frame: pref.frame, ring: pref.ring, dim: pref.dim, ...patch }));
+  const save = (patch) => run(() => setCallTile({ bg: pref.bg, name: pref.name, frame: pref.frame, ring: pref.ring, dim: pref.dim, wave: pref.wave, ...patch }));
   const pickImage = (file) => run(() => uploadCallTileImage(file));
   const bgUrl = pref.bg === 'image' ? pref.img : pref.bg === 'banner' ? user?.bannerUrl : null;
   const banner = bgUrl ? proxyImage(bgUrl) : null;
@@ -76,6 +76,12 @@ export default function CallTileSettings({ user, setUser }) {
           <div className="ctile-ring">
             <input type="color" value={pref.ring || '#23a55a'} disabled={busy} onChange={(e) => save({ ring: e.target.value })} aria-label="Cor do contorno quando você fala" />
             {pref.ring && <button type="button" className="btn-link" disabled={busy} onClick={() => save({ ring: '' })}>Voltar pro verde</button>}
+          </div>
+          <span className="ctile-label">Cor da onda de áudio</span>
+          <div className="ctile-ring">
+            <span className="ctile-wave-demo" style={{ '--ct-wave': pref.wave || '#23a55a' }} aria-hidden="true"><i /><i /></span>
+            <input type="color" value={pref.wave || '#23a55a'} disabled={busy} onChange={(e) => save({ wave: e.target.value })} aria-label="Cor da onda de áudio" />
+            {pref.wave && <button type="button" className="btn-link" disabled={busy} onClick={() => save({ wave: '' })}>Voltar pro verde</button>}
           </div>
           <label className="ctile-toggle">
             <input type="checkbox" checked={pref.dim} disabled={busy} onChange={(e) => save({ dim: e.target.checked })} />
