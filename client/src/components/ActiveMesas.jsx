@@ -34,9 +34,11 @@ export default function ActiveMesas() {
       return n;
     });
     load();
+    // Confere de tempos em tempos: mesa que esvaziou some da lista.
+    const t = setInterval(load, 15000);
     socket.on('connect', load);
     socket.on('bomesa:active-update', upd);
-    return () => { socket.off('connect', load); socket.off('bomesa:active-update', upd); };
+    return () => { clearInterval(t); socket.off('connect', load); socket.off('bomesa:active-update', upd); };
   }, [socket]);
   const list = Object.values(mesas);
   if (!list.length) return null;
@@ -52,7 +54,7 @@ export default function ActiveMesas() {
             title={can ? `Entrar na mesa ${m.name}` : 'Só quem foi convidado entra nesta mesa'}
             onClick={() => can && navigate(`/mesa/${m.id}`)}
           >
-            <span className="am-ico"><D20 /></span>
+            <span className="am-ico"><img src="/apps/blackout/icon.png" alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} /><D20 /></span>
             <span className="am-txt">
               <strong>{m.name}</strong>
               <small>Mesa de BLACKOUT · {m.people.length} na mesa{can ? '' : ' · só convidados'}</small>

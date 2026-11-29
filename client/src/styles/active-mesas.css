@@ -12,6 +12,8 @@
 .am-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .am-txt strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .am-txt small { font-size: 11px; color: #b5a88f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-ico { position: relative; overflow: hidden; }
+.am-ico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .am-who { display: flex; }
 .am-who > * + * { margin-left: -5px; }
 .am-lock { font-size: 12px; }
