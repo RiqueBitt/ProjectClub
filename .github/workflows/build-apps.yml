@@ -131,6 +131,21 @@ jobs:
           if [ "$APPS_CHANGED" = "false" ] && ! git diff --quiet "$LAST_TAG" HEAD -- android-nativo/ client/android/; then APPS_CHANGED=true; fi
           echo "apps_changed=$APPS_CHANGED" >> "$GITHUB_OUTPUT"
           echo "changelog_b64=$(echo "$CHANGELOG" | base64 -w 0)" >> "$GITHUB_OUTPUT"
+      # A release nasce AQUI, uma vez só, antes dos builds. Antes cada build
+      # (Windows, Linux, Android...) fazia "se não existe, cria" ao mesmo
+      # tempo: dois criaram a v1.52.0 juntos, ficaram duas releases com a
+      # mesma tag e o finalize não conseguiu marcar nenhuma como a mais
+      # recente (downloads e atualização automática ficaram na v1.51.1).
+      - name: Criar a release desta versão
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          gh release view "$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "$VERSION" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "$VERSION" \
+              --notes "Gerado automaticamente pelo GitHub Actions." --latest=false
+          n=$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq "[.[] | select(.tag_name==\"$VERSION\")] | length")
+          if [ "$n" != "1" ]; then echo "::error::A release $VERSION ficou repetida ($n)."; exit 1; fi
 
   build-windows:
     needs: compute-version
