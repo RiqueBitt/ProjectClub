@@ -50,6 +50,11 @@ ficaram (`client/public/emoji-sets/clubpenguin`, `server/src/services/cpEmotes.j
 As tabelas dele no banco (`Plaza*`, `WaddlePenguin`…) ficaram (o `db push` roda sem
 `--accept-data-loss`); a mídia antiga no disco é apagada no boot (`server/src/services/cpCleanup.js`).
 
+Ícones de cargo prontos: `client/public/role-icons/*.svg`, em traço no estilo da barra lateral (desenhos do
+Tabler Icons, MIT), cada um já na cor do cargo. O cargo usa o caminho como ícone (ex.: `/role-icons/fundador.svg`).
+Mudou a cor do cargo? O ícone não acompanha sozinho: troque a cor dentro do arquivo. O ícone do cargo aparece só na
+frente do nome do cargo (título do grupo na lista de membros e no perfil), não do lado do nome da pessoa.
+
 Fontes da Loja (coleção **Fonte Mania**, antes "Pixels Galore"): os arquivos vêm do workflow
 `pixel-fonts.yml` (`.github/scripts/fonte-mania.mjs`) pra `client/public/fonts/pixels-galore/`;
 o servidor cria os itens no boot (`server/src/services/pixelsGalore.js`). Fonte nova = adicionar
