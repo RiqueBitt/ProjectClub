@@ -9,6 +9,7 @@ import '../styles/public-classic.css';
 import DownloadChooser, { DOWNLOAD_FILES } from './public/DownloadChooser';
 import DownloadPanel from './public/DownloadPanel.jsx';
 import DeviceFrame from './public/DeviceFrame.jsx';
+import { APPS, DAY, FAQ, detectPlatform, PLATFORM_LABEL } from './public/landingContent.js';
 
 // Página inicial pública (vitrine + download).
 //
@@ -37,23 +38,8 @@ import DeviceFrame from './public/DeviceFrame.jsx';
 // Lite (32 bits / PC antigo), Linux e os .apk universal, 64 e 32 bits.
 const DOWNLOADS = DOWNLOAD_FILES;
 
-// Apps da vitrine (o próprio Project Club, o Mod Manager e o RPG Blackout).
-// Os programas de criação saíram da vitrine por enquanto (continuam no app).
-const APPS = [
-  { id: 'projectclub', name: 'Project Club', what: 'Comunidade com chat, voz e jogos', line: 'Canais de texto e de voz, amigos, Game Hub, loja e economia, no computador, no celular e no navegador.', note: 'Windows, Linux, Android e navegador' },
-  { id: 'modmanager', name: 'Mod Manager', what: 'Gerenciador de mods', line: 'Os mods dos seus jogos da Steam, Epic Games e GOG, do Minecraft e do Hytale, com modpacks que entram quando o jogo abre.', note: 'Vem no app para computador' },
-  { id: 'blackout', name: 'RPG Blackout', what: 'RPG de mesa', line: 'O compêndio do BLACKOUT abre direto no Project Club, no computador e no celular, pra quem está na mesa.', note: 'Pra quem joga na instância BLACKOUT' },
-];
-
-// "Um dia no clube": cada parte do app mostrada como uma mensagem.
-// Cada mensagem traz reações (dá pra clicar, igual no app — só na tela).
-const DAY = [
-  { t: '19:02', who: 'Nina', c: '#C27C3E', text: 'tem jogo de graça essa semana, já deixei salvo no Game Hub', tag: 'Promoções', icon: 'game', reacts: [['🎮', 4], ['🔥', 2]] },
-  { t: '20:15', who: 'Kaio', c: '#23A55A', text: 'baixei o modpack pelo Mod Manager, já tá rodando aqui', tag: 'Mod Manager', icon: 'puzzle', reacts: [['⛏️', 3]] },
-  { t: '21:40', who: 'Lia', c: '#4C9FFF', text: 'troquei minhas moedas por uma moldura nova na Loja', tag: 'Loja', icon: 'bag', reacts: [['😍', 5], ['💸', 1]] },
-  { t: '22:58', who: 'RiqueBitt', c: '#F23F43', text: 'abri a call 1, vou compartilhar a tela', tag: 'Voz e tela', icon: 'voice', card: true, reacts: [['🙋', 6]] },
-  { t: '23:24', who: 'Loritta', c: '#EB459F', text: 'Lembrete: o evento de figurinhas começa amanhã 🎉', tag: 'Eventos', icon: 'trophy', reacts: [['🎉', 8], ['👀', 3]] },
-];
+// Apps da vitrine, "Um dia no clube" e as perguntas: public/landingContent.js
+// (a página escondida /2000 mostra o mesmo conteúdo).
 
 // Canais que passam pela "roda" da abertura (em volta do # project club).
 const WHEEL = ['chat geral', 'call das 23h', 'game hub', 'mod manager', 'novidades', 'economia', 'memes', 'clipes', 'loja', 'amigos'];
@@ -81,16 +67,6 @@ function Mark({ name, size = 18 }) {
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function detectPlatform() {
-  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-  if (/android/i.test(ua)) return 'android';
-  // Windows 7/8/8.1 (NT 6.x) ou de 32 bits: o app completo não roda, vai o Lite.
-  if (/windows nt 6\./i.test(ua) || (/windows/i.test(ua) && !/win64|wow64|x64|amd64/i.test(ua))) return 'lite';
-  if (/windows/i.test(ua)) return 'windows';
-  if (/linux/i.test(ua)) return 'linux';
-  return null;
-}
-const PLATFORM_LABEL = { windows: 'Windows', lite: 'Windows', linux: 'Linux', android: 'Android' };
 // Nome no aviso de "download começando".
 const FILE_LABEL = { windows: 'Windows 64 bits', lite: 'Windows (Lite)', linux: 'Linux', android: 'Android', arm64: 'Android 64 bits', arm32: 'Android 32 bits' };
 // Windows e Android abrem a janela de escolher a versão (32/64 bits, Lite, .apk).
@@ -464,11 +440,7 @@ export default function LandingPage() {
             <h2 id="faq-titulo" className="lp-reveal">Antes de entrar</h2>
             <div>
               <div className="lc-faq">
-                {[
-                  ['Custa alguma coisa?', 'Não. A conta, a comunidade e os apps são gratuitos, sem anúncio. A Assinatura é opcional e só dá vantagens extras.'],
-                  ['Preciso instalar?', 'Só para o Mod Manager. A comunidade funciona no navegador e no Android.'],
-                  ['Roda em PC fraco?', 'Sim. O Project Club Lite roda no Windows 7, 8 e 10 (32 ou 64 bits) com 2 GB de RAM, e o app de Android vai do Android 6 em diante, com 1 GB de RAM.'],
-                ].map(([q, a], i) => (
+                {FAQ.map(([q, a], i) => (
                   <details key={q} className="lp-reveal" style={{ '--i': i }}>
                     <summary><span>{q}</span><i aria-hidden="true" /></summary>
                     <div className="lc-faq-a"><p>{a}</p></div>

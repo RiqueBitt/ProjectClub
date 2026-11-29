@@ -10,7 +10,7 @@ import { DOWNLOAD_FILES, DOWNLOAD_OPTIONS, DOWNLOAD_HELP, guessDownload } from '
 // Os textos das versões são os mesmos da janela "Qual versão baixar?"
 // (DownloadChooser.jsx), que continua valendo pros botões da abertura.
 
-const SYSTEMS = [
+export const SYSTEMS = [
   { key: 'windows', name: 'Windows', title: 'Project Club para Windows', device: 'pc', family: 'windows' },
   { key: 'linux', name: 'Linux', title: 'Project Club para Linux', device: 'pc',
     file: 'linux', desc: 'AppImage, roda na maioria das distros.' },
@@ -20,7 +20,7 @@ const SYSTEMS = [
 ];
 
 // O que fazer depois de baixar, por arquivo (os mesmos avisos do download).
-const STEPS = {
+export const STEPS = {
   windows: ['Abra o instalador que baixou.', 'Ele baixa o resto e instala sozinho.', 'Entre na sua conta e pronto.'],
   lite: ['Abra o instalador do Project Club Lite.', 'Siga as telas até o fim.', 'Entre na sua conta e pronto.'],
   linux: ['Dê permissão de execução ao AppImage.', 'Abra o arquivo.', 'Entre na sua conta e pronto.'],

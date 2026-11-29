@@ -41,6 +41,8 @@ const LandingPage = lazy(() => import('./pages/LandingPage.jsx'));
 const PrivacyPage = lazy(() => import('./pages/PrivacyPage.jsx'));
 const BlogPage = lazy(() => import('./pages/BlogPage.jsx'));
 const StatusPage = lazy(() => import('./pages/StatusPage.jsx'));
+// Página escondida: o site no jeito dos anos 2000 (só pelo endereço /2000).
+const Retro2000Page = lazy(() => import('./pages/Retro2000Page.jsx'));
 const InterfaceEditorPage = lazy(() => import('./pages/InterfaceEditorPage.jsx'));
 const DevStudioPage = lazy(() => import('./pages/DevStudioPage.jsx'));
 
@@ -364,6 +366,7 @@ export default function App() {
               sessão entra direto no app, então ela ganha este endereço próprio. */}
           <Route path="/site" element={<LandingPage />} />
           <Route path="/status" element={<StatusPage />} />
+          <Route path="/2000/*" element={<Retro2000Page />} />
           {/* Club Penguin removido (nov/2026): o app Android antigo abria /praca/app. */}
           <Route path="/praca/app" element={<Navigate to="/" replace />} />
           <Route

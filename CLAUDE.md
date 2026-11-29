@@ -71,6 +71,12 @@ notebook e o celular são molduras em CSS e as telas são **do app de verdade**
 o dono escolheu. Pra trocar qualquer uma: `client/scripts/vitrine-fotos.mjs` (o começo do arquivo explica).
 Os dados reais usados na foto da call ficam **fora do repositório** (são perfis de pessoas).
 
+Página escondida `/2000` (`client/src/pages/Retro2000Page.jsx`, `styles/retro2000.css`): a página de download e o
+Blog no jeito de um portal dos anos 2000 (também `/2000/blog` e `/2000/blog/<artigo>`). Nenhum link do site leva
+até ela e ela pede pra não ser indexada. O conteúdo é o de verdade: arquivos de download, apps, conversa e perguntas
+vêm de `pages/public/landingContent.js` e `DownloadChooser.jsx` (os mesmos da página inicial), os artigos de
+`pages/blog/posts.jsx` e os números de `/api/platform/pulse`. Os ícones são os emoticons do MSN que já estão no projeto.
+
 ## Rust na frente do Node
 
 A reescrita em Rust vai entrando aos poucos (plano e o que já foi portado: `rust/PLANO.md`).
