@@ -19,7 +19,7 @@ var st=document.createElement('style');
 st.textContent='body>*:not(#mesa):not(script):not(style):not(.mv-rpop):not(#popPerfil){display:none!important}#mesa{display:block!important}#mvSair{display:none!important}#mesa>.wrap{max-width:none!important;padding:0!important;margin:0!important}html,body{background:#07070a!important;margin:0}'
  +'@media (max-width:760px){.mv-main{flex-direction:column!important}.mv-side{width:auto!important;max-height:42vh;overflow:auto}.mv-hud{flex-wrap:wrap;gap:6px!important}.mv-hud .mv-vis{order:3}}';
 document.head.appendChild(st);
-if(!B){document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<p style="color:#ddd;font:15px sans-serif;padding:24px">Abra a mesa pela call de RPG do Project Club.</p>'});return}
+if(!B){document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<p style="color:#ddd;font:15px sans-serif;padding:24px">Abra a mesa pelo Project Club.</p>'});return}
 function cl(v){return v==null?v:JSON.parse(JSON.stringify(v))}
 var docs={},subD={},subC={},ok=false,info=null;
 var ready=B.join().then(function(r){docs=r.docs||{};info=r;ok=true;return r});
@@ -46,5 +46,17 @@ var api={db:DB,user:USER,room:ROOM,assets:null};
 window.claude={use:function(k){return k in api?ready.then(function(){return api[k]},function(){return null}):Promise.resolve(null)}};
 // Entra direto na mesa do canal (sem a tela de escolher mesa).
 function entrar(n){var app=document.getElementById('mvApp');if(app&&!app.hidden)return;var bt=document.querySelector('#mvLobby .lb-item .entrar:not([disabled])');if(ok&&bt){bt.click();return}if(n<160)setTimeout(function(){entrar(n+1)},250)}
+// Câmera da call no lugar da arte da classe (aba Grupo): o app manda os vídeos.
+var cams={};
+function camLoop(){var vs={};try{vs=(B.videos&&B.videos())||{}}catch(e){vs={}}
+  var lis=document.querySelectorAll('#mvParty .ff7-party > li');
+  for(var i=0;i<lis.length&&i<4;i++){var sd=docs['mesaSlots/s'+(i+1)],uid=sd&&sd.uid,st=uid&&vs[uid],ret=lis[i].querySelector('.ff7-ret');if(!ret)continue;
+    var v=ret.querySelector('video.pc-cam');
+    if(!st){if(v)v.remove();continue}
+    if(!v){v=cams[uid];if(!v){v=document.createElement('video');v.className='pc-cam';v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');cams[uid]=v}ret.appendChild(v)}
+    if(v.srcObject!==st){v.srcObject=st;try{v.play()}catch(e){}}}
+}
+setInterval(camLoop,700);
+var cst=document.createElement('style');cst.textContent='.ff7-ret{position:relative}.ff7-ret video.pc-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:2}';document.head.appendChild(cst);
 document.addEventListener('DOMContentLoaded',function(){var s=document.getElementById('mesa');if(s&&s.parentNode!==document.body)document.body.appendChild(s);entrar(0)});
 })();`;

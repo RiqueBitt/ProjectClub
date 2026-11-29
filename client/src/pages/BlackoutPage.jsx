@@ -19,6 +19,17 @@ export default function BlackoutPage() {
     return () => { alive = false; };
   }, []);
 
+  // O site pede pra abrir uma mesa (lobby de mesas injetado no compêndio).
+  useEffect(() => {
+    const on = (e) => {
+      if (e.origin !== window.location.origin || e.data?.type !== 'bo-mesa-open') return;
+      const id = String(e.data.id || '');
+      if (/^[A-Za-z0-9_-]{4,60}$/.test(id)) navigate(`/mesa/${id}${e.data.convidar ? '?convidar=1' : ''}`);
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, [navigate]);
+
 
   if (state.status !== 'ready') {
     return (

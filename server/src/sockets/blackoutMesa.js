@@ -1,4 +1,4 @@
-// Mesa do BLACKOUT dentro da call (modo RPG).
+// Mesa do BLACKOUT (aberta no site do compêndio, services/blackoutTables.js).
 //
 // O site do BLACKOUT foi feito pra rodar com um banco "tipo Firestore"
 // (window.claude.use('db'): doc(caminho).set/update/delete/get/onSnapshot e
@@ -15,10 +15,7 @@
 // cada um só grava a sua. "cfg/conteudo" (o conteúdo do compêndio) o próprio
 // site entrega; aqui ninguém grava.
 const prisma = require('../config/prisma');
-const voiceStore = require('../services/voiceRoomStore');
-const rpgTable = require('./rpgTable');
-const { getEffectivePermissions } = require('../services/authz');
-const { has } = require('../services/permissions');
+const tables = require('../services/blackoutTables');
 
 const PATH = /^(mesaTokens|mesaObjs|mesaSlots|mesaGM|mesaCfg|fichas)\/[A-Za-z0-9_~.-]{1,80}$/;
 const MASTER_ONLY = new Set(['mesaGM', 'mesaCfg']);
@@ -45,8 +42,8 @@ async function load(id) {
     let docs = null;
     try { docs = row?.data ? JSON.parse(row.data) : null; } catch { docs = null; }
     if (!docs || typeof docs !== 'object') {
-      const ch = await prisma.channel.findUnique({ where: { id }, select: { name: true } }).catch(() => null);
-      docs = defaultDocs(ch?.name);
+      const t = await tables.get(id);
+      docs = defaultDocs(t?.name);
     }
     m.docs = docs;
     m.size = sizeOf(docs);
@@ -75,12 +72,8 @@ function sheetDoc(uid, row) {
 }
 
 async function isMaster(id, userId) {
-  const t = await rpgTable.getTable(id);
-  if (t.master) return t.master === userId;
-  // Sem mestre sentado: quem administra o canal faz as vezes de mestre.
-  const ch = await prisma.channel.findUnique({ where: { id } }).catch(() => null);
-  if (!ch) return false;
-  return has(await getEffectivePermissions(userId, id, ch), 'MANAGE_CHANNELS');
+  const t = await tables.get(id);
+  return !!t && t.masterId === userId;
 }
 
 function register(io, socket, userId) {
@@ -88,8 +81,8 @@ function register(io, socket, userId) {
     const reply = typeof ack === 'function' ? ack : () => {};
     try {
       const id = typeof payload.channelId === 'string' ? payload.channelId.slice(0, 120) : '';
-      if (!id || !(await rpgTable.isRpgChannel(id))) return reply({ error: 'Esta chamada não está no modo RPG.' });
-      if (!(await voiceStore.hasParticipant(id, userId))) return reply({ error: 'Entre na chamada primeiro.' });
+      const t = id ? await tables.get(id) : null;
+      if (!tables.canEnter(t, userId)) return reply({ error: 'Você não foi convidado pra esta mesa.' });
       return reply(await fn(id, payload));
     } catch (err) {
       console.error('[socket] bomesa falhou:', err?.message || err);
@@ -100,8 +93,8 @@ function register(io, socket, userId) {
   socket.on('bomesa:join', guard(async (id) => {
     const m = await load(id);
     socket.join(room(id));
-    const people = Object.keys(await voiceStore.getRoom(id).catch(() => ({})));
-    if (!people.includes(userId)) people.push(userId);
+    const t = await tables.get(id);
+    const people = [t.masterId, ...tables.membersOf(t)].filter((u, i, a) => a.indexOf(u) === i);
     const rows = await prisma.blackoutSheets.findMany({ where: { userId: { in: people } } }).catch(() => []);
     const docs = { ...m.docs };
     for (const uid of people) docs[`fichas/${uid}`] = sheetDoc(uid, rows.find((r) => r.userId === uid));
@@ -164,4 +157,11 @@ function register(io, socket, userId) {
   });
 }
 
-module.exports = { register, PATH, _mesas: mesas };
+// Mesa fechada pelo mestre: esquece o que estava na memória.
+function forget(id) {
+  const m = mesas.get(id);
+  if (m?.timer) clearTimeout(m.timer);
+  mesas.delete(id);
+}
+
+module.exports = { register, forget, PATH, _mesas: mesas };

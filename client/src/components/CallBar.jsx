@@ -46,6 +46,7 @@ function callViewPath(call) {
   const id = String(call.channelId);
   if (id.startsWith('dm:')) return conversationPath(id.slice(3));
   if (id.startsWith('clan:')) return '/clans/mine';
+  if (id.startsWith('bomesa:')) return `/mesa/${id.slice(7)}`;
   return channelPath(id);
 }
 
@@ -314,6 +315,8 @@ export default function CallBar() {
           icon="camera" label={cameraOn ? 'Desligar câmera' : 'Ligar câmera'}
           onClick={voice.toggleCamera} state={cameraOn ? 'on' : null} pressed={cameraOn}
         />
+        {/* Mesa do BLACKOUT: só voz e câmera, sem compartilhar tela. */}
+        {!String(call?.channelId || '').startsWith('bomesa:') && (
         <div className={`cb-split${screenOn ? ' is-on' : ''}${canPickScreenQuality ? '' : ' is-single'}`}>
           <CbButton
             icon={screenOn ? 'screenOn' : 'screen'} label={screenTip}
@@ -322,6 +325,7 @@ export default function CallBar() {
           />
           {canPickScreenQuality && <ScreenQualityMenu voice={voice} className="cb-sqm" />}
         </div>
+        )}
         <CbButton icon="hangup" label="Desconectar" onClick={voice.leaveChannel} className="cb-hangup" />
       </div>
       </div>

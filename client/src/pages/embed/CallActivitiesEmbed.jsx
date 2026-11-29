@@ -101,7 +101,7 @@ export default function CallActivitiesEmbed() {
   //  full   = menu/escolha/dados aparecendo (cobre a área da chamada)
   //  stage  = só o palco do vídeo/música (altura em px)
   //  hidden = nada (a camada fica minúscula, mas viva pra ouvir os eventos)
-  const rpgOn = !!room?.rpgMode;
+  const rpgOn = false; // call modo RPG desligada por enquanto
   const mode = rpgOn ? 'table' : (panel || dice.current || yt.error ? 'full' : (yt.active ? 'stage' : 'hidden'));
   const [stageH, setStageH] = useState(0);
   useEffect(() => {
@@ -117,7 +117,7 @@ export default function CallActivitiesEmbed() {
   // Pronta (logada e acompanhando a sala): o app libera o botão Atividades.
   useEffect(() => {
     if (!room) return;
-    try { bridge()?.ready?.(JSON.stringify({ rpgMode: !!room.rpgMode })); } catch { /* sem app */ }
+    try { bridge()?.ready?.(JSON.stringify({ rpgMode: false })); } catch { /* sem app */ }
   }, [room?.rpgMode, !!room]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mesa de RPG no app: as pessoas vêm da lista da sala; nomes e fotos, do app.

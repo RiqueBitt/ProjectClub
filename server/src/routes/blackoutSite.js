@@ -121,6 +121,25 @@ api.get('/fichas/:userId', requireAuth, async (req, res) => {
   res.json(await sheetsFor(target));
 });
 
+// Mesas do BLACKOUT (services/blackoutTables.js): quem abre é o mestre e
+// convida amigos (convite no privado).
+const tables = require('../services/blackoutTables');
+const send = (res, p) => p.then((v) => res.json(v)).catch((err) => res.status(err.status || 500).json({ error: err.status ? err.message : 'Não deu certo agora.' }));
+api.get('/mesas', requireAuth, (req, res) => send(res, tables.listFor(req.user.id).then((mesas) => ({ mesas }))));
+api.post('/mesas', requireAuth, (req, res) => send(res, tables.create(req.user.id, req.body?.name)));
+api.get('/mesas/:id', requireAuth, (req, res) => send(res, (async () => {
+  const t = await tables.get(req.params.id);
+  if (!tables.canEnter(t, req.user.id)) { const e = new Error('Você não foi convidado pra esta mesa.'); e.status = 403; throw e; }
+  return tables.view(t, req.user.id);
+})()));
+api.get('/mesas/:id/amigos', requireAuth, (req, res) => send(res, (async () => {
+  const ids = await tables.friendIdsOf(req.user.id);
+  const users = await db().user.findMany({ where: { id: { in: ids } }, select: { id: true, displayName: true, username: true, avatarUrl: true }, orderBy: { displayName: 'asc' } });
+  return { amigos: users };
+})()));
+api.post('/mesas/:id/convidar', requireAuth, (req, res) => send(res, tables.invite(req.app.get('io'), req.params.id, req.user.id, req.body?.userIds)));
+api.delete('/mesas/:id', requireAuth, (req, res) => send(res, tables.leave(req.params.id, req.user.id)));
+
 api.get('/status', requireAuth, (req, res) => {
   if (req.user.platformRole !== 'ADMIN') return res.status(403).json({ error: 'Só a administração.' });
   res.json(sync.getStatus());
@@ -216,7 +235,7 @@ if(me&&me.userId){
 })();`;
 
 // Modo mesa (?pc=mesa) vem antes: monta o window.claude que o site usa.
-const CONTA_JS_FULL = `${require('./blackoutMesaShim')}\n${CONTA_JS}`;
+const CONTA_JS_FULL = `${require('./blackoutMesaShim')}\n${require('./blackoutLobbyShim')}\n${CONTA_JS}`;
 
 async function readSheets(userId) {
   try { return await db().blackoutSheets.findUnique({ where: { userId } }); } catch { return null; }
@@ -240,6 +259,9 @@ site.use((req, res, next) => {
 });
 site.use(gate);
 site.get('/__conta.js', (req, res) => res.type('application/javascript').send(CONTA_JS_FULL));
+// Lista/abre mesas de dentro do site (cookie do compêndio).
+site.get('/__mesas', (req, res) => send(res, tables.listFor(req.blackoutUserId).then((mesas) => ({ mesas }))));
+site.post('/__mesas', express.json({ limit: '4kb' }), (req, res) => send(res, tables.create(req.blackoutUserId, req.body?.name)));
 site.get('/__fichas', async (req, res) => {
   const row = await readSheets(req.blackoutUserId);
   res.json({ userId: req.blackoutUserId, fichas: row ? row.fichas : null, atual: row?.atual || null });

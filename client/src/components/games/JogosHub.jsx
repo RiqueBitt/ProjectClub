@@ -219,7 +219,7 @@ export default function JogosHub() {
         <section className="jh-promo">
           <span className="jh-promo-art" aria-hidden="true"><Ico name="dice" size={120} /></span>
           <h2>Monte sua mesa de RPG</h2>
-          <p>Crie uma call no modo RPG (1 mestre e até 4 jogadores) e jogue BLACKOUT com a galera.</p>
+          <p>Abra uma mesa no BLACKOUT, você vira o mestre e convida seus amigos pra jogar com voz e câmera.</p>
           <button type="button" className="jh-promo-btn" onClick={() => navigate('/compendio-blackout')}>Abrir o BLACKOUT</button>
         </section>
       </div>

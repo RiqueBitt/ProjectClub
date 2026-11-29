@@ -42,7 +42,7 @@ function cleanName(user) {
 // a regra já decide sozinha).
 async function roomVisible(channelId, { viewerId, viewerClanId, canViewChannel }) {
   if (typeof channelId !== 'string' || !channelId) return false;
-  if (channelId.startsWith('dm:')) return false;
+  if (channelId.startsWith('dm:') || channelId.startsWith('bomesa:')) return false;
   if (channelId.startsWith('praca:')) return false;
   if (channelId.startsWith('clan:')) return !!viewerClanId && channelId === `clan:${viewerClanId}`;
   return canViewChannel(viewerId, channelId);

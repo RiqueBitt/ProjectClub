@@ -37,7 +37,7 @@ async function authorize({ actorId, channelId, targetId, action, toChannelId = n
   const { prisma, getEffectivePermissions, getRoleCeiling, voiceStore } = deps;
   if (typeof channelId !== 'string' || !channelId || typeof targetId !== 'string' || !targetId) return { ok: false, error: 'Dados inválidos.' };
   // DM e clã não têm moderação de servidor.
-  if (channelId.startsWith('dm:') || channelId.startsWith('clan:') || channelId.startsWith('praca:')) return { ok: false, error: 'Não disponível nesta chamada.' };
+  if (channelId.startsWith('dm:') || channelId.startsWith('clan:') || channelId.startsWith('praca:') || channelId.startsWith('bomesa:')) return { ok: false, error: 'Não disponível nesta chamada.' };
   const channel = await prisma.channel.findUnique({ where: { id: channelId } });
   if (!channel) return { ok: false, error: 'Canal não encontrado.' };
   const target = await voiceStore.getParticipant(channelId, targetId);

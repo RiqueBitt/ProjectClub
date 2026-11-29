@@ -364,7 +364,7 @@ export default function VoiceChannelView({ channel }) {
       })}
     </div>
   );
-  const rpgOn = !!channel.rpgMode;
+  const rpgOn = false; // call modo RPG desligada por enquanto (mesas no site do BLACKOUT)
   const cameraFor = (uid) => (uid === user.id ? (cameraOn ? voice.localCameraStream : null) : remoteCameraStreams[uid]);
   const renderCamera = (uid, stream) => <VideoTile stream={stream} muted allowFullscreen={false} uid={uid === user.id ? null : uid} kind="camera" report={voice.reportVideoViewport} />;
 

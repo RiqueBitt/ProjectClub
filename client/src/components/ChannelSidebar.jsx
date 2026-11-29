@@ -577,7 +577,7 @@ function ChannelGroup({
               >
                 <ChannelIcon channel={ch} />
                 <span className="truncate">{ch.name}</span>
-                {isVoiceType && (ch.rpgMode || ch.userLimit > 0) && (
+                {isVoiceType && ch.userLimit > 0 && (
                   <span className="channel-user-limit" title={ch.rpgMode ? 'Mesa de RPG: 1 mestre + 4 jogadores' : 'Limite de usuários no canal de voz'}>
                     {ch.rpgMode ? '🎲 ' : ''}{rosterEntries.length}/{ch.rpgMode ? 5 : ch.userLimit}
                   </span>
