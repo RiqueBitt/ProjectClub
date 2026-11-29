@@ -169,20 +169,64 @@ export function AudioDeviceQuickMenu({ voice }) {
 }
 
 // Mesa do BLACKOUT: música e soundboard na barra, só pro mestre
-// (o servidor também confere: ytWatch.js e soundboard:play).
+// (o servidor também confere: ytWatch.js e soundboard:play). A música
+// tocando aparece pra todos: cada um ajusta o volume ou muta só pra si;
+// o mestre pula, tira da fila ou para.
+const YT_VOL = 'pc.ytwatch.volume';
+function readYtVol() { try { const v = Number(localStorage.getItem(YT_VOL)); return localStorage.getItem(YT_VOL) !== null && Number.isFinite(v) ? v : 80; } catch { return 80; } }
+function writeYtVol(v) {
+  try { localStorage.setItem(YT_VOL, String(v)); } catch { /* ok */ }
+  // O tocador escuta o evento "storage" (que não dispara na própria aba).
+  try { window.dispatchEvent(new StorageEvent('storage', { key: YT_VOL })); } catch { /* ok */ }
+}
+function MesaMusic({ yt, isMaster }) {
+  const [vol, setVol] = useState(readYtVol);
+  const [lastVol, setLastVol] = useState(() => readYtVol() || 80);
+  const [list, setList] = useState(false);
+  const st = yt.state;
+  const queue = st?.queue || [];
+  const setV = (v) => { setVol(v); writeYtVol(v); if (v > 0) setLastVol(v); };
+  return (
+    <div className="cb-mesa-music" role="group" aria-label="Música da mesa">
+      <span className="cb-mm-ico" aria-hidden="true"><CallIcon name="music" size={15} /></span>
+      <span className="cb-mm-title" title={st?.title || 'Música'}>{st?.title || 'Música'}{st && !st.playing ? ' (pausada)' : ''}</span>
+      <button type="button" className="cb-mm-bt" onClick={() => setV(vol > 0 ? 0 : (lastVol || 80))} aria-label={vol > 0 ? 'Mutar a música pra mim' : 'Ouvir a música'} title={vol > 0 ? 'Mutar pra mim' : 'Ouvir'}>{vol > 0 ? '🔊' : '🔇'}</button>
+      <input className="cb-mm-vol" type="range" min="0" max="100" value={vol} onChange={(e) => setV(Number(e.target.value))} aria-label="Volume da música (só pra você)" />
+      {isMaster && (
+        <>
+          <button type="button" className="cb-mm-bt" onClick={() => yt.emit('yt:next', {})} title="Pular" aria-label="Pular música">⏭</button>
+          <button type="button" className={`cb-mm-bt${list ? ' is-on' : ''}`} onClick={() => setList((v) => !v)} title="Fila" aria-label="Ver a fila">☰{queue.length ? <small>{queue.length}</small> : null}</button>
+          <button type="button" className="cb-mm-bt" onClick={() => yt.emit('yt:close', {})} title="Parar a música" aria-label="Parar a música">✕</button>
+        </>
+      )}
+      {isMaster && list && (
+        <div className="cb-mm-queue">
+          <strong>Fila</strong>
+          {!queue.length && <p>Nada na fila. Adicione pelo botão de música.</p>}
+          {queue.map((q, i) => (
+            <div key={`${q.videoId}-${i}`} className="cb-mm-q">
+              <span>{q.title || q.videoId}</span>
+              <button type="button" onClick={() => yt.emit('yt:queue:remove', { index: i })} aria-label="Tirar da fila">Tirar</button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 function MesaTools({ channelId }) {
   const { user } = useAuth();
   const mesa = useStore((st) => st.mesaAtiva);
   const isMaster = !!mesa && `bomesa:${mesa.id}` === channelId && mesa.masterId === user?.id;
-  const yt = useYouTubeWatch(isMaster ? channelId : null);
+  const yt = useYouTubeWatch(channelId);
   const [open, setOpen] = useState(null); // 'music' | 'sb'
-  if (!isMaster) return null;
   return (
     <>
-      <CbButton icon="music" label="Música da mesa" onClick={() => setOpen((v) => (v === 'music' ? null : 'music'))} state={yt?.active ? 'on' : null} pressed={open === 'music'} />
-      <CbButton icon="soundboard" label="Soundboard" onClick={() => setOpen((v) => (v === 'sb' ? null : 'sb'))} pressed={open === 'sb'} />
-      {open === 'music' && <CallMusicPicker yt={yt} onClose={() => setOpen(null)} />}
-      {open === 'sb' && <div className="cb-mesa-sb"><SoundboardPanel channelId={channelId} /></div>}
+      {yt.active && <MesaMusic yt={yt} isMaster={isMaster} />}
+      {isMaster && <CbButton icon="music" label="Música da mesa" onClick={() => setOpen((v) => (v === 'music' ? null : 'music'))} state={yt?.active ? 'on' : null} pressed={open === 'music'} />}
+      {isMaster && <CbButton icon="soundboard" label="Soundboard" onClick={() => setOpen((v) => (v === 'sb' ? null : 'sb'))} pressed={open === 'sb'} />}
+      {isMaster && open === 'music' && <CallMusicPicker yt={yt} onClose={() => setOpen(null)} />}
+      {isMaster && open === 'sb' && <div className="cb-mesa-sb"><SoundboardPanel channelId={channelId} /></div>}
     </>
   );
 }
