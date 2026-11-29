@@ -231,7 +231,17 @@ for (const [name, path, ready, act] of PAGES) {
         return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ messages: list }) });
       }
       if (!CLEAN && !REAL) return handler(route);
-      const fix = (body) => { const a = CLEAN ? clean(body) : body; return REAL ? realize(a) : a; };
+      const fix = (body) => {
+        let a = CLEAN ? clean(body) : body;
+        // Miniperfil de quem não é a conta de exemplo: o servidor de mentira
+        // não tem; com dados reais, monta um perfil mínimo pra pessoa.
+        const who = REAL && /^\/users\/([^/]+)(\/summary)?$/.exec(p);
+        if (who && REAL.users[who[1]] && who[1] !== '1') {
+          const profile = { user: { id: who[1], username: who[1], displayName: who[1] }, levelProgress: 40, badges: [], mutualFriends: [] };
+          a = who[2] ? { ...a, profile } : profile;
+        }
+        return REAL ? realize(a) : a;
+      };
       return handler({
         request: () => route.request(),
         fulfill: (o) => { try { return route.fulfill({ ...o, body: JSON.stringify(fix(JSON.parse(o.body))) }); } catch { return route.fulfill(o); } },
