@@ -108,6 +108,7 @@ const EconomyPage = lazy(() => import('./EconomyPage.jsx'));
 const ProgressPage = lazy(() => import('./ProgressPage.jsx'));
 const BlackoutPage = lazy(() => import('./BlackoutPage.jsx'));
 const MesaPage = lazy(() => import('./MesaPage.jsx'));
+const MesaHost = lazy(() => import('./MesaPage.jsx').then((m) => ({ default: m.MesaHost })));
 const AssinaturaPage = lazy(() => import('./AssinaturaPage.jsx'));
 const HousesPage = lazy(() => import('./HousesPage.jsx'));
 const CardsGamePage = lazy(() => import('./CardsGamePage.jsx'));
@@ -188,6 +189,7 @@ export default function MainApp() {
   const mobileSidebarOpen = useStore((s) => s.mobileSidebarOpen);
   const closeMobileSidebar = useStore((s) => s.closeMobileSidebar);
   const settingsModalOpen = useStore((s) => s.settingsModalOpen);
+  const mesaOn = useStore((s) => !!s.mesaAtiva);
   const closeSettings = useStore((s) => s.closeSettings);
   const profileEditorOpen = useStore((s) => s.profileEditorOpen);
   const profileEditorSection = useStore((s) => s.profileEditorSection);
@@ -638,6 +640,8 @@ export default function MainApp() {
 
       <IncomingCallBanner />
       <PanelSlot panelId="callbar"><CallBar /></PanelSlot>
+      {/* Mesa do BLACKOUT aberta (tela cheia em /mesa/<id> ou minimizada). */}
+      {mesaOn && <Suspense fallback={null}><MesaHost /></Suspense>}
       {/* Música/vídeo da chamada continua tocando fora da tela da call (para só ao sair da call). */}
       <CallActivityKeepAlive />
       <MobileTabBar />

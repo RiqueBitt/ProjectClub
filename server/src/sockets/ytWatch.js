@@ -69,6 +69,12 @@ async function access(roomId, userId) {
   if (!roomId || typeof roomId !== 'string') return null;
   if (!(await voiceStore.hasParticipant(roomId, userId))) return null;
   let canControl = true; let canManage = false;
+  if (roomId.startsWith('bomesa:')) {
+    // Mesa do BLACKOUT: música e vídeo são do mestre.
+    const t = await require('../services/blackoutTables').get(roomId.slice(7));
+    const master = !!t && t.masterId === userId;
+    return { canControl: master, canManage: master };
+  }
   if (isCommunityChannelId(roomId)) {
     const channel = await prisma.channel.findUnique({ where: { id: roomId } }).catch(() => null);
     if (channel) {

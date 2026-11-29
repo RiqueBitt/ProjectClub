@@ -18,6 +18,9 @@ import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import '../styles/callbar.css';
 import { conversationPath, channelPath } from '../utils/prettyLinks';
 import { useSocket } from '../context/SocketContext.jsx';
+import { useYouTubeWatch } from './voice/YouTubeWatch.jsx';
+import { SoundboardPanel } from './voice/Soundboard.jsx';
+import { CallMusicPicker } from '../music/MusicPlayer.jsx';
 
 // Ganho por tempo em call (server/src/services/voiceRewards.js): a cada 5 min
 // o servidor paga XP + moedas; aqui aparece um "+15 XP · +3" discreto por 4s.
@@ -162,6 +165,25 @@ export function AudioDeviceQuickMenu({ voice }) {
         </div>
       )}
     </div>
+  );
+}
+
+// Mesa do BLACKOUT: música e soundboard na barra, só pro mestre
+// (o servidor também confere: ytWatch.js e soundboard:play).
+function MesaTools({ channelId }) {
+  const { user } = useAuth();
+  const mesa = useStore((st) => st.mesaAtiva);
+  const isMaster = !!mesa && `bomesa:${mesa.id}` === channelId && mesa.masterId === user?.id;
+  const yt = useYouTubeWatch(isMaster ? channelId : null);
+  const [open, setOpen] = useState(null); // 'music' | 'sb'
+  if (!isMaster) return null;
+  return (
+    <>
+      <CbButton icon="music" label="Música da mesa" onClick={() => setOpen((v) => (v === 'music' ? null : 'music'))} state={yt?.active ? 'on' : null} pressed={open === 'music'} />
+      <CbButton icon="soundboard" label="Soundboard" onClick={() => setOpen((v) => (v === 'sb' ? null : 'sb'))} pressed={open === 'sb'} />
+      {open === 'music' && <CallMusicPicker yt={yt} onClose={() => setOpen(null)} />}
+      {open === 'sb' && <div className="cb-mesa-sb"><SoundboardPanel channelId={channelId} /></div>}
+    </>
   );
 }
 
@@ -326,6 +348,7 @@ export default function CallBar() {
           {canPickScreenQuality && <ScreenQualityMenu voice={voice} className="cb-sqm" />}
         </div>
         )}
+        {String(call?.channelId || '').startsWith('bomesa:') && <MesaTools channelId={call.channelId} />}
         <CbButton icon="hangup" label="Desconectar" onClick={voice.leaveChannel} className="cb-hangup" />
       </div>
       </div>
@@ -342,7 +365,7 @@ export default function CallBar() {
           onShare={(options) => voice.toggleScreenShare(options)}
         />
       )}
-      {!onCallView && !miniHidden && (
+      {!onCallView && !miniHidden && !String(call?.channelId || '').startsWith('bomesa:') && (
         <MiniCallWindow voice={voice} onBack={() => viewPath && navigate(viewPath)} onHide={() => setMiniHidden(true)} />
       )}
     </div>
