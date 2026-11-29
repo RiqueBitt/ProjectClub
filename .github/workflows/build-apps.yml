@@ -144,8 +144,14 @@ jobs:
           gh release view "$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$VERSION" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "$VERSION" \
               --notes "Gerado automaticamente pelo GitHub Actions." --latest=false
-          n=$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq "[.[] | select(.tag_name==\"$VERSION\")] | length")
-          if [ "$n" != "1" ]; then echo "::error::A release $VERSION ficou repetida ($n)."; exit 1; fi
+          # A lista de releases do GitHub demora uns segundos pra mostrar a
+          # nova; só é erro se aparecer MAIS de uma com a mesma tag.
+          for i in 1 2 3 4 5 6; do
+            n=$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq "[.[] | select(.tag_name==\"$VERSION\")] | length")
+            [ "$n" -ge 1 ] && break; sleep 5
+          done
+          echo "Releases $VERSION: $n"
+          if [ "$n" -gt 1 ]; then echo "::error::A release $VERSION ficou repetida ($n)."; exit 1; fi
 
   build-windows:
     needs: compute-version
