@@ -30,8 +30,8 @@
 }
 .lp-club main h2 { color: var(--lc-text); }
 .lp-club .lc-sheet h2 { color: var(--lc-ink); }
-.lp-club :is(.lc-ch, .lc-head h2, .lc-day h2, .lc-faq-sec h2, .lc-end h2, .lc-apps h3, .lc-card strong, .lc-dl-name) { font-variation-settings: 'wdth' 125; }
-.lp-club .lc-ch > i, .lp-club .lc-dl-name em { font-variation-settings: 'wdth' 100; }
+.lp-club :is(.lc-ch, .lc-head h2, .lc-day h2, .lc-faq-sec h2, .lc-end h2, .lc-apps h3, .lc-card strong) { font-variation-settings: 'wdth' 125; }
+.lp-club .lc-ch > i { font-variation-settings: 'wdth' 100; }
 .lp-club .lc-msg { display: block; color: var(--lc-text); }
 .lp-club main { overflow-x: clip; }
 .lc-wrap { width: min(1280px, calc(100% - 48px)); margin: 0 auto; }
@@ -79,15 +79,17 @@
    Monitor, notebook e celular feitos só de CSS; as telas são fotos reais do
    app (scripts/vitrine-fotos.mjs). Tudo em % da largura, então encolhe junto.
    O monitor dá a altura; o notebook e o celular ficam apoiados na mesma base. */
-.lc-stage {
+.lc-stage, .lc-dlp-view {
   --dv-edge: clamp(4px, .7vw, 9px);      /* borda da tela */
   --dv-round: clamp(8px, 1.15vw, 15px);  /* canto da moldura */
   --dv-body: #0C0D0F;
+}
+.lc-stage {
   margin-top: clamp(56px, 7vw, 96px); position: relative; z-index: 2;
   padding-bottom: clamp(10px, 1.4vw, 18px);
 }
 .lc-dev { position: relative; }
-.lc-dev::after {                         /* sombra no "chão" */
+.lc-stage > .lc-dev::after {             /* sombra no "chão" */
   content: ''; position: absolute; left: 6%; right: 6%; bottom: calc(clamp(10px, 1.4vw, 18px) * -1); height: clamp(14px, 2.4vw, 30px);
   background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent); z-index: -1; pointer-events: none;
 }
@@ -98,7 +100,7 @@
 .lc-dev-screen img { display: block; width: 100%; height: auto; border-radius: calc(var(--dv-round) - var(--dv-edge)); background: var(--lc-panel); }
 
 /* Monitor: tela com "queixo" e luzinha, pescoço e pé */
-.lc-dev.is-pc { width: 64%; margin-left: 18%; z-index: 1; }
+.lc-stage > .is-pc { width: 64%; margin-left: 18%; z-index: 1; }
 .is-pc .lc-dev-screen { padding-bottom: calc(var(--dv-edge) * 2.6); }
 .is-pc .lc-dev-screen::after {
   content: ''; position: absolute; left: 50%; bottom: calc(var(--dv-edge) * 1.3); translate: -50% 50%;
@@ -114,7 +116,7 @@
 }
 
 /* Notebook: tela com a barra do navegador e a base mais larga */
-.lc-dev.is-note { position: absolute; left: 0; bottom: clamp(10px, 1.4vw, 18px); width: 38%; z-index: 2; }
+.lc-stage > .is-note { position: absolute; left: 0; bottom: clamp(10px, 1.4vw, 18px); width: 38%; z-index: 2; }
 .is-note .lc-dev-screen { margin: 0 7%; border-radius: var(--dv-round) var(--dv-round) 0 0; padding-bottom: calc(var(--dv-edge) * .9); }
 .is-note .lc-dev-screen img { border-radius: 0 0 2px 2px; }
 .lc-dev-bar {
@@ -138,7 +140,7 @@
 }
 
 /* Celular */
-.lc-dev.is-phone { position: absolute; right: 3%; bottom: clamp(10px, 1.4vw, 18px); width: 12.5%; z-index: 3; }
+.lc-stage > .is-phone { position: absolute; right: 3%; bottom: clamp(10px, 1.4vw, 18px); width: 12.5%; z-index: 3; }
 .is-phone .lc-dev-screen { --dv-edge: clamp(3px, .42vw, 5.5px); border-radius: clamp(10px, 2vw, 26px); }
 .is-phone .lc-dev-screen img { border-radius: clamp(8px, 1.65vw, 21px); }
 
@@ -222,19 +224,92 @@
 
 /* ---------- Download ---------- */
 .lc-dl { padding: 150px 0 0; }
-.lc-dl-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--lc-line-2); }
-.lc-dl-row {
-  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; gap: 24px;
-  padding: 26px 4px; border: 0; border-bottom: 1px solid var(--lc-line); background: none;
-  font: inherit; color: var(--lc-text); text-align: left; text-decoration: none; cursor: pointer;
-  transition: padding .2s ease, background-color .2s ease;
+.lc-dl .lc-head { margin-bottom: 36px; }
+
+/* Abas: um sistema por pílula; a escolhida é a pílula azul da abertura. */
+.lc-dlp-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.lp .lc-dlp-tab {
+  display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 24px 0 20px; border-radius: 999px;
+  background: var(--lc-panel); box-shadow: inset 0 0 0 1px var(--lc-line-2); color: var(--lc-muted);
+  font-size: 19px; font-weight: 800; font-stretch: 125%; font-variation-settings: 'wdth' 125; letter-spacing: -0.035em; white-space: nowrap;
+  transition: background-color .2s ease, color .2s ease, box-shadow .25s ease, transform .2s ease;
 }
-.lc-dl-row:hover { padding-left: 16px; padding-right: 16px; background: rgba(255, 255, 255, .03); }
-.lc-dl-name { display: inline-flex; align-items: center; gap: 14px; font-size: clamp(22px, 2.4vw, 30px); font-stretch: 125%; font-weight: 800; letter-spacing: -0.04em; }
-.lc-dl-name em { font-style: normal; font-stretch: 100%; letter-spacing: 0; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--lc-paper); color: var(--lc-ink); }
-.lc-dl-desc { font-size: 15px; color: var(--lc-muted); }
-.lc-dl-go { font-size: 14.5px; font-weight: 650; height: 38px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--lc-line-2); }
-.lc-dl-row.is-mine .lc-dl-go { background: var(--lc-brand); color: var(--lc-ink); box-shadow: none; }
+.lp .lc-dlp-tab:hover { color: var(--lc-text); transform: translateY(-1px); }
+.lp .lc-dlp-tab.is-on {
+  background: var(--lc-brand); color: #fff;
+  box-shadow: 0 18px 40px -18px rgba(76, 159, 255, .95), inset 0 -3px 0 rgba(0, 0, 0, .16);
+}
+.lc-dlp-tab svg { flex-shrink: 0; }
+.lc-dlp-tab em {
+  font-style: normal; font-stretch: 100%; font-variation-settings: 'wdth' 100; letter-spacing: 0; font-size: 12px; font-weight: 600;
+  padding: 4px 9px; border-radius: 999px; background: rgba(35, 165, 90, .18); color: #57D98C;
+}
+.lc-dlp-tab.is-on em { background: rgba(255, 255, 255, .22); color: #fff; }
+
+/* Painel: o texto de um lado, o aparelho saindo pelo canto do outro. */
+.lc-dlp-box {
+  --dlp-pad: clamp(22px, 3.4vw, 46px);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); column-gap: clamp(24px, 4vw, 56px);
+  min-height: 520px; padding: var(--dlp-pad); border-radius: clamp(18px, 2.2vw, 28px);
+  background: var(--lc-panel); border: 1px solid var(--lc-line-2);
+}
+.lc-dlp-box::before {                    /* as cores do clube acesas atrás do aparelho */
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(46% 70% at 82% 62%, rgba(76, 159, 255, .34), transparent 70%),
+    radial-gradient(30% 50% at 58% 100%, rgba(235, 69, 159, .16), transparent 70%),
+    radial-gradient(28% 46% at 100% 12%, rgba(35, 165, 90, .2), transparent 70%);
+}
+.lc-dlp-text { min-width: 0; align-self: center; }
+.lc-dlp-text h3 { margin: 0; font-size: clamp(26px, 2.65vw, 34px); font-stretch: 125%; font-variation-settings: 'wdth' 125; font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; color: var(--lc-text); }
+.lc-dlp-text .lc-dlp-kind { margin: 14px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lc-dlp-kind strong, .lc-dlp-alt strong { font-size: 16px; font-weight: 700; color: var(--lc-text); }
+.lc-dlp-kind em, .lc-dlp-alt em { font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, .09); color: var(--lc-text); }
+.lc-dlp-text .lc-dlp-desc { margin: 12px 0 0; max-width: 46ch; font-size: 17px; line-height: 1.5; color: var(--lc-muted); }
+.lc-dlp-go { margin-top: 26px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.lc-dlp-go small { font-size: 13.5px; line-height: 1.4; color: var(--lc-muted); max-width: 24ch; }
+
+.lc-dlp-alt { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 8px; max-width: 520px; }
+.lc-dlp-alt a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 14px; align-items: center;
+  padding: 12px 12px 12px 16px; border-radius: 14px; background: rgba(0, 0, 0, .22); border: 1px solid var(--lc-line);
+  color: inherit; text-decoration: none; transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+.lc-dlp-alt a:hover { border-color: rgba(76, 159, 255, .5); background: rgba(0, 0, 0, .34); transform: translateY(-1px); }
+.lc-dlp-alt span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lc-dlp-alt small { grid-column: 1; font-size: 13.5px; line-height: 1.4; color: var(--lc-muted); }
+.lc-dlp-alt i { grid-column: 2; grid-row: 1 / span 2; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .08); color: var(--lc-text); transition: background-color .15s ease; }
+.lc-dlp-alt a:hover i { background: var(--lc-brand); color: #fff; }
+
+.lc-dlp-text h4 { margin: 30px 0 0; padding-top: 22px; border-top: 1px solid var(--lc-line); font-size: 14px; font-weight: 600; color: var(--lc-muted); }
+.lc-dlp-steps { counter-reset: passo; list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.lc-dlp-steps li { counter-increment: passo; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 15.5px; line-height: 1.4; color: var(--lc-text); }
+.lc-dlp-steps li::before {
+  content: counter(passo); width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+  background: rgba(76, 159, 255, .16); color: var(--lc-brand); font-size: 14px; font-weight: 800;
+}
+.lc-dlp-text .lc-dlp-help { margin: 18px 0 0; max-width: 52ch; font-size: 13px; line-height: 1.5; color: var(--lc-dim); }
+
+/* O aparelho: grande, cortado pela borda do painel (dá pra ler a tela). */
+.lc-dlp-view { position: relative; margin: calc(var(--dlp-pad) * -1) calc(var(--dlp-pad) * -1) calc(var(--dlp-pad) * -1) 0; min-height: 300px; }
+.lc-dlp-view .lc-dev { position: absolute; }
+/* Monitor e notebook apoiados no chão do painel; o celular sobe por baixo. */
+.lc-dlp-view .is-pc { width: 132%; left: 0; bottom: 0; }
+.lc-dlp-view .is-note { width: 128%; left: 0; bottom: 0; }
+.lc-dlp-view .is-phone { width: 50%; left: 25%; top: 9%; }
+.lc-dlp-view .lc-dev-screen { --dv-edge: 8px; --dv-round: 16px; }
+.lc-dlp-view .is-phone .lc-dev-screen { --dv-edge: 6px; border-radius: 30px; }
+.lc-dlp-view .is-phone .lc-dev-screen img { border-radius: 24px; }
+.lc-dlp-view .lc-dev-bar { height: 22px; gap: 5px; padding: 0 10px; }
+.lc-dlp-view .lc-dev-bar i { width: 7px; }
+.lc-dlp-view .lc-dev-bar span { font-size: 10.5px; line-height: 15px; padding: 0 14px; }
+
+/* Trocar de aba: o texto e o aparelho entram de leve. */
+.lc-dlp-text { animation: lc-dlp-text .35s ease both; }
+.lc-dlp-view .lc-dev { animation: lc-dlp-dev .6s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes lc-dlp-text { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes lc-dlp-dev { from { opacity: 0; transform: translate(28px, 22px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Perguntas ---------- */
 .lc-faq-sec { padding: 150px 0 0; }
@@ -270,6 +345,11 @@
 /* ---------- Telas menores ---------- */
 @media (max-width: 980px) {
   .lc-apps { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .lc-dlp-box { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .lc-dlp-view { order: -1; margin: calc(var(--dlp-pad) * -1) calc(var(--dlp-pad) * -1) 26px; height: clamp(170px, 34vw, 280px); min-height: 0; overflow: hidden; border-bottom: 1px solid var(--lc-line); }
+  .lc-dlp-view .is-pc, .lc-dlp-view .is-note { width: 86%; left: 7%; top: 14%; bottom: auto; }
+  .lc-dlp-view .is-phone { width: 36%; left: 32%; top: 12%; }
+  .lc-dlp-box::before { background: radial-gradient(70% 40% at 50% 0, rgba(76, 159, 255, .34), transparent 70%), radial-gradient(40% 26% at 100% 0, rgba(35, 165, 90, .2), transparent 70%); }
   .lc-day-grid, .lc-faq-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .lc-tl li { grid-template-columns: 64px 36px minmax(0, 1fr); }
   .lc-tag { grid-column: 3; justify-self: start; }
@@ -281,24 +361,29 @@
   .lc-sel { gap: 20px; }
   .lc-go, .lc-btn.is-brand { width: 100%; }
   .lc-lede { margin-top: 28px; }
-  .lc-dl-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .lc-dl-desc { display: none; }
   .lc-tl li { grid-template-columns: 36px minmax(0, 1fr); column-gap: 12px; padding-left: 16px; }
   .lc-t { display: none; }
   .lc-tag { grid-column: 2; }
   .lc-card { max-width: 100%; }
   .lc-day, .lc-dl, .lc-faq-sec { padding-top: 100px; }
+  /* Abas no celular: as quatro numa fileira que rola de lado. */
+  .lc-dlp-tabs { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px 10px; scrollbar-width: none; }
+  .lc-dlp-tabs::-webkit-scrollbar { display: none; }
+  .lp .lc-dlp-tab { height: 48px; padding: 0 18px 0 15px; font-size: 16.5px; }
+  .lc-dlp-go .lc-btn { width: 100%; }
+  .lc-dlp-go small { max-width: none; }
   .lc-end { padding: 110px 0 100px; }
   /* Vitrine no celular: monitor de ponta a ponta e o celular na frente. */
-  .lc-dev.is-note { display: none; }
-  .lc-dev.is-pc { width: 100%; margin-left: 0; }
-  .lc-dev.is-phone { right: 4%; width: 24%; }
+  .lc-stage > .is-note { display: none; }
+  .lc-stage > .is-pc { width: 100%; margin-left: 0; }
+  .lc-stage > .is-phone { right: 4%; width: 24%; }
   .lc-stage { --dv-edge: 4px; --dv-round: 9px; }
   .lc-run { margin-top: 100px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lp-club.is-js .lp-reveal { opacity: 1; transform: none; transition: none; }
-  .lc-dl-row { transition: none; }
+  .lp .lc-dlp-tab, .lc-dlp-alt a { transition: none; }
+  .lc-dlp-text, .lc-dlp-view .lc-dev { animation: none; }
   .lc-stage.is-wait .lc-dev { opacity: 1; transform: none; transition: none; }
   /* Faixa parada: uma fileira só, centralizada, sem a pílula. */
   .lc-run-row { justify-content: center; }

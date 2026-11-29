@@ -20,7 +20,8 @@ export const DOWNLOAD_FILES = {
   arm32: `${BASE}/ProjectClub-arm32.apk`,
 };
 
-const OPTIONS = {
+// Também usados no painel da seção de download (DownloadPanel.jsx).
+export const DOWNLOAD_OPTIONS = {
   windows: [
     { key: 'windows', title: '64 bits', tag: 'App completo', desc: 'Windows 10 e 11. Com Mod Manager, Apps, navegador e VPN.', size: 'Instalador pequeno, baixa o resto na hora' },
     { key: 'lite', title: '32 bits ou PC antigo', tag: 'Lite', desc: 'Windows 7, 8, 10 e 11, de 32 ou 64 bits. Leve: 1 núcleo e 2 GB de RAM. Chat, voz e tela.', size: 'Instalador completo: instala sem precisar de internet' },
@@ -32,13 +33,13 @@ const OPTIONS = {
   ],
 };
 
-const HELP = {
+export const DOWNLOAD_HELP = {
   windows: 'Não sabe qual é o seu? No Windows, abra Configurações → Sistema → Sobre (ou aperte Windows + Pause) e veja "Tipo de sistema".',
   android: 'Não sabe qual é o seu? Baixe o Universal: ele serve em qualquer celular.',
 };
 
 /** Palpite do navegador: 'windows' | 'lite' (Windows) ou 'android' | 'arm64' | 'arm32'. */
-async function guess(family) {
+export async function guessDownload(family) {
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
   let bits = '';
   try {
@@ -63,7 +64,7 @@ export default function DownloadChooser({ family, onClose, onPick, Icon }) {
 
   useEffect(() => {
     let alive = true;
-    guess(family).then((g) => { if (alive) setHint(g); });
+    guessDownload(family).then((g) => { if (alive) setHint(g); });
     return () => { alive = false; };
   }, [family]);
 
@@ -83,7 +84,7 @@ export default function DownloadChooser({ family, onClose, onPick, Icon }) {
     return () => { clearTimeout(t); document.removeEventListener('keydown', onKey); lastFocus.current?.focus?.(); };
   }, [onClose]);
 
-  const options = OPTIONS[family] || [];
+  const options = DOWNLOAD_OPTIONS[family] || [];
   return (
     <div className="dc-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="dc-box" ref={boxRef} role="dialog" aria-modal="true" aria-labelledby="dc-titulo" aria-describedby="dc-ajuda">
@@ -114,7 +115,7 @@ export default function DownloadChooser({ family, onClose, onPick, Icon }) {
             );
           })}
         </ul>
-        <p id="dc-ajuda" className="dc-help">{HELP[family]}</p>
+        <p id="dc-ajuda" className="dc-help">{DOWNLOAD_HELP[family]}</p>
       </div>
     </div>
   );
