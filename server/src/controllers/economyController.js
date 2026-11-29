@@ -19,9 +19,8 @@ async function getMyEconomy(req, res, next) {
       // Extras pro hub de Economia: meta da sequência e quando o próximo baú libera.
       streakRequired: MEGA_CHEST_STREAK_REQUIRED,
       nextDailyAt: nextDailyAt && nextDailyAt.getTime() > Date.now() ? nextDailyAt : null,
-      // Cartão da carteira: estilo em uso e os que a categoria libera.
-      cardStyle: walletCard.styleFor(user),
-      cardStyles: walletCard.allowedStyles(walletCard.effectiveTier(user)),
+      // Cartão da carteira: estilo em uso e os que pode usar (categoria + cartões que tem).
+      ...(await walletCard.cardState(prisma, user, req.user.id).then((c) => ({ cardStyle: c.style, cardStyles: c.styles }))),
     });
   } catch (err) { next(err); }
 }

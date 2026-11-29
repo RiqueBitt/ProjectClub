@@ -56,7 +56,7 @@ async function resolveGoogleFontFile(family) {
 // GET /decorations/admin/items?kind=FONT|STYLE
 async function adminListItems(req, res, next) {
   try {
-    const kind = req.query.kind === 'STYLE' ? 'STYLE' : req.query.kind === 'FONT' ? 'FONT' : undefined;
+    const kind = ['STYLE', 'FONT', 'CARD', 'TEXTFX'].includes(req.query.kind) ? req.query.kind : undefined;
     const items = await prisma.shopItem.findMany({
       where: kind ? { kind } : {},
       orderBy: [{ kind: 'asc' }, { sortOrder: 'asc' }, { createdAt: 'desc' }],
@@ -113,6 +113,7 @@ async function adminCreateItem(req, res, next) {
   try {
     const kind = req.body?.kind === 'STYLE' ? 'STYLE' : 'FONT';
     if (kind === 'STYLE') return res.status(400).json({ error: 'Os estilos de perfil já vêm prontos — é só editar (ativar, preço, coleção).' });
+    if (req.body?.kind === 'CARD') return res.status(400).json({ error: 'Os cartões já vêm prontos — é só editar (preço, raridade, ativar).' });
     const data = readItem(req.body || {});
     if (!data.name) return res.status(400).json({ error: 'Dê um nome pra fonte.' });
     const preview = previewOf(req);
@@ -149,7 +150,7 @@ async function adminRemoveItem(req, res, next) {
   try {
     const item = await prisma.shopItem.findUnique({ where: { id: req.params.id } });
     if (!item) return res.status(404).json({ error: 'Item não encontrado.' });
-    if (item.key) return res.status(400).json({ error: 'Os estilos embutidos não podem ser apagados — desative pra tirar da Loja.' });
+    if (item.key) return res.status(400).json({ error: 'Os itens embutidos (estilos, cartões...) não podem ser apagados — desative pra tirar da Loja.' });
     await syncEquipped(req, item, true);
     await prisma.shopItem.delete({ where: { id: item.id } });
     res.json({ ok: true });
@@ -170,7 +171,7 @@ async function adminCatalog(req, res, next) {
       items: [
         ...decos.map((d) => ({ ...d, kind: 'deco' })),
         ...effects.map((e) => ({ ...e, kind: 'effect' })),
-        ...items.map((i) => ({ ...i, kind: i.kind === 'FONT' ? 'font' : 'style', data: parseData(i.data) })),
+        ...items.map((i) => ({ ...i, kind: { FONT: 'font', TEXTFX: 'textfx', CARD: 'card' }[i.kind] || 'style', data: parseData(i.data) })),
       ],
     });
   } catch (err) { next(err); }

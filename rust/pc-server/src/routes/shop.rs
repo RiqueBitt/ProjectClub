@@ -35,7 +35,7 @@ struct Kind {
     item: &'static str,
     own: &'static str,
     fk: &'static str,
-    /// font/style/textfx dividem a tabela `ShopItem` (`kind` = FONT/STYLE/TEXTFX).
+    /// font/style/textfx/card dividem a tabela `ShopItem` (`kind` = FONT/STYLE/TEXTFX/CARD).
     shop_kind: Option<&'static str>,
 }
 
@@ -77,12 +77,21 @@ fn kind_of(key: &str) -> Option<&'static Kind> {
         fk: "itemId",
         shop_kind: Some("TEXTFX"),
     };
+    // Cartão da carteira (server/src/services/walletCard.js).
+    const CARD: Kind = Kind {
+        label: "cartão",
+        item: "ShopItem",
+        own: "UserShopItem",
+        fk: "itemId",
+        shop_kind: Some("CARD"),
+    };
     match key {
         "deco" => Some(&DECO),
         "effect" => Some(&EFFECT),
         "font" => Some(&FONT),
         "style" => Some(&STYLE),
         "textfx" => Some(&TEXTFX),
+        "card" => Some(&CARD),
         _ => None,
     }
 }

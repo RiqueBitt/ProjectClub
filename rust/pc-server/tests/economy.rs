@@ -93,9 +93,54 @@ async fn carteira_e_cartao() {
     assert_eq!(body["streakRequired"], 5);
     assert!(body["nextDailyAt"].is_string());
     assert_eq!(body["cardStyle"], "DEFAULT");
+    assert_eq!(body["cardStyles"], json!(["DEFAULT"]));
+
+    // cartão da Loja: só com o item (comprado/dado); item vencido não vale
+    env.db
+        .execute(
+            "INSERT INTO ShopItem (id, kind, `key`, name, data) VALUES \
+             ('it-em', 'CARD', 'card:EMERALD', 'Esmeralda', '{\"style\":\"EMERALD\"}'), \
+             ('it-ca', 'CARD', 'card:CARBON', 'Carbono', NULL)",
+        )
+        .await
+        .unwrap();
+    env.db
+        .execute(
+            format!(
+                "INSERT INTO UserShopItem (id, userId, itemId, expiresAt) VALUES \
+                 ('o1', '{me}', 'it-em', NULL), ('o2', '{me}', 'it-ca', UTC_TIMESTAMP(3) - INTERVAL 1 HOUR)"
+            )
+            .as_str(),
+        )
+        .await
+        .unwrap();
+    let (st, b) = call(
+        &env,
+        "PUT",
+        "/api/economy/card-style",
+        &me,
+        json!({ "style": "carbon" }),
+    )
+    .await;
     assert_eq!(
-        body["cardStyles"],
-        json!(["DEFAULT", "EMERALD", "SAKURA", "CARBON"])
+        (st, b["error"].as_str()),
+        (
+            403,
+            Some("Você ainda não tem esse cartão. Ele está na Loja.")
+        )
+    );
+    let (st, b) = call(
+        &env,
+        "PUT",
+        "/api/economy/card-style",
+        &me,
+        json!({ "style": "emerald" }),
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        b,
+        json!({ "style": "EMERALD", "styles": ["DEFAULT", "EMERALD"] })
     );
 
     // estilo: inválido 400, dourado sem assinatura 403, arco-íris 403
@@ -152,7 +197,7 @@ async fn carteira_e_cartao() {
     assert_eq!(st, 200);
     assert_eq!(
         b,
-        json!({ "style": "GOLD", "styles": ["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"] })
+        json!({ "style": "GOLD", "styles": ["DEFAULT", "EMERALD", "GOLD", "RAINBOW"] })
     );
     let (_, body) = call(&env, "GET", "/api/economy", &me, Value::Null).await;
     assert_eq!(body["cardStyle"], "GOLD");
