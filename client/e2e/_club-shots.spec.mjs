@@ -12,7 +12,8 @@ import { handler, imageHandler } from './mock-api.mjs';
 //   CLUB_MORE=1  conversa um pouco mais longa (no celular a abertura do canal sai da tela)
 //   CLUB_REAL=<pasta>  comunidade e perfis de verdade no lugar dos de exemplo. A pasta fica FORA do
 //     repositório (são dados de pessoas): dados.json { community, roles, categories, users{'1'..'5'},
-//     roleIds, me }, media/ (os arquivos de /media) e fonts/ (Nome.woff2 das fontes de nome).
+//     roleIds, me, messages? [{ by: '5', text, mins }] }, media/ (os arquivos de /media) e fonts/
+//     (Nome.woff2 das fontes de nome).
 test.skip(!process.env.CLUB_SHOTS, 'só com CLUB_SHOTS');
 
 const OUT = process.env.CLUB_SHOTS;
@@ -184,6 +185,17 @@ const PAGES = [
   ['perfil', '/channels/ch2', '.chat-header', async (page) => {
     await page.locator('.message .avatar.clickable').first().click();
   }],
+  // Editor de cargos (menu do topo da lista de canais → Cargos), no primeiro cargo.
+  ['cargos', '/channels/ch2', '.chat-header', async (page) => {
+    await page.locator('.sidebar-header-toggle').click();
+    await page.locator('.server-header-menu-item', { hasText: 'Cargos' }).click();
+    await page.locator('.pm-card').first().waitFor({ timeout: 10000 }).catch(() => {});
+    await page.locator('.pm-card').last().scrollIntoViewIfNeeded().catch(() => {});
+  }],
+  // Miniperfil aberto pelo selo de uma menção (@Nome) na conversa.
+  ['mencao', '/channels/ch2', '.chat-header', async (page) => {
+    await page.locator('.message-content button.mention-chip-user').first().click();
+  }],
   ...[['cfg-conta', /Informação de conta/], ['cfg-seguranca', /Senha e segurança/], ['cfg-privacidade', /^Dados e privacidade$/], ['cfg-notif', /^Notificações$/], ['cfg-voz', /Voz e vídeo/], ['cfg-acess', /Acessibilidade/], ['cfg-sistema', /^Sistema$/], ['cfg-idioma', /Idioma/], ['cfg-jogos', /^Jogos e apps$/]].map(([n, label]) => [n, '/channels/ch2', '.chat-header', async (page) => {
     await page.locator('.club-rail-btn[aria-label="Configurações"], .usb-btn[aria-label="Configurações"]').first().click();
     await page.locator('.settings-modal-sidebar-item', { hasText: label }).first().click();
@@ -214,7 +226,9 @@ for (const [name, path, ready, act] of PAGES) {
       const url = new URL(route.request().url());
       const p = url.pathname.replace(/^\/api/, '');
       if (p === '/messages' && url.searchParams.get('channelId') === 'ch2') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ messages: MESSAGES }) });
+        // Com dados reais, a conversa também pode vir de lá (REAL.messages).
+        const list = REAL?.messages ? REAL.messages.map((x, i) => m(`r${i}`, realize({ id: x.by, username: x.by, displayName: x.by }), x.text, x.mins)) : MESSAGES;
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ messages: list }) });
       }
       if (!CLEAN && !REAL) return handler(route);
       const fix = (body) => { const a = CLEAN ? clean(body) : body; return REAL ? realize(a) : a; };

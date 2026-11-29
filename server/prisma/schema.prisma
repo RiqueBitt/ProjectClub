@@ -1160,6 +1160,10 @@ model Role {
   position    Int      @default(0)
   isDefault   Boolean  @default(false)
   hoist       Boolean  @default(false)
+  // Lista de membros: o nome do cargo no título do grupo ("Fundador — 1")
+  // sai com a cor (ou o degradê) do cargo, em vez do cinza padrão. Só faz
+  // diferença com "exibir separadamente" (hoist) ligado.
+  coloredHeader Boolean @default(false)
   mentionable Boolean  @default(true)
   // Fase 4 — "cargo por interesse": a própria pessoa escolhe se quer
   // (ex.: jogos que curte). Só vale pra cargo SEM permissão nenhuma

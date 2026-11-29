@@ -12,8 +12,9 @@ import {
 } from '../../api/endpoints';
 import { PERMISSIONS, getMyCommunityPermissions } from '../../utils/permissions';
 import { ROLE_GROUPS, bits, hasBit } from '../../utils/permissionCatalog';
-import { isGradientColor, gradientStops, makeGradient } from '../../utils/roleColor';
+import { isGradientColor, gradientStops, makeGradient, roleTextStyle } from '../../utils/roleColor';
 import UserAvatar from '../UserAvatar.jsx';
+import RoleIcon from '../RoleIcon.jsx';
 import UiIcon from '../UiIcon.jsx';
 import { Switch, PermissionList, SearchBox, SaveBar, RoleDot } from '../permissions/PermUI.jsx';
 
@@ -23,8 +24,8 @@ const SWATCHES = [
 ];
 const DEFAULT_COLOR = '#99AAB5';
 
-const draftOf = (r) => (r ? { name: r.name, color: r.color || DEFAULT_COLOR, hoist: !!r.hoist, mentionable: !!r.mentionable, permissions: String(r.permissions || '0') } : null);
-const sameDraft = (a, b) => !!a && !!b && a.name === b.name && a.color === b.color && a.hoist === b.hoist && a.mentionable === b.mentionable && a.permissions === b.permissions;
+const draftOf = (r) => (r ? { name: r.name, color: r.color || DEFAULT_COLOR, hoist: !!r.hoist, coloredHeader: !!r.coloredHeader, mentionable: !!r.mentionable, permissions: String(r.permissions || '0') } : null);
+const sameDraft = (a, b) => !!a && !!b && a.name === b.name && a.color === b.color && a.hoist === b.hoist && a.coloredHeader === b.coloredHeader && a.mentionable === b.mentionable && a.permissions === b.permissions;
 const errMsg = (err, fallback) => err?.response?.data?.error || fallback;
 
 export default function RoleManagerModal({ onClose }) {
@@ -97,6 +98,7 @@ export default function RoleManagerModal({ onClose }) {
     if (!selected.isDefault && cur.name.trim() !== selected.name) payload.name = cur.name.trim();
     if (cur.color !== selected.color) payload.color = cur.color;
     if (cur.hoist !== !!selected.hoist) payload.hoist = cur.hoist;
+    if (cur.coloredHeader !== !!selected.coloredHeader) payload.coloredHeader = cur.coloredHeader;
     if (cur.mentionable !== !!selected.mentionable) payload.mentionable = cur.mentionable;
     if (cur.permissions !== String(selected.permissions || '0')) payload.permissionsBits = cur.permissions;
     if (payload.name === '') { setError('O cargo precisa de um nome.'); return; }
@@ -289,7 +291,7 @@ export default function RoleManagerModal({ onClose }) {
 
                 <div className="pm-field">
                   <span>ÍCONE DO CARGO</span>
-                  <p className="pm-row-desc">Um emoji ou uma imagem (PNG, GIF ou WebP). Aparece ao lado do nome do membro. Salva na hora.</p>
+                  <p className="pm-row-desc">Um emoji ou uma imagem (PNG, GIF ou WebP). Aparece ao lado do nome do membro e na frente do nome do cargo na lista de membros. Salva na hora.</p>
                   <div className="pm-icon-row">
                     <div className="pm-icon-box">{selected.icon ? (selected.icon.startsWith('/') ? <img src={selected.icon} alt="" /> : <span>{selected.icon}</span>) : <span className="pm-dim">—</span>}</div>
                     <input className="pm-emoji-in" key={`e-${selected.id}-${selected.icon}`} defaultValue={selected.icon?.startsWith('/') ? '' : (selected.icon || '')} maxLength={8} placeholder="emoji" disabled={!editable} onBlur={(e) => { if (e.target.value !== (selected.icon?.startsWith('/') ? '' : (selected.icon || ''))) setEmojiIcon(e.target.value); }} />
@@ -306,6 +308,17 @@ export default function RoleManagerModal({ onClose }) {
                     <span className="pm-row-name">Exibir membros com este cargo separadamente dos membros online</span>
                     <Switch checked={cur.hoist} disabled={!editable} onChange={(v) => edit({ hoist: v })} label="Exibir separadamente" />
                   </div>
+                </div>
+                <div className="pm-card">
+                  <div className="pm-row-head">
+                    <span className="pm-row-name">Mostrar o nome do cargo com a cor dele na lista de membros</span>
+                    <Switch checked={cur.coloredHeader} disabled={!editable || !cur.hoist} onChange={(v) => edit({ coloredHeader: v })} label="Nome do cargo colorido" />
+                  </div>
+                  <p className="pm-row-desc">
+                    O título do grupo fica assim:{' '}
+                    <span className="pm-role-header-preview"><RoleIcon icon={selected.icon} /><span style={cur.coloredHeader ? roleTextStyle(cur.color) : undefined}>{cur.name || 'cargo'}</span> — {memberCount(selected)}</span>
+                    {!cur.hoist && ' Vale quando “exibir separadamente” está ligado.'}
+                  </p>
                 </div>
                 <div className="pm-card">
                   <div className="pm-row-head">
