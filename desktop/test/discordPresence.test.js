@@ -7,7 +7,7 @@ const net = require('net');
 const os = require('os');
 const path = require('path');
 const fs = require('fs');
-const { createDiscordPresence, buildActivity, ipcPaths, encode, createDecoder, SITE_URL } = require('../discordPresence');
+const { createDiscordPresence, buildActivity, viewFromUrl, ipcPaths, encode, createDecoder, SITE_URL } = require('../discordPresence');
 
 function fakeDiscord(sockPath) {
   const got = [];
@@ -34,12 +34,43 @@ test('sem Application ID fica desligado e não tenta conectar', () => {
   assert.strictEqual(tried, false);
 });
 
-test('atividade tem a logo, o nome e o botão que abre o site', () => {
-  const a = buildActivity({ startedAt: 123 });
-  assert.deepStrictEqual(a.buttons, [{ label: 'Abrir o Project Club', url: SITE_URL }]);
+test('atividade tem a logo, o que a pessoa está fazendo e os dois botões', () => {
+  const a = buildActivity({ startedAt: 123, view: viewFromUrl('https://projectclub.com.br/loja/colecao/x') });
+  assert.deepStrictEqual(a.buttons, [{ label: 'Abrir o Project Club', url: SITE_URL }, { label: 'Baixar o app', url: `${SITE_URL}/site#download` }]);
   assert.match(a.assets.large_image, /^https:\/\/.+\.png$/);
+  assert.strictEqual(a.details, 'Dando uma olhada na Loja');
+  assert.strictEqual(a.assets.small_image, `${SITE_URL}/discord/loja.png`);
   assert.strictEqual(a.timestamps.start, 123);
-  assert.ok(a.buttons[0].label.length <= 32, 'o Discord corta rótulo de botão com mais de 32 letras');
+  for (const b of a.buttons) assert.ok(b.label.length <= 32, 'o Discord corta rótulo de botão com mais de 32 letras');
+  for (const t of [a.details, a.state, a.assets.large_text, a.assets.small_text]) assert.ok(t.length >= 2 && t.length <= 128);
+});
+
+test('cada ícone pequeno usado existe em client/public/discord', () => {
+  const dir = path.join(__dirname, '..', '..', 'client', 'public', 'discord');
+  const urls = ['/channels/1', '/dm/2', '/loja', '/economia', '/jogos', '/perfil/3', '/eventos', '/forum', '/clans', '/figurinhas', '/login', '/qualquer']
+    .map((u) => buildActivity({ view: viewFromUrl(`https://x.test${u}`) }).assets.small_image);
+  for (const v of [{ me: true }, { me: true, muted: true }, { me: true, deafened: true }]) urls.push(buildActivity({ voice: { channelName: 'Sala', people: [v] } }).assets.small_image);
+  for (const u of urls) assert.ok(fs.existsSync(path.join(dir, path.basename(u))), u);
+});
+
+test('páginas viram o texto certo (e o começo do caminho não confunde /dms com /dm)', () => {
+  assert.strictEqual(viewFromUrl('https://x.test/channels/abc').details, 'Conversando no chat');
+  assert.strictEqual(viewFromUrl('https://x.test/dms').details, 'Nas mensagens diretas');
+  assert.strictEqual(viewFromUrl('https://x.test/u/9').details, 'Vendo perfis e conquistas');
+  assert.strictEqual(viewFromUrl('https://x.test/usuarios').details, 'Na comunidade');
+  assert.strictEqual(viewFromUrl('nada').details, 'Na comunidade');
+});
+
+test('em call: nome da call, quantas pessoas, mudo/surdo e o tempo desde que entrou', () => {
+  const a = buildActivity({ startedAt: 1, voice: { channelName: 'Jogatina', since: 500, people: [{ me: true, muted: true }, {}, {}] } });
+  assert.strictEqual(a.details, 'Em call · Jogatina');
+  assert.strictEqual(a.state, 'Conversando com 2 pessoas');
+  assert.strictEqual(a.assets.small_text, 'Microfone desligado');
+  assert.strictEqual(a.timestamps.start, 500);
+  const sozinho = buildActivity({ voice: { channelName: 'Sala', people: [{ me: true, deafened: true }] } });
+  assert.strictEqual(sozinho.state, 'Esperando a galera chegar');
+  assert.strictEqual(sozinho.assets.small_text, 'Som desligado');
+  assert.ok(buildActivity({ voice: { channelName: 'x'.repeat(300), people: [] } }).details.length <= 128);
 });
 
 test('caminhos do Discord: pipes no Windows, sockets no Linux (inclui Flatpak)', () => {
@@ -61,7 +92,7 @@ test('conecta no Discord, apresenta o app e mostra a atividade; pula o canal que
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-discord-'));
   const sock = path.join(dir, 'discord-ipc-1');
   const { server, got } = await fakeDiscord(sock);
-  const p = createDiscordPresence({ clientId: '111', paths: [path.join(dir, 'discord-ipc-0'), sock], pid: 42, log: () => {} });
+  const p = createDiscordPresence({ clientId: '111', paths: [path.join(dir, 'discord-ipc-0'), sock], pid: 42, log: () => {}, debounceMs: 50, minGapMs: 100 });
   try {
     assert.strictEqual(p.start(), true);
     assert.ok(await waitFor(() => got.length >= 2), 'devia receber o aperto de mão e a atividade');
@@ -70,6 +101,15 @@ test('conecta no Discord, apresenta o app e mostra a atividade; pula o canal que
     assert.strictEqual(got[1].data.args.pid, 42);
     assert.strictEqual(got[1].data.args.activity.buttons[0].url, SITE_URL);
     assert.ok(p.isReady());
+    // Muda de página e entra numa call: junta tudo e manda de novo, sem
+    // reenviar quando só muda quem está falando.
+    p.setView('https://x.test/loja');
+    p.setVoice({ channelName: 'Jogatina', people: [{ me: true }, { speaking: true }] });
+    assert.ok(await waitFor(() => got.length >= 3, 3000), 'devia mandar a atividade nova');
+    assert.strictEqual(got[2].data.args.activity.details, 'Em call · Jogatina');
+    p.setVoice({ channelName: 'Jogatina', people: [{ me: true, speaking: true }, { speaking: false }] });
+    await new Promise((r) => setTimeout(r, 400));
+    assert.strictEqual(got.length, 3, 'falar/calar não troca a presença');
   } finally {
     p.stop();
     server.close();

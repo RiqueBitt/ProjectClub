@@ -992,6 +992,10 @@ if (!gotLock) {
     // Página recarregou/caiu no meio de uma transmissão: solta o microfone
     // virtual do venmic (o site novo não sabe que ele estava ligado).
     mainWindow.webContents.on('render-process-gone', () => { screenAudio.stop(); globalPtt.configure({ enabled: false }); });
+    // Presença no Discord: o que a pessoa está fazendo segue a página aberta.
+    const presenceView = () => { try { discordPresence.setView(mainWindow.webContents.getURL()); } catch { /* janela fechando */ } };
+    mainWindow.webContents.on('did-navigate', presenceView);
+    mainWindow.webContents.on('did-navigate-in-page', presenceView);
     mainWindow.webContents.on('did-start-navigation', (details) => {
       if (details?.isMainFrame && !details?.isSameDocument) { screenAudio.stop(); globalPtt.configure({ enabled: false }); }
     });
@@ -1786,7 +1790,7 @@ if (!gotLock) {
   // Sobreposição de voz (quem está na call e quem fala) — ver voiceOverlay.js.
   const voiceOverlay = require('./voiceOverlay');
   voiceOverlay.init({ BrowserWindow, screen, app, getSettings: () => desktopSettings, getActivity: () => currentActivity });
-  secureOn('overlay:voice', (_event, payload) => { voiceOverlay.update(payload); });
+  secureOn('overlay:voice', (_event, payload) => { voiceOverlay.update(payload); discordPresence.setVoice(payload); });
   app.on('before-quit', () => voiceOverlay.destroy());
 
   // Item pedido: "compartilhar tela não funciona no .exe" — o Electron

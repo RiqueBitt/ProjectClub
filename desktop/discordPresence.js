@@ -1,5 +1,8 @@
 'use strict';
-// Presença no Discord ("Jogando Project Club"), com um botão que abre o site.
+// Presença no Discord ("Jogando Project Club"): o que a pessoa está fazendo
+// no app (chat, Loja, jogos... ou a call em que está, com quantas pessoas e
+// se está muda), um ícone colorido pra cada coisa e dois botões (abrir o
+// site e baixar o app).
 //
 // Enquanto o app do PC está aberto, ele conversa com o Discord do próprio
 // computador pelo canal local que o Discord abre pra isso (o mesmo que os
@@ -64,14 +67,70 @@ function ipcPaths(platform = process.platform, env = process.env) {
   return out;
 }
 
-function buildActivity({ startedAt, siteUrl = SITE_URL, logoUrl = LOGO_URL } = {}) {
-  return {
-    details: 'No clube com a turma',
-    timestamps: startedAt ? { start: startedAt } : undefined,
-    assets: { large_image: logoUrl, large_text: 'Project Club' },
-    buttons: [{ label: 'Abrir o Project Club', url: siteUrl }],
+// Onde a pessoa está no app → o que aparece no Discord. A ordem importa
+// (o primeiro começo de caminho que bate vence). icon = arquivo em
+// client/public/discord/<icon>.png (ver desktop/scripts/discord-icones.mjs).
+const VIEWS = [
+  [['/channels', '/canal'], 'Conversando no chat', 'chat', 'Chat da comunidade'],
+  [['/dm', '/dms', '/conversations'], 'Nas mensagens diretas', 'dm', 'Mensagens diretas'],
+  [['/loja'], 'Dando uma olhada na Loja', 'loja', 'Loja'],
+  [['/economia', '/carteira', '/missoes', '/sorteio'], 'Cuidando da carteira', 'carteira', 'Economia'],
+  [['/jogos', '/mod/', '/modpack', '/minijogos', '/mesa', '/partidas'], 'Na central de jogos', 'jogos', 'Jogos'],
+  [['/perfil', '/u/', '/profile', '/conquistas', '/progresso', '/rank'], 'Vendo perfis e conquistas', 'perfil', 'Perfis'],
+  [['/eventos', '/evento', '/anuncios', '/comunidade/eventos', '/retrospectiva'], 'Vendo os eventos', 'eventos', 'Eventos'],
+  [['/forum', '/posts', '/wiki', '/blog'], 'Lendo o fórum', 'forum', 'Fórum'],
+  [['/clans'], 'Reunido com o clã', 'cla', 'Clãs'],
+  [['/cartas', '/figurinhas'], 'Colecionando figurinhas', 'figurinhas', 'Figurinhas'],
+  [['/login', '/register', '/entrar-qr', '/forgot-password'], 'Entrando no clube', 'inicio', 'Entrando'],
+];
+const DEFAULT_VIEW = { details: 'Na comunidade', icon: 'inicio', text: 'Project Club' };
+
+function viewFromUrl(url) {
+  let p = '/';
+  try { p = new URL(url).pathname || '/'; } catch { p = typeof url === 'string' && url.startsWith('/') ? url : '/'; }
+  for (const [prefixes, details, icon, text] of VIEWS) {
+    if (prefixes.some((x) => p === x || p.startsWith(x.endsWith('/') ? x : `${x}/`) || p === x.replace(/\/$/, ''))) return { details, icon, text };
+  }
+  return DEFAULT_VIEW;
+}
+
+// O Discord corta em 128 caracteres e recusa texto com menos de 2.
+const fit = (t) => {
+  const s = String(t || '').replace(/\s+/g, ' ').trim();
+  if (s.length < 2) return undefined;
+  return s.length > 128 ? `${s.slice(0, 127)}…` : s;
+};
+
+// voice: o mesmo retrato que vai pra sobreposição de voz do app
+// ({ channelName, people: [{ me, muted, deafened }] }), ou null fora de call.
+function buildActivity({ startedAt, view, voice, siteUrl = SITE_URL, logoUrl = LOGO_URL } = {}) {
+  const icons = `${siteUrl}/discord`;
+  const activity = {
+    assets: { large_image: logoUrl, large_text: 'Project Club — comunidade, chat, calls e jogos' },
+    buttons: [
+      { label: 'Abrir o Project Club', url: siteUrl },
+      { label: 'Baixar o app', url: `${siteUrl}/site#download` },
+    ],
     instance: false,
   };
+  if (voice && voice.channelName) {
+    const people = Array.isArray(voice.people) ? voice.people : [];
+    const me = people.find((x) => x && x.me) || {};
+    const others = Math.max(0, people.length - 1);
+    activity.details = fit(`Em call · ${voice.channelName}`);
+    activity.state = others === 0 ? 'Esperando a galera chegar' : `Conversando com ${others} ${others === 1 ? 'pessoa' : 'pessoas'}`;
+    if (me.deafened) Object.assign(activity.assets, { small_image: `${icons}/call-surdo.png`, small_text: 'Som desligado' });
+    else if (me.muted) Object.assign(activity.assets, { small_image: `${icons}/call-mudo.png`, small_text: 'Microfone desligado' });
+    else Object.assign(activity.assets, { small_image: `${icons}/call.png`, small_text: 'Na call' });
+    if (voice.since) activity.timestamps = { start: voice.since };
+  } else {
+    const v = view || DEFAULT_VIEW;
+    activity.details = fit(v.details);
+    activity.state = 'No app do PC';
+    Object.assign(activity.assets, { small_image: `${icons}/${v.icon}.png`, small_text: v.text });
+  }
+  if (!activity.timestamps && startedAt) activity.timestamps = { start: startedAt };
+  return activity;
 }
 
 function createDiscordPresence({
@@ -81,6 +140,9 @@ function createDiscordPresence({
   retryMs = RETRY_MS,
   pid = process.pid,
   log = (...a) => console.log('[discord]', ...a),
+  debounceMs = 1500,
+  minGapMs = 4500,
+  now = Date.now,
 } = {}) {
   let socket = null;
   let ready = false;
@@ -88,13 +150,34 @@ function createDiscordPresence({
   let retryTimer = null;
   let nonce = 0;
   const startedAt = Date.now();
+  let view = DEFAULT_VIEW;
+  let voice = null; // { channelName, people, since }
+  let lastSentKey = '';
+  let lastSentAt = 0;
+  let pushTimer = null;
 
   function send(op, data) {
     if (socket && !socket.destroyed) socket.write(encode(op, data));
   }
 
   function setActivity() {
-    send(OP.FRAME, { cmd: 'SET_ACTIVITY', args: { pid, activity: buildActivity({ startedAt }) }, nonce: String(++nonce) });
+    const activity = buildActivity({ startedAt, view, voice });
+    lastSentKey = JSON.stringify(activity);
+    lastSentAt = now();
+    send(OP.FRAME, { cmd: 'SET_ACTIVITY', args: { pid, activity }, nonce: String(++nonce) });
+  }
+
+  // O Discord aceita no máximo 5 trocas a cada 20s: junta as mudanças e
+  // manda no máximo uma a cada minGapMs (e nada se não mudou).
+  function schedulePush() {
+    if (!ready || pushTimer) return;
+    const wait = Math.max(debounceMs, minGapMs - (now() - lastSentAt));
+    pushTimer = setTimeout(() => {
+      pushTimer = null;
+      if (!ready) return;
+      if (JSON.stringify(buildActivity({ startedAt, view, voice })) !== lastSentKey) setActivity();
+    }, wait);
+    if (pushTimer.unref) pushTimer.unref();
   }
 
   function scheduleRetry() {
@@ -142,11 +225,41 @@ function createDiscordPresence({
     stop() {
       stopped = true;
       if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+      if (pushTimer) { clearTimeout(pushTimer); pushTimer = null; }
       if (socket && ready) send(OP.FRAME, { cmd: 'SET_ACTIVITY', args: { pid }, nonce: String(++nonce) });
       drop();
     },
     isReady: () => ready,
+    // Página aberta no app (URL da janela principal).
+    setView(url) {
+      const next = viewFromUrl(url);
+      if (next.details === view.details) return;
+      view = next;
+      schedulePush();
+    },
+    // Retrato da call (o mesmo da sobreposição de voz), ou null ao sair.
+    setVoice(payload) {
+      if (!payload || !payload.channelName) {
+        if (!voice) return;
+        voice = null;
+      } else {
+        const people = Array.isArray(payload.people) ? payload.people : [];
+        const me = people.find((x) => x && x.me) || {};
+        const sameCall = voice && voice.channelName === payload.channelName;
+        const next = {
+          channelName: String(payload.channelName),
+          people: people.map((x) => ({ me: !!(x && x.me), muted: !!(x && x.muted), deafened: !!(x && x.deafened) })),
+          since: sameCall ? voice.since : now(),
+        };
+        // Quem está falando muda o tempo todo e não aparece no Discord:
+        // só conta mudar a call, o número de pessoas ou o mudo/surdo.
+        const prevMe = voice ? (voice.people.find((x) => x.me) || {}) : {};
+        if (sameCall && voice.people.length === next.people.length && !!prevMe.muted === !!me.muted && !!prevMe.deafened === !!me.deafened) return;
+        voice = next;
+      }
+      schedulePush();
+    },
   };
 }
 
-module.exports = { createDiscordPresence, buildActivity, ipcPaths, encode, createDecoder, DEFAULT_CLIENT_ID, SITE_URL };
+module.exports = { createDiscordPresence, buildActivity, viewFromUrl, ipcPaths, encode, createDecoder, DEFAULT_CLIENT_ID, SITE_URL };
