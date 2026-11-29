@@ -776,3 +776,10 @@ button.room-supporter.is-none:hover { filter: brightness(1.05); }
 .room-tstage-bar input { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: rgba(127,127,127,.12); color: inherit; font: inherit; font-size: 14px; }
 .room-tstage-bg { flex: none; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(127,127,127,.35); background: transparent; color: inherit; font-weight: 700; cursor: pointer; }
 @media (max-width: 560px) { .room-tstage { min-height: 240px; padding: 12px; } .room-tstage-bar { flex-direction: column; } }
+
+/* Tipo do item + letreiro da raridade (RarityTag) na caixinha e no detalhe. */
+.room-card-body small.room-card-kicker { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.room-card-body small.room-card-kicker > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room-card-body small.room-card-kicker .rarity-tag { flex-shrink: 0; letter-spacing: .012em; }
+.room-kicker.room-kicker-rarity { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.room-kicker.room-kicker-rarity .rarity-tag { letter-spacing: .012em; }

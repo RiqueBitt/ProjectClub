@@ -343,10 +343,17 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
   border-radius: 16px; background: var(--room-raised, var(--bg-secondary)); border: 1px solid var(--room-line, var(--border));
 }
 .wcs-option.is-current { border-color: var(--room-accent, var(--brand)); box-shadow: 0 0 0 1px var(--room-accent, var(--brand)); }
-.wcs-option.is-locked .wcard-stage { filter: saturate(.55) brightness(.8); }
-.wcs-info { display: flex; flex-direction: column; gap: 2px; }
-.wcs-info strong { font-size: 15px; }
-.wcs-info span { font-size: 13px; color: var(--room-muted, var(--text-muted)); }
+.wcs-option.is-exclusive .wcard-stage { filter: saturate(.55) brightness(.8); }
+.wcs-info { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.wcs-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.wcs-info strong { font-size: 15.5px; letter-spacing: -.005em; }
+.wcs-info span { font-size: 13px; line-height: 1.4; color: var(--room-muted, var(--text-muted)); }
+.wcs-info .wcs-limited { color: var(--yellow, #f0b232); font-weight: 600; }
+.wcs-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.wcs-buy { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.wcs-buy img { width: 15px !important; height: 15px !important; }
+.wcs-off { font-size: 12px; font-weight: 800; color: #fff; background: #e5484d; padding: 3px 8px; border-radius: 999px; }
+.wcs-soldout { font-size: 13px; font-weight: 700; color: var(--room-muted, var(--text-muted)); }
 .wcs-badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
 .wcs-error { color: var(--red); font-size: 13.5px; }
 
@@ -355,50 +362,275 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
 .wcard-chat-caption { font-size: 12px; color: var(--text-muted); }
 
 /* ============================================================
-   Esmeralda, Sakura e Carbono (de todo mundo)
+   Cartões da Loja: Esmeralda, Sakura e Carbono
+   (itens da Loja — services/walletCard.js; preço e raridade pelo painel)
    ============================================================ */
+
+/* Esmeralda: pedra lapidada (facetas que pegam a luz conforme gira),
+   verde profundo e detalhes em ouro. */
 .wcard--emerald {
-  --edge: #06301f; --edge-core: #8ff0c4; --edge-side: linear-gradient(180deg, #4fd69a, #0f6b45 45%, #052a1b);
-  --ring: linear-gradient(145deg, #e9fff4, #5fe0a6); --badge-bg: #eafff5; --badge-ink: #0b4a31;
+  --ink: #f2fff8; --ink-soft: rgba(226, 255, 240, .72);
+  --edge: #04281a; --edge-core: #e9cf86; --edge-side: linear-gradient(180deg, #f3dc95, #1b8a5c 30%, #0a4a31 60%, #03190f);
+  --ring: linear-gradient(145deg, #fff3c9, #c9a24a); --badge-bg: #eafff5; --badge-ink: #0b4a31;
+  --gold: linear-gradient(100deg, #fff4cc 0%, #dcae4a 30%, #fff1ba 52%, #b98a2c 76%, #f6dc8c 100%);
 }
 .wcard--emerald .wcard-face {
   background:
-    repeating-linear-gradient(125deg, rgba(255, 255, 255, .05) 0 calc(var(--u) * .4), rgba(255, 255, 255, 0) calc(var(--u) * .4) calc(var(--u) * 6)),
-    radial-gradient(95% 100% at 0% 0%, rgba(140, 255, 200, .38), rgba(140, 255, 200, 0) 58%),
-    linear-gradient(140deg, #13a06a 0%, #0a5e3e 48%, #032617 100%);
+    radial-gradient(70% 90% at 0% 0%, rgba(150, 255, 205, .32), rgba(150, 255, 205, 0) 60%),
+    radial-gradient(60% 80% at 100% 100%, rgba(0, 0, 0, .35), rgba(0, 0, 0, 0) 70%),
+    linear-gradient(140deg, #18a874 0%, #0c6a46 42%, #063d28 72%, #02170f 100%);
+  box-shadow: inset 0 0 0 1px rgba(233, 207, 134, .38), inset 0 1px 0 rgba(255, 244, 200, .45), inset 0 -1px 0 rgba(0, 0, 0, .45);
 }
-.wcard--emerald .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.5), rgba(255,255,255,0) 60%), linear-gradient(160deg, #bff0d8 0%, #9fe2c2 55%, #86d4b0 100%); --ink: #123d2b; --ink-soft: rgba(18, 61, 43, .72); }
+/* Fio de ouro por dentro da borda. */
+.wcard--emerald .wcard-art::after {
+  content: ''; position: absolute; inset: calc(var(--u) * 2.2); border-radius: calc(var(--r) - var(--u) * 2.2);
+  border: calc(var(--u) * .2) solid rgba(233, 207, 134, .5); opacity: 1; mix-blend-mode: normal; background: none;
+}
+.wcard--emerald .wcard-watermark { color: rgba(233, 207, 134, .14); }
+.wcard--emerald .wcard-bank-mark, .wcard--emerald .wcard-contactless { color: #e9cf86; }
+.wcard--emerald .wcard-bank, .wcard--emerald .wcard-brand-name {
+  background: var(--gold); background-size: 240% 100%; background-position: var(--gx, 26%) 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; text-shadow: none;
+}
+.wcard--emerald .wcard-brand-gem { background: rgba(233, 207, 134, .14); box-shadow: inset 0 0 0 calc(var(--u) * .3) #e9cf86; color: #f6dc8c; }
+.wcard--emerald .wcard-back {
+  --ink: #0f3a28; --ink-soft: rgba(15, 58, 40, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #d4f6e4 0%, #aee8cb 55%, #8fd8b4 100%);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 74, .55), inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 -1px 0 rgba(10, 60, 40, .25);
+}
 .wcard--emerald ~ .wcard-shadow { --pool: #2fd08a; }
 
+/* Sakura: rosa de cerejeira em degradê (do pêssego ao vinho), galho com
+   flores no canto e brilho perolado que corre com o giro. */
 .wcard--sakura {
-  --ink: #fff; --ink-soft: rgba(255, 255, 255, .82);
-  --edge: #6b2340; --edge-core: #ffd3e2; --edge-side: linear-gradient(180deg, #ffb3cc, #d0577f 45%, #6b2340);
-  --ring: linear-gradient(145deg, #fff, #ffb3cc); --badge-bg: #fff; --badge-ink: #a8325a;
+  --ink: #fff; --ink-soft: rgba(255, 240, 246, .8);
+  --edge: #5c1a35; --edge-core: #ffe0ea; --edge-side: linear-gradient(180deg, #ffd0de, #d65d86 45%, #5c1a35);
+  --ring: linear-gradient(145deg, #fff, #ffc2d4); --badge-bg: #fff; --badge-ink: #a8325a;
 }
 .wcard--sakura .wcard-face {
   background:
-    radial-gradient(circle at 78% 30%, rgba(255, 255, 255, .55) 0 calc(var(--u) * 1.4), rgba(255, 255, 255, 0) calc(var(--u) * 1.5)),
-    radial-gradient(circle at 88% 62%, rgba(255, 255, 255, .45) 0 calc(var(--u) * 1), rgba(255, 255, 255, 0) calc(var(--u) * 1.1)),
-    radial-gradient(circle at 64% 76%, rgba(255, 255, 255, .35) 0 calc(var(--u) * .8), rgba(255, 255, 255, 0) calc(var(--u) * .9)),
-    radial-gradient(95% 100% at 0% 0%, rgba(255, 230, 240, .6), rgba(255, 230, 240, 0) 58%),
-    linear-gradient(140deg, #f58bb0 0%, #d9577f 50%, #8e2f53 100%);
+    radial-gradient(90% 100% at 0% 0%, rgba(255, 226, 214, .7), rgba(255, 226, 214, 0) 55%),
+    linear-gradient(140deg, #f7a1b8 0%, #e06a92 38%, #b23f6b 70%, #6e1d42 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(80, 10, 40, .45);
 }
-.wcard--sakura .wcard-watermark { color: rgba(255, 255, 255, .22); }
-.wcard--sakura .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%), linear-gradient(160deg, #ffe3ec 0%, #ffcadb 55%, #f7b4ca 100%); --ink: #5a1f36; --ink-soft: rgba(90, 31, 54, .72); }
+/* Pérola: um véu iridescente leve que muda de cor com a inclinação. */
+.wcard--sakura .wcard-art {
+  background: linear-gradient(calc(115deg + var(--holo, 0deg) * .4), rgba(255, 255, 255, 0) 20%, rgba(255, 236, 246, .16) 38%, rgba(214, 236, 255, .12) 50%, rgba(255, 246, 214, .12) 60%, rgba(255, 255, 255, 0) 78%);
+}
+.wcard--sakura .wcard-watermark { display: none; }
+.wcard--sakura .wcard-bal b, .wcard--sakura .wcard-holder strong { text-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.2) rgba(90, 10, 45, .45); }
+.wcard--sakura .wcard-back {
+  --ink: #5a1f36; --ink-soft: rgba(90, 31, 54, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ffeef3 0%, #ffd6e2 55%, #f9bfd1 100%);
+}
+.wcard--sakura .wcard-back .wcard-star { color: #fff; background: rgba(214, 93, 134, .4); }
 .wcard--sakura ~ .wcard-shadow { --pool: #ff8fb4; }
 
+/* Carbono: trama de fibra de verdade (sarja 2x2), verniz e filete vermelho
+   de pista na base — nada passando por cima do saldo. */
 .wcard--carbon {
-  --edge: #0b0b0c; --edge-core: #ff4d4d; --edge-side: linear-gradient(180deg, #4a4a4f, #1a1a1d 45%, #070708);
+  --ink: #f4f4f6; --ink-soft: rgba(230, 230, 236, .66);
+  --edge: #0b0b0c; --edge-core: #ff3b3b; --edge-side: linear-gradient(180deg, #4a4a4f, #1a1a1d 45%, #070708);
   --ring: linear-gradient(145deg, #fff, #ff4d4d); --badge-bg: #ff3b3b; --badge-ink: #fff;
+  --weave: calc(var(--u) * 1.05);
 }
 .wcard--carbon .wcard-face {
   background:
-    linear-gradient(90deg, rgba(255, 59, 59, 0) 0 72%, rgba(255, 59, 59, .85) 72% 73.2%, rgba(255, 59, 59, 0) 73.2%),
-    repeating-linear-gradient(45deg, rgba(255, 255, 255, .045) 0 calc(var(--u) * 1), rgba(0, 0, 0, .25) calc(var(--u) * 1) calc(var(--u) * 2)),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, .035) 0 calc(var(--u) * 1), rgba(0, 0, 0, .2) calc(var(--u) * 1) calc(var(--u) * 2)),
-    linear-gradient(140deg, #2d2d31 0%, #161618 52%, #050506 100%);
+    linear-gradient(180deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, 0) 38%, rgba(0, 0, 0, .35) 100%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .3) 0 calc(var(--weave) * .06), rgba(0, 0, 0, 0) calc(var(--weave) * .06) var(--weave)),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 calc(var(--weave) * .06), rgba(0, 0, 0, 0) calc(var(--weave) * .06) var(--weave)),
+    conic-gradient(from 90deg at 50% 50%, #2c2c31 0 25%, #1b1b1e 25% 50%, #26262b 50% 75%, #161618 75% 100%) 0 0 / calc(var(--weave) * 2) calc(var(--weave) * 2),
+    #161618;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1), inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 -1px 0 rgba(0, 0, 0, .6);
 }
-.wcard--carbon .wcard-art::before { background: none; }
-.wcard--carbon .wcard-bank-mark, .wcard--carbon .wcard-contactless { color: #ff5a5a; }
-.wcard--carbon .wcard-back { background: radial-gradient(90% 80% at 100% 0%, rgba(255,255,255,.45), rgba(255,255,255,0) 60%), linear-gradient(160deg, #d9d9de 0%, #bfbfc6 55%, #a9a9b2 100%); --ink: #1d1d22; --ink-soft: rgba(29, 29, 34, .72); }
+/* Filete vermelho e brilho do verniz. */
+.wcard--carbon .wcard-art::before {
+  -webkit-mask-image: none; mask-image: none;
+  background:
+    linear-gradient(0deg, #ff2d2d 0 calc(var(--u) * .9), rgba(255, 45, 45, 0) calc(var(--u) * .9)),
+    linear-gradient(0deg, rgba(255, 45, 45, .0) calc(var(--u) * 1.6), rgba(255, 45, 45, .5) calc(var(--u) * 1.6) calc(var(--u) * 1.9), rgba(255, 45, 45, 0) calc(var(--u) * 1.9)),
+    linear-gradient(calc(100deg + var(--holo, 0deg) * .3), rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, .07) 46%, rgba(255, 255, 255, 0) 60%);
+}
+.wcard--carbon .wcard-watermark { color: rgba(255, 255, 255, .06); }
+.wcard--carbon .wcard-bank-mark, .wcard--carbon .wcard-contactless { color: #ff4a4a; }
+.wcard--carbon .wcard-brand-gem { background: rgba(255, 59, 59, .16); box-shadow: inset 0 0 0 calc(var(--u) * .3) #ff4a4a; color: #ff7a7a; }
+.wcard--carbon .wcard-chip { color: rgba(40, 46, 60, .6); background: linear-gradient(135deg, #f4f7fb 0%, #9aa7ba 38%, #eef2f8 58%, #7f8da3 100%); box-shadow: inset 0 0 0 calc(var(--u) * .18) rgba(20, 26, 40, .4), 0 calc(var(--u) * .3) calc(var(--u) * .8) rgba(0, 0, 0, .3); }
+.wcard--carbon .wcard-back {
+  --ink: #1d1d22; --ink-soft: rgba(29, 29, 34, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #e2e2e7 0%, #c8c8cf 55%, #b0b0b9 100%);
+}
+.wcard--carbon .wcard-back .wcard-star { color: #fff; background: rgba(255, 59, 59, .75); }
 .wcard--carbon ~ .wcard-shadow { --pool: #ff4d4d; }
+
+/* Clássico: linhas de segurança finas (guilhochê) no lugar do anel simples. */
+.wcard:not([class*='wcard--']) .wcard-art::before {
+  background:
+    repeating-radial-gradient(circle at 104% 56%, rgba(255, 255, 255, .075) 0 calc(var(--u) * .2), rgba(255, 255, 255, 0) calc(var(--u) * .2) calc(var(--u) * 2.5)),
+    repeating-radial-gradient(circle at 70% 130%, rgba(160, 210, 255, .06) 0 calc(var(--u) * .15), rgba(160, 210, 255, 0) calc(var(--u) * .15) calc(var(--u) * 1.8));
+}
+
+/* ============================================================
+   Cada cartão com arte e arrumação próprias (WalletCardArt.jsx).
+   ============================================================ */
+.wcard-artsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Os cartões com arte não usam o floco em marca d'água nem os anéis do Clássico. */
+.wcard[class*='wcard--'] .wcard-watermark { display: none; }
+.wcard--emerald .wcard-art::before, .wcard--sakura .wcard-art::before { display: none; }
+
+/* --- Esmeralda (art déco): a foto no centro da pedra; saldo um embaixo do outro. --- */
+.wcard--emerald .wcard-photo {
+  position: absolute; top: auto; right: auto; left: 77.7%; top: 52%; transform: translate(-50%, -50%);
+  width: calc(var(--u) * 15.5); height: calc(var(--u) * 15.5); padding: calc(var(--u) * .5);
+  box-shadow: 0 0 0 calc(var(--u) * .5) rgba(10, 70, 45, .6), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, .45);
+}
+.wcard--emerald .wcard-top { position: static; }
+.wcard--emerald .wcard-bank { letter-spacing: .14em; text-transform: uppercase; font-size: calc(var(--u) * 3.3); }
+.wcard--emerald .wcard-mid { margin-top: calc(var(--u) * 4); }
+.wcard--emerald .wcard-balances { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * .6); margin-top: calc(var(--u) * 2.6); }
+.wcard--emerald .wcard-bal b { font-size: calc(var(--u) * 6.6); }
+.wcard--emerald .wcard-bal.gems b { font-size: calc(var(--u) * 5); }
+.wcard--emerald .wcard-bottom { right: 36%; }
+.wcard--emerald .wcard-brand { position: absolute; right: calc(var(--u) * -30.4); bottom: calc(var(--u) * 47.5); }
+
+/* --- Sakura (gravura japonesa): foto como carimbo (hanko) e a bandeira no alto. --- */
+.wcard--sakura .wcard-photo {
+  position: absolute; right: calc(var(--u) * 5.6); bottom: calc(var(--u) * 4.6); top: auto;
+  width: calc(var(--u) * 12.5); height: calc(var(--u) * 12.5); padding: calc(var(--u) * .7);
+  border-radius: calc(var(--u) * 2.2); background: #c8102e; transform: rotate(-4deg);
+  box-shadow: 0 0 0 calc(var(--u) * .35) #fff6f0, 0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(90, 10, 45, .45);
+}
+.wcard--sakura .wcard-photo .avatar, .wcard--sakura .wcard-photo .avatar > img, .wcard--sakura .wcard-photo .avatar > svg { border-radius: calc(var(--u) * 1.5) !important; }
+.wcard--sakura .wcard-top { position: static; }
+.wcard--sakura .wcard-bank { font-family: 'Playfair Display', Georgia, serif; font-size: calc(var(--u) * 4.4); font-weight: 600; letter-spacing: .02em; }
+.wcard--sakura .wcard-bottom { right: calc(var(--u) * 22); }
+.wcard--sakura .wcard-mid { margin-top: calc(var(--u) * 3.6); }
+.wcard--sakura .wcard-balances { margin-top: calc(var(--u) * 5); }
+
+/* --- Carbono (corrida): itálico esportivo e foto em hexágono. --- */
+.wcard--carbon .wcard-face { padding-left: calc(var(--u) * 8.4); }
+.wcard--carbon .wcard-bottom { left: calc(var(--u) * 8.4); }
+.wcard--carbon .wcard-bank { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: calc(var(--u) * 3.6); }
+.wcard--carbon .wcard-bal b { font-style: italic; font-weight: 700; letter-spacing: -.03em; }
+.wcard--carbon .wcard-holder strong { font-style: italic; }
+.wcard--carbon .wcard-photo {
+  border-radius: 0; padding: calc(var(--u) * .7); background: linear-gradient(145deg, #fff, #ff3b3b);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.wcard--carbon .wcard-photo .avatar, .wcard--carbon .wcard-photo .avatar > img, .wcard--carbon .wcard-photo .avatar > svg { border-radius: 0 !important; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+.wcard--carbon .wcard-brand { filter: drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0, 0, 0, .6)); }
+
+/* --- Preto e dourado (luxo): tudo centralizado, foto com louros. --- */
+.wcard--gold .wcard-top { justify-content: center; }
+.wcard--gold .wcard-bank { position: absolute; left: 0; top: 0; }
+.wcard--gold .wcard-photo { width: calc(var(--u) * 12.5); height: calc(var(--u) * 12.5); margin-top: calc(var(--u) * 1); overflow: visible; }
+.wcard--gold .wcard-laurel { position: absolute; inset: -32%; width: 164%; height: 164%; pointer-events: none; filter: drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .5) rgba(0, 0, 0, .5)); }
+.wcard--gold .wcard-mid { position: absolute; left: calc(var(--u) * 5.6); top: calc(var(--u) * 14); margin: 0; }
+.wcard--gold .wcard-balances { justify-content: center; margin-top: calc(var(--u) * 7.4); }
+.wcard--gold .wcard-bal b { font-size: calc(var(--u) * 7.4); }
+
+/* --- Preto e arco-íris: tudo espelhado (foto à esquerda, saldo à direita). --- */
+.wcard--rainbow .wcard-top { flex-direction: row-reverse; }
+.wcard--rainbow .wcard-mid { margin-left: auto; flex-direction: row-reverse; }
+.wcard--rainbow .wcard-balances { justify-content: flex-end; }
+.wcard--rainbow .wcard-bottom { flex-direction: row-reverse; }
+.wcard--rainbow .wcard-holder { align-items: flex-end; text-align: right; }
+.wcard-artsvg-holo { mix-blend-mode: screen; opacity: .8; transform: translateX(calc(var(--holo, 0deg) / 1deg * .15%)); }
+.wcard--rainbow .wcard-art::before { z-index: 1; }
+
+/* ============================================================
+   Mais 3 cartões (nov/2026): Oceano, Neon 80 e Magma.
+   ============================================================ */
+
+/* --- Oceano: fundo do mar; a foto numa escotilha de latão, grande, no alto. --- */
+.wcard--ocean {
+  --ink: #f0fdff; --ink-soft: rgba(220, 250, 255, .74);
+  --edge: #052c3d; --edge-core: #f3d98c; --edge-side: linear-gradient(180deg, #5fe6f0, #0b6f86 45%, #042235);
+  --ring: radial-gradient(circle, #f6e2a1 55%, #b8862f 75%, #6a4a12 100%);
+}
+.wcard--ocean .wcard-face {
+  background:
+    radial-gradient(80% 70% at 50% 0%, rgba(120, 240, 255, .35), rgba(120, 240, 255, 0) 70%),
+    linear-gradient(180deg, #1aa6c0 0%, #0b6f8f 42%, #06405f 75%, #032338 100%);
+  box-shadow: inset 0 0 0 1px rgba(190, 250, 255, .2), inset 0 1px 0 rgba(220, 255, 255, .5), inset 0 -1px 0 rgba(0, 0, 0, .45);
+}
+.wcard--ocean .wcard-art::before { display: none; }
+.wcard--ocean .wcard-photo {
+  position: relative; width: calc(var(--u) * 19); height: calc(var(--u) * 19); padding: calc(var(--u) * 1.8);
+  margin-top: calc(var(--u) * -1); overflow: visible;
+  box-shadow: inset 0 0 0 calc(var(--u) * .4) rgba(80, 50, 10, .5), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 20, 40, .55);
+}
+.wcard--ocean .wcard-photo .avatar { box-shadow: inset 0 0 calc(var(--u) * 2) rgba(0, 60, 90, .6); }
+.wcard--ocean .wcard-porthole { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wcard--ocean .wcard-mid { margin-top: calc(var(--u) * -7); }
+.wcard--ocean .wcard-bank-mark, .wcard--ocean .wcard-contactless { color: #9ff3ff; }
+.wcard--ocean .wcard-bal b, .wcard--ocean .wcard-holder strong { text-shadow: 0 calc(var(--u) * .3) calc(var(--u) * 1.4) rgba(0, 30, 60, .6); }
+.wcard--ocean .wcard-back {
+  --ink: #0b3a4a; --ink-soft: rgba(11, 58, 74, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #d2f6fb 0%, #a8e6f0 55%, #84d3e2 100%);
+}
+.wcard--ocean ~ .wcard-shadow { --pool: #21c3dc; }
+
+/* --- Neon 80: letreiro de fliperama brilhando; foto num quadrado neon. --- */
+.wcard--synthwave {
+  --ink: #fff0fb; --ink-soft: rgba(255, 220, 248, .72);
+  --edge: #1a0630; --edge-core: #ff3fd0; --edge-side: linear-gradient(180deg, #7df9ff, #ff3fd0 50%, #2a0a45);
+  --ring: linear-gradient(145deg, #7df9ff, #ff3fd0);
+}
+.wcard--synthwave .wcard-face {
+  background: linear-gradient(180deg, #1b0638 0%, #3d0b63 38%, #8a1b7f 58%, #2a0a45 64%, #12031f 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 63, 208, .45), inset 0 1px 0 rgba(125, 249, 255, .45), inset 0 -1px 0 rgba(0, 0, 0, .5);
+}
+.wcard--synthwave .wcard-art::before { display: none; }
+.wcard--synthwave .wcard-bank, .wcard--synthwave .wcard-bal b, .wcard--synthwave .wcard-holder strong, .wcard--synthwave .wcard-brand-name {
+  font-family: 'Orbitron', 'Space Grotesk', system-ui, sans-serif;
+}
+.wcard--synthwave .wcard-bank { text-transform: uppercase; letter-spacing: .12em; font-size: calc(var(--u) * 3.2); color: #7df9ff; text-shadow: 0 0 calc(var(--u) * 1) rgba(125, 249, 255, .8); }
+.wcard--synthwave .wcard-bal b {
+  font-weight: 700; font-size: calc(var(--u) * 7); color: #fff;
+  text-shadow: 0 0 calc(var(--u) * .6) #ff3fd0, 0 0 calc(var(--u) * 2) rgba(255, 63, 208, .9), 0 0 calc(var(--u) * 4) rgba(255, 63, 208, .5);
+}
+.wcard--synthwave .wcard-holder strong { color: #7df9ff; text-shadow: 0 0 calc(var(--u) * 1) rgba(125, 249, 255, .7); }
+.wcard--synthwave .wcard-photo {
+  border-radius: calc(var(--u) * 2.4); padding: calc(var(--u) * .5);
+  box-shadow: 0 0 calc(var(--u) * 1.4) #ff3fd0, 0 0 calc(var(--u) * 3.5) rgba(125, 249, 255, .55);
+}
+.wcard--synthwave .wcard-photo .avatar, .wcard--synthwave .wcard-photo .avatar > img, .wcard--synthwave .wcard-photo .avatar > svg { border-radius: calc(var(--u) * 1.9) !important; }
+.wcard--synthwave .wcard-bank-mark, .wcard--synthwave .wcard-contactless { color: #7df9ff; }
+.wcard--synthwave .wcard-brand-gem { background: rgba(255, 63, 208, .18); box-shadow: inset 0 0 0 calc(var(--u) * .3) #ff3fd0, 0 0 calc(var(--u) * 1.2) rgba(255, 63, 208, .7); color: #ffb3ef; }
+.wcard--synthwave .wcard-back {
+  --ink: #3a0f5e; --ink-soft: rgba(58, 15, 94, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ffd9f4 0%, #e8c4ff 55%, #b9e9ff 100%);
+}
+.wcard--synthwave ~ .wcard-shadow { --pool: #ff3fd0; }
+
+/* --- Magma: saldo em folha de fogo, foto num aro derretido, tudo mais embaixo. --- */
+.wcard--magma {
+  --ink: #fff1e2; --ink-soft: rgba(255, 220, 190, .7);
+  --edge: #140805; --edge-core: #ff7a1e; --edge-side: linear-gradient(180deg, #ffb347, #c2370a 45%, #1a0805);
+  --ring: conic-gradient(from var(--holo, 0deg), #ffe08a, #ff8a1e, #c2370a, #ff4d00, #ffe08a);
+  --fire: linear-gradient(180deg, #fff2b0 0%, #ffc14a 38%, #ff7a1e 70%, #e0400c 100%);
+}
+.wcard--magma .wcard-face {
+  background:
+    radial-gradient(60% 60% at 15% 10%, rgba(120, 100, 90, .25), rgba(120, 100, 90, 0) 70%),
+    repeating-radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .02) 0 calc(var(--u) * .4), rgba(0, 0, 0, .05) calc(var(--u) * .4) calc(var(--u) * 1.1)),
+    linear-gradient(150deg, #2b2320 0%, #191311 50%, #0b0706 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 120, 40, .3), inset 0 1px 0 rgba(255, 190, 120, .3), inset 0 -1px 0 rgba(0, 0, 0, .6);
+}
+.wcard--magma .wcard-art::before { display: none; }
+.wcard--magma .wcard-balances { margin-top: calc(var(--u) * 7.2); }
+.wcard--magma .wcard-bal b {
+  font-weight: 700; font-size: calc(var(--u) * 8.6);
+  background: var(--fire); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: none; filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 90, 20, .55));
+}
+.wcard--magma .wcard-bank { text-transform: uppercase; letter-spacing: .1em; font-weight: 700; font-size: calc(var(--u) * 3.3); color: #ffb347; }
+.wcard--magma .wcard-photo { box-shadow: 0 0 calc(var(--u) * 2.5) rgba(255, 90, 20, .65), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, .5); }
+.wcard--magma .wcard-bank-mark, .wcard--magma .wcard-contactless { color: #ff8a1e; }
+.wcard--magma .wcard-brand-gem { background: rgba(255, 120, 30, .16); box-shadow: inset 0 0 0 calc(var(--u) * .3) #ff8a1e; color: #ffc14a; }
+.wcard--magma .wcard-chip { color: rgba(40, 30, 26, .6); background: linear-gradient(135deg, #e9e4e0 0%, #8f8681 38%, #dcd5d0 58%, #6f6762 100%); }
+.wcard--magma .wcard-back {
+  --ink: #3a1708; --ink-soft: rgba(58, 23, 8, .72);
+  background: radial-gradient(90% 80% at 100% 0%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 60%), linear-gradient(160deg, #ffe3c7 0%, #ffc28f 55%, #f39a5e 100%);
+}
+.wcard--magma ~ .wcard-shadow { --pool: #ff5a1f; }

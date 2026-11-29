@@ -27,6 +27,8 @@ import '../styles/contentx.css';
 import '../styles/cards.css';
 import HubTabs, { ECONOMY_HUB_TABS } from '../components/HubTabs.jsx';
 import WalletCardStyles from '../components/shop/WalletCardStyles.jsx';
+import RarityTag from '../components/shop/RarityTag.jsx';
+import { RARITY_LABEL } from '../utils/shopRarity';
 import { useBasket, useDragToBasket, BasketFab, CheckoutPage } from '../components/shop/ShopBasket.jsx';
 import { previewCoupon } from '../api/community';
 import '../styles/community4.css';
@@ -64,12 +66,11 @@ const KIND = {
   back: { label: 'Verso de carta', plural: 'Versos de cartas', icon: 'cards', blurb: 'Verso das suas cartas na Guerra das Cartas: aparece no seu baralho, na sua mão para o oponente e nas pilhas da mesa.' },
 };
 const TIER_LABEL = { SUBSCRIBER: 'Assinante', SUPER: 'Super Assinante' };
-const RARITY_LABEL = { COMUM: 'Comum', INCOMUM: 'Incomum', RARA: 'Rara', EPICA: 'Épica', LENDARIA: 'Lendária', MITICA: 'Mítica' };
 // Raridade do item: a que a staff escolheu ou, sem escolha, pelo preço
 // (exclusivo do Super e limitado sobem de nível).
 function rarityOf(item) {
   if (item.rarity && RARITY_LABEL[item.rarity]) return item.rarity;
-  if (item.exclusiveTier === 'SUPER') return 'MITICA';
+  if (item.exclusiveTier === 'SUPER') return 'ULTRA';
   const coins = item.pricing?.coins?.base ?? item.priceCoins ?? null;
   const gems = item.pricing?.gems?.base ?? item.priceGems ?? null;
   const v = coins ?? (gems != null ? gems * 100 : 0);
@@ -476,7 +477,7 @@ export default function LojaPage() {
       />
     );
   }
-  else if (section === 'cartao') content = <WalletCardStyles user={user} flash={flash} onPlans={() => navigate('/assinatura')} />;
+  else if (section === 'cartao') content = <WalletCardStyles user={user} flash={flash} onPlans={() => navigate('/assinatura')} onWallet={(w) => setData((d) => (d ? { ...d, coins: w.coins ?? d.coins, gems: w.gems ?? d.gems } : d))} />;
   else if (section === 'cartas') content = <CardsSoonPage />;
   else if (section === 'tryon') content = <ShopTryOn items={items} user={user} data={data} ctx={ctx} />;
   else if (section === 'look') content = <LookPage look={lookParam} from={params.get('from')} items={items} ctx={ctx} />;
@@ -1210,7 +1211,7 @@ function ItemCard({ item: base, ctx }) {
         ><Ico name="heart" size={15} strokeWidth={2.2} /></button>
       )}
       <div className="room-card-body">
-        <small>{KIND[item.kind].label} · {RARITY_LABEL[rarityOf(item)]}</small>
+        <small className="room-card-kicker"><span>{KIND[item.kind].label}</span><RarityTag rarity={rarityOf(item)} size={17} /></small>
         <h3 title={item.name}>{item.name}</h3>
         {variants.length > 1 && (
           <span className="room-variants" aria-label="Outras cores">
@@ -1335,7 +1336,7 @@ function ItemDetail({ initial, items, collections, onClose, openCollection, ctx 
           {!item.owned && <small className="room-muted center">Só uma prévia — nada muda no seu perfil até você comprar e usar.</small>}
         </div>
         <div className="room-detail-info">
-          <span className="room-kicker">{KIND[item.kind].label} · {RARITY_LABEL[rarityOf(item)]}</span>
+          <span className="room-kicker room-kicker-rarity"><span>{KIND[item.kind].label}</span><RarityTag rarity={rarityOf(item)} size={22} /></span>
           <h2>{item.name}</h2>
           <div className="room-detail-badges">
             <StateBadge item={item} on={on} />

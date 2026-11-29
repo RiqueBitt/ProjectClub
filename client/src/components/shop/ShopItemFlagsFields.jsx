@@ -1,3 +1,5 @@
+import RarityTag from './RarityTag.jsx';
+import { RARITY_LABEL, RARITY_ORDER } from '../../utils/shopRarity';
 // Campos da vitrine no editor da staff (molduras, efeitos, fontes e estilos):
 // descrição, destaque, exclusividade de apoio, desconto de Assinante e
 // estoque de item limitado.
@@ -40,16 +42,14 @@ export default function ShopItemFlagsFields({ form, set }) {
         <label className="deco-check"><input type="checkbox" checked={form.featured} onChange={set('featured')} /> Em destaque na Loja</label>
         <label className="deco-check"><input type="checkbox" checked={form.discountEligible} onChange={set('discountEligible')} disabled={exclusive} /> Desconto de Assinante (15%)</label>
       </div>
-      <label>Raridade (faixa no topo da caixinha)
-        <select value={form.rarity || ''} onChange={set('rarity')}>
-          <option value="">Automática (pelo preço)</option>
-          <option value="COMUM">Comum</option>
-          <option value="INCOMUM">Incomum</option>
-          <option value="RARA">Rara</option>
-          <option value="EPICA">Épica</option>
-          <option value="LENDARIA">Lendária</option>
-          <option value="MITICA">Mítica (cromada, borda arco-íris)</option>
-        </select>
+      <label>Raridade (o letreiro que aparece no item da Loja)
+        <span className="flags-rarity">
+          <select value={form.rarity || ''} onChange={set('rarity')}>
+            <option value="">Automática (pelo preço)</option>
+            {RARITY_ORDER.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
+          </select>
+          {form.rarity && <RarityTag rarity={form.rarity} size={20} />}
+        </span>
       </label>
       <label>Item limitado — estoque total (vazio = ilimitado)
         <input type="number" min="0" value={form.stock} onChange={set('stock')} placeholder="Ex.: 100 cópias" />

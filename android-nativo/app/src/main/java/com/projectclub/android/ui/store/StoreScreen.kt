@@ -569,14 +569,18 @@ private fun slugify(input: String): String =
 
 /*
  * Loja → "Cartão da carteira" (igual à seção do site, WalletCardStyles.jsx):
- * os três estilos do cartão lado a lado. Azul é de todo mundo; o dourado é
- * do Assinante; o arco-íris, do Super Assinante. O servidor confere de novo.
+ * os estilos do cartão. Azul é de todo mundo; Esmeralda, Sakura e Carbono são
+ * comprados na Loja (do site); o dourado é do Assinante; o arco-íris, do Super
+ * Assinante. Liberado = está em cardStyles (o servidor confere de novo).
  */
 private val CARD_OPTIONS = listOf(
     Triple("DEFAULT", "Clássico", "O cartão azul do Project Club."),
     Triple("EMERALD", "Esmeralda", "Verde-escuro com veios de pedra preciosa."),
     Triple("SAKURA", "Sakura", "Rosa-claro com flores de cerejeira."),
     Triple("CARBON", "Carbono", "Fibra de carbono com detalhe vermelho."),
+    Triple("OCEAN", "Oceano", "Fundo do mar turquesa com ondas e bolhas."),
+    Triple("SYNTHWAVE", "Neon 80", "Pôr do sol de fliperama com grade neon."),
+    Triple("MAGMA", "Magma", "Rocha vulcânica com lava acesa."),
     Triple("GOLD", "Preto e dourado", "Exclusivo de Assinante."),
     Triple("RAINBOW", "Preto e arco-íris", "Exclusivo de Super Assinante."),
 )
@@ -622,7 +626,8 @@ private fun CardStylesSection(repo: com.projectclub.android.data.Repository, me:
                                 busy = null
                             }
                         }, enabled = busy == null)
-                        else -> Chip(if (id == "GOLD") "Assinante" else "Super Assinante", PC.Yellow)
+                        // Esmeralda, Sakura e Carbono viraram itens da Loja (nov/2026): compra no site.
+                        else -> Chip(when (id) { "GOLD" -> "Assinante"; "RAINBOW" -> "Super Assinante"; else -> "Na Loja do site" }, PC.Yellow)
                     }
                 }
             }

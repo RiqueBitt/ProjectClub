@@ -24,6 +24,7 @@ router.post('/styles/:id/buy', shop.buyStyle);
 // Efeitos de texto do nome (no lugar dos efeitos de perfil).
 router.post('/text-effects/equip', shop.equipTextEffect);
 router.post('/text-effects/:id/buy', shop.buyTextEffect);
+router.post('/cards/:id/buy', shop.buyCard);
 // Itens limitados e trocas entre jogadores.
 router.get('/limiteds/:userId', extras.listLimiteds);
 router.get('/trades', extras.listTrades);

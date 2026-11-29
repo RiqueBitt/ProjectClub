@@ -9,24 +9,25 @@ import {
   adminListCollections, adminSaveCollection, adminDeleteCollection,
 } from '../api/decorations';
 import ShopItemFlagsFields, { FLAGS_EMPTY, flagsFrom } from './shop/ShopItemFlagsFields.jsx';
-import { FontsAdmin, StylesAdmin, GrantItemsAdmin, CodesAdmin, BannersAdmin } from './shop/ShopAdminExtras.jsx';
+import { FontsAdmin, StylesAdmin, CardsAdmin, GrantItemsAdmin, CodesAdmin, BannersAdmin } from './shop/ShopAdminExtras.jsx';
 import '../styles/shop.css';
 import '../styles/contentx.css';
 
 const errMsg = (e) => e?.response?.data?.error || 'Não deu certo, tente de novo.';
 const priceText = (i) => [i.priceCoins != null && `${i.priceCoins} moedas`, i.priceGems != null && `${i.priceGems} gemas`].filter(Boolean).join(' · ') || 'Sem preço';
 
-// Painel da staff → Loja: Molduras / Efeitos / Fontes / Estilos / Coleções / Dar item.
+// Painel da staff → Loja: Molduras / Efeitos / Fontes / Estilos / Cartões / Coleções / Dar item.
 export default function ShopAdminTab() {
   const [sub, setSub] = useState('molduras');
+  const [giveItem, setGiveItem] = useState(null);
   const [collections, setCollections] = useState([]);
   const loadCollections = useCallback(() => adminListCollections().then((d) => setCollections(d.items || [])).catch(() => {}), []);
   useEffect(() => { loadCollections(); }, [loadCollections]);
   return (
     <div className="deco-admin">
       <div className="shopadm-tabs" role="tablist">
-        {[['molduras', 'Molduras', 'frame'], ['efeitos', 'Efeitos de perfil', 'sparkles'], ['fontes', 'Fontes do nome', 'font'], ['estilos', 'Estilos de perfil', 'palette'], ['colecoes', 'Coleções', 'grid'], ['banners', 'Banners', 'image'], ['dar', 'Dar item', 'gift'], ['codigos', 'Códigos', 'tag']].map(([id, label, icon]) => (
-          <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => setSub(id)}>
+        {[['molduras', 'Molduras', 'frame'], ['efeitos', 'Efeitos de perfil', 'sparkles'], ['fontes', 'Fontes do nome', 'font'], ['estilos', 'Estilos de perfil', 'palette'], ['cartoes', 'Cartões', 'walletcard'], ['colecoes', 'Coleções', 'grid'], ['banners', 'Banners', 'image'], ['dar', 'Dar item', 'gift'], ['codigos', 'Códigos', 'tag']].map(([id, label, icon]) => (
+          <button key={id} type="button" role="tab" aria-selected={sub === id} className={sub === id ? 'active' : ''} onClick={() => { setGiveItem(null); setSub(id); }}>
             <Ico name={icon} size={15} /> {label}
           </button>
         ))}
@@ -35,8 +36,9 @@ export default function ShopAdminTab() {
       {sub === 'efeitos' && <EffectsAdmin collections={collections} />}
       {sub === 'fontes' && <FontsAdmin collections={collections} />}
       {sub === 'estilos' && <StylesAdmin collections={collections} />}
+      {sub === 'cartoes' && <CardsAdmin collections={collections} onGive={(d) => { setGiveItem({ kind: 'card', id: d.id }); setSub('dar'); }} />}
       {sub === 'colecoes' && <CollectionsAdmin items={collections} reload={loadCollections} />}
-      {sub === 'dar' && <GrantItemsAdmin />}
+      {sub === 'dar' && <GrantItemsAdmin key={giveItem?.id || 'all'} initialKind={giveItem?.kind || 'all'} initialItem={giveItem} />}
       {sub === 'codigos' && <CodesAdmin />}
       {sub === 'banners' && <BannersAdmin collections={collections} />}
     </div>

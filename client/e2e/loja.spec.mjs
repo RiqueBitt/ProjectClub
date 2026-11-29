@@ -199,3 +199,43 @@ test('loja de conveniência: o pacote sai do gancho e vai arrastado até a cesti
   await expect(page.locator('.shop-drag-layer')).toHaveCount(0);
   await expect(card).not.toHaveClass(/is-lifted/);
 });
+
+test('painel da staff → Cartões: preço, raridade, tirar da Loja e "Dar a alguém"', async ({ page }, info) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  let items = [
+    { id: 'k1', kind: 'CARD', key: 'card:EMERALD', name: 'Cartão Esmeralda', data: { style: 'EMERALD' }, rarity: 'RARA', priceCoins: 1500, priceGems: 15, active: true, sortOrder: 1, stock: null, sold: 0, _count: { owners: 4 } },
+    { id: 'k2', kind: 'CARD', key: 'card:RAINBOW', name: 'Cartão Preto e Arco-íris', data: { style: 'RAINBOW' }, rarity: 'ULTRA', priceCoins: null, priceGems: null, exclusiveTier: 'SUPER', active: true, sortOrder: 5, stock: null, sold: 0, _count: { owners: 1 } },
+  ];
+  const saved = [];
+  await page.route('**/api/decorations/admin/items**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items, styleKeys: [] }) }));
+  await page.route('**/api/decorations/admin/items/*', async (r) => {
+    if (r.request().method() !== 'PATCH' && r.request().method() !== 'PUT') return r.fallback();
+    const id = r.request().url().split('/').pop();
+    const body = r.request().postData() || '';
+    saved.push({ id, body });
+    items = items.map((i) => (i.id === id ? { ...i, rarity: /LENDARIA/.test(body) ? 'LENDARIA' : i.rarity, priceCoins: /2000/.test(body) ? 2000 : i.priceCoins, active: /active[^a-z]*false/.test(body) ? false : i.active } : i));
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ item: items.find((i) => i.id === id) }) });
+  });
+  await page.route('**/api/decorations/admin/catalog', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [{ id: 'k1', kind: 'card', name: 'Cartão Esmeralda', active: true, stock: null, sold: 0, data: { style: 'EMERALD' } }] }) }));
+  await page.goto('/admin?tab=decoracoes');
+  await page.getByRole('tab', { name: 'Cartões' }).click();
+  const em = page.locator('.shop-card', { hasText: 'Cartão Esmeralda' });
+  await expect(em.locator('.wcard--emerald')).toHaveCount(1);
+  await expect(em.locator('.rarity-tag.r-RARA')).toHaveText('Raro');
+  await expect(page.locator('.shop-card', { hasText: 'Arco-íris' })).toContainText('Exclusivo de Super Assinante');
+  // Preço e raridade direto no cartão.
+  await em.getByRole('spinbutton').first().fill('2000');
+  await em.locator('select').last().selectOption('LENDARIA');
+  await em.getByRole('button', { name: 'Salvar' }).click();
+  await expect(em.locator('.rarity-tag.r-LENDARIA')).toHaveText('Lendário');
+  expect(saved[0].id).toBe('k1');
+  expect(saved[0].body).toContain('2000');
+  expect(saved[0].body).toContain('LENDARIA');
+  await shot(page, 'painel-cartoes', info);
+  // "Dar a alguém" abre o Dar item com o cartão já escolhido.
+  await em.getByRole('button', { name: /Dar a alguém/ }).click();
+  await expect(page.getByRole('tab', { name: 'Dar item' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.shopadm-grant-name').first()).toContainText('Cartão');
+  expect(errors).toEqual([]);
+});

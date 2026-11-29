@@ -35,8 +35,19 @@ const ALREADY_CLAIMED: &str = "Você já resgatou a recompensa diária hoje.";
 /// `SHARE_COOLDOWN_MS` do walletCard.js.
 const SHARE_COOLDOWN: Duration = Duration::seconds(10);
 
-/// EMERALD, SAKURA e CARBON são de todo mundo (`FREE` do walletCard.js).
-const STYLES: [&str; 6] = ["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"];
+/// `STYLES` do walletCard.js. DEFAULT é de todo mundo; os outros são cartões
+/// da Loja (ShopItem kind CARD) ou liberados pela categoria (GOLD/RAINBOW).
+const STYLES: [&str; 9] = [
+    "DEFAULT",
+    "EMERALD",
+    "SAKURA",
+    "CARBON",
+    "OCEAN",
+    "SYNTHWAVE",
+    "MAGMA",
+    "GOLD",
+    "RAINBOW",
+];
 
 fn created(mut res: Response) -> Response {
     *res.status_mut() = StatusCode::CREATED;
@@ -81,19 +92,70 @@ fn effective_tier(u: &CardUser, now: NaiveDateTime) -> &'static str {
     }
 }
 
-/// `ALLOWED[tier]`.
-fn allowed_styles(tier: &str) -> &'static [&'static str] {
+/// `TIER_STYLES[tier]`: o que a categoria libera sem ter o item.
+fn tier_styles(tier: &str) -> &'static [&'static str] {
     match tier {
-        "SUPER" => &["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD", "RAINBOW"],
-        "SUBSCRIBER" => &["DEFAULT", "EMERALD", "SAKURA", "CARBON", "GOLD"],
-        _ => &["DEFAULT", "EMERALD", "SAKURA", "CARBON"],
+        "SUPER" => &["DEFAULT", "GOLD", "RAINBOW"],
+        "SUBSCRIBER" => &["DEFAULT", "GOLD"],
+        _ => &["DEFAULT"],
     }
 }
 
-/// `styleFor`: o estilo escolhido, se a categoria libera; senão o padrão dela.
-fn style_for(u: &CardUser, now: NaiveDateTime) -> &'static str {
+/// `allowedStyles(tier, owned)`: categoria + cartões que tem, na ordem de STYLES.
+fn allowed_styles(tier: &str, owned: &[&str]) -> Vec<&'static str> {
+    let base = tier_styles(tier);
+    STYLES
+        .iter()
+        .copied()
+        .filter(|s| base.contains(s) || owned.contains(s))
+        .collect()
+}
+
+/// `styleOfItem`: estilo do item (data.style ou a key "card:ESTILO").
+fn style_of_item(key: Option<&str>, data: Option<&str>) -> Option<&'static str> {
+    let from_data = data
+        .and_then(|d| serde_json::from_str::<Value>(d).ok())
+        .and_then(|v| {
+            v.get("style")
+                .and_then(Value::as_str)
+                .map(str::to_uppercase)
+        });
+    let want = from_data.unwrap_or_else(|| {
+        key.unwrap_or_default()
+            .trim_start_matches("card:")
+            .to_uppercase()
+    });
+    STYLES.iter().copied().find(|s| *s == want)
+}
+
+/// `ownedCardStyles`: estilos dos cartões que a pessoa tem (item que não venceu).
+async fn owned_card_styles(
+    db: &crate::db::Db,
+    user_id: &str,
+    now: NaiveDateTime,
+) -> db::DbResult<Vec<&'static str>> {
+    let rows = db::all(
+        db,
+        "SELECT si.`key` AS k, si.data AS d FROM UserShopItem usi JOIN ShopItem si ON si.id = usi.itemId \
+         WHERE usi.userId = ? AND si.kind = 'CARD' AND (usi.expiresAt IS NULL OR usi.expiresAt > ?)",
+        params![user_id, now],
+    )
+    .await?;
+    let mut out = Vec::new();
+    for r in &rows {
+        let k: Option<String> = db::get(r, "k")?;
+        let d: Option<String> = db::get(r, "d")?;
+        if let Some(s) = style_of_item(k.as_deref(), d.as_deref()) {
+            out.push(s);
+        }
+    }
+    Ok(out)
+}
+
+/// `styleFor`: o estilo escolhido, se pode usar; senão o padrão da categoria.
+fn style_for(u: &CardUser, now: NaiveDateTime, owned: &[&str]) -> &'static str {
     let tier = effective_tier(u, now);
-    let allowed = allowed_styles(tier);
+    let allowed = allowed_styles(tier, owned);
     match u.style.as_deref() {
         Some(p) if !p.is_empty() => {
             if let Some(s) = allowed.iter().find(|s| **s == p) {
@@ -139,6 +201,7 @@ pub async fn get_economy(State(state): State<AppState>, parts: Parts, body: Byte
             .filter(|d| *d > now)
             .map(db::iso);
         let cu = card_user(&row)?;
+        let owned = owned_card_styles(&c.db, uid(&c), now).await?;
         Ok(reply(
             &c,
             json!({
@@ -150,8 +213,8 @@ pub async fn get_economy(State(state): State<AppState>, parts: Parts, body: Byte
                 "accountXp": db::col(&row, "accountXp", Ty::Int)?,
                 "streakRequired": *levels::MEGA_CHEST_STREAK_REQUIRED,
                 "nextDailyAt": next,
-                "cardStyle": style_for(&cu, now),
-                "cardStyles": allowed_styles(effective_tier(&cu, now)),
+                "cardStyle": style_for(&cu, now, &owned),
+                "cardStyles": allowed_styles(effective_tier(&cu, now), &owned),
             }),
         ))
     }
@@ -183,11 +246,13 @@ pub async fn set_card_style(State(state): State<AppState>, parts: Parts, body: B
             },
         };
         let tier = effective_tier(&cu, db::now());
-        if !allowed_styles(tier).contains(&want.as_str()) {
-            let msg = if want == "RAINBOW" {
-                "O cartão arco-íris é do Super Assinante."
-            } else {
-                "O cartão dourado é de Assinante."
+        let owned = owned_card_styles(&c.db, uid(&c), db::now()).await?;
+        let allowed = allowed_styles(tier, &owned);
+        if !allowed.contains(&want.as_str()) {
+            let msg = match want.as_str() {
+                "RAINBOW" => "O cartão arco-íris é do Super Assinante.",
+                "GOLD" => "O cartão dourado é de Assinante.",
+                _ => "Você ainda não tem esse cartão. Ele está na Loja.",
             };
             return Ok(err(StatusCode::FORBIDDEN, msg));
         }
@@ -202,7 +267,7 @@ pub async fn set_card_style(State(state): State<AppState>, parts: Parts, body: B
         .await?;
         Ok(reply(
             &c,
-            json!({ "style": want, "styles": allowed_styles(tier) }),
+            json!({ "style": want, "styles": allowed }),
         ))
     }
     .await;
@@ -240,7 +305,8 @@ pub async fn share_card(State(state): State<AppState>, parts: Parts, body: Bytes
         let coins: i64 = db::get(&row, "coins")?;
         let gems: i64 = db::get(&row, "gems")?;
         let level: i64 = db::get(&row, "accountLevel")?;
-        let style = style_for(&card_user(&row)?, now);
+        let owned = owned_card_styles(&c.db, uid(&c), now).await?;
+        let style = style_for(&card_user(&row)?, now, &owned);
         let id = db::new_id();
         db::exec(
             &c.db,
@@ -838,31 +904,71 @@ mod tests {
         let now = db::now();
         let past = now - Duration::days(1);
         let future = now + Duration::days(1);
-        assert_eq!(style_for(&u(None, None, None), now), "DEFAULT");
-        assert_eq!(style_for(&u(Some("SUBSCRIBER"), None, None), now), "GOLD");
+        assert_eq!(style_for(&u(None, None, None), now, &[]), "DEFAULT");
         assert_eq!(
-            style_for(&u(Some("SUPER"), Some(future), None), now),
-            "RAINBOW"
-        );
-        assert_eq!(
-            style_for(&u(Some("SUPER"), Some(past), Some("RAINBOW")), now),
-            "DEFAULT"
-        );
-        assert_eq!(
-            style_for(&u(Some("SUPER"), None, Some("DEFAULT")), now),
-            "DEFAULT"
-        );
-        assert_eq!(
-            style_for(&u(Some("SUBSCRIBER"), None, Some("RAINBOW")), now),
+            style_for(&u(Some("SUBSCRIBER"), None, None), now, &[]),
             "GOLD"
         );
         assert_eq!(
-            style_for(&u(Some("ADMIN"), None, Some("GOLD")), now),
+            style_for(&u(Some("SUPER"), Some(future), None), now, &[]),
+            "RAINBOW"
+        );
+        assert_eq!(
+            style_for(&u(Some("SUPER"), Some(past), Some("RAINBOW")), now, &[]),
+            "DEFAULT"
+        );
+        assert_eq!(
+            style_for(&u(Some("SUPER"), None, Some("DEFAULT")), now, &[]),
+            "DEFAULT"
+        );
+        assert_eq!(
+            style_for(&u(Some("SUBSCRIBER"), None, Some("RAINBOW")), now, &[]),
+            "GOLD"
+        );
+        assert_eq!(
+            style_for(&u(Some("ADMIN"), None, Some("GOLD")), now, &[]),
             "DEFAULT"
         );
         assert_eq!(
             effective_tier(&u(Some("SUPER"), Some(now), None), now),
             "NONE"
+        );
+    }
+
+    #[test]
+    fn cartao_da_loja_so_com_o_item() {
+        let now = db::now();
+        assert_eq!(
+            style_for(&u(None, None, Some("SAKURA")), now, &[]),
+            "DEFAULT"
+        );
+        assert_eq!(
+            style_for(&u(None, None, Some("SAKURA")), now, &["SAKURA"]),
+            "SAKURA"
+        );
+        // A staff deu o dourado: usa mesmo sem ser Assinante.
+        assert_eq!(
+            style_for(&u(None, None, Some("GOLD")), now, &["GOLD"]),
+            "GOLD"
+        );
+        assert_eq!(
+            allowed_styles("NONE", &["CARBON"]),
+            vec!["DEFAULT", "CARBON"]
+        );
+        assert_eq!(
+            allowed_styles("SUBSCRIBER", &["EMERALD"]),
+            vec!["DEFAULT", "EMERALD", "GOLD"]
+        );
+        assert_eq!(style_of_item(Some("card:CARBON"), None), Some("CARBON"));
+        assert_eq!(
+            style_of_item(Some("x"), Some(r#"{"style":"emerald"}"#)),
+            Some("EMERALD")
+        );
+        assert_eq!(style_of_item(Some("card:ROXO"), None), None);
+        assert_eq!(style_of_item(Some("card:MAGMA"), None), Some("MAGMA"));
+        assert_eq!(
+            allowed_styles("SUPER", &["SYNTHWAVE", "OCEAN"]),
+            vec!["DEFAULT", "OCEAN", "SYNTHWAVE", "GOLD", "RAINBOW"]
         );
     }
 

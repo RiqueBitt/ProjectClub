@@ -85,6 +85,10 @@ const KINDS = {
   textfx: {
     label: 'efeito de texto', item: 'shopItem', own: 'userShopItem', fk: 'itemId', rel: 'item', type: 'TEXTFX',
     uniq: (userId, id) => ({ userId_itemId: { userId, itemId: id } }),
+  },  // Cartão da carteira (services/walletCard.js): usar = PUT /economy/card-style.
+  card: {
+    label: 'cartão', item: 'shopItem', own: 'userShopItem', fk: 'itemId', rel: 'item', type: 'CARD',
+    uniq: (userId, id) => ({ userId_itemId: { userId, itemId: id } }),
   },
 };
 const kindOf = (v) => (Object.prototype.hasOwnProperty.call(KINDS, v) ? v : null);
@@ -146,7 +150,7 @@ async function shop(req, res, next) {
       prisma.shopItem.findMany({ where: activeOr(ownedI.map((o) => o.itemId)), orderBy: order, include: count }),
       prisma.shopCollection.findMany({ where: { active: true }, orderBy: order }),
       prisma.shopCollection.findMany({ where: { OR: [{ showInShop: false }, { active: false }] }, select: { id: true } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { coins: true, gems: true, avatarDecoration: true, profileEffect: true, profileFont: true, profileStyle: true, profileNameEffect: true, supporterTier: true, supporterUntil: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { coins: true, gems: true, avatarDecoration: true, profileEffect: true, profileFont: true, profileStyle: true, profileNameEffect: true, supporterTier: true, supporterUntil: true, walletCardStyle: true } }),
     ]);
     const tier = sup.normalizeTier(me?.supporterTier);
     const dealCtx = await deals.context(prisma, userId).catch(() => null);
@@ -201,6 +205,7 @@ async function shop(req, res, next) {
       fonts: visible(shopItems.filter((i) => i.kind === 'FONT'), oi),
       styles: visible(shopItems.filter((i) => i.kind === 'STYLE'), oi),
       textEffects: visible(shopItems.filter((i) => i.kind === 'TEXTFX'), oi).map((it) => ({ ...it, fx: textFx.fxValueOf(it) })),
+      cards: visible(shopItems.filter((i) => i.kind === 'CARD'), oi),
       collections: collections.map((c) => {
         const col = shapeCollection(c);
         return { ...col, pricing: { coins: sup.bundlePriceFor(c, 'coins', tier, col.offer), gems: sup.bundlePriceFor(c, 'gems', tier, col.offer) } };
@@ -214,6 +219,7 @@ async function shop(req, res, next) {
       equippedFontId: idFromJson(me?.profileFont),
       equippedStyle: me?.profileStyle || null,
       equippedTextEffect: String(me?.profileNameEffect || '').startsWith('FX_') ? me.profileNameEffect : null,
+      equippedCard: me?.walletCardStyle || null,
     });
   } catch (err) { next(err); }
 }
@@ -274,6 +280,7 @@ const buyDecoration = (req, res, next) => buyItem('deco', req, res, next);
 const buyFont = (req, res, next) => buyItem('font', req, res, next);
 const buyStyle = (req, res, next) => buyItem('style', req, res, next);
 const buyTextEffect = (req, res, next) => buyItem('textfx', req, res, next);
+const buyCard = (req, res, next) => buyItem('card', req, res, next);
 
 // POST /decorations/checkout — a cestinha da Loja (nov/2026): compra vários
 // itens de uma vez, TUDO OU NADA. Body: { items: [{ kind, id, currency,
@@ -552,7 +559,8 @@ function readShopFlags(b) {
   if (b.rarity !== undefined) data.rarity = SHOP_RARITIES.includes(b.rarity) ? b.rarity : null;
   return data;
 }
-const SHOP_RARITIES = ['COMUM', 'INCOMUM', 'RARA', 'EPICA', 'LENDARIA', 'MITICA'];
+// ULTRA = Ultra Lendário (nov/2026). Ordem da Loja: Comum … Mítico, Lendário, Ultra Lendário.
+const SHOP_RARITIES = ['COMUM', 'INCOMUM', 'RARA', 'EPICA', 'MITICA', 'LENDARIA', 'ULTRA'];
 const SHOP_TAGS = ['anime', 'jogos', 'fofo', 'scifi', 'comida', 'fantasia', 'animais', 'natureza', 'filmes', 'dark', 'terror', 'esportes', 'musica', 'parceria'];
 const SHOP_COLORS = ['roxo', 'azul', 'verde', 'marrom', 'amarelo', 'laranja', 'vermelho', 'rosa', 'branco', 'preto'];
 
@@ -758,7 +766,7 @@ async function giftItem(req, res, next) {
 
 module.exports = {
   purchaseHistory, giftItem, offerOf,
-  shop, checkout, buyEffect, buyDecoration, buyFont, buyStyle, buyTextEffect, equipEffect, equipFont, equipStyle, equipTextEffect, buyCollection, usableItem, KINDS,
+  shop, checkout, buyEffect, buyDecoration, buyFont, buyStyle, buyTextEffect, buyCard, equipEffect, equipFont, equipStyle, equipTextEffect, buyCollection, usableItem, KINDS,
   kindOf, findItem, isLimited, claimStock, fontJson, styleKeyOf, parseData,
   adminListEffects, adminCreateEffect, adminUpdateEffect, adminRemoveEffect,
   adminListCollections, adminCreateCollection, adminUpdateCollection, adminRemoveCollection,

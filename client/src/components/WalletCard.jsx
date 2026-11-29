@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import UserAvatar from './UserAvatar.jsx';
+import WalletCardArt from './WalletCardArt.jsx';
 import { Ico } from './PagesKit.jsx';
 import '../styles/wallet-card.css';
 
@@ -48,6 +49,37 @@ function ClubPayMark() {
   );
 }
 
+// Louros dourados em volta da foto (cartão Preto e dourado).
+function Laurel() {
+  // Dois ramos subindo pelos lados da foto (de baixo, a 255°, até 140°).
+  const leaves = (side) => Array.from({ length: 7 }, (_, i) => {
+    const deg = 255 - i * 19;
+    const a = (deg * Math.PI) / 180;
+    const x0 = 50 + Math.cos(a) * 47; const y = 50 - Math.sin(a) * 47;
+    const x = side > 0 ? x0 : 100 - x0;
+    // folha deitada na direção do ramo (tangente ao círculo), um pouco aberta pra fora
+    const rot = (side > 0 ? 1 : -1) * (20 - deg);
+    return <ellipse key={`${side}${i}`} cx={x} cy={y} rx="4" ry="9.5" transform={`rotate(${rot} ${x} ${y})`} />;
+  });
+  return (
+    <svg className="wcard-laurel" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#e8c468" stroke="#6b4c12" strokeWidth=".8">{leaves(1)}{leaves(-1)}</g>
+    </svg>
+  );
+}
+
+// Parafusos da escotilha em volta da foto (cartão Oceano).
+function Porthole() {
+  return (
+    <svg className="wcard-porthole" viewBox="0 0 100 100" aria-hidden="true">
+      {Array.from({ length: 8 }, (_, i) => {
+        const a = (i * Math.PI) / 4 + Math.PI / 8;
+        return <circle key={i} cx={50 + Math.cos(a) * 46} cy={50 + Math.sin(a) * 46} r="3.6" fill="#f3d98c" stroke="#6a4a12" strokeWidth=".9" />;
+      })}
+    </svg>
+  );
+}
+
 // Molas do giro (graus e graus por segundo).
 const STIFFNESS = 150;
 const DAMPING = 17;
@@ -55,7 +87,7 @@ const MAX_SPIN = 1500;
 const DRAG_DEG_PER_PX = 0.6;
 const REST_GLARE = { x: 26, y: 18 };
 
-const VARIANTS = { DEFAULT: '', EMERALD: ' wcard--emerald', SAKURA: ' wcard--sakura', CARBON: ' wcard--carbon', GOLD: ' wcard--gold', RAINBOW: ' wcard--rainbow' };
+const VARIANTS = { DEFAULT: '', EMERALD: ' wcard--emerald', SAKURA: ' wcard--sakura', CARBON: ' wcard--carbon', OCEAN: ' wcard--ocean', SYNTHWAVE: ' wcard--synthwave', MAGMA: ' wcard--magma', GOLD: ' wcard--gold', RAINBOW: ' wcard--rainbow' };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const prefersReduced = () => typeof window !== 'undefined'
   && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -230,11 +262,13 @@ export default function WalletCard({ user, coins, gems, level, variant = 'DEFAUL
             <div className="wcard-body">
               {/* Frente */}
               <div className="wcard-face wcard-front" aria-hidden={back || undefined}>
-                <span className="wcard-art" aria-hidden="true"><Flake className="wcard-watermark" strokeWidth={0.2} /></span>
+                <span className="wcard-art" aria-hidden="true"><WalletCardArt variant={variant} /><Flake className="wcard-watermark" strokeWidth={0.2} /></span>
                 <div className="wcard-top">
                   <span className="wcard-bank"><Flake className="wcard-bank-mark" strokeWidth={2} />Project Club</span>
                   <span className="wcard-photo">
                     <UserAvatar user={user} size={64} noDecoration style={{ width: '100%', height: '100%' }} />
+                    {variant === 'GOLD' && <Laurel />}
+                    {variant === 'OCEAN' && <Porthole />}
                   </span>
                 </div>
                 <div className="wcard-mid" aria-hidden="true">
