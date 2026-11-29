@@ -143,7 +143,10 @@ export default function FeaturedChannels({ canManage }) {
   const { user } = useAuth();
   const countFor = useBadges(user);
   const instanceId = useStore((st) => st.community?.instance) || 'publica';
+  const vip = user?.supporterTier === 'SUBSCRIBER' || user?.supporterTier === 'SUPER';
+  // Quem assina vê a Assinatura como "Área VIP".
   const items = FEATURED.filter((f) => (!f.instance || f.instance === instanceId) && (!f.n2Only || isNormal2) && isVisible(f.key) && !(f.key === 'arena' && disabledSystems.includes('cartas') && !canManage));
+  const itemsShown = items.map((f) => (f.key === 'assinatura' && vip ? { ...f, label: 'Área VIP', sub: 'Suas vantagens', hint: 'Área VIP: suas vantagens de assinante' } : f));
   if (items.length === 0) return null;
 
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
@@ -208,8 +211,8 @@ export default function FeaturedChannels({ canManage }) {
   };
   // Lista limpa (modelo 1, nov/2026): Assinatura em cima, uma linha
   // separando, e o resto (jogos/BLACKOUT primeiro) em lista.
-  const top = items.filter((i) => i.banner);
-  const rest = [...items.filter((i) => !i.banner && i.game), ...items.filter((i) => !i.banner && !i.game)];
+  const top = itemsShown.filter((i) => i.banner);
+  const rest = [...itemsShown.filter((i) => !i.banner && i.game), ...itemsShown.filter((i) => !i.banner && !i.game)];
   return (
     <div className="featured-channels fc-list" role="group" aria-label="Canais em destaque">
       {top.map(renderItem)}

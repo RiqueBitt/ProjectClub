@@ -15,6 +15,9 @@ const HIGHLIGHTS = [
   { icon: 'trophy', title: 'Passe do clube', text: 'A temporada do passe com recompensas a cada nível, só para quem assina.' },
   { icon: 'store', title: 'Loja exclusiva', text: 'Itens que não são vendidos: ficam liberados enquanto você assina.' },
   { icon: 'sticker', title: 'Figurinhas personalizadas', text: 'Suas próprias figurinhas para usar no chat: 5 ou 15, conforme o plano.' },
+  { icon: 'palette', title: 'Customização de chamada', text: 'Deixe a sua call com a sua cara: fundo, cores e o visual do seu quadradinho.' },
+  { icon: 'house', title: 'Servidor particular', text: 'Um espaço só seu e dos seus amigos dentro do Project Club.' },
+  { icon: 'cards', title: 'BLACKOUT +', text: 'Vantagens extras no RPG do clube para quem é Super Assinante.' },
   { icon: 'crown', title: 'Insígnia, decoração e destaque', text: 'Insígnia e decoração de avatar exclusivas e destaque na lista de membros.' },
 ];
 
@@ -43,13 +46,23 @@ export default function AssinaturaPage() {
   const subscribed = tier !== 'NONE';
 
   return (
-    <div className="sub-page">
+    <div className={`sub-page${subscribed ? ' is-vip' : ''}`}>
       <section className="sub-hero">
         <div className="sub-hero-glow" aria-hidden="true" />
         <div className="sub-hero-inner">
           <span className="sub-hero-crown" aria-hidden="true"><Ico name="crown" size={34} strokeWidth={2} /></span>
-          <h1>Desbloqueie mais com a <span>Assinatura</span></h1>
-          <p>Apoie o Project Club e ganhe desconto na Loja, mais XP, o passe do clube, a loja exclusiva e um visual que ninguém mais tem.</p>
+          {subscribed ? (
+            <>
+              <span className="sub-vip-kicker">Área VIP</span>
+              <h1>Bem-vindo à <span>Área VIP</span></h1>
+              <p>Suas vantagens estão ativas: desconto na Loja, mais XP, o passe do clube, a loja exclusiva e tudo do seu plano.</p>
+            </>
+          ) : (
+            <>
+              <h1>Desbloqueie mais com a <span>Assinatura</span></h1>
+              <p>Apoie o Project Club e ganhe desconto na Loja, mais XP, o passe do clube, a loja exclusiva e um visual que ninguém mais tem.</p>
+            </>
+          )}
           {subscribed ? (
             <p className="sub-hero-mine"><Ico name="crown" size={15} strokeWidth={2.4} /> Você é <strong>{TIER_NAME[tier]}</strong>{user?.displayName ? `, ${user.displayName}` : ''}. Obrigado por apoiar!</p>
           ) : null}
