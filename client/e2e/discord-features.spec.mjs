@@ -144,7 +144,7 @@ test('visual clássico: canais em destaque com a Assinatura no topo e sem barra 
   await page.goto('/inicio');
   const first = page.locator('.featured-channels .featured-channel').first();
   await expect(first).toBeVisible({ timeout: 20_000 });
-  await expect(first).toContainText('Assinatura');
+  await expect(first).toContainText(/Assinatura|Área VIP/); // quem assina vê "Área VIP"
   await expect(page.locator('.club-rail')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
 });
