@@ -63,6 +63,17 @@ Tabler Icons, MIT), cada um já na cor do cargo. O cargo usa o caminho como íco
 Mudou a cor do cargo? O ícone não acompanha sozinho: troque a cor dentro do arquivo. O ícone do cargo aparece só na
 frente do nome do cargo (título do grupo na lista de membros e no perfil), não do lado do nome da pessoa.
 
+Cartões da carteira (Economia, "Mostrar cartão" no chat): são itens da Loja (`ShopItem` kind `CARD`, key
+`card:<ESTILO>`), criados no boot por `server/src/services/walletCard.js`. Preço em moedas/gemas, raridade, estoque e
+"Dar a alguém" ficam no **Painel da staff → Loja → Cartões**. O Clássico é de todo mundo; Dourado e Arco-íris são
+liberados pela assinatura. A regra de quem pode usar está nos dois: Node (`walletCard.js`) e Rust
+(`rust/pc-server/src/routes/economy.rs`). Cada cartão tem arte e arrumação próprias: `client/src/components/WalletCardArt.jsx`
+(desenhos em SVG) e as seções de cada estilo em `client/src/styles/wallet-card.css`.
+
+Raridades da Loja: Comum, Incomum, Raro, Épico, Mítico, Lendário, Ultra Lendário (`client/src/utils/shopRarity.js`,
+chaves `COMUM … ULTRA`). Aparecem como letreiro em degradê (`components/shop/RarityTag.jsx`, fonte Lilita One) —
+texto de verdade, nítido em qualquer tamanho.
+
 Fontes da Loja (coleção **Fonte Mania**, antes "Pixels Galore"): os arquivos vêm do workflow
 `pixel-fonts.yml` (`.github/scripts/fonte-mania.mjs`) pra `client/public/fonts/pixels-galore/`;
 o servidor cria os itens no boot (`server/src/services/pixelsGalore.js`). Fonte nova = adicionar

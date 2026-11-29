@@ -381,15 +381,6 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
     linear-gradient(140deg, #18a874 0%, #0c6a46 42%, #063d28 72%, #02170f 100%);
   box-shadow: inset 0 0 0 1px rgba(233, 207, 134, .38), inset 0 1px 0 rgba(255, 244, 200, .45), inset 0 -1px 0 rgba(0, 0, 0, .45);
 }
-/* Facetas: um leque de cortes saindo de um ponto à direita; giram junto com a luz (--holo). */
-.wcard--emerald .wcard-art::before {
-  -webkit-mask-image: radial-gradient(48% 70% at 84% 50%, #000 10%, transparent 100%); mask-image: radial-gradient(48% 70% at 84% 50%, #000 10%, transparent 100%);
-  background:
-    conic-gradient(from calc(8deg + var(--holo, 0deg) * .35) at 82% 46%,
-      rgba(255, 255, 255, .07) 0 7%, rgba(0, 0, 0, .07) 7% 15%, rgba(190, 255, 225, .06) 15% 23%, rgba(0, 0, 0, .1) 23% 31%,
-      rgba(255, 255, 255, .05) 31% 40%, rgba(0, 0, 0, .06) 40% 48%, rgba(170, 255, 215, .07) 48% 57%, rgba(0, 0, 0, .09) 57% 66%,
-      rgba(255, 255, 255, .06) 66% 75%, rgba(0, 0, 0, .07) 75% 84%, rgba(200, 255, 230, .05) 84% 92%, rgba(0, 0, 0, .08) 92% 100%);
-}
 /* Fio de ouro por dentro da borda. */
 .wcard--emerald .wcard-art::after {
   content: ''; position: absolute; inset: calc(var(--u) * 2.2); border-radius: calc(var(--r) - var(--u) * 2.2);
@@ -421,11 +412,6 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
     radial-gradient(90% 100% at 0% 0%, rgba(255, 226, 214, .7), rgba(255, 226, 214, 0) 55%),
     linear-gradient(140deg, #f7a1b8 0%, #e06a92 38%, #b23f6b 70%, #6e1d42 100%);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(80, 10, 40, .45);
-}
-.wcard--sakura .wcard-art::before {
-  -webkit-mask-image: none; mask-image: none; inset: 0 auto auto 34%; width: 44%; height: 34%; opacity: .92;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='110' viewBox='0 0 300 110'%3E%3Cpath d='M300 -6 C268 18 236 30 196 44 S120 70 70 92 M236 30 C228 50 214 60 196 70 M150 58 C140 40 128 30 110 24' fill='none' stroke='%236a1d3a' stroke-opacity='.4' stroke-width='4' stroke-linecap='round'/%3E%3Cg opacity='0.85' fill='%23fff5f8'%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%2810 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%2882 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%28154 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%28226 196 44%29'/%3E%3Cellipse cx='196' cy='34.6' rx='6.8' ry='9.9' transform='rotate%28298 196 44%29'/%3E%3C/g%3E%3Ccircle cx='196' cy='44' r='2.9' fill='%23ffcf73' opacity='0.85'/%3E%3Cg opacity='0.75' fill='%23fff5f8'%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%2840 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28112 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28184 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28256 196 72%29'/%3E%3Cellipse cx='196' cy='64.3' rx='5.6' ry='8.1' transform='rotate%28328 196 72%29'/%3E%3C/g%3E%3Ccircle cx='196' cy='72' r='2.4' fill='%23ffcf73' opacity='0.75'/%3E%3Cg opacity='0.7' fill='%23fff5f8'%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28-15 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%2857 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28129 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28201 110 24%29'/%3E%3Cellipse cx='110' cy='16.9' rx='5.2' ry='7.5' transform='rotate%28273 110 24%29'/%3E%3C/g%3E%3Ccircle cx='110' cy='24' r='2.2' fill='%23ffcf73' opacity='0.7'/%3E%3Cg opacity='0.8' fill='%23fff5f8'%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%2825 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%2897 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%28169 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%28241 150 60%29'/%3E%3Cellipse cx='150' cy='51.8' rx='6.0' ry='8.7' transform='rotate%28313 150 60%29'/%3E%3C/g%3E%3Ccircle cx='150' cy='60' r='2.6' fill='%23ffcf73' opacity='0.8'/%3E%3Cg opacity='0.8' fill='%23fff5f8'%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%285 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%2877 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%28149 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%28221 250 22%29'/%3E%3Cellipse cx='250' cy='14.3' rx='5.6' ry='8.1' transform='rotate%28293 250 22%29'/%3E%3C/g%3E%3Ccircle cx='250' cy='22' r='2.4' fill='%23ffcf73' opacity='0.8'/%3E%3Cg opacity='0.6' fill='%23fff5f8'%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%2860 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28132 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28204 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28276 70 92%29'/%3E%3Cellipse cx='70' cy='86.5' rx='4.0' ry='5.8' transform='rotate%28348 70 92%29'/%3E%3C/g%3E%3Ccircle cx='70' cy='92' r='1.7' fill='%23ffcf73' opacity='0.6'/%3E%3Cg opacity='0.4' fill='%23fff5f8'%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%2812 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%2884 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%28156 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%28228 40 70%29'/%3E%3Cellipse cx='40' cy='66.7' rx='2.4' ry='3.5' transform='rotate%28300 40 70%29'/%3E%3C/g%3E%3Ccircle cx='40' cy='70' r='1.0' fill='%23ffcf73' opacity='0.4'/%3E%3Cg opacity='0.5' fill='%23fff5f8'%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%2840 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28112 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28184 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28256 282 40%29'/%3E%3Cellipse cx='282' cy='36.1' rx='2.8' ry='4.1' transform='rotate%28328 282 40%29'/%3E%3C/g%3E%3Ccircle cx='282' cy='40' r='1.2' fill='%23ffcf73' opacity='0.5'/%3E%3C/svg%3E") center top / contain no-repeat;
-  filter: drop-shadow(0 calc(var(--u) * .5) calc(var(--u) * 1) rgba(90, 10, 45, .25));
 }
 /* Pérola: um véu iridescente leve que muda de cor com a inclinação. */
 .wcard--sakura .wcard-art {
@@ -482,3 +468,71 @@ html.reduced-motion-pref .wcard--rainbow .wcard-back, html[data-lite] .wcard--ra
     repeating-radial-gradient(circle at 104% 56%, rgba(255, 255, 255, .075) 0 calc(var(--u) * .2), rgba(255, 255, 255, 0) calc(var(--u) * .2) calc(var(--u) * 2.5)),
     repeating-radial-gradient(circle at 70% 130%, rgba(160, 210, 255, .06) 0 calc(var(--u) * .15), rgba(160, 210, 255, 0) calc(var(--u) * .15) calc(var(--u) * 1.8));
 }
+
+/* ============================================================
+   Cada cartão com arte e arrumação próprias (WalletCardArt.jsx).
+   ============================================================ */
+.wcard-artsvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+/* Os cartões com arte não usam o floco em marca d'água nem os anéis do Clássico. */
+.wcard[class*='wcard--'] .wcard-watermark { display: none; }
+.wcard--emerald .wcard-art::before, .wcard--sakura .wcard-art::before { display: none; }
+
+/* --- Esmeralda (art déco): a foto no centro da pedra; saldo um embaixo do outro. --- */
+.wcard--emerald .wcard-photo {
+  position: absolute; top: auto; right: auto; left: 77.7%; top: 52%; transform: translate(-50%, -50%);
+  width: calc(var(--u) * 15.5); height: calc(var(--u) * 15.5); padding: calc(var(--u) * .5);
+  box-shadow: 0 0 0 calc(var(--u) * .5) rgba(10, 70, 45, .6), 0 calc(var(--u) * 1) calc(var(--u) * 3) rgba(0, 0, 0, .45);
+}
+.wcard--emerald .wcard-top { position: static; }
+.wcard--emerald .wcard-bank { letter-spacing: .14em; text-transform: uppercase; font-size: calc(var(--u) * 3.3); }
+.wcard--emerald .wcard-mid { margin-top: calc(var(--u) * 4); }
+.wcard--emerald .wcard-balances { flex-direction: column; align-items: flex-start; gap: calc(var(--u) * .6); margin-top: calc(var(--u) * 2.6); }
+.wcard--emerald .wcard-bal b { font-size: calc(var(--u) * 6.6); }
+.wcard--emerald .wcard-bal.gems b { font-size: calc(var(--u) * 5); }
+.wcard--emerald .wcard-bottom { right: 36%; }
+.wcard--emerald .wcard-brand { position: absolute; right: calc(var(--u) * -30.4); bottom: calc(var(--u) * 47.5); }
+
+/* --- Sakura (gravura japonesa): foto como carimbo (hanko) e a bandeira no alto. --- */
+.wcard--sakura .wcard-photo {
+  position: absolute; right: calc(var(--u) * 5.6); bottom: calc(var(--u) * 4.6); top: auto;
+  width: calc(var(--u) * 12.5); height: calc(var(--u) * 12.5); padding: calc(var(--u) * .7);
+  border-radius: calc(var(--u) * 2.2); background: #c8102e; transform: rotate(-4deg);
+  box-shadow: 0 0 0 calc(var(--u) * .35) #fff6f0, 0 calc(var(--u) * .8) calc(var(--u) * 2.4) rgba(90, 10, 45, .45);
+}
+.wcard--sakura .wcard-photo .avatar, .wcard--sakura .wcard-photo .avatar > img, .wcard--sakura .wcard-photo .avatar > svg { border-radius: calc(var(--u) * 1.5) !important; }
+.wcard--sakura .wcard-top { position: static; }
+.wcard--sakura .wcard-bank { font-family: 'Playfair Display', Georgia, serif; font-size: calc(var(--u) * 4.4); font-weight: 600; letter-spacing: .02em; }
+.wcard--sakura .wcard-bottom { right: calc(var(--u) * 22); }
+.wcard--sakura .wcard-mid { margin-top: calc(var(--u) * 3.6); }
+.wcard--sakura .wcard-balances { margin-top: calc(var(--u) * 5); }
+
+/* --- Carbono (corrida): itálico esportivo e foto em hexágono. --- */
+.wcard--carbon .wcard-face { padding-left: calc(var(--u) * 8.4); }
+.wcard--carbon .wcard-bottom { left: calc(var(--u) * 8.4); }
+.wcard--carbon .wcard-bank { font-style: italic; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; font-size: calc(var(--u) * 3.6); }
+.wcard--carbon .wcard-bal b { font-style: italic; font-weight: 700; letter-spacing: -.03em; }
+.wcard--carbon .wcard-holder strong { font-style: italic; }
+.wcard--carbon .wcard-photo {
+  border-radius: 0; padding: calc(var(--u) * .7); background: linear-gradient(145deg, #fff, #ff3b3b);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.wcard--carbon .wcard-photo .avatar, .wcard--carbon .wcard-photo .avatar > img, .wcard--carbon .wcard-photo .avatar > svg { border-radius: 0 !important; clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%); }
+.wcard--carbon .wcard-brand { filter: drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0, 0, 0, .6)); }
+
+/* --- Preto e dourado (luxo): tudo centralizado, foto com louros. --- */
+.wcard--gold .wcard-top { justify-content: center; }
+.wcard--gold .wcard-bank { position: absolute; left: 0; top: 0; }
+.wcard--gold .wcard-photo { width: calc(var(--u) * 12.5); height: calc(var(--u) * 12.5); margin-top: calc(var(--u) * 1); overflow: visible; }
+.wcard--gold .wcard-laurel { position: absolute; inset: -32%; width: 164%; height: 164%; pointer-events: none; filter: drop-shadow(0 calc(var(--u) * .3) calc(var(--u) * .5) rgba(0, 0, 0, .5)); }
+.wcard--gold .wcard-mid { position: absolute; left: calc(var(--u) * 5.6); top: calc(var(--u) * 14); margin: 0; }
+.wcard--gold .wcard-balances { justify-content: center; margin-top: calc(var(--u) * 7.4); }
+.wcard--gold .wcard-bal b { font-size: calc(var(--u) * 7.4); }
+
+/* --- Preto e arco-íris: tudo espelhado (foto à esquerda, saldo à direita). --- */
+.wcard--rainbow .wcard-top { flex-direction: row-reverse; }
+.wcard--rainbow .wcard-mid { margin-left: auto; flex-direction: row-reverse; }
+.wcard--rainbow .wcard-balances { justify-content: flex-end; }
+.wcard--rainbow .wcard-bottom { flex-direction: row-reverse; }
+.wcard--rainbow .wcard-holder { align-items: flex-end; text-align: right; }
+.wcard-artsvg-holo { mix-blend-mode: screen; opacity: .8; transform: translateX(calc(var(--holo, 0deg) / 1deg * .15%)); }
+.wcard--rainbow .wcard-art::before { z-index: 1; }

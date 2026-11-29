@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import UserAvatar from './UserAvatar.jsx';
+import WalletCardArt from './WalletCardArt.jsx';
 import { Ico } from './PagesKit.jsx';
 import '../styles/wallet-card.css';
 
@@ -45,6 +46,25 @@ function ClubPayMark() {
       <span className="wcard-brand-gem" aria-hidden="true"><Flake strokeWidth={1.9} /></span>
       <span className="wcard-brand-name">Club<b>Pay</b></span>
     </span>
+  );
+}
+
+// Louros dourados em volta da foto (cartão Preto e dourado).
+function Laurel() {
+  // Dois ramos subindo pelos lados da foto (de baixo, a 255°, até 140°).
+  const leaves = (side) => Array.from({ length: 7 }, (_, i) => {
+    const deg = 255 - i * 19;
+    const a = (deg * Math.PI) / 180;
+    const x0 = 50 + Math.cos(a) * 47; const y = 50 - Math.sin(a) * 47;
+    const x = side > 0 ? x0 : 100 - x0;
+    // folha deitada na direção do ramo (tangente ao círculo), um pouco aberta pra fora
+    const rot = (side > 0 ? 1 : -1) * (20 - deg);
+    return <ellipse key={`${side}${i}`} cx={x} cy={y} rx="4" ry="9.5" transform={`rotate(${rot} ${x} ${y})`} />;
+  });
+  return (
+    <svg className="wcard-laurel" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#e8c468" stroke="#6b4c12" strokeWidth=".8">{leaves(1)}{leaves(-1)}</g>
+    </svg>
   );
 }
 
@@ -230,11 +250,12 @@ export default function WalletCard({ user, coins, gems, level, variant = 'DEFAUL
             <div className="wcard-body">
               {/* Frente */}
               <div className="wcard-face wcard-front" aria-hidden={back || undefined}>
-                <span className="wcard-art" aria-hidden="true"><Flake className="wcard-watermark" strokeWidth={0.2} /></span>
+                <span className="wcard-art" aria-hidden="true"><WalletCardArt variant={variant} /><Flake className="wcard-watermark" strokeWidth={0.2} /></span>
                 <div className="wcard-top">
                   <span className="wcard-bank"><Flake className="wcard-bank-mark" strokeWidth={2} />Project Club</span>
                   <span className="wcard-photo">
                     <UserAvatar user={user} size={64} noDecoration style={{ width: '100%', height: '100%' }} />
+                    {variant === 'GOLD' && <Laurel />}
                   </span>
                 </div>
                 <div className="wcard-mid" aria-hidden="true">
