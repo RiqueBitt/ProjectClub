@@ -36,6 +36,7 @@ router.patch('/me/status', ctrl.setStatus);
 router.patch('/me/custom-status', ctrl.setCustomStatus);
 router.patch('/me/tag', ctrl.setActiveTag);
 router.patch('/me/call-tile', ctrl.setCallTile);
+router.post('/me/call-tile/image', uploadImage.single('image'), ctrl.uploadCallTileImage);
 router.patch('/me/theme', ctrl.setPreferredTheme);
 router.patch('/me/layout-style', ctrl.setLayoutStyle);
 router.patch('/me/chat-zoom', ctrl.setChatZoom);

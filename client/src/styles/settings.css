@@ -362,3 +362,10 @@ html.reduced-motion-pref .settings-sk-block { animation: none; }
 .ctile-toggle { display: flex; gap: 8px; align-items: center; font-size: 13.5px; cursor: pointer; }
 .ctile-note { font-size: 12px; }
 .ctile-err { color: var(--danger, #ed4245); font-size: 12.5px; }
+.ctile-upload { align-self: flex-start; cursor: pointer; }
+.ctile-ring { display: flex; align-items: center; gap: 10px; }
+.ctile-preview.is-dimmed { background: linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.85)), var(--ct-banner) center / cover no-repeat, var(--bg-secondary); }
+.ctile-preview { box-shadow: inset 0 0 0 2px var(--ct-ring, transparent); }
+.ctile-f-glow { outline: 2px solid color-mix(in srgb, var(--ct-color) 80%, white); outline-offset: -2px; box-shadow: 0 0 22px -2px color-mix(in srgb, var(--ct-color) 70%, transparent), inset 0 0 0 2px var(--ct-ring, transparent); }
+.ctile-f-neon { outline: 2px solid #3cf0ff; outline-offset: -2px; box-shadow: 0 0 14px #3cf0ff, inset 0 0 14px rgba(60, 240, 255, .35); }
+.ctile-f-gold { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 0 1px #7a5a10, 0 0 24px -4px rgba(245, 197, 66, .7); }

@@ -133,6 +133,7 @@ const PUBLIC_USER_FIELDS = {
   // Quadradinho da call: o que aparece no cartão da pessoa na chamada
   // (banner no fundo, nome com estilo). Ver services/callTile.js.
   callTileStyle: true,
+  callTileImage: true, // imagem própria do quadradinho da call
 };
 
 // Everything PUBLIC_USER_FIELDS has, plus the account-owner-only fields

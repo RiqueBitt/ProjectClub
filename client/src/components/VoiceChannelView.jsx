@@ -507,7 +507,7 @@ function VolumeControl({ name, volume, onVolume, className = '', label = 'Volume
 function PersonTile({ uid, person, isMe, state, connecting, cameraStream, volume, onVolume, extra, quality, menuItems }) {
   const tile = callTilePref(person);
   const color = tile.bg === 'plain' ? 'var(--bg-tertiary, #2b2d31)' : (person?.profileColor || 'var(--brand)');
-  const banner = tile.bg === 'banner' && person?.bannerUrl && !cameraStream ? person.bannerUrl : null;
+  const banner = cameraStream ? null : tile.bg === 'image' ? tile.img : (tile.bg === 'banner' && person?.bannerUrl ? person.bannerUrl : null);
   const styledName = person && tile.name && hasCustomNameStyle(person);
   const report = useVoice()?.reportVideoViewport;
   const { openMenu } = useContextMenu();
@@ -515,8 +515,8 @@ function PersonTile({ uid, person, isMe, state, connecting, cameraStream, volume
   const modState = state.serverDeafened ? 'Ensurdecido no servidor' : state.serverMuted ? 'Silenciado no servidor' : null;
   return (
     <div
-      className={`vc-tile${state.speaking && !state.muted ? ' is-speaking' : ''}${cameraStream ? ' has-video' : ''}${connecting ? ' is-connecting' : ''}${banner ? ' has-banner' : ''}${tile.bg === 'color' && !cameraStream ? ' is-colored' : ''}`}
-      style={{ '--tile-color': color, ...(banner ? { '--tile-banner': `url(${JSON.stringify(proxyImage(banner))})` } : {}) }}
+      className={`vc-tile${state.speaking && !state.muted ? ' is-speaking' : ''}${cameraStream ? ' has-video' : ''}${connecting ? ' is-connecting' : ''}${banner ? ' has-banner' : ''}${tile.bg === 'color' && !cameraStream ? ' is-colored' : ''}${tile.frame !== 'none' ? ` vc-frame-${tile.frame}` : ''}${tile.dim && banner ? ' is-dimmed' : ''}`}
+      style={{ '--tile-color': color, ...(tile.ring ? { '--tile-ring': tile.ring } : {}), ...(banner ? { '--tile-banner': `url(${JSON.stringify(proxyImage(banner))})` } : {}) }}
       onContextMenu={hasMenu ? (e) => openMenu(e, menuItems) : undefined}
     >
       {cameraStream && !connecting ? (
