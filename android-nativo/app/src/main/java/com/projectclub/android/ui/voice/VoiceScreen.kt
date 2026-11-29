@@ -447,11 +447,11 @@ private fun PersonCard(p: Person, compact: Boolean, onClick: () -> Unit) {
     val border by animateColorAsState(if (p.speaking) PC.Green else Color.White.copy(alpha = 0.06f), tween(180), label = "b")
     val shape = RoundedCornerShape(22.dp)
     val accent = profileColor(p.user?.profileColor)
-    // Vitrine: o banner da pessoa fica de fundo, a placa atrás do nome e o
-    // efeito de texto da Loja no nome — o que cada um personaliza aparece
-    // onde a turma passa o tempo.
+    // Vitrine: o banner da pessoa fica de fundo e o efeito de texto da Loja
+    // no nome — o que cada um personaliza aparece onde a turma passa o tempo.
+    // A placa de identificação atrás do nome saiu (nov/2026: na call ficava
+    // feio); ela continua na lista de membros e no perfil.
     val banner = Config.media(p.user?.bannerUrl)
-    val idCard = Config.media(p.user?.idCardUrl)
     val baseName = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall
     val fx = nameFxStyle(p.user?.profileNameEffect)
     Box(
@@ -467,19 +467,10 @@ private fun PersonCard(p: Person, compact: Boolean, onClick: () -> Unit) {
         Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             BigAvatar(p, if (compact) 64.dp else 84.dp)
             Spacer(Modifier.height(10.dp))
-            Box(
-                Modifier.clip(RoundedCornerShape(8.dp)).then(if (idCard != null) Modifier.background(Color.Black.copy(alpha = 0.35f)) else Modifier),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (idCard != null) {
-                    AsyncImage(model = idCard, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize(), alpha = 0.8f)
-                }
-                Text(
-                    p.user?.name ?: "…", color = PC.Header, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    style = if (fx != null) baseName.merge(fx) else baseName,
-                    modifier = Modifier.padding(horizontal = if (idCard != null) 10.dp else 0.dp, vertical = if (idCard != null) 4.dp else 0.dp),
-                )
-            }
+            Text(
+                p.user?.name ?: "…", color = PC.Header, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = if (fx != null) baseName.merge(fx) else baseName,
+            )
             if (p.isMe) Text("você", color = PC.Muted, style = MaterialTheme.typography.labelSmall)
         }
         Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {

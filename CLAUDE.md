@@ -29,6 +29,10 @@ Responda sempre em **português do Brasil**. Dono: RiqueBitt.
    e reinicie o app.
 4. Confira: `curl https://projectclub.shardweb.app/api/system/deployed` mostra o SHA no ar.
 
+Quem está com o site ou o app do PC aberto na hora continua na tela antiga até recarregar: os dois mostram o aviso
+"Nova versão do Project Club disponível" (`client/src/components/UpdateAvailableBanner.jsx`). O app do PC abre o
+site ao vivo, então mudança só do site não precisa de instalador novo.
+
 ## Apps (Windows, Linux, Android)
 
 Mudou `desktop/**`, `android-nativo/**` ou `client/src/**` na `main`? O `build-apps.yml` gera os apps e publica
@@ -103,6 +107,12 @@ Redis e com cópia no banco). Valores:
 
 Mudou algo em `media-server/`? Na VPS da Hostinger (Console web):
 `cd /opt/projectclub && git pull && cd media-server && docker compose up -d --build`.
+
+Lista de quem está em cada call (barra lateral, "tempo da call"): o servidor é a fonte da verdade
+(`server/src/sockets/index.js` + `services/voiceRoomStore.js`, regras em `services/voiceRoster.js`) e o app se
+conserta sozinho (`client/src/voice/rosterHeal.js`). Mexeu em entrar/sair/lista? Rode
+`cd server && node --test test/voice-fantasma.test.js test/voice-fantasma-socket.test.js` — o segundo sobe o
+código real dos sockets com clientes de verdade e pega "saí e continuo aparecendo na call".
 
 ## Regras do dono
 

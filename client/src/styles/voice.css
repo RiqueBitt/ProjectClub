@@ -545,8 +545,8 @@ body:has(.vc-dock) .call-bar.cb .cb-controls { display: none; }
 /* ---------------------------------------------------------------
    Vitrine da call: o que a pessoa personaliza aparece aqui, onde a
    turma passa o tempo. Banner do perfil no fundo do quadrado (sem
-   câmera), placa de identificação atrás do nome e o efeito de texto da
-   Loja no nome (nameStyle com fullEffect).
+   câmera) e o efeito de texto da Loja no nome (nameStyle com
+   fullEffect). A placa de identificação atrás do nome saiu (nov/2026).
    --------------------------------------------------------------- */
 .vc-tile.has-banner {
   background:
@@ -555,12 +555,6 @@ body:has(.vc-dock) .call-bar.cb .cb-controls { display: none; }
     var(--bg-secondary);
 }
 .vc-tile.has-banner .vc-tile-avatar > * { box-shadow: 0 0 0 3px rgba(0, 0, 0, .35), 0 12px 34px rgba(0, 0, 0, .5); }
-.vc-label.has-id-card {
-  background:
-    linear-gradient(90deg, rgba(0, 0, 0, .62), rgba(0, 0, 0, .25)),
-    var(--id-card) var(--id-card-pos, center) / var(--id-card-size, cover) no-repeat;
-  padding-right: 14px;
-}
 .vc-label-me { font-weight: 500; opacity: .7; }
 
 /* ---------- Baú da call (components/voice/CallChest.jsx) ---------- */

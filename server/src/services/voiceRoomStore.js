@@ -37,12 +37,59 @@ async function setParticipant(channelId, userId, state) {
 // usado pelos handlers de mudo/câmera/fala, que só alteram alguns campos
 // sem mexer no resto. Devolve o participante já atualizado (ou null se
 // ele não estava na sala).
+//
+// BUG CORRIGIDO ("saí da call e continuo aparecendo nela, com o tempo
+// contando"): isto era "lê, junta e grava" em dois passos. Qualquer
+// atualização que cruzasse com a saída da pessoa (o "está falando" e o
+// "mexeu no app" regravam lastActiveAt o tempo todo; mudo, câmera e tela
+// também passam por aqui) lia o participante ANTES de ele ser apagado e
+// gravava DEPOIS — recriando na sala alguém que já tinha saído. Como a
+// conexão dela continuava viva, a varredura de fantasmas nunca tirava.
+// Agora a gravação só acontece se o registro ainda for o mesmo que foi
+// lido (compara-e-grava no Redis), e mexer/apagar o mesmo participante
+// neste processo é um de cada vez (trava local).
+const CAS_PARTICIPANT_LUA = `
+local cur = redis.call('HGET', KEYS[1], ARGV[1])
+if not cur then return -1 end
+if cur ~= ARGV[2] then return 0 end
+redis.call('HSET', KEYS[1], ARGV[1], ARGV[3])
+return 1
+`;
+const participantLockKey = (channelId, userId) => `part:${channelId}:${userId}`;
+
+// 1 = gravou; 0 = mudou no meio (tenta de novo); -1 = não está mais na sala.
+async function casParticipant(channelId, userId, prevRaw, nextRaw) {
+  if (typeof redis.eval === 'function') {
+    try {
+      return Number(await redis.eval(CAS_PARTICIPANT_LUA, 1, roomKey(channelId), userId, prevRaw, nextRaw));
+    } catch (err) {
+      // Redis sem EVAL: cai pro caminho abaixo (protegido pela trava local de quem chama).
+      if (!/unknown command|NOSCRIPT|not allowed|ERR/i.test(String(err?.message))) throw err;
+    }
+  }
+  const cur = await redis.hget(roomKey(channelId), userId);
+  if (cur === null || cur === undefined) return -1;
+  if (cur !== prevRaw) return 0;
+  await redis.hset(roomKey(channelId), userId, nextRaw);
+  return 1;
+}
+
 async function updateParticipant(channelId, userId, patch) {
-  const current = await getParticipant(channelId, userId);
-  if (!current) return null;
-  const updated = { ...current, ...patch };
-  await redis.hset(roomKey(channelId), userId, JSON.stringify(updated));
-  return updated;
+  return withLocalLock(participantLockKey(channelId, userId), async () => {
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      const raw = await redis.hget(roomKey(channelId), userId);
+      if (!raw) return null;
+      let current;
+      try { current = JSON.parse(raw); } catch { return null; }
+      const updated = { ...current, ...patch };
+      // eslint-disable-next-line no-await-in-loop
+      const result = await casParticipant(channelId, userId, raw, JSON.stringify(updated));
+      if (result === 1) return updated;
+      if (result === -1) return null;
+    }
+    return null;
+  });
 }
 
 // ---------- Entrada atômica com limite de usuários ----------
@@ -173,11 +220,15 @@ async function hasMoveTicket(userId, channelId) {
   try { return !!(await redis.get(moveTicketKey(userId, channelId))); } catch { return false; }
 }
 
+// Mesma trava local do updateParticipant: apagar nunca cruza com um
+// "lê, junta e grava" do mesmo participante neste processo.
 async function removeParticipant(channelId, userId) {
-  await redis.hdel(roomKey(channelId), userId);
-  const size = await redis.hlen(roomKey(channelId));
-  if (size === 0) await redis.srem(ACTIVE_ROOMS_KEY, channelId);
-  return size;
+  return withLocalLock(participantLockKey(channelId, userId), async () => {
+    await redis.hdel(roomKey(channelId), userId);
+    const size = await redis.hlen(roomKey(channelId));
+    if (size === 0) await redis.srem(ACTIVE_ROOMS_KEY, channelId);
+    return size;
+  });
 }
 
 async function roomSize(channelId) {

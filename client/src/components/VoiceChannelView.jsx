@@ -6,7 +6,6 @@ import { useStore } from '../store/useStore';
 import { getMyCommunityPermissions, hasPermission } from '../utils/permissions';
 import ScreenShareModal from './modals/ScreenShareModal.jsx';
 import UserAvatar from './UserAvatar.jsx';
-import { idCardFramingVars } from './ProfileBanner.jsx';
 import { hasCustomNameStyle, nameStyleClassName, nameStyleProps } from '../utils/nameStyle';
 import { proxyImage } from '../utils/imageProxy';
 import { callTilePref } from '../utils/callTile';
@@ -529,10 +528,9 @@ function PersonTile({ uid, person, isMe, state, connecting, cameraStream, volume
       )}
       {connecting && <span className="vc-tile-connecting">Conectando…</span>}
 
-      <span
-        className={`vc-label${person?.idCardUrl ? ' has-id-card' : ''}`}
-        style={person?.idCardUrl ? { '--id-card': `url(${JSON.stringify(proxyImage(person.idCardUrl))})`, ...idCardFramingVars(person.idCardFraming) } : undefined}
-      >
+      {/* Sem a placa de identificação atrás do nome (pedido do dono, nov/2026:
+          na call ficava feio). A placa continua na lista de membros e no perfil. */}
+      <span className="vc-label">
         {modState ? (
           <span className="vc-label-muted vc-label-servermuted" title={modState} aria-label={modState}><Icon name="micOff" size={14} /></span>
         ) : state.muted ? <span className="vc-label-muted"><Icon name="micOff" size={14} /></span> : null}

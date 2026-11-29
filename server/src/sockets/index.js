@@ -25,6 +25,7 @@ const mediaControl = require('../services/mediaControl');
 const voiceModeration = require('../services/voiceModeration');
 const { createSpeakingRelay } = require('../utils/speakingRelay');
 const voiceAfk = require('../services/voiceAfk');
+const voiceRoster = require('../services/voiceRoster');
 
 // Quem está online agora (Redis) — lido no máximo a cada 5s e
 // compartilhado entre conexões: depois de um deploy, centenas de sockets
@@ -1160,9 +1161,17 @@ function initSockets(httpServer) {
     // dispositivo antigo recebe voice:kicked-by-other-device, sai e manda
     // voice:leave — que removia a vaga que JÁ era do dispositivo novo.
     // Agora só sai de verdade quem é o dono atual da vaga.
-    socket.on('voice:leave', async ({ channelId } = {}) => {
-      try {
-        speakingMemberCheck.delete(channelId); // saiu: para de retransmitir "falando" na hora
+    // BUG CORRIGIDO ("entro numa call e saio, mas continuo aparecendo nela,
+    // com o tempo contando"): a saída não esperava a entrada terminar. Um
+    // voice:leave que chegasse enquanto o voice:join da mesma pessoa ainda
+    // estava conferindo permissão/limite não achava ninguém pra tirar — e a
+    // entrada gravava a pessoa logo depois. Como a conexão dela seguia viva,
+    // nada tirava mais. Agora a saída usa a MESMA trava da entrada: roda
+    // depois que ela termina.
+    socket.on('voice:leave', ({ channelId } = {}) => {
+      if (typeof channelId !== 'string' || !channelId) return undefined;
+      speakingMemberCheck.delete(channelId); // saiu: para de retransmitir "falando" na hora
+      return voiceStore.withLock(`join:${userId}:${channelId}`, async () => {
         const p = await voiceStore.getParticipant(channelId, userId);
         if (p && p.socketId && p.socketId !== socket.id) {
           const owner = await io.in(p.socketId).fetchSockets().catch(() => []);
@@ -1170,7 +1179,24 @@ function initSockets(httpServer) {
         }
         clearVoiceGrace(userId, channelId);
         await leaveVoice(io, socket, channelId, userId);
-      } catch (err) { console.error('[socket] voice:leave falhou:', err?.message || err); }
+      }).catch((err) => console.error('[socket] voice:leave falhou:', err?.message || err));
+    });
+
+    // "Estou na lista dessa call, mas ESTE aparelho não está nela": o app
+    // manda quando se vê numa chamada em que não está (ou quando recebe a
+    // confirmação de uma entrada que já desfez). Só vale se a vaga for
+    // DESTA conexão — estar na call por outro aparelho continua valendo,
+    // e por isso não dá pra usar o voice:leave (que também tira quando a
+    // conexão dona caiu há pouco e ainda está na tolerância).
+    socket.on('voice:not-here', ({ channelId } = {}) => {
+      if (typeof channelId !== 'string' || !channelId) return undefined;
+      return voiceStore.withLock(`join:${userId}:${channelId}`, async () => {
+        const p = await voiceStore.getParticipant(channelId, userId);
+        if (!p || p.socketId !== socket.id) return;
+        console.log(`[voz] ${userId} avisou que não está em ${channelId}: saindo da lista`);
+        clearVoiceGrace(userId, channelId);
+        await leaveVoice(io, socket, channelId, userId);
+      }).catch((err) => console.error('[socket] voice:not-here falhou:', err?.message || err));
     });
 
     // Callee explicitly declined an incoming DM call without ever joining
@@ -1669,7 +1695,16 @@ function initSockets(httpServer) {
   // lugar nenhum (servidor caiu no meio, evento de desconexão perdido) e
   // que não está na tolerância acima. Sem isso a pessoa ficava pra sempre
   // na lista mesmo fora da chamada.
+  // Segunda rede de proteção: conexão viva, mas o servidor de mídia diz (3
+  // varreduras seguidas, ~1 min) que a pessoa NÃO está na chamada — ela saiu
+  // e o aviso de saída se perdeu por algum caminho. A varredura de cima não
+  // pegava esse caso justamente porque a conexão continua viva. Servidor de
+  // mídia fora do ar ou sem resposta = ninguém sai (ver voiceRoster.js).
+  const noMedia = voiceRoster.createNoMediaTracker();
+  let sweepingVoice = false; // servidor de mídia lento: uma varredura não começa em cima da outra
   setInterval(async () => {
+    if (sweepingVoice) return;
+    sweepingVoice = true;
     try {
       for (const channelId of await voiceStore.getActiveRoomIds()) {
         const room = await voiceStore.getRoom(channelId);
@@ -1679,11 +1714,28 @@ function initSockets(httpServer) {
           const alive = p.socketId ? await io.in(p.socketId).fetchSockets().catch(() => [1]) : [];
           if (alive.length === 0) {
             console.log(`[voz] removendo participante fantasma ${uid} de ${channelId}`);
+            noMedia.forget(uid, channelId);
+            await leaveVoice(io, null, channelId, uid);
+            continue;
+          }
+          // eslint-disable-next-line no-await-in-loop
+          let mediaAlive = await mediaControl.isPeerAlive({ channelId, peerId: uid });
+          if (mediaAlive === false) {
+            // Confere de novo logo em seguida: o servidor de mídia marca a
+            // conexão como "esperando resposta" por um instante a cada
+            // batimento, e uma leitura só podia cair bem nessa hora.
+            // eslint-disable-next-line no-await-in-loop
+            await new Promise((resolve) => { setTimeout(resolve, 700); });
+            // eslint-disable-next-line no-await-in-loop
+            mediaAlive = await mediaControl.isPeerAlive({ channelId, peerId: uid });
+          }
+          if (noMedia.observe({ userId: uid, channelId, joinedAt: p.joinedAt, mediaAlive })) {
+            console.log(`[voz] removendo ${uid} de ${channelId}: na lista, mas fora da chamada no servidor de mídia`);
             await leaveVoice(io, null, channelId, uid);
           }
         }
       }
-    } catch (err) { console.error('[socket] varredura de voz falhou:', err?.message || err); }
+    } catch (err) { console.error('[socket] varredura de voz falhou:', err?.message || err); } finally { sweepingVoice = false; }
   }, 30 * 1000);
 
   // ---------- Chamada de DM sem resposta (60s) ----------
@@ -1775,7 +1827,9 @@ function initSockets(httpServer) {
         io.to(`conversation:${conversationId}`).emit('dm-call:ended', { conversationId });
       }
     }
-    await broadcastRoster(io, channelId);
+    // Quem saiu recebe a lista sem ele mesmo quando ela só vai pra quem está
+    // dentro (canal restrito, mesa): a conexão dele já deixou a sala.
+    await broadcastRoster(io, channelId, { alsoUserIds: [userId] });
   }
 
   // Creates/edits the single "📞 Chamada de voz" embed message that
@@ -1815,7 +1869,26 @@ function initSockets(httpServer) {
     }
   }
 
-  async function broadcastRoster(io, channelId) {
+  // "Pode ver este canal?" (mesma regra do retrato voice:rosters), guardado
+  // por 30s: a lista de um canal restrito sai a cada entrada/saída/mudo.
+  const canViewRoster = voiceRoster.createViewCache({
+    check: async (uid, channelId) => {
+      const perms = await getEffectivePermissions(uid, channelId).catch(() => null);
+      return !!perms && has(perms, 'VIEW_CHANNEL');
+    },
+  });
+
+  // BUG CORRIGIDO ("saí da call e continuo aparecendo nela"): duas listas
+  // do mesmo canal montadas quase juntas (ex.: mudo/tela + saída) podiam
+  // sair FORA DE ORDEM — a mais velha, ainda com a pessoa, chegava por
+  // último e ficava valendo na tela de todo mundo. Agora cada canal manda
+  // uma lista de cada vez (lê e envia sem outra no meio), então a última
+  // enviada é sempre a mais nova.
+  function broadcastRoster(io, channelId, opts = {}) {
+    return voiceStore.withLocalLock(`roster:${channelId}`, () => emitRosterNow(io, channelId, opts));
+  }
+
+  async function emitRosterNow(io, channelId, { alsoUserIds = [] } = {}) {
     const room = await voiceStore.getRoom(channelId);
     // Mesa do BLACKOUT: a comunidade vê a mesa no topo dos canais (só convidados entram).
     if (channelId.startsWith('bomesa:')) require('../services/blackoutTables').announce(io, channelId.slice(7), Object.keys(room)).catch(() => {});
@@ -1823,11 +1896,23 @@ function initSockets(httpServer) {
       userId: uid, muted: p.muted, deafened: p.deafened, video: p.video, screenSharing: p.screenSharing, role: p.role, serverMuted: !!p.serverMuted, serverDeafened: !!p.serverDeafened,
     }));
     const startedAt = await voiceStore.getStartedAt(channelId);
-    let target = rosterRoomFor(channelId);
-    // Canal de voz privado/restrito: a lista só vai pra quem está dentro
-    // da chamada (antes ia pra comunidade inteira).
-    if (target === 'community' && await isRestrictedChannel(channelId).catch(() => false)) target = `voice:${channelId}`;
-    io.to(target).emit('voice:roster', { channelId, participants, startedAt: startedAt || null });
+    const baseTarget = rosterRoomFor(channelId);
+    // Canal de voz privado/restrito: a lista NÃO vai pra comunidade inteira
+    // — vai pra quem está na chamada e pra quem pode ver o canal (antes ia
+    // só pra quem estava dentro, e quem via o canal de fora ficava com a
+    // lista parada no que tinha ao conectar).
+    const restricted = baseTarget === 'community' && await isRestrictedChannel(channelId).catch(() => false);
+    let onlineUserIds = [];
+    if (restricted) {
+      const sockets = await io.in('community').fetchSockets().catch(() => []);
+      onlineUserIds = [...new Set(sockets.map((s) => s?.data?.userId).filter(Boolean))];
+    }
+    const rooms = await voiceRoster.rosterAudience({
+      channelId, baseTarget, restricted, alsoUserIds,
+      inCallUserIds: Object.keys(room), onlineUserIds,
+      canView: (uid) => canViewRoster(uid, channelId),
+    });
+    io.to(rooms).emit('voice:roster', { channelId, participants, startedAt: startedAt || null });
   }
 
   // ---------- Ausência automática por inatividade (15min -> 4h offline) ----------

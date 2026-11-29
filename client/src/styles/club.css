@@ -1162,7 +1162,6 @@ html[data-visual='club'] :is(.vc-tile.has-video, .vc-tile.has-banner, .vc-screen
   left: 12px; bottom: 12px; height: 30px; padding: 0 12px;
   background: rgba(0, 0, 0, .5); backdrop-filter: blur(10px); color: #fff;
 }
-html[data-visual='club'] .vc-label.has-id-card { border-radius: 999px; height: 30px; left: 12px; bottom: 12px; }
 html[data-visual='club'] .vc-label-muted:not(.vc-label-servermuted) { color: var(--red); }
 html[data-visual='club'] :is(.vc-tile.has-video, .vc-tile.has-banner) .vc-label-muted:not(.vc-label-servermuted) { color: #ff8a8d; }
 html[data-visual='club'] :is(.vc-tile-mod, .vc-vol-btn, .vc-screen-close, .vc-fullscreen) { border-radius: 999px; }

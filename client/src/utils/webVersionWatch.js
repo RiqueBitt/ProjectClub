@@ -1,4 +1,4 @@
-// "Nova versão disponível" (só no site, no navegador).
+// "Nova versão disponível" (no site e no app do computador, que abre o site ao vivo).
 //
 // O build grava dist/version.json com a versão do conteúdo (vite.config.js
 // → { web: "2026.10.16-1432-abc1234" }) e a mesma versão vai embutida no
@@ -6,8 +6,10 @@
 // pergunta a versão publicada; se mudou, avisa com um aviso discreto em vez
 // de deixar a pessoa numa versão velha até um pedaço (chunk) falhar.
 //
-// Desktop (Electron) e Android têm o próprio atualizador (ver
-// nativeUpdateCheck.js) — lá isso não roda.
+// O atualizador do app do computador (electron-updater) cuida só do
+// programa em si; o conteúdo vem do site e é este aviso que traz a versão
+// nova. O app Android antigo (Capacitor) recarrega sozinho ao voltar pro
+// app (ver nativeUpdateCheck.js) — lá isso não roda.
 
 import { BACK_EVENT } from './serverRestart.js';
 
