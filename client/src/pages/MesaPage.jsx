@@ -70,6 +70,8 @@ export default function MesaPage() {
   const [mesa, setMesa] = useState(null);
   const [err, setErr] = useState('');
   const [inviting, setInviting] = useState(qs.get('convidar') === '1');
+  const [vista, setVista] = useState(() => { try { return localStorage.getItem('pc-mesa-vista') === '2d' ? '2d' : '3d'; } catch { return '3d'; } });
+  const pickVista = (v) => { setVista(v); try { localStorage.setItem('pc-mesa-vista', v); } catch { /* ok */ } };
 
   useEffect(() => {
     setMesa(null); setErr('');
@@ -116,10 +118,14 @@ export default function MesaPage() {
         <span className="mesa-top-who">
           {mesa.members.slice(0, 8).map((m) => <span key={m.id} title={`${m.displayName || m.username}${m.id === mesa.masterId ? ' · Mestre' : ''}`} className={m.id === mesa.masterId ? 'is-dm' : ''}><UserAvatar user={m} size={22} /></span>)}
         </span>
+        <span className="mesa-vista" role="group" aria-label="Visão da mesa">
+          <button type="button" className={vista === '3d' ? 'is-on' : ''} aria-pressed={vista === '3d'} onClick={() => pickVista('3d')}>3D</button>
+          <button type="button" className={vista === '2d' ? 'is-on' : ''} aria-pressed={vista === '2d'} onClick={() => pickVista('2d')}>2D</button>
+        </span>
         {mesa.isMaster && <button type="button" className="mesa-bt is-sm" onClick={() => setInviting(true)}>+ Convidar</button>}
         <button type="button" className="mesa-bt is-sm" onClick={() => navigate('/compendio-blackout')}>Sair da mesa</button>
       </div>
-      <BlackoutMesa channelId={id} master={mesa.masterId} nameOf={nameOf} videos={() => camsRef.current} />
+      <BlackoutMesa channelId={id} master={mesa.masterId} nameOf={nameOf} videos={() => camsRef.current} vista={vista} />
       {inviting && mesa.isMaster && <InviteModal mesa={mesa} onClose={closeInvite} onDone={(m) => { setMesa(m); closeInvite(); }} />}
     </div>
   );

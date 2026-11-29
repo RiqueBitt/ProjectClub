@@ -42,7 +42,7 @@ function makeBridge(socket, channelId, nameOf, videos) {
   };
 }
 
-export default function BlackoutMesa({ channelId, master, nameOf, videos }) {
+export default function BlackoutMesa({ channelId, master, nameOf, videos, vista = '3d' }) {
   const { socket } = useSocket() || {};
   const [gen, setGen] = useState(0);
   const [full, setFull] = useState(false);
@@ -57,6 +57,10 @@ export default function BlackoutMesa({ channelId, master, nameOf, videos }) {
   nameRef.current = nameOf;
   const videosRef = useRef(videos);
   videosRef.current = videos;
+  // Mesa em 3D ou 2D (o site troca na hora, sem recarregar).
+  const frameRef = useRef(null);
+  const firstVista = useRef(vista);
+  useEffect(() => { try { frameRef.current?.contentWindow?.__pcVista?.(vista); } catch { /* ainda carregando */ } }, [vista]);
 
   useEffect(() => {
     if (!socket || !channelId) return undefined;
@@ -90,8 +94,9 @@ export default function BlackoutMesa({ channelId, master, nameOf, videos }) {
     <div className={`bo-mesa${full ? ' is-full' : ''}`}>
       <iframe
         key={`${channelId}:${master || ''}:${gen}`}
+        ref={frameRef}
         className="bo-mesa-frame"
-        src={`/blackout/?pc=mesa&ch=${encodeURIComponent(channelId)}#mesa`}
+        src={`/blackout/?pc=mesa&ch=${encodeURIComponent(channelId)}&vista=${firstVista.current === '2d' ? '2d' : '3d'}#mesa`}
         title="Mesa do BLACKOUT"
         allow="fullscreen; clipboard-write"
       />
