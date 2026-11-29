@@ -110,7 +110,7 @@ export function MoreGrid({ entries, label, className = 'pe-font-grid' }) {
   }, [open]);
   const first = entries.slice(0, 5);
   const sel = entries.find((e) => e.on);
-  const shown = sel && !first.includes(sel) ? [sel, ...first.slice(0, 4)] : first;
+  const shown = sel && !first.includes(sel) ? [...first.slice(0, 4), sel] : first; // a escolhida entra no fim (as outras não mudam de lugar)
   const rest = entries.length - shown.length;
   return (
     <>
