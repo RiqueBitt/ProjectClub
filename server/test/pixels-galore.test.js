@@ -69,3 +69,20 @@ test('renomeia a coleção antiga "Pixels Galore" pra "Fonte Mania" sem criar ou
   assert.equal(db.items[0].collectionId, 'velha');
   assert.equal(db.items[0].name, 'Balium');
 });
+
+test('coleção sem banner ganha o da Fonte Mania; banner que a staff pôs fica', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pg3-'));
+  const dir = path.join(root, 'fonts', 'pixels-galore');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'kiwi-soda.ttf'), 'x');
+  fs.writeFileSync(path.join(dir, 'manifest.json'), JSON.stringify([{ key: 'kiwi-soda', family: 'Kiwi Soda', file: 'kiwi-soda.ttf' }]));
+  const db = stubDb();
+  db.cols.push({ id: 'a', name: 'Fonte Mania', bannerUrl: null, logoUrl: null });
+  await ensurePixelsGalore({ db, roots: [root] });
+  assert.equal(db.cols[0].bannerUrl, '/loja/fonte-mania/banner.webp');
+  assert.equal(db.cols[0].logoUrl, '/loja/fonte-mania/logo.webp');
+  for (const f of ['banner.webp', 'logo.webp']) assert.ok(fs.existsSync(path.join(__dirname, '../../client/public/loja/fonte-mania', f)), f);
+  db.cols[0].bannerUrl = '/staff.webp';
+  await ensurePixelsGalore({ db, roots: [root] });
+  assert.equal(db.cols[0].bannerUrl, '/staff.webp');
+});

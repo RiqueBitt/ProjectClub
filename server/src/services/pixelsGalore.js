@@ -15,6 +15,9 @@ const OLD_NAMES = ['Pixels Galore'];
 const PRICE_COINS = 400;
 const PRICE_GEMS = 5;
 const URL_BASE = '/fonts/pixels-galore/';
+// Banner e logo da coleção (feitos com as próprias fontes da coleção).
+const BANNER_URL = '/loja/fonte-mania/banner.webp';
+const LOGO_URL = '/loja/fonte-mania/logo.webp';
 const DEFAULT_ROOTS = [
   path.resolve(__dirname, '../../../client/dist'),
   path.resolve(__dirname, '../../../client/public'),
@@ -60,9 +63,17 @@ async function ensurePixelsGalore({ db = require('../config/prisma'), roots = DE
       data: {
         name: COLLECTION_NAME,
         description: 'Fontes pra deixar o seu nome no perfil com estilo.',
-        accentColor: '#ff7ac6',
+        accentColor: '#ff7ac6', bannerUrl: BANNER_URL, logoUrl: LOGO_URL,
         active: true, featured: true, showInShop: true,
       },
+    });
+  }
+
+  // Coleção sem banner/logo ganha os da Fonte Mania; se a staff já pôs outro, fica o dela.
+  if (!collection.bannerUrl || !collection.logoUrl) {
+    collection = await db.shopCollection.update({
+      where: { id: collection.id },
+      data: { bannerUrl: collection.bannerUrl || BANNER_URL, logoUrl: collection.logoUrl || LOGO_URL },
     });
   }
 
