@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { WEB_VERSION } from '../utils/nativeUpdateCheck';
-import { watchWebVersion, readDismissed, writeDismissed } from '../utils/webVersionWatch';
+import { watchWebVersion, readDismissed, writeDismissed, fetchPublishedVersion, isDifferentWebVersion } from '../utils/webVersionWatch';
 import { RESTART_EVENT, BACK_EVENT, isServerRestarting } from '../utils/serverRestart';
 import { useVoice } from '../context/VoiceContext.jsx';
 import '../styles/speed.css';
@@ -49,6 +49,34 @@ export default function UpdateAvailableBanner() {
       loaded: WEB_VERSION,
       onNewVersion: (v) => { if (readDismissed() !== v) setVersion(v); },
     });
+  }, []);
+
+  // Saiu do app e voltou (minimizou, trocou de aba, bloqueou o celular):
+  // se saiu versão nova nesse meio tempo, atualiza sozinho na volta — menos
+  // durante uma chamada de voz (aí fica o aviso, pra não derrubar a call).
+  const inCallRef = useRef(inCall);
+  inCallRef.current = inCall;
+  useEffect(() => {
+    if (isNativeShell() || !WEB_VERSION) return undefined;
+    let leftAt = 0;
+    const away = () => { if (!leftAt) leftAt = Date.now(); };
+    const back = async () => {
+      if (!leftAt) return;
+      const gone = Date.now() - leftAt;
+      leftAt = 0;
+      if (gone < 3000 || inCallRef.current) return;
+      const remote = await fetchPublishedVersion();
+      if (remote && isDifferentWebVersion(WEB_VERSION, remote) && !inCallRef.current) window.location.reload();
+    };
+    const onVis = () => { if (document.visibilityState === 'hidden') away(); else back(); };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('blur', away);
+    window.addEventListener('focus', back);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('blur', away);
+      window.removeEventListener('focus', back);
+    };
   }, []);
 
   if (!version && restarting) {
