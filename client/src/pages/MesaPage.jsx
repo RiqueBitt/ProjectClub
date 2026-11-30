@@ -171,6 +171,16 @@ export function MesaHost() {
   const nameOf = (uid) => { const m = mesa.members.find((x) => x.id === uid); return m?.displayName || m?.username || 'Jogador'; };
   return (
     <div className={`mesa-page${min || !onRoute ? ' is-min' : ''}`}>
+      {/* Minimizada: só um dado no canto (a chamada continua); a mesa fica
+          guardada escondida pra não recarregar ao voltar. */}
+      {(min || !onRoute) && (
+        <div className="mesa-mini" role="group" aria-label={`Mesa ${mesa.name} minimizada`}>
+          <button type="button" className="mesa-mini-dado" onClick={expand} title={`Voltar pra mesa ${mesa.name}`} aria-label={`Voltar pra mesa ${mesa.name}`}>
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7z" /><path d="M12 2 7.5 9.5h9zM3 7l4.5 2.5M21 7l-4.5 2.5M7.5 9.5 12 17l4.5-7.5M7.5 9.5 3 17M16.5 9.5 21 17M12 17v5M3 17h18" /></svg>
+          </button>
+          <button type="button" className="mesa-mini-x" onClick={close} title="Sair da mesa e da chamada" aria-label="Sair da mesa e da chamada">×</button>
+        </div>
+      )}
       <div className="mesa-top">
         <span className="mesa-top-n" title={mesa.name}>🎲 {mesa.name}</span>
         {!min && (

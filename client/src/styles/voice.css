@@ -554,7 +554,7 @@ body:has(.vc-dock) .call-bar.cb .cb-controls { display: none; }
     var(--tile-banner) center / cover no-repeat,
     var(--bg-secondary);
 }
-.vc-tile.has-banner .vc-tile-avatar > * { box-shadow: 0 0 0 3px rgba(0, 0, 0, .35), 0 12px 34px rgba(0, 0, 0, .5); }
+.vc-tile.has-banner .vc-tile-avatar > * { box-shadow: 0 12px 34px rgba(0, 0, 0, .5); } /* sem anel em volta: só a foto */
 .vc-label-me { font-weight: 500; opacity: .7; }
 
 /* ---------- Baú da call (components/voice/CallChest.jsx) ---------- */
@@ -647,3 +647,10 @@ html .vc-tile.vc-frame-neon { outline: 2px solid #3cf0ff; outline-offset: -2px; 
 @keyframes vc-neon { 50% { box-shadow: 0 0 22px #ff3cf2, inset 0 0 18px rgba(255, 60, 242, .35); outline-color: #ff3cf2; } }
 html .vc-tile.vc-frame-gold { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 0 1px #7a5a10, 0 0 24px -4px rgba(245, 197, 66, .7); }
 @media (prefers-reduced-motion: reduce) { html .vc-tile.vc-frame-neon { animation: none; } }
+
+/* Com moldura, o contorno de quando a pessoa fala É a moldura: ela acende. */
+html .vc-tile[class*='vc-frame-'].is-speaking { box-shadow: none !important; border-color: transparent !important; }
+html .vc-tile.vc-frame-glow.is-speaking, html .vc-tile.vc-frame-gold.is-speaking, html .vc-tile.vc-frame-neon.is-speaking { animation: vc-frame-fala 1.1s ease-in-out infinite; }
+html .vc-tile.vc-frame-glow.is-speaking { outline-color: var(--tile-ring, var(--green)); }
+@keyframes vc-frame-fala { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 10px var(--tile-ring, var(--green))); } }
+@media (prefers-reduced-motion: reduce) { html .vc-tile[class*='vc-frame-'].is-speaking { animation: none; } }
