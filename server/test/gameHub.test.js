@@ -520,3 +520,12 @@ test('Capas: promoção com capa vertical da Epic prefere a larga da Steam', asy
   const noSteam = await covers.resolve({ name: 'Exclusivo', image: tall, prefer: 'wide' }, { fetchImpl: impl });
   assert.deepEqual(noSteam, { url: `${tall}?h=480&quality=medium&resize=1&w=360`, tall: true });
 });
+
+test('promoções em dólar viram real pela cotação (aproximado)', () => {
+  const rate = deals.parseRate({ USDBRL: { bid: '5.50' } });
+  assert.equal(rate, 5.5);
+  const out = deals.toBRL([{ price: { final: 10, base: 20, currency: 'USD', discount: 50 } }, { price: { final: 30, base: 40, currency: 'BRL', discount: 25 } }], rate);
+  assert.deepEqual(out[0].price, { final: 55, base: 110, currency: 'BRL', discount: 50, approx: true });
+  assert.equal(out[1].price.final, 30);
+  assert.throws(() => deals.parseRate({ USDBRL: { bid: '0' } }));
+});

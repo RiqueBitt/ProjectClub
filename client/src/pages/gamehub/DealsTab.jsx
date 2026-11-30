@@ -44,7 +44,7 @@ export function DealCard({ deal }) {
           <StoreBadge store={deal.store} />
           <span className="gh-deal-prices">
             {p.base > 0 && <s>{fmtMoney(p.base, p.currency)}</s>}
-            <b>{fmtMoney(p.final, p.currency)}</b>
+            <b title={p.approx ? 'Convertido do dólar pela cotação do dia' : undefined}>{p.approx ? '≈ ' : ''}{fmtMoney(p.final, p.currency)}</b>
           </span>
         </span>
         {deal.endsAt && <small className="gh-deal-ends"><Ico name="clock" size={12} /> acaba em {untilLabel(deal.endsAt)}</small>}

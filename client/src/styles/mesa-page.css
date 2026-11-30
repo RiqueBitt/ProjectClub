@@ -62,19 +62,30 @@ body.pc-mesa-open .call-bar.cb {
 .mesa-vista button.is-on { background: linear-gradient(180deg, #ffc66d, #e0922a); color: #1a1205; }
 .cb-mesa-sb { position: fixed; right: 12px; bottom: calc(var(--mesa-bar, 68px) + 8px); z-index: 970; width: min(380px, calc(100vw - 24px)); max-height: 60vh; overflow: auto; border-radius: 12px; background: var(--bg-secondary, #15171b); border: 1px solid rgba(255, 180, 84, .35); box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
 
-/* Mesa minimizada: janelinha no canto, com a comunidade à mostra. */
-.mesa-page.is-min {
-  inset: auto 16px 96px auto; width: min(420px, calc(100vw - 24px)); height: 280px; z-index: 125;
-  border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 180, 84, .45);
-  box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .85);
+/* Mesa minimizada: só um dado no canto; a mesa fica escondida fora da tela
+   (continua carregada) e a chamada segue pela barra. */
+.mesa-page.is-min { inset: auto 18px 96px auto; width: auto; height: auto; z-index: 125; background: none; }
+.mesa-page.is-min .mesa-top { display: none; }
+.mesa-page.is-min .bo-mesa { position: fixed !important; left: -10000px; top: 0; width: 1100px; height: 700px; flex: none; }
+.mesa-mini { position: relative; }
+.mesa-mini-dado {
+  display: grid; place-items: center; width: 62px; height: 62px; border-radius: 16px; cursor: pointer; color: #ffb454;
+  background: radial-gradient(80% 80% at 30% 25%, #3a2a14, #121014); border: 1px solid rgba(255, 180, 84, .55);
+  box-shadow: 0 16px 34px -10px rgba(0, 0, 0, .8), 0 0 18px -4px rgba(255, 180, 84, .55); animation: mesa-mini-b 2.6s ease-in-out infinite;
 }
-.mesa-page.is-min .mesa-top { padding: 4px 6px; gap: 6px; }
-.mesa-page.is-min .mesa-top-n { flex: 1; font-size: 12px; }
+.mesa-mini-dado:hover { transform: translateY(-2px) rotate(-6deg); }
+@keyframes mesa-mini-b { 50% { box-shadow: 0 16px 34px -10px rgba(0, 0, 0, .8), 0 0 26px -2px rgba(255, 180, 84, .8); } }
+.mesa-mini-x { position: absolute; top: -8px; right: -8px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid #3a3f47; background: #15171b; color: #ddd; font-size: 14px; line-height: 1; cursor: pointer; }
+.mesa-mini-x:hover { background: #e5484d; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .mesa-mini-dado { animation: none; } }
+/* App do PC: a barra de cima (minimizar, maximizar, fechar) continua à mostra. */
+html.is-electron-app .mesa-page:not(.is-min) { top: 32px; }
+html.is-electron-app .mesa-modal-bg { top: 32px; }
 .mesa-h3 { margin: 4px 0 0; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #8d8576; }
 .mesa-amigos.is-in-mesa { flex: none; min-height: 0; max-height: 170px; }
 .mesa-amigo.is-row { cursor: default; }
 @media (max-width: 700px) {
-  .mesa-page.is-min { inset: auto 8px 140px 8px; width: auto; height: 220px; }
+  .mesa-page.is-min { inset: auto 12px 140px auto; }
 }
 .cb-mesa-music {
   position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 460px; padding: 0 8px; border-radius: 10px;

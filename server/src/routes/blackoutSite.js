@@ -126,7 +126,7 @@ api.get('/fichas/:userId', requireAuth, async (req, res) => {
 const tables = require('../services/blackoutTables');
 const send = (res, p) => p.then((v) => res.json(v)).catch((err) => res.status(err.status || 500).json({ error: err.status ? err.message : 'Não deu certo agora.' }));
 api.get('/mesas', requireAuth, (req, res) => send(res, tables.listFor(req.user.id).then((mesas) => ({ mesas }))));
-api.post('/mesas', requireAuth, (req, res) => send(res, tables.create(req.user.id, req.body?.name)));
+api.post('/mesas', requireAuth, (req, res) => send(res, tables.create(req.user.id, req.body?.name, req.body?.tipo)));
 api.get('/mesas/:id', requireAuth, (req, res) => send(res, (async () => {
   const t = await tables.get(req.params.id);
   if (!tables.canEnter(t, req.user.id)) { const e = new Error('Você não foi convidado pra esta mesa.'); e.status = 403; throw e; }
@@ -262,7 +262,9 @@ site.use(gate);
 site.get('/__conta.js', (req, res) => res.type('application/javascript').send(CONTA_JS_FULL));
 // Lista/abre mesas de dentro do site (cookie do compêndio).
 site.get('/__mesas', (req, res) => send(res, tables.listFor(req.blackoutUserId).then((mesas) => ({ mesas }))));
-site.post('/__mesas', express.json({ limit: '4kb' }), (req, res) => send(res, tables.create(req.blackoutUserId, req.body?.name)));
+site.post('/__mesas', express.json({ limit: '4kb' }), (req, res) => send(res, tables.create(req.blackoutUserId, req.body?.name, req.body?.tipo)));
+site.patch('/__mesas/:id', express.json({ limit: '4kb' }), (req, res) => send(res, tables.rename(req.params.id, req.blackoutUserId, req.body?.name)));
+site.delete('/__mesas/:id', (req, res) => send(res, tables.leave(req.params.id, req.blackoutUserId)));
 site.get('/__fichas', async (req, res) => {
   const row = await readSheets(req.blackoutUserId);
   res.json({ userId: req.blackoutUserId, fichas: row ? row.fichas : null, atual: row?.atual || null });

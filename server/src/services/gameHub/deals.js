@@ -1,6 +1,7 @@
 // Game Hub → Promoções: Steam e GOG em reais (preço da loja brasileira),
 // grátis da semana na Epic (e os próximos) e as promoções da Epic pelo
-// CheapShark (só existe em dólar — vai marcado "US$").
+// CheapShark (só existe em dólar: convertido pra real pela cotação do dia,
+// marcado como aproximado; sem cotação, fica em US$).
 //
 // Cada loja é buscada e guardada separada (30 min): se uma cair, as outras
 // continuam aparecendo, e a que caiu mostra a última lista boa.
@@ -13,6 +14,7 @@ const URLS = {
   gog: 'https://catalog.gog.com/v1/catalog?limit=24&order=desc%3Atrending&discounted=eq%3Atrue&productType=in%3Agame%2Cpack&page=1&countryCode=BR&locale=pt-BR&currencyCode=BRL',
   epicFree: 'https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions?locale=pt-BR&country=BR&allowCountries=BR',
   epicDeals: 'https://www.cheapshark.com/api/1.0/deals?storeID=25&pageSize=30&onSaleOnly=1&sortBy=Deal%20Rating',
+  usdbrl: 'https://economia.awesomeapi.com.br/json/last/USD-BRL',
 };
 
 const num = (v) => { const n = Number(v); return Number.isFinite(n) ? n : null; };
@@ -112,13 +114,28 @@ async function source(key, url, parse, deps) {
   }
 }
 
+// Cotação do dólar (AwesomeAPI): número entre 1 e 20, senão não serve.
+function parseRate(json) {
+  const v = num(json?.USDBRL?.bid);
+  if (!v || v < 1 || v > 20) throw new Error('cotação estranha');
+  return v;
+}
+function toBRL(list, rate) {
+  if (!rate || !list) return list;
+  return list.map((d) => (d.price?.currency !== 'USD' ? d : {
+    ...d, price: { ...d.price, final: round2(d.price.final * rate), base: round2(d.price.base == null ? null : d.price.base * rate), currency: 'BRL', approx: true },
+  }));
+}
+
 async function getDeals(deps = {}) {
-  const [steam, gog, epicFree, epicDeals] = await Promise.all([
+  const [steam, gog, epicFree, epicDealsUsd, rate] = await Promise.all([
     source('steam', URLS.steam, parseSteam, deps),
     source('gog', URLS.gog, parseGog, deps),
     source('epicFree', URLS.epicFree, (j) => parseEpicFree(j), deps),
     source('epicDeals', URLS.epicDeals, parseEpicDeals, deps),
+    source('usdbrl', URLS.usdbrl, parseRate, deps),
   ]);
+  const epicDeals = toBRL(epicDealsUsd, rate);
   const freeTitles = new Set((epicFree?.free || []).map((d) => d.title.toLowerCase()));
   const deals = [...(steam || []), ...(gog || []), ...(epicDeals || []).filter((d) => !freeTitles.has(d.title.toLowerCase()))]
     .sort((a, b) => (b.price.discount || 0) - (a.price.discount || 0));
@@ -143,4 +160,4 @@ async function getDeals(deps = {}) {
   };
 }
 
-module.exports = { getDeals, parseSteam, parseGog, parseEpicFree, parseEpicDeals, URLS };
+module.exports = { getDeals, parseSteam, parseGog, parseEpicFree, parseEpicDeals, parseRate, toBRL, URLS };

@@ -3,9 +3,9 @@
 // e User.callTileImage = imagem escolhida. Campos:
 //   bg    'banner' | 'image' (img = imagem escolhida) | 'color' | 'plain'
 //   frame 'none' | 'glow' | 'neon' | 'gold'   (moldura do quadradinho)
-//   ring  cor do contorno quando a pessoa fala (#rrggbb ou vazio = verde)
 //   dim   escurece o fundo (true/false) pra o nome aparecer melhor
-//   wave  cor das ondas que saem da foto quando a pessoa fala (separada do contorno)
+//   wave  cor ao falar: contorno do quadradinho e ondas da foto (#rrggbb ou vazio = verde);
+//         com moldura, a própria moldura acende quando a pessoa fala
 // Quem não assina fica sempre com o "Simples".
 export const isVipTier = (t) => t === 'SUBSCRIBER' || t === 'SUPER';
 
@@ -18,11 +18,12 @@ export function callTilePref(person) {
   const img = typeof person?.callTileImage === 'string' && /^(https?:\/\/|\/)/.test(person.callTileImage) ? person.callTileImage : null;
   let bg = ['banner', 'image', 'color', 'plain'].includes(p?.bg) ? p.bg : 'banner';
   if (bg === 'image' && !img) bg = 'banner';
+  const cor = /^#[0-9a-f]{6}$/i.test(p?.wave || '') ? p.wave : (/^#[0-9a-f]{6}$/i.test(p?.ring || '') ? p.ring : '');
   return {
     bg, img, name,
     frame: ['none', 'glow', 'neon', 'gold'].includes(p?.frame) ? p.frame : 'none',
-    ring: /^#[0-9a-f]{6}$/i.test(p?.ring || '') ? p.ring : '',
     dim: !!p?.dim,
-    wave: /^#[0-9a-f]{6}$/i.test(p?.wave || '') ? p.wave : '',
+    // Contorno ao falar e ondas são a mesma cor (a antiga "ring" vale se não tiver onda).
+    wave: cor, ring: cor,
   };
 }

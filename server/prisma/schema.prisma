@@ -5031,6 +5031,7 @@ model MusicAccount {
 model BlackoutTable {
   id        String   @id @default(cuid())
   name      String   @db.VarChar(60)
+  tipo      String?  @db.VarChar(20) // Oneshot | Campanha curta | Campanha longa
   masterId  String
   members   String   @db.Text
   createdAt DateTime @default(now())

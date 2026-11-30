@@ -28,7 +28,7 @@ async function view(t, userId) {
   const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { id: true, displayName: true, username: true, avatarUrl: true } });
   const byId = new Map(users.map((u) => [u.id, u]));
   return {
-    id: t.id, name: t.name, masterId: t.masterId, isMaster: t.masterId === userId, createdAt: t.createdAt,
+    id: t.id, name: t.name, tipo: t.tipo || 'Oneshot', masterId: t.masterId, isMaster: t.masterId === userId, createdAt: t.createdAt,
     members: ids.map((id) => byId.get(id)).filter(Boolean),
   };
 }
@@ -41,10 +41,11 @@ async function listFor(userId) {
   return Promise.all(rows.filter((t) => canEnter(t, userId)).map((t) => view(t, userId)));
 }
 
-async function create(userId, name) {
+const TIPOS = ['Oneshot', 'Campanha curta', 'Campanha longa'];
+async function create(userId, name, tipo) {
   const n = await prisma.blackoutTable.count({ where: { masterId: userId } });
   if (n >= MAX_MESAS) throw httpError(400, `Você já tem ${MAX_MESAS} mesas. Feche uma pra abrir outra.`);
-  const t = await prisma.blackoutTable.create({ data: { name: cleanName(name) || 'Mesa', masterId: userId, members: '[]' } });
+  const t = await prisma.blackoutTable.create({ data: { name: cleanName(name) || 'Mesa', tipo: TIPOS.includes(tipo) ? tipo : 'Oneshot', masterId: userId, members: '[]' } });
   return view(t, userId);
 }
 
@@ -91,6 +92,17 @@ async function invite(io, id, userId, userIds) {
       console.error('[blackout] convite não saiu:', err?.message || err);
     }
   }
+  return view(await get(id), userId);
+}
+
+// Mestre muda o nome da mesa.
+async function rename(id, userId, name) {
+  const t = await get(id);
+  if (!t) throw httpError(404, 'Mesa não encontrada.');
+  if (t.masterId !== userId) throw httpError(403, 'Só o mestre muda o nome.');
+  const n = cleanName(name);
+  if (!n) throw httpError(400, 'Escreva um nome.');
+  await prisma.blackoutTable.update({ where: { id }, data: { name: n } });
   return view(await get(id), userId);
 }
 
@@ -141,4 +153,4 @@ async function activeList(voiceStore) {
   return out;
 }
 
-module.exports = { get, view, listFor, create, invite, leave, removeMembers, announce, activeList, canEnter, membersOf, friendIdsOf };
+module.exports = { get, view, listFor, create, rename, invite, leave, removeMembers, announce, activeList, canEnter, membersOf, friendIdsOf };
