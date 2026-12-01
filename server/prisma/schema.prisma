@@ -5182,6 +5182,8 @@ model ForumPost {
   likes      Int      @default(0)
   dislikes   Int      @default(0)
   replyCount Int      @default(0)
+  // Tags do post (JSON: ["Dúvida","Mods"]), até 3, estilo fórum do Discord.
+  tags       String?  @db.VarChar(200)
   pinnedAt   DateTime?
   lastActivityAt DateTime @default(now())
   createdAt  DateTime @default(now())

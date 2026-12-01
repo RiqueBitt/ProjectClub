@@ -32,6 +32,13 @@ const Stack = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2"><rect x="7" y="7" width="13" height="13" rx="2" /><path d="M4 16V6a2 2 0 0 1 2-2h10" /></svg>
 );
 
+const GalleryIcon = () => (
+  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.8" /><path d="m21 15-5-5L5 21" /></svg>
+);
+const Open = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5" /></svg>
+);
+
 function Composer({ channelId, onDone, onCancel }) {
   const [photos, setPhotos] = useState([]); // { url?, preview, caption, status }
   const [title, setTitle] = useState('');
@@ -121,6 +128,7 @@ function Composer({ channelId, onDone, onCancel }) {
 }
 
 function Lightbox({ photos, index, onClose, onIndex }) {
+  const stripRef = useRef(null);
   useEffect(() => {
     const k = (e) => {
       if (e.key === 'Escape') onClose();
@@ -130,19 +138,36 @@ function Lightbox({ photos, index, onClose, onIndex }) {
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [index, photos.length, onClose, onIndex]);
+  useEffect(() => {
+    stripRef.current?.querySelector('.on')?.scrollIntoView?.({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [index]);
   const p = photos[index];
   if (!p) return null;
   return (
     <div className="gc-lightbox" onClick={onClose} role="dialog" aria-label="Foto em tela cheia">
-      <button type="button" className="gc-lb-close" onClick={onClose} aria-label="Fechar">×</button>
+      <div className="gc-lb-top" onClick={(e) => e.stopPropagation()}>
+        {photos.length > 1 && <span className="gc-lb-count">{index + 1} / {photos.length}</span>}
+        <span style={{ flex: 1 }} />
+        <a className="gc-lb-btn" href={p.url} target="_blank" rel="noreferrer" aria-label="Abrir original"><Open /></a>
+        <button type="button" className="gc-lb-btn" onClick={onClose} aria-label="Fechar">×</button>
+      </div>
       {index > 0 && <button type="button" className="gc-lb-nav prev" onClick={(e) => { e.stopPropagation(); onIndex(index - 1); }} aria-label="Anterior">‹</button>}
       <figure onClick={(e) => e.stopPropagation()}>
-        <img src={p.url} alt={p.caption || ''} />
+        <img key={p.id || p.url} src={p.url} alt={p.caption || ''} />
         {(p.caption || photos.length > 1) && (
           <figcaption>{p.caption}{photos.length > 1 && <span className="gc-muted"> {index + 1} / {photos.length}</span>}</figcaption>
         )}
       </figure>
       {index < photos.length - 1 && <button type="button" className="gc-lb-nav next" onClick={(e) => { e.stopPropagation(); onIndex(index + 1); }} aria-label="Próxima">›</button>}
+      {photos.length > 1 && (
+        <div className="gc-lb-strip" ref={stripRef} onClick={(e) => e.stopPropagation()}>
+          {photos.map((x, i) => (
+            <button type="button" key={x.id || x.url} className={i === index ? 'on' : ''} onClick={() => onIndex(i)} aria-label={`Foto ${i + 1}`}>
+              <img src={x.url} alt="" loading="lazy" />
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -179,22 +204,31 @@ function AlbumView({ albumId, canMod, canSend, meId, onBack, onLike, onDeleted, 
   return (
     <div className="gc-album">
       <button type="button" className="gc-back" onClick={onBack}>← Voltar à galeria</button>
-      <header className="gc-album-head">
-        <button type="button" className="gc-author" onClick={() => openProfile?.(album.author.id)}>
-          <UserAvatar user={album.author} size={36} />
-          <span><b>{nome(album.author)}</b><small>{quando(album.createdAt)}{!single && ` · ${photos.length} fotos`}</small></span>
-        </button>
-        <span style={{ flex: 1 }} />
-        <button type="button" className={`gc-like ${album.liked ? 'on' : ''}`} disabled={!canSend} onClick={curtir}><Heart on={album.liked} /> {album.likes}</button>
-        {(canMod || album.authorId === meId) && <button type="button" className="btn-link gc-danger" onClick={apagar}>Apagar</button>}
+      <header className="gc-album-hero">
+        <div className="gc-hero-bg" style={{ backgroundImage: `url("${album.coverUrl}")` }} />
+        <div className="gc-hero-in">
+          {!single && <span className="gc-kicker"><Stack /> Álbum · {photos.length} fotos</span>}
+          {album.title && <h2 className="gc-title">{album.title}</h2>}
+          {album.description && <div className="gc-desc">{renderRichContent(album.description)}</div>}
+          <div className="gc-album-head">
+            <button type="button" className="gc-author" onClick={() => openProfile?.(album.author.id)}>
+              <UserAvatar user={album.author} size={38} />
+              <span><b>{nome(album.author)}</b><small>{quando(album.createdAt)}</small></span>
+            </button>
+            <span style={{ flex: 1 }} />
+            <button type="button" className={`gc-like big ${album.liked ? 'on' : ''}`} disabled={!canSend} onClick={curtir}><Heart on={album.liked} /> {album.likes}</button>
+            {(canMod || album.authorId === meId) && <button type="button" className="gc-ghost gc-danger" onClick={apagar}>Apagar</button>}
+          </div>
+        </div>
       </header>
-      {album.title && <h2 className="gc-title">{album.title}</h2>}
-      {album.description && <div className="gc-desc">{renderRichContent(album.description)}</div>}
 
       <div className={single ? 'gc-single' : 'gc-photos'}>
         {photos.map((p, i) => (
           <button type="button" key={p.id} className="gc-photo" onClick={() => setLb(i)}>
-            <img src={p.url} alt={p.caption || ''} loading="lazy" />
+            <img
+              src={p.url} alt={p.caption || ''} loading="lazy"
+              onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) e.currentTarget.parentElement.style.setProperty('--ar', (w / h).toFixed(3)); }}
+            />
             {p.caption && !single && <span className="gc-cap">{p.caption}</span>}
           </button>
         ))}
@@ -236,6 +270,7 @@ export default function GalleryChannelView({ channel }) {
   const members = useStore((s) => s.members);
   const [albums, setAlbums] = useState(null);
   const [sort, setSort] = useState('new');
+  const [kind, setKind] = useState('all');
   const [writing, setWriting] = useState(false);
   const [openId, setOpenId] = useState(null);
   const [tick, setTick] = useState(0);
@@ -289,40 +324,67 @@ export default function GalleryChannelView({ channel }) {
     );
   }
 
+  const lista = (albums || []).filter((a) => (kind === 'albums' ? a.photoCount > 1 : kind === 'single' ? a.photoCount <= 1 : true));
+  const fotos = (albums || []).reduce((n, a) => n + (a.photoCount || 1), 0);
+
   return (
     <div className="gallery-channel">
+      <header className="gc-hero">
+        <span className="gc-hero-ico"><GalleryIcon /></span>
+        <div className="gc-hero-txt">
+          <h1>{channel.name}</h1>
+          <p>{channel.topic || 'Fotos, artes e álbuns da comunidade.'}</p>
+          {albums && albums.length > 0 && <span className="gc-stats">{albums.length} {albums.length === 1 ? 'publicação' : 'publicações'} · {fotos} {fotos === 1 ? 'foto' : 'fotos'}</span>}
+        </div>
+        {canSend && !writing && <button type="button" className="btn-primary gc-new" onClick={() => setWriting(true)}>+ Publicar fotos</button>}
+      </header>
+      {writing && (
+        <Composer channelId={channel.id} onCancel={() => setWriting(false)}
+          onDone={(a) => { setWriting(false); setAlbums((l) => [a, ...(l || [])]); }} />
+      )}
       <div className="gc-top">
+        <div className="gc-pills">
+          {[['all', 'Tudo'], ['albums', 'Álbuns'], ['single', 'Fotos']].map(([k, label]) => (
+            <button type="button" key={k} className={kind === k ? 'on' : ''} onClick={() => setKind(k)}>{label}</button>
+          ))}
+        </div>
+        <span style={{ flex: 1 }} />
         <div className="gc-sorts">
           {[['new', 'Recentes'], ['top', 'Mais curtidos']].map(([k, label]) => (
             <button type="button" key={k} className={sort === k ? 'on' : ''} onClick={() => setSort(k)}>{label}</button>
           ))}
         </div>
-        {channel.topic && <span className="gc-muted gc-topic">{channel.topic}</span>}
-        <span style={{ flex: 1 }} />
-        {canSend && !writing && <button type="button" className="btn-primary" onClick={() => setWriting(true)}>+ Publicar fotos</button>}
       </div>
-      {writing && (
-        <Composer channelId={channel.id} onCancel={() => setWriting(false)}
-          onDone={(a) => { setWriting(false); setAlbums((l) => [a, ...(l || [])]); }} />
-      )}
       {erro && <div className="gc-erro">{erro}</div>}
-      {!albums && !erro && <div className="gc-empty">Carregando…</div>}
-      {albums && albums.length === 0 && <div className="gc-empty">Nenhuma foto ainda. Publique a primeira!</div>}
+      {!albums && !erro && (
+        <div className="gc-grid">{[220, 300, 180, 260, 320, 200, 240, 280].map((h, i) => <div key={i} className="gc-skel" style={{ height: h }} />)}</div>
+      )}
+      {albums && lista.length === 0 && (
+        <div className="gc-empty">
+          <span className="gc-empty-ico"><GalleryIcon /></span>
+          <b>{albums.length ? 'Nada por aqui com esse filtro' : 'Nenhuma foto ainda'}</b>
+          <span>{albums.length ? 'Troque o filtro lá em cima.' : 'Publique a primeira foto ou álbum!'}</span>
+        </div>
+      )}
       <div className="gc-grid">
-        {albums?.map((a) => (
-          <article key={a.id} className="gc-card" onClick={() => setOpenId(a.id)}>
-            <img src={a.coverUrl} alt={a.title || ''} loading="lazy" />
-            {a.photoCount > 1 && <span className="gc-count"><Stack /> {a.photoCount}</span>}
-            <div className="gc-over">
-              {a.title && <b className="gc-card-title">{a.title}</b>}
-              <div className="gc-card-meta">
-                <UserAvatar user={a.author} size={20} /> <span>{nome(a.author)}</span>
-                <span style={{ flex: 1 }} />
-                <button type="button" className={`gc-like small ${a.liked ? 'on' : ''}`} disabled={!canSend} onClick={(e) => { e.stopPropagation(); like(a); }}>
-                  <Heart on={a.liked} /> {a.likes}
-                </button>
-                {a.commentCount > 0 && <span className="gc-cc">💬 {a.commentCount}</span>}
+        {lista.map((a) => (
+          <article key={a.id} className={`gc-card ${a.photoCount > 1 ? 'is-album' : ''}`} onClick={() => setOpenId(a.id)} tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter') setOpenId(a.id); }}>
+            <div className="gc-media">
+              <img src={a.coverUrl} alt={a.title || ''} loading="lazy" />
+              {a.photoCount > 1 && <span className="gc-count"><Stack /> {a.photoCount}</span>}
+              <div className="gc-over">
+                {a.title && <b className="gc-card-title">{a.title}</b>}
+                {a.description && <span className="gc-card-desc">{a.description.slice(0, 90)}</span>}
               </div>
+            </div>
+            <div className="gc-card-meta">
+              <UserAvatar user={a.author} size={22} /> <span className="gc-card-who">{nome(a.author)}</span>
+              <span style={{ flex: 1 }} />
+              {a.commentCount > 0 && <span className="gc-cc">💬 {a.commentCount}</span>}
+              <button type="button" className={`gc-like small ${a.liked ? 'on' : ''}`} disabled={!canSend} onClick={(e) => { e.stopPropagation(); like(a); }} aria-label="Curtir">
+                <Heart on={a.liked} /> {a.likes}
+              </button>
             </div>
           </article>
         ))}
