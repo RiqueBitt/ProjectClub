@@ -6,12 +6,6 @@
     "source": "https://static.wikia.nocookie.net/clubpenguin/images/d/da/Bleh_emote_new.png/revision/latest?cb=20230410005040"
   },
   {
-    "name": "cp_blue_puffle",
-    "file": "cp_blue_puffle.webp",
-    "title": "Blue Puffle Emoticon.PNG",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/3/31/Blue_Puffle_Emoticon.PNG/revision/latest?cb=20240211180330"
-  },
-  {
     "name": "cp_box",
     "file": "cp_box.webp",
     "title": "Box emote new.png",
@@ -34,12 +28,6 @@
     "file": "cp_coffee.webp",
     "title": "Coffee Emote",
     "source": "https://static.wikia.nocookie.net/clubpenguinemoticons/images/2/29/Ce.PNG/revision/latest?cb=20150608121935"
-  },
-  {
-    "name": "cp_coffee_cup",
-    "file": "cp_coffee_cup.webp",
-    "title": "Coffee Cup Emoticon.PNG",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/9/94/Coffee_Cup_Emoticon.PNG/revision/latest?cb=20240211184846"
   },
   {
     "name": "cp_day",
@@ -78,12 +66,6 @@
     "source": "https://static.wikia.nocookie.net/clubpenguin/images/d/dd/Game_Emoticon.PNG/revision/latest?cb=20240211180506"
   },
   {
-    "name": "cp_happy",
-    "file": "cp_happy.webp",
-    "title": "Happy emoticon.png",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/0/07/Happy_emoticon.png/revision/latest?cb=20240211175935"
-  },
-  {
     "name": "cp_happy_face",
     "file": "cp_happy_face.webp",
     "title": "Happy Face",
@@ -120,22 +102,10 @@
     "source": "https://static.wikia.nocookie.net/clubpenguin/images/5/53/Igloo_Emoticon.png/revision/latest?cb=20240211184854"
   },
   {
-    "name": "cp_joystick",
-    "file": "cp_joystick.webp",
-    "title": "Joystick emote new.png",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/5/51/Joystick_emote_new.png/revision/latest?cb=20230410005050"
-  },
-  {
     "name": "cp_king",
     "file": "cp_king.webp",
     "title": "King Emote.png",
     "source": "https://static.wikia.nocookie.net/clubpenguin/images/f/fa/King_Emote.png/revision/latest?cb=20140202133237"
-  },
-  {
-    "name": "cp_laugh",
-    "file": "cp_laugh.webp",
-    "title": "Laugh Emoticon.png",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/a/a9/Laugh_Emoticon.png/revision/latest?cb=20240211175929"
   },
   {
     "name": "cp_laughing_face",
@@ -234,12 +204,6 @@
     "source": "https://static.wikia.nocookie.net/clubpenguinemoticons/images/8/81/Qe.PNG/revision/latest?cb=20150608122856"
   },
   {
-    "name": "cp_raspberry_face",
-    "file": "cp_raspberry_face.webp",
-    "title": "Raspberry Face Emoticon.png",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/5/51/Raspberry_Face_Emoticon.png/revision/latest?cb=20240211180002"
-  },
-  {
     "name": "cp_sad",
     "file": "cp_sad.webp",
     "title": "Sad Emoticon.png",
@@ -322,12 +286,6 @@
     "file": "cp_whut.webp",
     "title": "Whut emote new.png",
     "source": "https://static.wikia.nocookie.net/clubpenguin/images/7/72/Whut_emote_new.png/revision/latest?cb=20230410005104"
-  },
-  {
-    "name": "cp_wink",
-    "file": "cp_wink.webp",
-    "title": "Wink Emoticon.png",
-    "source": "https://static.wikia.nocookie.net/clubpenguin/images/5/5d/Wink_Emoticon.png/revision/latest?cb=20240211180021"
   },
   {
     "name": "cp_winking_face",

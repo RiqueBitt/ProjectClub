@@ -59,6 +59,8 @@ const CP_WIKIS = [
   { api: 'https://clubpenguin.fandom.com/api.php', pages: ['Emoticons', 'Emotes', 'List of emoticons'], cats: ['Category:Emoticons', 'Category:Emotes'] },
   { api: 'https://archives.clubpenguinwiki.info/api.php', pages: ['Emoticons', 'Emotes'], cats: ['Category:Emoticons', 'Category:Emotes'] },
 ];
+// Mesmo desenho de um que já existe com outro nome.
+const CP_DUP = new Set(['cp_coffee_cup', 'cp_blue_puffle', 'cp_happy', 'cp_laugh', 'cp_wink', 'cp_joystick', 'cp_raspberry_face']);
 const CP_FILE_RE = /emot|emoji|smil/i;
 // Folhas com vários emoticons, telas e versões pequenas repetidas.
 const CP_SKIP_RE = /^File:(Emoticons|PenguinChatEmotes)\.|login screen|InterfaceShape|MwEmoticons|\d+ ?px|^File:MadEmote\./i;
@@ -165,7 +167,7 @@ async function clubPenguin() {
         if (seenHashes.has(info.sha1)) continue;
         seenHashes.add(info.sha1);
         const name = cpSlug(p.title);
-        if (!name || names.has(name)) continue;
+        if (!name || names.has(name) || CP_DUP.has(name)) continue;
         const file = await save(dir, name, info.url, { resize: true });
         if (!file) continue;
         manifest.push({ name, file, title: p.title.replace(/^File:/i, ''), source: info.url });
