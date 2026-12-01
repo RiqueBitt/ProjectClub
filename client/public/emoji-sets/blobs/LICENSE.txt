@@ -1,0 +1,1 @@
+Blob Emoji (https://blobs.gg) — Apache License 2.0. Baseados nos blobs do Google Noto Emoji.
