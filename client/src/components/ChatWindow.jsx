@@ -25,6 +25,7 @@ import Message from './Message.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import RulesChannelView from './RulesChannelView.jsx';
 import ForumChannelView from './ForumChannelView.jsx';
+import GalleryChannelView from './GalleryChannelView.jsx';
 import EmojiPicker from './EmojiPicker.jsx';
 import RichMessageInput from './RichMessageInput.jsx';
 import UserAvatar from './UserAvatar.jsx';
@@ -613,7 +614,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
   // realmente vai entrar numa call. Entrar por outro lugar (ex.: ligar
   // numa DM) baixa na hora de entrar, como sempre.
   useEffect(() => { if (isCallChannel) preloadVoiceEngine(); }, [isCallChannel]);
-  const isNonChatChannel = isCallChannel || channel?.type === 'RULES' || channel?.type === 'FORUM';
+  const isNonChatChannel = isCallChannel || channel?.type === 'RULES' || channel?.type === 'FORUM' || channel?.type === 'GALLERY';
 
   // Não lidas: guarda a "última leitura" de quando a sala abriu (antes de
   // marcar como lida) pra pôr a linha "Novas mensagens" no lugar certo.
@@ -1360,7 +1361,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
   addFilesRef.current = addFiles;
   const [dropActive, setDropActive] = useState(false);
   useEffect(() => {
-    if (isCallChannel || channel?.type === 'RULES' || channel?.type === 'FORUM') return undefined;
+    if (isCallChannel || channel?.type === 'RULES' || channel?.type === 'FORUM' || channel?.type === 'GALLERY') return undefined;
     let depth = 0;
     const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
     const onEnter = (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth += 1; setDropActive(true); };
@@ -1465,7 +1466,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
     );
   }
 
-  if (channel?.type === 'FORUM') {
+  if (channel?.type === 'FORUM' || channel?.type === 'GALLERY') {
     return (
       <section className="chat-window">
         {channelId && <ChannelSwitcher currentChannelId={channelId} />}
@@ -1476,7 +1477,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
           </div>
           <MembersToggleButton />
         </header>
-        <ForumChannelView channel={channel} />
+        {channel.type === 'GALLERY' ? <GalleryChannelView channel={channel} /> : <ForumChannelView channel={channel} />}
       </section>
     );
   }

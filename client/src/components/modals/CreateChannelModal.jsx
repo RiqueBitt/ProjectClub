@@ -8,7 +8,7 @@ import IconPickerField, { iconValueFrom } from '../IconPickerField.jsx';
 import { cleanChannelName, CHANNEL_NAME_MAX } from '../../utils/channelName';
 import '../../styles/channels.css';
 
-const TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'FORUM', 'STAGE', 'RULES'];
+const TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'FORUM', 'GALLERY', 'STAGE', 'RULES'];
 
 export default function CreateChannelModal({ categoryId, onClose, onCreated }) {
   const [name, setName] = useState('');

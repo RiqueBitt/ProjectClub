@@ -5207,3 +5207,48 @@ model ForumReply {
 
   @@index([postId, createdAt])
 }
+
+// Canal do tipo GALLERY (routes/channelGallery.js): cada publicação é um álbum com
+// 1 ou mais fotos, curtidas e comentários. Sem @relation de propósito.
+model ChannelGalleryAlbum {
+  id           String   @id @default(uuid())
+  channelId    String
+  authorId     String
+  title        String?  @db.VarChar(120)
+  description  String?  @db.Text
+  coverUrl     String   @db.VarChar(600)
+  photoCount   Int      @default(0)
+  likes        Int      @default(0)
+  commentCount Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([channelId, createdAt])
+}
+
+model ChannelGalleryPhoto {
+  id        String  @id @default(uuid())
+  albumId   String
+  url       String  @db.VarChar(600)
+  caption   String? @db.VarChar(300)
+  position  Int     @default(0)
+
+  @@index([albumId, position])
+}
+
+model ChannelGalleryLike {
+  id      String @id @default(uuid())
+  albumId String
+  userId  String
+
+  @@unique([albumId, userId])
+}
+
+model ChannelGalleryComment {
+  id        String   @id @default(uuid())
+  albumId   String
+  authorId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([albumId, createdAt])
+}

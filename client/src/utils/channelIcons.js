@@ -13,6 +13,7 @@ export const TYPE_ICON = {
   VOICE: '\u{1F50A}',        // 🔊
   ANNOUNCEMENT: '\u{1F4E2}', // 📢
   FORUM: '\u{1F4AC}',        // 💬
+  GALLERY: '\u{1F5BC}\u{FE0F}', // 🖼️
   STAGE: '\u{1F3A4}',        // 🎤
   RULES: '\u{1F4DC}',        // 📜
   TICKETS: '\u{1F3AB}',      // 🎫
