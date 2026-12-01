@@ -5168,3 +5168,42 @@ model GameBuildLike {
   @@unique([buildId, userId])
   @@index([userId])
 }
+
+// Canal do tipo FORUM (routes/forum.js): posts com título, like/dislike e
+// respostas, tudo dentro do canal. Sem @relation de propósito (não incha o
+// User/Channel); o servidor junta os autores na hora de listar.
+model ForumPost {
+  id         String   @id @default(uuid())
+  channelId  String
+  authorId   String
+  title      String   @db.VarChar(200)
+  content    String?  @db.Text
+  imageUrl   String?  @db.VarChar(600)
+  likes      Int      @default(0)
+  dislikes   Int      @default(0)
+  replyCount Int      @default(0)
+  pinnedAt   DateTime?
+  lastActivityAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([channelId, createdAt])
+}
+
+model ForumVote {
+  id     String @id @default(uuid())
+  postId String
+  userId String
+  value  Int // 1 = like, -1 = dislike
+
+  @@unique([postId, userId])
+}
+
+model ForumReply {
+  id        String   @id @default(uuid())
+  postId    String
+  authorId  String
+  content   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([postId, createdAt])
+}

@@ -11,7 +11,7 @@ import IconPickerField, { iconValueFrom, saveIcon } from '../IconPickerField.jsx
 import { cleanChannelName, CHANNEL_NAME_MAX } from '../../utils/channelName';
 import '../../styles/channels.css';
 
-const TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'STAGE'];
+const TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'FORUM', 'STAGE'];
 
 // Kept in sync with SLOW_MODE_SECONDS_OPTIONS in
 // server/src/controllers/channelController.js.
