@@ -169,7 +169,7 @@ html[data-pc-season='blackout'] body { --bg-deepest: #050607; --bg-secondary: #0
 html[data-pc-season='natal'] body { --brand: #d93a3a; --brand-hover: #b52e2e; }
 html[data-pc-season] .main-sidebar, html[data-pc-season] .praca-logo { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--pc-season-a) 60%, transparent); }
 
-html[data-pc-season] .app-shell .top-search-bar { position: relative; z-index: 20; overflow: visible; }
+html[data-pc-season] .app-shell .top-search-bar { position: relative; overflow: visible; }
 html[data-pc-season] .app-shell .top-search-bar::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--pc-season-a) 20%, var(--pc-season-b) 50%, var(--pc-season-a) 80%, transparent);
