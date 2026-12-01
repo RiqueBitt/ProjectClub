@@ -30,6 +30,34 @@ async function myVotes(userId, postIds) {
   return new Map(v.map((x) => [x.postId, x.value]));
 }
 
+// Tags: até 3, curtas, sem repetir (ignora maiúsculas).
+function cleanTags(v) {
+  const out = [];
+  for (const t of Array.isArray(v) ? v : []) {
+    const tag = clean(t, 20).replace(/[\n"]/g, '');
+    if (tag && !out.some((x) => x.toLowerCase() === tag.toLowerCase())) out.push(tag);
+    if (out.length >= 3) break;
+  }
+  return out;
+}
+const parseTags = (s) => { try { const v = JSON.parse(s || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+
+// Até 3 pessoas que responderam por último em cada post (faixa de avatares).
+async function participantsOf(postIds) {
+  if (!postIds.length) return new Map();
+  const rows = await prisma.forumReply.findMany({ where: { postId: { in: postIds } }, orderBy: { createdAt: 'desc' }, select: { postId: true, authorId: true }, take: 2000 });
+  const by = new Map();
+  for (const r of rows) {
+    const list = by.get(r.postId) || [];
+    if (list.length < 3 && !list.includes(r.authorId)) list.push(r.authorId);
+    by.set(r.postId, list);
+  }
+  const ids = [...new Set([...by.values()].flat())];
+  const users = ids.length ? await prisma.user.findMany({ where: { id: { in: ids } }, select: AUTHOR }) : [];
+  const um = new Map(users.map((u) => [u.id, u]));
+  return new Map([...by].map(([k, v]) => [k, v.map((id) => um.get(id)).filter(Boolean)]));
+}
+
 function forumChannel(access) {
   if (access?.channel?.type !== 'FORUM') throw fail(400, 'Este canal não é um fórum.');
   return access.channel;
@@ -57,14 +85,27 @@ router.get('/channels/:channelId/posts', async (req, res, next) => {
     else if (sort === 'new') orderBy.push({ createdAt: 'desc' });
     else orderBy.push({ lastActivityAt: 'desc' });
     const q = clean(req.query.q, 100);
+    const tag = clean(req.query.tag, 20).replace(/"/g, '');
     const rows = await prisma.forumPost.findMany({
-      where: { channelId: req.params.channelId, ...(q ? { title: { contains: q } } : {}) },
+      where: {
+        channelId: req.params.channelId,
+        ...(q ? { title: { contains: q } } : {}),
+        ...(tag ? { tags: { contains: JSON.stringify(tag) } } : {}),
+      },
       orderBy,
       take: 100,
     });
-    const votes = await myVotes(req.user.id, rows.map((r) => r.id));
-    const posts = (await withAuthors(rows)).map((p) => ({ ...p, myVote: votes.get(p.id) || 0 }));
-    res.json({ posts });
+    const ids = rows.map((r) => r.id);
+    const [votes, parts, tagRows] = await Promise.all([
+      myVotes(req.user.id, ids),
+      participantsOf(ids),
+      prisma.forumPost.findMany({ where: { channelId: req.params.channelId, tags: { not: null } }, select: { tags: true }, orderBy: { createdAt: 'desc' }, take: 500 }),
+    ]);
+    const count = new Map();
+    for (const r of tagRows) for (const t of parseTags(r.tags)) count.set(t, (count.get(t) || 0) + 1);
+    const allTags = [...count].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([name, n]) => ({ name, n }));
+    const posts = (await withAuthors(rows)).map((p) => ({ ...p, tags: parseTags(p.tags), participants: parts.get(p.id) || [], myVote: votes.get(p.id) || 0 }));
+    res.json({ posts, tags: allTags });
   } catch (e) { next(e); }
 });
 
@@ -79,11 +120,12 @@ router.post('/channels/:channelId/posts', async (req, res, next) => {
     const last = lastPost.get(req.user.id) || 0;
     if (Date.now() - last < 15000) throw fail(429, 'Espere alguns segundos antes de publicar outro post.');
     lastPost.set(req.user.id, Date.now());
-    const post = await prisma.forumPost.create({ data: { channelId, authorId: req.user.id, title, content, imageUrl } });
+    const tags = cleanTags(req.body.tags);
+    const post = await prisma.forumPost.create({ data: { channelId, authorId: req.user.id, title, content, imageUrl, tags: tags.length ? JSON.stringify(tags) : null } });
     try { require('../services/missions').track(req.user.id, 'FORUM_POSTS', 1, req.app.get('io')); } catch { /* opcional */ }
     const [withAuthor] = await withAuthors([post]);
     notify(req, channelId, { postId: post.id, kind: 'post' });
-    res.status(201).json({ post: { ...withAuthor, myVote: 0 } });
+    res.status(201).json({ post: { ...withAuthor, tags, participants: [], myVote: 0 } });
   } catch (e) { next(e); }
 });
 
@@ -93,7 +135,7 @@ router.get('/posts/:id', async (req, res, next) => {
     const replies = await prisma.forumReply.findMany({ where: { postId: post.id }, orderBy: { createdAt: 'asc' }, take: 500 });
     const votes = await myVotes(req.user.id, [post.id]);
     const [p] = await withAuthors([post]);
-    res.json({ post: { ...p, myVote: votes.get(post.id) || 0 }, replies: await withAuthors(replies) });
+    res.json({ post: { ...p, tags: parseTags(p.tags), myVote: votes.get(post.id) || 0 }, replies: await withAuthors(replies) });
   } catch (e) { next(e); }
 });
 
