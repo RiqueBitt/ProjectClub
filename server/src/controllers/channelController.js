@@ -8,7 +8,7 @@ const { toStringBits, PERMISSIONS, has } = require('../services/permissions');
 const { sanitizeName, sanitizeIconEmoji, resolveIconUrl, checkIconUpload } = require('../utils/channelNames');
 const { assignSlugSafe } = require('../services/slugs');
 
-const VALID_TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'STAGE', 'RULES', 'FORUM'];
+const VALID_TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'STAGE', 'RULES', 'FORUM', 'GALLERY'];
 function clampUserLimit(value) {
   if (value === undefined || value === null || value === '') return null;
   const n = parseInt(value, 10);

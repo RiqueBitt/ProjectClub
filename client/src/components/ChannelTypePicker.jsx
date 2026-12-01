@@ -11,6 +11,7 @@ const TYPE_LABELS = {
   VOICE: 'Voz',
   ANNOUNCEMENT: 'Anúncios',
   FORUM: 'Fórum',
+  GALLERY: 'Galeria',
   STAGE: 'Palco',
   RULES: 'Regras',
   TICKETS: 'Tickets',

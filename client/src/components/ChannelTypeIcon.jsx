@@ -4,6 +4,7 @@ import announcementIcon from '../assets/icons/announcement.png';
 import rulesIcon from '../assets/icons/rules.png';
 import ticketIcon from '../assets/icons/ticket.png';
 import chatIcon from '../assets/icons/chat.png';
+import galleryIcon from '../assets/icons/nav-image.png';
 import volumeHighIcon from '../assets/icons/volume-high.png';
 import micIcon from '../assets/icons/mic.png';
 
@@ -19,6 +20,7 @@ const TYPE_ICON_IMAGE = {
   RULES: rulesIcon,
   TICKETS: ticketIcon,
   FORUM: chatIcon,
+  GALLERY: galleryIcon,
   VOICE: volumeHighIcon,
   STAGE: micIcon,
 };

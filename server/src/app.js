@@ -70,6 +70,7 @@ const thunderstoreRoutes = require('./routes/thunderstore');
 const communitiesRoutes = require('./routes/communities');
 const postsRoutes = require('./routes/posts');
 const forumRoutes = require('./routes/forum');
+const channelGalleryRoutes = require('./routes/channelGallery');
 const achievementsRoutes = require('./routes/achievements');
 const systemRoutes = require('./routes/system');
 const pushRoutes = require('./routes/push');
@@ -429,6 +430,7 @@ function createApp() {
   app.use('/api/communities', communitiesRoutes);
   app.use('/api/posts', postsRoutes);
   app.use('/api/forum', forumRoutes);
+  app.use('/api/channel-gallery', channelGalleryRoutes);
   app.use('/api/achievements', achievementsRoutes);
   app.use('/api/system', systemRoutes);
   app.use('/api/internal', require('./routes/internal').router);
