@@ -18,11 +18,13 @@ const EMOJI_SETS = [
   { dir: 'clubpenguin', collection: COLLECTION_NAME, prefix: 'cp_' },
   // Emoticons originais do MSN / Windows Live Messenger (bernzrdo/msn-emoticons).
   { dir: 'msn', collection: 'MSN', prefix: 'msn_' },
+  // Blob Emoji (blobs.gg, Apache 2.0) — baixados por .github/scripts/emoji-packs.mjs.
+  { dir: 'blobs', collection: 'Blobs', prefix: 'blob', maxLen: 28 },
 ];
 const BUILTIN_URL_PREFIX = '/emoji-sets/';
 
 function readManifest(roots, set = EMOJI_SETS[0]) {
-  const nameRe = new RegExp(`^${set.prefix}[a-z0-9_]{1,29}$`);
+  const nameRe = new RegExp(`^${set.prefix}[a-z0-9_]{1,${set.maxLen || 29}}$`);
   for (const root of roots) {
     try {
       const raw = fs.readFileSync(path.join(root, 'emoji-sets', set.dir, 'manifest.json'), 'utf8');

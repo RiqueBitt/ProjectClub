@@ -26,7 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Instalar o sharp (só pra reduzir as imagens)
+        run: mkdir -p /tmp/sh && cd /tmp/sh && npm init -y >/dev/null && npm i sharp@0.33 --no-audit --no-fund
       - name: Baixar os pacotes
+        env:
+          SHARP_DIR: /tmp/sh
         run: node .github/scripts/emoji-packs.mjs
       - name: Gravar no branch
         run: |

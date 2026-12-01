@@ -7,6 +7,11 @@
 // Rodado pelo workflow emoji-packs.yml. Sem dependências (Node 20).
 import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { createRequire } from 'node:module';
+
+// sharp instalado à parte pelo workflow (SHARP_DIR), só pra reduzir as
+// imagens gigantes da wiki pra tamanho de emoji.
+const sharp = process.env.SHARP_DIR ? createRequire(path.join(process.env.SHARP_DIR, 'x.js'))('sharp') : null;
 
 const UA = 'ProjectClubEmojis/1.0 (github.com/RiqueBitt/ProjectClub)';
 const MAX_BYTES = 600 * 1024;
@@ -25,13 +30,21 @@ async function get(url, as = 'json') {
   return null;
 }
 
-async function save(dir, name, url) {
+async function save(dir, name, url, { resize = false } = {}) {
   const res = await get(url, 'raw');
   if (!res) return null;
   const type = res.headers.get('content-type') || '';
   const ext = type.includes('gif') ? 'gif' : type.includes('png') ? 'png' : type.includes('webp') ? 'webp' : null;
   if (!ext) { console.warn(`Pulando ${name}: tipo ${type}`); return null; }
   const buf = Buffer.from(await res.arrayBuffer());
+  if (resize && sharp) {
+    const out = await sharp(buf, { animated: ext === 'gif' })
+      .resize(96, 96, { fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 90, effort: 5 }).toBuffer();
+    const file = `${name}.webp`;
+    await writeFile(path.join(dir, file), out);
+    return file;
+  }
   if (buf.length > MAX_BYTES) { console.warn(`Pulando ${name}: ${buf.length} bytes`); return null; }
   const file = `${name}.${ext}`;
   await writeFile(path.join(dir, file), buf);
@@ -47,11 +60,13 @@ const CP_WIKIS = [
   { api: 'https://archives.clubpenguinwiki.info/api.php', pages: ['Emoticons', 'Emotes'], cats: ['Category:Emoticons', 'Category:Emotes'] },
 ];
 const CP_FILE_RE = /emot|emoji|smil/i;
+// Folhas com vários emoticons, telas e versões pequenas repetidas.
+const CP_SKIP_RE = /^File:(Emoticons|PenguinChatEmotes)\.|login screen|InterfaceShape|MwEmoticons|\d+ ?px|^File:MadEmote\./i;
 
 function cpSlug(title) {
   const base = title.replace(/^(File|Arquivo):/i, '').replace(/\.(png|gif|jpe?g|svg|webp)$/i, '')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .replace(/\b(emoticons?|emotes?|emoji|icon|interface ?shape)\b/gi, ' ')
+    .replace(/\b(emoticons?|emotes?|emoji|icon|interface ?shape|new)\b/gi, ' ')
     .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 29).replace(/_+$/, '');
   return base ? `cp_${base}` : null;
 }
@@ -131,7 +146,7 @@ async function clubPenguin() {
         const name = cpSlug(it.title);
         if (!name || names.has(name) || seenHashes.has(it.url)) continue;
         seenHashes.add(it.url);
-        const file = await save(dir, name, it.url);
+        const file = await save(dir, name, it.url, { resize: true });
         if (!file) continue;
         manifest.push({ name, file, title: it.title, source: it.url });
         names.add(name); added += 1;
@@ -146,12 +161,12 @@ async function clubPenguin() {
       for (const p of d?.query?.pages || []) {
         const info = p.imageinfo?.[0];
         if (!info || !/png|gif|webp/.test(info.mime || '')) continue;
-        if (info.width > 256 || info.height > 256 || info.width < 12) { console.log(`  (tamanho ${info.width}x${info.height}) ${p.title}`); continue; }
+        if (CP_SKIP_RE.test(p.title) || info.width < 12) continue;
         if (seenHashes.has(info.sha1)) continue;
         seenHashes.add(info.sha1);
         const name = cpSlug(p.title);
         if (!name || names.has(name)) continue;
-        const file = await save(dir, name, info.url);
+        const file = await save(dir, name, info.url, { resize: true });
         if (!file) continue;
         manifest.push({ name, file, title: p.title.replace(/^File:/i, ''), source: info.url });
         names.add(name); added += 1;
@@ -178,7 +193,9 @@ async function blobs() {
   const names = new Set();
   for (const g of guilds) {
     for (const e of g.emoji || []) {
-      const name = String(e.name || '').toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 32);
+      let name = String(e.name || '').toLowerCase().replace(/[^a-z0-9_]/g, '_');
+      if (!name.startsWith('blob')) name = `blob_${name}`;
+      name = name.slice(0, 32).replace(/_+$/, '');
       if (!/^blob[a-z0-9_]{1,28}$/.test(name) || names.has(name)) continue;
       names.add(name);
       const ext = e.animated ? 'gif' : 'png';
