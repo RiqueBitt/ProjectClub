@@ -165,7 +165,7 @@ function PostDetail({ postId, canMod, canSend, meId, onBack, onVote, onDeleted, 
 
 export default function ForumChannelView({ channel }) {
   const { user } = useAuth();
-  const socket = useSocket();
+  const { socket } = useSocket() || {};
   const roles = useStore((s) => s.roles);
   const members = useStore((s) => s.members);
   const [posts, setPosts] = useState(null);
