@@ -169,7 +169,7 @@ html[data-pc-season='blackout'] body { --bg-deepest: #050607; --bg-secondary: #0
 html[data-pc-season='natal'] body { --brand: #d93a3a; --brand-hover: #b52e2e; }
 html[data-pc-season] .main-sidebar, html[data-pc-season] .praca-logo { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--pc-season-a) 60%, transparent); }
 
-html[data-pc-season] .app-shell .top-search-bar { position: relative; }
+html[data-pc-season] .app-shell .top-search-bar { position: relative; overflow: visible; }
 html[data-pc-season] .app-shell .top-search-bar::after {
   content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--pc-season-a) 20%, var(--pc-season-b) 50%, var(--pc-season-a) 80%, transparent);
@@ -185,6 +185,49 @@ html[data-pc-season] .app-shell .top-search-bar::after {
 @keyframes pc-season-pop { from { transform: scale(.6); opacity: 0; } }
 html.reduced-motion-pref .pc-season-badge { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pc-season-badge { animation: none; } }
+
+/* Selo da estação: agora é botão e abre um cartão (SeasonPopover). */
+button.pc-season-badge { border: 0; padding: 0; cursor: pointer; transition: transform .15s, background-color .15s; }
+button.pc-season-badge:hover, button.pc-season-badge.is-open { transform: scale(1.08); background: color-mix(in srgb, var(--pc-season-a, var(--brand)) 28%, transparent); }
+.pc-topbar-extras { position: relative; }
+.pc-season-pop {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 1200; width: 300px; max-width: calc(100vw - 24px);
+  display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 16px;
+  background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--pc-season-a, var(--brand)) 22%, transparent), transparent 60%),
+    radial-gradient(100% 90% at 100% 100%, color-mix(in srgb, var(--pc-season-b, var(--brand)) 18%, transparent), transparent 60%),
+    var(--bg-floating-solid, #111214);
+  border: 1px solid color-mix(in srgb, var(--pc-season-a, var(--brand)) 35%, var(--border));
+  box-shadow: 0 18px 44px rgba(0,0,0,.45); animation: pc-season-pop .18s ease both; text-align: left;
+}
+.pc-season-pop-head { display: flex; gap: 10px; align-items: center; }
+.pc-season-pop-head b { display: block; font-size: 16px; color: var(--header-primary); }
+.pc-season-pop-head small { display: block; font-size: 12px; color: var(--text-muted); }
+.pc-season-pop-ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; color: #fff; background: linear-gradient(140deg, var(--pc-season-a, var(--brand)), var(--pc-season-b, var(--brand))); }
+.pc-season-count { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--bg-primary) 60%, transparent); border: 1px solid var(--border); }
+.pc-season-count-n { font-size: 34px; font-weight: 900; line-height: 1; color: var(--pc-season-a, var(--brand)); font-variant-numeric: tabular-nums; }
+.pc-season-count-l { display: flex; flex-direction: column; font-weight: 800; color: var(--header-primary); font-size: 14px; }
+.pc-season-count-l small { font-weight: 500; color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+.pc-season-toggles { display: flex; flex-direction: column; gap: 10px; }
+.pc-season-pop-foot { margin: 0; font-size: 11px; color: var(--text-muted); }
+
+/* ---------- Natal: neve e luzinhas (components/ChristmasDecor.jsx) ---------- */
+.pc-xmas-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 900; }
+.pc-xmas-lights { position: absolute; left: 0; right: 0; bottom: -13px; height: 18px; pointer-events: none; z-index: 30; overflow: hidden;
+  /* fio em "ondinhas" entre as lâmpadas */
+  background: radial-gradient(ellipse 22px 9px at 21px 0, transparent 6.5px, #3a6b47 7px 9px, transparent 9.5px) 0 0 / 42px 10px repeat-x;
+}
+.pc-xmas-lights i { position: absolute; top: 6px; width: 7px; height: 11px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb); box-shadow: 0 0 6px 2px color-mix(in srgb, var(--bulb) 70%, transparent), 0 0 14px 4px color-mix(in srgb, var(--bulb) 35%, transparent);
+  animation: pc-bulb 1.35s ease-in-out infinite alternate;
+}
+.pc-xmas-lights i::before { content: ''; position: absolute; top: -3px; left: 1.5px; width: 4px; height: 4px; border-radius: 1px; background: #4b5a4f; }
+.pc-xmas-lights i.b0 { --bulb: #ff4b4b; } .pc-xmas-lights i.b1 { --bulb: #ffd34d; } .pc-xmas-lights i.b2 { --bulb: #3ee07a; } .pc-xmas-lights i.b3 { --bulb: #5ab8ff; }
+@keyframes pc-bulb { from { opacity: .45; filter: saturate(.7); box-shadow: none; } to { opacity: 1; } }
+html.reduced-motion-pref .pc-xmas-lights i { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pc-xmas-lights i { animation: none; } }
+html.pc-focus-mode .pc-xmas-snow { display: none; }
+/* Natal: barra de cima com um brilho vermelho/verde bem de leve. */
+html[data-pc-season='natal'] .app-shell .top-search-bar { background-image: linear-gradient(90deg, rgba(226,61,61,.10), transparent 30%, transparent 70%, rgba(46,170,92,.10)); }
 
 /* ============================================================
    Painel "Personalizar layout" (Configurações → Aparência)
