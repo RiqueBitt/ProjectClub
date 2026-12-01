@@ -24,6 +24,7 @@ import { queueRead } from '../utils/readMarker';
 import Message from './Message.jsx';
 import ErrorBoundary from './ErrorBoundary.jsx';
 import RulesChannelView from './RulesChannelView.jsx';
+import ForumChannelView from './ForumChannelView.jsx';
 import EmojiPicker from './EmojiPicker.jsx';
 import RichMessageInput from './RichMessageInput.jsx';
 import UserAvatar from './UserAvatar.jsx';
@@ -612,7 +613,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
   // realmente vai entrar numa call. Entrar por outro lugar (ex.: ligar
   // numa DM) baixa na hora de entrar, como sempre.
   useEffect(() => { if (isCallChannel) preloadVoiceEngine(); }, [isCallChannel]);
-  const isNonChatChannel = isCallChannel || channel?.type === 'RULES';
+  const isNonChatChannel = isCallChannel || channel?.type === 'RULES' || channel?.type === 'FORUM';
 
   // Não lidas: guarda a "última leitura" de quando a sala abriu (antes de
   // marcar como lida) pra pôr a linha "Novas mensagens" no lugar certo.
@@ -1359,7 +1360,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
   addFilesRef.current = addFiles;
   const [dropActive, setDropActive] = useState(false);
   useEffect(() => {
-    if (isCallChannel || channel?.type === 'RULES') return undefined;
+    if (isCallChannel || channel?.type === 'RULES' || channel?.type === 'FORUM') return undefined;
     let depth = 0;
     const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
     const onEnter = (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth += 1; setDropActive(true); };
@@ -1460,6 +1461,22 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
             </aside>
           )}
         </div>
+      </section>
+    );
+  }
+
+  if (channel?.type === 'FORUM') {
+    return (
+      <section className="chat-window">
+        {channelId && <ChannelSwitcher currentChannelId={channelId} />}
+        <header className="chat-header">
+          {channelHeaderIcon}
+          <div className="chat-title-block">
+            <ChatTitleOrCategoryChannels title={channel?.name || title} currentChannelId={channelId} />
+          </div>
+          <MembersToggleButton />
+        </header>
+        <ForumChannelView channel={channel} />
       </section>
     );
   }
