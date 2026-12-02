@@ -105,6 +105,7 @@ import {
 import ProfileEditorFrame from '../profileEditor/ProfileEditorFrame.jsx';
 import CallTileSettings from '../profileEditor/CallTileSettings.jsx';
 import WardrobeSettings from '../profileEditor/WardrobeSettings.jsx';
+import BlackoutSettings from '../BlackoutSettings.jsx';
 import { useOwnedShop, ShopTileGrid, NameFontGrid, MoreGrid } from '../profileEditor/ProfileShopPickers.jsx';
 const ClipsSettings = lazy(() => import('../settings/ClipsSettings.jsx'));
 
@@ -138,6 +139,8 @@ const TAB_GROUPS = [
   { label: 'Notificações', tabs: ['NOTIFICATIONS'] },
   { label: 'Experiência', tabs: ['VOICE', 'APPEARANCE', 'ACCESSIBILITY', 'SYSTEM', 'LANGUAGE'] },
   { label: 'Jogos e apps', tabs: ['GAMES'] },
+  // Só administração (atualizar o site do BLACKOUT) — components/BlackoutSettings.jsx.
+  { label: 'BLACKOUT', tabs: ['BLACKOUT'], adminOnly: true },
 ];
 
 // Busca de configurações: palavras que levam a cada aba (sem acento,
@@ -157,6 +160,7 @@ const TAB_KEYWORDS = {
   SYSTEM: 'sistema ajuda tour boas-vindas atalhos teclado inicializacao bandeja iniciar com o windows versao atualizacao atualizar sobre apk',
   LANGUAGE: 'idioma lingua horario hora data formato',
   GAMES: 'jogos apps deteccao atividade overlay sobreposicao compartilhar registrados',
+  BLACKOUT: 'blackout rpg compendio site atualizar mesa fichas github',
 };
 // Uma linha explicando cada aba (topo da página de conteúdo).
 const TAB_DESCRIPTION = {
@@ -174,6 +178,7 @@ const TAB_DESCRIPTION = {
   SYSTEM: 'Atalhos e comportamento do aplicativo.',
   LANGUAGE: 'Idioma e formato de data e hora.',
   GAMES: 'Detecção de jogos, atividade e sobreposição.',
+  BLACKOUT: 'Versão do site do BLACKOUT e o botão de atualizar.',
 };
 // Link de conexão: vazio vale; senão precisa parecer um endereço (o
 // servidor completa o "https://" sozinho).
@@ -2161,6 +2166,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
           Presence — o que a pessoa está jogando agora) depende da
           mesma detecção de processos e também fica para quando o
           ".exe" existir. */}
+      {tab === 'BLACKOUT' && user.platformRole === 'ADMIN' && <BlackoutSettings />}
       {tab === 'GAMES' && (
         <div className="settings-grid">
           <div className="settings-block">
@@ -2287,7 +2293,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
             // no nome do grupo ou nas palavras-chave dela.
             const words = normalizeSearch(settingsQuery).split(/\s+/).filter(Boolean);
             const matches = (group, t) => !words.length || words.every((w) => normalizeSearch(`${labelFor(t, translate)} ${group.label} ${TAB_KEYWORDS[t] || ''}`).includes(w));
-            const groups = TAB_GROUPS.map((g) => ({ ...g, shown: g.tabs.filter((t) => matches(g, t)) })).filter((g) => g.shown.length > 0);
+            const groups = TAB_GROUPS.filter((g) => !g.adminOnly || user.platformRole === 'ADMIN').map((g) => ({ ...g, shown: g.tabs.filter((t) => matches(g, t)) })).filter((g) => g.shown.length > 0);
             const first = groups[0]?.shown[0];
             return (
               <>
@@ -2389,7 +2395,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
 function labelFor(tabKey, translate) {
   return {
     PROFILE: translate('settings.tabs.PROFILE'), PROFILE_CONTENT: translate('settings.tabs.PROFILE_CONTENT'), COLUMNS: translate('settings.tabs.COLUMNS'), MINI_PROFILE: translate('settings.tabs.MINI_PROFILE'), ACCOUNT: translate('settings.tabs.ACCOUNT'), VOICE: translate('settings.tabs.VOICE'), SECURITY: translate('settings.tabs.SECURITY'), APPEARANCE: translate('settings.tabs.APPEARANCE'),
-    ACCOUNT_STATUS: translate('settings.tabs.ACCOUNT_STATUS'), PRIVACY: translate('settings.tabs.PRIVACY'), NOTIFICATIONS: translate('settings.tabs.NOTIFICATIONS'), ACCESSIBILITY: translate('settings.tabs.ACCESSIBILITY'), SYSTEM: translate('settings.tabs.SYSTEM'), LANGUAGE: translate('settings.tabs.LANGUAGE'), GAMES: translate('settings.tabs.GAMES'),
+    ACCOUNT_STATUS: translate('settings.tabs.ACCOUNT_STATUS'), PRIVACY: translate('settings.tabs.PRIVACY'), NOTIFICATIONS: translate('settings.tabs.NOTIFICATIONS'), ACCESSIBILITY: translate('settings.tabs.ACCESSIBILITY'), SYSTEM: translate('settings.tabs.SYSTEM'), LANGUAGE: translate('settings.tabs.LANGUAGE'), GAMES: translate('settings.tabs.GAMES'), BLACKOUT: 'BLACKOUT',
   }[tabKey];
 }
 
@@ -2405,6 +2411,7 @@ function iconFor(t) {
     NOTIFICATIONS: settingsNotificationsIcon, ACCESSIBILITY: settingsAccessibilityIcon, SYSTEM: settingsSystemIcon,
     LANGUAGE: settingsLanguageIcon, GAMES: settingsGamesIcon, VOICE: micIcon,
   };
+  if (t === 'BLACKOUT') return <img src="/apps/blackout/icon.png" alt="" width={16} height={16} style={{ borderRadius: 4, display: 'block' }} />;
   return <IconGlyph src={ICONS[t]} size={16} />;
 }
 
