@@ -238,6 +238,8 @@ const LAYOUT_PREF_RULES = {
   visual: (v) => ['classic', 'novo', 'club'].includes(v),
   theme: (v) => ['preto', 'grafite', 'meianoite', 'claro'].includes(v),
   accent: (v) => ['azul', 'roxo', 'verde', 'laranja', 'rosa', 'vermelho', 'amarelo', 'mono'].includes(v),
+  // Configurações → Aparência → Estilo de eventos (enfeites das datas especiais).
+  eventStyle: (v) => ['detalhado', 'classico', 'minimalista', 'desligado'].includes(v),
 };
 function sanitizeLayoutPrefs(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return undefined;

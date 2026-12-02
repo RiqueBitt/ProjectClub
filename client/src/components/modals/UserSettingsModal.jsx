@@ -73,7 +73,7 @@ import youtubeConnIcon from '../../assets/icons/social-youtube.png';
 import steamConnIcon from '../../assets/icons/social-steam.png';
 import { useVoice } from '../../context/VoiceContext.jsx';
 import { CUSTOM_BACKGROUND_ENABLED } from '../../utils/featureFlags';
-import { LayoutCustomizer, AccessibilityExtras, ColorVisionSettings, ClubVisualPicker } from '../AppearanceSettings.jsx';
+import { LayoutCustomizer, AccessibilityExtras, ColorVisionSettings, ClubVisualPicker, EventStyleSettings } from '../AppearanceSettings.jsx';
 import { trackSave, useSaveStatus } from '../../utils/saveIndicator';
 import { useShallow } from 'zustand/react/shallow';
 import { chatZoomSaver, interfaceZoomSaver } from '../../utils/zoomSave';
@@ -155,7 +155,7 @@ const TAB_KEYWORDS = {
   PRIVACY: 'privacidade dados mensagens dm direta filtro conteudo jogos quem pode ver atividade jogando ouvindo spotify',
   NOTIFICATIONS: 'notificacoes avisos sons som email alertas',
   VOICE: 'voz video audio microfone saida fone alto-falante teste redutor ruido apertar pra falar push to talk legendas nivelar volume reacoes gravar',
-  APPEARANCE: 'aparencia tema layout zoom emoji fundo cores interface',
+  APPEARANCE: 'aparencia tema layout zoom emoji fundo cores interface eventos natal festas enfeites',
   ACCESSIBILITY: 'acessibilidade movimento reduzido contraste fonte tamanho leitura',
   SYSTEM: 'sistema ajuda tour boas-vindas atalhos teclado inicializacao bandeja iniciar com o windows versao atualizacao atualizar sobre apk',
   LANGUAGE: 'idioma lingua horario hora data formato',
@@ -173,7 +173,7 @@ const TAB_DESCRIPTION = {
   PRIVACY: 'Quem pode ver seu perfil, seus jogos e falar com você.',
   NOTIFICATIONS: 'Quando e como o Project Club te avisa.',
   VOICE: 'Microfone, saída, redutor de ruído, apertar pra falar e legendas.',
-  APPEARANCE: 'Tema, layout, zoom e estilo dos emojis.',
+  APPEARANCE: 'Tema, layout, zoom, estilo dos emojis e dos eventos.',
   ACCESSIBILITY: 'Movimento, contraste e leitura confortável.',
   SYSTEM: 'Atalhos e comportamento do aplicativo.',
   LANGUAGE: 'Idioma e formato de data e hora.',
@@ -1706,6 +1706,10 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
               ))}
             </div>
           </div>
+
+          {/* Estilo de eventos: Detalhado, Clássico, Minimalista ou Desligado
+              (enfeites das datas especiais — Natal, Ano Novo, Halloween…). */}
+          <EventStyleSettings />
 
           {/* Função de fundo/tema personalizado desativada (CUSTOM_BACKGROUND_ENABLED
               em utils/featureFlags.js) — código mantido intacto, só a UI fica oculta. */}

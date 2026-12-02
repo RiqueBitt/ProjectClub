@@ -5,9 +5,11 @@ import { useStore } from '../store/useStore';
 import {
   layoutOnlyDefaults, isDefaultLayoutOnly, SEASONS, seasonForDate, CLUB_THEMES, CLUB_ACCENTS,
   SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX, FONT_SIZE_MIN, FONT_SIZE_MAX, colorVisionPalette,
+  EVENT_STYLES, currentSeason,
 } from '../utils/appearance';
 import PresenceDot from './PresenceDot.jsx';
 import '../styles/appearance.css';
+import '../styles/natal.css';
 
 function Seg({ value, options, onChange, label }) {
   return (
@@ -406,5 +408,75 @@ export function ColorVisionSettings() {
         <p className="pc-field-hint">A prévia e o app atrás desta janela já usam as cores escolhidas.</p>
       </div>
     </section>
+  );
+}
+
+// ---------- Estilo de eventos (Configurações → Aparência) ----------
+// Como as datas especiais aparecem: Detalhado (padrão), Clássico, Minimalista
+// ou Desligado. Fica na conta (layoutPrefs.eventStyle) e vale pra todo aparelho.
+const EVENT_SEASON_CHIPS = [
+  ['natal', 'Natal', '#d6303a'], ['anonovo', 'Ano Novo', '#f5c542'], ['carnaval', 'Carnaval', '#ff4fa3'],
+  ['festajunina', 'Festa Junina', '#e8a33d'], ['halloween', 'Halloween', '#ff8a1f'], ['aniversario', 'Aniversário', 'var(--brand)'],
+];
+const BULB_DOTS = ['#ff4a55', '#ffd456', '#3fe08a', '#63c0ff', '#fff3d6'];
+
+function EventStylePreview({ value }) {
+  const inner = [];
+  if (value === 'detalhado') {
+    inner.push(<span key="bar" className="esp-bar" style={{ background: 'linear-gradient(90deg, rgba(214,48,58,.35), #2b2d31 40%, #2b2d31 60%, rgba(31,138,76,.35))' }} />);
+    inner.push(<span key="cap" className="esp-snowcap" />, <span key="g" className="esp-garland" />);
+    for (let i = 0; i < 11; i++) {
+      const left = 6 + i * 9.4; const t = (left % 25) / 25;
+      inner.push(<span key={`b${i}`} className="esp-dot" style={{ left: `${left}%`, top: `${19 + 8 * t * (1 - t) * 2}px`, width: 4, height: 6, background: BULB_DOTS[i % 5], boxShadow: `0 0 5px ${BULB_DOTS[i % 5]}` }} />);
+    }
+    for (let i = 0; i < 16; i++) inner.push(<span key={`s${i}`} className="esp-dot" style={{ left: `${(i * 37) % 100}%`, top: `${26 + ((i * 13) % 34)}px`, width: i % 4 ? 2 : 4, height: i % 4 ? 2 : 4, background: '#fff', opacity: 0.5 + (i % 3) * 0.2 }} />);
+  } else if (value === 'classico') {
+    inner.push(<span key="l" className="esp-line" />);
+    for (let i = 0; i < 9; i++) inner.push(<span key={`b${i}`} className="esp-dot" style={{ left: `${6 + i * 11}%`, top: 18, width: 3, height: 5, background: ['#ff4b4b', '#ffd34d', '#3ee07a', '#5ab8ff'][i % 4] }} />);
+    for (let i = 0; i < 10; i++) inner.push(<span key={`s${i}`} className="esp-dot" style={{ left: `${(i * 29) % 100}%`, top: `${26 + ((i * 11) % 32)}px`, width: 2, height: 2, background: '#fff', opacity: 0.6 }} />);
+  } else if (value === 'minimalista') {
+    inner.push(<span key="l" className="esp-line" />, <span key="b" className="esp-badge" />);
+  }
+  return (
+    <span className="esp" aria-hidden="true">
+      {value !== 'detalhado' && <span className="esp-bar" />}
+      <span className="esp-body"><i /><i /><i /></span>
+      {inner}
+    </span>
+  );
+}
+
+export function EventStyleSettings() {
+  const eventStyle = useStore((s) => s.layoutPrefs.eventStyle) || 'detalhado';
+  const seasonal = useStore((s) => s.layoutPrefs.seasonal);
+  const setPrefs = useStore((s) => s.setLayoutPrefs);
+  const now = currentSeason();
+  const pick = (value) => setPrefs(value === 'desligado' || seasonal ? { eventStyle: value } : { eventStyle: value, seasonal: true });
+  return (
+    <div className="settings-block">
+      <h4>Estilo de eventos</h4>
+      <p className="dim">
+        Como as datas especiais aparecem no Project Club: Natal, Ano Novo, Carnaval, Festa Junina, Halloween e o aniversário do Project Club.
+        Fica salvo na sua conta. Por enquanto o Natal é a data com os enfeites completos; nas outras, Detalhado e Clássico ficam iguais.
+      </p>
+      <div className="event-style-options" role="radiogroup" aria-label="Estilo de eventos">
+        {EVENT_STYLES.map((opt) => {
+          const active = seasonal ? eventStyle === opt.value : opt.value === 'desligado';
+          return (
+            <button type="button" key={opt.value} role="radio" aria-checked={active}
+              className={`event-style-option ${active ? 'active' : ''}`} onClick={() => pick(opt.value)}>
+              <EventStylePreview value={opt.value} />
+              <b>{opt.label}{opt.value === 'detalhado' && <span className="tag">PADRÃO</span>}</b>
+              <small>{opt.hint}</small>
+            </button>
+          );
+        })}
+      </div>
+      <div className="event-style-seasons" aria-label="Datas com tema">
+        {EVENT_SEASON_CHIPS.map(([key, label, color]) => (
+          <span key={key} className={now === key ? 'is-now' : ''}><i style={{ background: color }} />{label}{now === key ? ' · agora' : ''}</span>
+        ))}
+      </div>
+    </div>
   );
 }

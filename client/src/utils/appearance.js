@@ -29,7 +29,17 @@ export const DEFAULT_LAYOUT_PREFS = Object.freeze({
   visual: 'classic', // classic | novo
   theme: 'preto', // preto | grafite | meianoite | claro (só no visual novo)
   accent: 'azul', // cor de destaque: ver CLUB_ACCENTS
+  // Como as datas especiais aparecem (Configurações → Aparência → Estilo de eventos).
+  eventStyle: 'detalhado', // detalhado | classico | minimalista | desligado
 });
+
+export const EVENT_STYLES = [
+  { value: 'detalhado', label: 'Detalhado', hint: 'Enfeites completos: guirlanda com laços, luzes acendendo em sequência, gelo, neve em camadas e cartão ilustrado.' },
+  { value: 'classico', label: 'Clássico', hint: 'O visual de antes: neve simples e luzinhas piscando embaixo da barra.' },
+  { value: 'minimalista', label: 'Minimalista', hint: 'Só as cores da data, a linha na barra de cima e o selo. Nada se mexe.' },
+  { value: 'desligado', label: 'Desligado', hint: 'Sem nenhum tema de evento. O Project Club fica com o visual de sempre.' },
+];
+const EVENT_STYLE_IDS = EVENT_STYLES.map((e) => e.value);
 
 // Temas e cores de destaque do visual novo (Configurações → Aparência).
 export const CLUB_THEMES = [
@@ -87,6 +97,7 @@ export function normalizeLayoutPrefs(raw) {
     visual: p.visual === 'novo' ? 'novo' : 'classic',
     theme: CLUB_THEME_IDS.includes(p.theme) ? p.theme : d.theme,
     accent: CLUB_ACCENT_IDS.includes(p.accent) ? p.accent : d.accent,
+    eventStyle: EVENT_STYLE_IDS.includes(p.eventStyle) ? p.eventStyle : d.eventStyle,
   };
 }
 
@@ -311,8 +322,9 @@ export function applyLayoutPrefs(prefs, { reducedMotion = false } = {}) {
   const motionOff = reducedMotion || systemReduced;
   setAttr('data-pc-anim-bg', p.animatedBg !== 'off' && !motionOff, p.animatedBg);
 
-  const season = p.seasonal ? currentSeason() : null;
+  const season = p.seasonal && p.eventStyle !== 'desligado' ? currentSeason() : null;
   setAttr('data-pc-season', !!season, season || '');
+  setAttr('data-pc-event-style', !!season, p.eventStyle);
 
   // Visual novo + tema + cor de destaque (styles/club.css, baixado sob demanda).
   if (p.visual === 'novo') loadClubCss().catch(() => {});
