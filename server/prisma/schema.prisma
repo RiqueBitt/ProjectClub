@@ -5254,3 +5254,18 @@ model ChannelGalleryComment {
 
   @@index([albumId, createdAt])
 }
+
+// Armário (assinantes): até 6 aparências de perfil salvas pra trocar com um
+// clique. data = JSON com os campos de aparência do User (ver WARDROBE_FIELDS
+// em controllers/userController.js). Sem @relation de propósito.
+model ProfileWardrobe {
+  id        String   @id @default(uuid())
+  userId    String
+  slot      Int
+  name      String   @db.VarChar(40)
+  data      String   @db.Text
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  @@unique([userId, slot])
+}

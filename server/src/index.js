@@ -173,6 +173,9 @@ require('./services/walletCard').ensureCardItems().then((r) => {
   if (r.created) console.log(`[loja] cartões: ${r.created} novo(s), ${r.granted} dado(s) a quem já usava`);
 }).catch((err) => console.warn('[loja] cartões:', err.message));
 // Loja: coleção "Fonte Mania" (fontes do DaFont/Fontesk), se os arquivos já vieram.
+require('./services/natalCollection').ensureNatalCollection().catch((err) => {
+  console.warn('[natal] coleção Noite Feliz:', err.message);
+});
 require('./services/pixelsGalore').ensurePixelsGalore().then((r) => {
   if (r.created) console.log(`[loja] Fonte Mania: ${r.created} fonte(s) nova(s)`);
 }).catch((err) => console.warn('[loja] Fonte Mania:', err.message));

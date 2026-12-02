@@ -150,6 +150,8 @@ export const FX_STYLES = {
   FX_SAKURA: { style: { ...clipText, backgroundImage: 'linear-gradient(90deg, #ff8fb8, #ffd6e6, #ff6fa3, #ffd6e6, #ff8fb8)', filter: 'drop-shadow(0 1px 1px rgba(120, 20, 60, .45))' }, anim: 'name-fx-sakura' },
   FX_TACO: { style: { ...clipText, backgroundImage: 'radial-gradient(circle at 20% 70%, #4caf2a 0 2px, transparent 2.5px), radial-gradient(circle at 65% 30%, #e53b2c 0 2px, transparent 2.5px), radial-gradient(circle at 85% 75%, #4caf2a 0 1.6px, transparent 2px), linear-gradient(180deg, #ffd766, #f2a81f 60%, #c97a0c)', backgroundSize: '14px 14px, 18px 18px, 11px 11px, 100% 100%', filter: 'drop-shadow(0 1px 0 rgba(110, 60, 0, .7))' }, anim: 'name-fx-taco' },
   FX_SYNTHWAVE: { style: { color: '#ff4fd8', textShadow: '2px 2px 0 #21e6ff, 0 0 10px rgba(255, 60, 200, .55)' }, anim: 'name-fx-vibe' },
+  // Coleção de Natal "Noite Feliz": cada pedaço do nome acende numa cor de pisca-pisca.
+  FX_NATAL: { style: { ...clipText, backgroundImage: 'linear-gradient(90deg, #ff4b4b 0 25%, #ffd34d 25% 50%, #3ee07a 50% 75%, #5ab8ff 75% 100%)', backgroundSize: '2.4em 100%', filter: 'drop-shadow(0 0 3px rgba(255, 220, 120, .55))' }, anim: 'name-fx-natal' },
 };
 export const isTextFx = (effect) => typeof effect === 'string' && Object.prototype.hasOwnProperty.call(FX_STYLES, effect);
 

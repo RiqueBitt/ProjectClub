@@ -56,6 +56,12 @@ export const unlinkOAuthAccount = (provider) => api.delete(`/auth/oauth/accounts
 export const updateProfile = (payload) => api.patch('/users/me', payload).then((r) => r.data);
 export const setActiveTag = (active) => api.patch('/users/me/tag', { active }).then((r) => r.data);
 export const setCallTile = (prefs) => api.patch('/users/me/call-tile', prefs).then((r) => r.data);
+// Armário (assinantes): aparências de perfil salvas (6 gavetas).
+export const getWardrobe = () => api.get('/users/me/wardrobe').then((r) => r.data);
+export const saveWardrobe = (slot, name) => api.put(`/users/me/wardrobe/${slot}`, { name }).then((r) => r.data);
+export const renameWardrobe = (slot, name) => api.patch(`/users/me/wardrobe/${slot}`, { name }).then((r) => r.data);
+export const clearWardrobe = (slot) => api.delete(`/users/me/wardrobe/${slot}`).then((r) => r.data);
+export const applyWardrobe = (slot) => api.post(`/users/me/wardrobe/${slot}/apply`).then((r) => r.data);
 export const setPreferredTheme = (theme) => api.patch('/users/me/theme', { theme }).then((r) => r.data);
 export const setLayoutStyle = (layoutStyle) => api.patch('/users/me/layout-style', { layoutStyle }).then((r) => r.data);
 export const setChatZoom = (zoom) => api.patch('/users/me/chat-zoom', { zoom }).then((r) => r.data);

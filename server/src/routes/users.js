@@ -36,6 +36,12 @@ router.patch('/me/status', ctrl.setStatus);
 router.patch('/me/custom-status', ctrl.setCustomStatus);
 router.patch('/me/tag', ctrl.setActiveTag);
 router.patch('/me/call-tile', ctrl.setCallTile);
+// Armário (assinantes): aparências de perfil salvas.
+router.get('/me/wardrobe', ctrl.listWardrobe);
+router.put('/me/wardrobe/:slot', ctrl.saveWardrobe);
+router.patch('/me/wardrobe/:slot', ctrl.renameWardrobe);
+router.delete('/me/wardrobe/:slot', ctrl.clearWardrobe);
+router.post('/me/wardrobe/:slot/apply', ctrl.applyWardrobe);
 router.post('/me/call-tile/image', uploadImage.single('image'), ctrl.uploadCallTileImage);
 router.patch('/me/theme', ctrl.setPreferredTheme);
 router.patch('/me/layout-style', ctrl.setLayoutStyle);

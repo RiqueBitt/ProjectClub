@@ -647,6 +647,11 @@ html .vc-tile.vc-frame-neon { outline: 2px solid #3cf0ff; outline-offset: -2px; 
 @keyframes vc-neon { 50% { box-shadow: 0 0 22px #ff3cf2, inset 0 0 18px rgba(255, 60, 242, .35); outline-color: #ff3cf2; } }
 html .vc-tile.vc-frame-gold { outline: 3px solid #f5c542; outline-offset: -3px; box-shadow: 0 0 0 1px #7a5a10, 0 0 24px -4px rgba(245, 197, 66, .7); }
 @media (prefers-reduced-motion: reduce) { html .vc-tile.vc-frame-neon { animation: none; } }
+/* Cor da moldura escolhida pela pessoa (--tile-frame). */
+html .vc-tile.has-frame-color { outline-color: var(--tile-frame); box-shadow: 0 0 22px -3px color-mix(in srgb, var(--tile-frame) 75%, transparent), inset 0 0 12px color-mix(in srgb, var(--tile-frame) 22%, transparent); }
+html .vc-tile.vc-frame-gold.has-frame-color { box-shadow: 0 0 0 1px color-mix(in srgb, var(--tile-frame) 45%, black), 0 0 24px -4px color-mix(in srgb, var(--tile-frame) 70%, transparent); }
+html .vc-tile.vc-frame-neon.has-frame-color { animation: vc-neon-cor 2.4s ease-in-out infinite; }
+@keyframes vc-neon-cor { 50% { box-shadow: 0 0 26px var(--tile-frame), inset 0 0 18px color-mix(in srgb, var(--tile-frame) 40%, transparent); } }
 
 /* Com moldura, o contorno de quando a pessoa fala É a moldura: ela acende. */
 html .vc-tile[class*='vc-frame-'].is-speaking { box-shadow: none !important; border-color: transparent !important; }
