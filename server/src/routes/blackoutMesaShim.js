@@ -47,6 +47,7 @@ window.claude={use:function(k){return k in api?ready.then(function(){return api[
 // Entra direto na mesa do canal (sem a tela de escolher mesa).
 function entrar(n){var app=document.getElementById('mvApp');if(app&&!app.hidden)return;var bt=document.querySelector('#mvLobby .lb-item .entrar:not([disabled])');if(ok&&bt){bt.click();nudge();return}if(n<160)setTimeout(function(){entrar(n+1)},250)}
 // Câmera da call no lugar da arte da classe (aba Grupo): o app manda os vídeos.
+// (dez/2026: "Psiônico" virou "Psíquico" no site — tokens antigos acham a arte pelo nome novo.)
 var cams={};
 function camLoop(){var vs={};try{vs=(B.videos&&B.videos())||{}}catch(e){vs={}}
   var lis=document.querySelectorAll('#mvParty .ff7-party > li');
@@ -74,7 +75,7 @@ window.__pcSide=function(off){document.documentElement.classList.toggle('pc-side
 var V2=null;
 var V3=null;
 window.__pcVista=function(v){var d2=v==='2d';document.documentElement.classList.toggle('pc-2d',d2);document.documentElement.classList.toggle('pc-3d',!d2);if(d2)iniciar2D();else iniciar3D();if(V2)V2.draw();if(V3)V3.draw()};
-function arte(){var m={};try{(window.BO_STATIC.classes||[]).forEach(function(g){(g.a||[]).forEach(function(a){m[a.nome]={img:/^[a-f0-9]{8,64}$/i.test(a.img||'')?'_blob/'+a.img+'.webp':null,cor:a.cor||'#4fb8aa'}})})}catch(e){}return m}
+function arte(){var m={};try{(window.BO_STATIC.classes||[]).forEach(function(g){(g.a||[]).forEach(function(a){m[a.nome]={img:/^[a-f0-9]{8,64}$/i.test(a.img||'')?'_blob/'+a.img+'.webp':null,cor:a.cor||'#4fb8aa'}})})}catch(e){}if(m['Psíquico']&&!m['Psiônico'])m['Psiônico']=m['Psíquico'];return m}
 function iniciar2D(){
   if(V2)return;var st=document.getElementById('mvStage');if(!st)return;
   var cv=document.createElement('canvas');cv.className='pc2d';st.insertBefore(cv,st.firstChild);
