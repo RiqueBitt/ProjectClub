@@ -8,7 +8,7 @@
 //   BLACKOUT_REF           branch (padrão: o principal do repo)
 //
 // Baixa quando o servidor liga e, depois, SÓ quando a administração pede
-// (Painel da Equipe → Instâncias → "Atualizar BLACKOUT" → POST
+// (Configurações → BLACKOUT → "Atualizar BLACKOUT", só administração → POST
 // /api/blackout/sync). Falhou? Continua servindo a última cópia baixada.
 // Quem pode abrir: routes/blackoutSite.js.
 const fs = require('fs');

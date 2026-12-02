@@ -15,9 +15,14 @@ const PUBLIC_INSTANCE = { id: PUBLIC_ID, name: 'Pública', icon: '🌎', positio
 const DEFAULT_INSTANCES = [
   { id: 'amigos', name: 'Amigos', icon: '🤝', position: 1 },
   { id: 'empresarial', name: 'Empresarial', icon: '💼', position: 2 },
-  // BLACKOUT: além dos canais próprios, abre o compêndio do RPG (routes/blackoutSite.js).
-  { id: 'blackout', name: 'BLACKOUT', icon: '🎲', position: 3 },
 ];
+
+// Instâncias que existiram e foram tiradas: o boot apaga (e não recria).
+// BLACKOUT (dez/2026): o compêndio abre pra todo mundo logado desde nov/2026
+// e a atualização do site foi pra Configurações → BLACKOUT. Os canais que
+// estiverem nela ficam guardados no banco, só escondidos (como em qualquer
+// instância apagada) até a equipe mover ou apagar.
+const RETIRED_INSTANCES = ['blackout'];
 
 // Membros de todas as instâncias numa tacada só, em memória por alguns
 // segundos: a checagem roda em toda ação de canal (getEffectivePermissions).
@@ -111,6 +116,10 @@ async function setCurrent(user, instanceId) {
 async function seedDefaultInstances() {
   try {
     await db().instance.createMany({ data: DEFAULT_INSTANCES, skipDuplicates: true });
+    const gone = { instanceId: { in: RETIRED_INSTANCES } };
+    await db().instanceMember.deleteMany({ where: gone });
+    await db().userInstancePref.deleteMany({ where: gone });
+    await db().instance.deleteMany({ where: { id: { in: RETIRED_INSTANCES } } });
     invalidate();
   } catch (err) {
     console.warn('[instances] não deu pra criar as instâncias padrão:', err.message);
@@ -126,7 +135,7 @@ function slugify(name) {
 }
 
 module.exports = {
-  PUBLIC_ID, PUBLIC_INSTANCE, DEFAULT_INSTANCES,
+  PUBLIC_ID, PUBLIC_INSTANCE, DEFAULT_INSTANCES, RETIRED_INSTANCES,
   load, invalidate, normalizeId, canAccess, canAccessLoaded, listForUser, currentFor, setCurrent,
   seedDefaultInstances, slugify,
 };
