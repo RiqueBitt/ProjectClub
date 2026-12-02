@@ -24,6 +24,8 @@ const BUILTIN_TEXT_EFFECTS = [
   { key: 'sakura', name: 'Sakura', description: 'Rosa de cerejeira com pétalas caindo devagar pelo nome, estilo japonês.', priceCoins: 4000, rarity: 'EPICA' },
   { key: 'taco', name: 'Taco', description: 'Nome de tortilha crocante com alface e tomate, e um taco balançando do lado.', priceCoins: 2500, rarity: 'RARA' },
   { key: 'synthwave', name: 'Synthwave', description: 'Rosa neon com uma sombra ciano que vibra no ritmo dos anos 80.', priceCoins: 3000, rarity: 'EPICA' },
+  // Coleção de Natal "Noite Feliz" (services/natalCollection.js).
+  { key: 'natal', name: 'Pisca-Pisca', description: 'O nome acende em vermelho, dourado, verde e azul como luzinhas de árvore de Natal, com neve caindo.', priceCoins: 450, rarity: 'RARA' },
 ];
 const TEXT_EFFECT_KEYS = BUILTIN_TEXT_EFFECTS.map((e) => e.key);
 const itemKeyOf = (key) => `textfx:${key}`;

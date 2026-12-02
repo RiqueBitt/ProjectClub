@@ -104,6 +104,7 @@ import {
 // Clipes (Fase 7): só baixa no app de PC com suporte, quando a aba abre.
 import ProfileEditorFrame from '../profileEditor/ProfileEditorFrame.jsx';
 import CallTileSettings from '../profileEditor/CallTileSettings.jsx';
+import WardrobeSettings from '../profileEditor/WardrobeSettings.jsx';
 import { useOwnedShop, ShopTileGrid, NameFontGrid, MoreGrid } from '../profileEditor/ProfileShopPickers.jsx';
 const ClipsSettings = lazy(() => import('../settings/ClipsSettings.jsx'));
 
@@ -1307,11 +1308,24 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
             {!isVip(vipTier) && (
               <div className="pe-vip-lock">
                 <span aria-hidden="true">🔒</span>
-                <p><strong>Quadradinho da call, pingente e placa de identificação</strong> são exclusivos de quem assina o Project Club.</p>
+                <p><strong>Armário, quadradinho da call, pingente e placa de identificação</strong> são exclusivos de quem assina o Project Club.</p>
                 <button type="button" className="btn-primary" onClick={() => { onClose?.(); navigate('/assinatura'); }}>Ver planos</button>
               </div>
             )}
             <div className="pe-vip-body" aria-disabled={!isVip(vipTier)}>
+              <WardrobeSettings
+                user={user} locked={!isVip(vipTier)}
+                setUser={(u) => {
+                  setUser(u);
+                  // O formulário do editor guarda cópias: acompanha o visual vestido.
+                  setForm((f) => ({
+                    ...f, bio: u.bio || '', pronouns: u.pronouns || '', profileColor: u.profileColor,
+                    profileNameFont: u.profileNameFont || 'NORMAL', profileNameEffect: u.profileNameEffect || 'SOLID',
+                    profileNameColor: u.profileNameColor || '#F2894D', profileNameColor2: u.profileNameColor2 || '#FFFFFF',
+                    profileNameColors: u.profileNameColors || '',
+                  }));
+                }}
+              />
               <CallTileSettings user={user} setUser={setUser} />
             <div className="settings-block">
               <h4>Placa de identificação</h4>

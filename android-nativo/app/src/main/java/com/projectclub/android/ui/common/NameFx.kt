@@ -33,6 +33,7 @@ private val FX = mapOf(
     "FX_SAKURA" to Fx(listOf(Color(0xFFFF8FB8), Color(0xFFFFD6E6), Color(0xFFFF6FA3), Color(0xFFFFD6E6)), Color(0x73781E3C), ms = 7000),
     "FX_TACO" to Fx(listOf(Color(0xFFFFD766), Color(0xFFF2A81F), Color(0xFF4CAF2A), Color(0xFFF2A81F), Color(0xFFE53B2C), Color(0xFFFFD766)), Color(0xB36E3C00), ms = 4000),
     "FX_SYNTHWAVE" to Fx(emptyList(), Color(0x8CFF3CC8), solid = Color(0xFFFF4FD8), offsetShadow = Color(0xFF21E6FF)),
+    "FX_NATAL" to Fx(listOf(Color(0xFFFF4B4B), Color(0xFFFFD34D), Color(0xFF3EE07A), Color(0xFF5AB8FF), Color(0xFFFF4B4B)), Color(0x99FFDC78), ms = 2400),
 )
 
 fun isNameFx(effect: String?): Boolean = effect != null && FX.containsKey(effect)

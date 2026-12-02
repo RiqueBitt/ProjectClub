@@ -288,24 +288,30 @@ async function requireVip(req, res) {
 // name = nome estilizado; frame = moldura; ring = cor ao falar; dim = escurecer.
 const CALL_TILE_BG = ['banner', 'image', 'color', 'plain'];
 const CALL_TILE_FRAMES = ['none', 'glow', 'neon', 'gold'];
-// Guardado curto (a coluna tem 64 letras): { b, n, f, r, d } — aceita o
+// Guardado curto (a coluna tem 64 letras): { b, n, f, d, w, c } — aceita o
 // formato antigo { bg, name } ao ler. A imagem fica em callTileImage.
 function readCallTile(raw) {
   let v = {};
   try { v = JSON.parse(raw || '{}') || {}; } catch { v = {}; }
-  return { bg: v.b ?? v.bg, name: v.n ?? v.name, frame: v.f, ring: v.r, dim: v.d, wave: v.w };
+  return { bg: v.b ?? v.bg, name: v.n ?? v.name, frame: v.f, ring: v.r, dim: v.d, wave: v.w, frameColor: v.c };
 }
 async function saveCallTile(req, res, patch, img) {
   const cur = await prisma.user.findUnique({ where: { id: req.user.id }, select: { callTileStyle: true, callTileImage: true } });
   const p = { ...readCallTile(cur?.callTileStyle), ...patch };
-  const out = {
-    b: CALL_TILE_BG.includes(p.bg) ? p.bg : 'banner',
-    n: p.name === false || p.name === 0 ? 0 : 1,
-    f: CALL_TILE_FRAMES.includes(p.frame) ? p.frame : 'none',
-    r: /^#[0-9a-f]{6}$/i.test(p.ring || '') ? p.ring : '',
-    d: p.dim ? 1 : 0,
-    w: /^#[0-9a-f]{6}$/i.test(p.wave || '') ? p.wave : '', // cor da onda de áudio (separada do contorno)
-  };
+  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : '');
+  // A coluna tem 64 caracteres: só grava o que foge do padrão (banner, com
+  // nome, sem moldura, sem escurecer, cores vazias). "r" (contorno antigo)
+  // virou a mesma coisa que "w" e não é mais gravado.
+  const out = {};
+  const bg = CALL_TILE_BG.includes(p.bg) ? p.bg : 'banner';
+  if (bg !== 'banner') out.b = bg;
+  if (p.name === false || p.name === 0) out.n = 0;
+  const frame = CALL_TILE_FRAMES.includes(p.frame) ? p.frame : 'none';
+  if (frame !== 'none') out.f = frame;
+  if (p.dim) out.d = 1;
+  const wave = 'wave' in patch ? hex(p.wave) : (hex(p.wave) || hex(p.ring)); // cor ao falar (contorno + ondas)
+  if (wave) out.w = wave;
+  if (hex(p.frameColor)) out.c = p.frameColor; // cor da moldura (vazio = a cor original da moldura)
   const data = { callTileStyle: JSON.stringify(out) };
   if (img !== undefined) data.callTileImage = img;
   const user = await prisma.user.update({ where: { id: req.user.id }, data, select: SELF_USER_FIELDS });
@@ -317,7 +323,7 @@ async function setCallTile(req, res, next) {
     if (!(await requireVip(req, res))) return;
     const b = req.body || {};
     const patch = {};
-    for (const k of ['bg', 'name', 'frame', 'ring', 'dim', 'wave']) if (k in b) patch[k] = b[k];
+    for (const k of ['bg', 'name', 'frame', 'ring', 'dim', 'wave', 'frameColor']) if (k in b) patch[k] = b[k];
     await saveCallTile(req, res, patch);
   } catch (err) { next(err); }
 }
@@ -962,10 +968,134 @@ async function setDisplayedAchievements(req, res, next) {
   } catch (err) { next(err); }
 }
 
+
+// ---------- Armário (assinantes): aparências de perfil salvas ----------
+// Cada gaveta guarda uma cópia dos campos de aparência; "vestir" copia de
+// volta. Itens da Loja (fonte, estilo, efeito de texto, decoração, efeito)
+// só voltam se a pessoa ainda tiver o item — senão fica o que está usando.
+const WARDROBE_SLOTS = 6;
+const WARDROBE_FIELDS = [
+  'avatarUrl', 'bannerUrl', 'miniProfileBannerUrl', 'bannerFraming', 'miniProfileBannerFraming',
+  'bio', 'pronouns', 'profileColor', 'miniProfileColor', 'statusBubbleColor',
+  'profileNameFont', 'profileNameEffect', 'profileNameColor', 'profileNameColor2', 'profileNameColors',
+  'profileFont', 'profileStyle', 'avatarDecoration', 'profileEffect', 'profileSectionOrder',
+  'selectedPendantId', 'customPendantUrl', 'idCardUrl', 'idCardFraming', 'callTileStyle', 'callTileImage',
+];
+const WARDROBE_SELECT = Object.fromEntries(WARDROBE_FIELDS.map((f) => [f, true]));
+const jsonId = (raw) => { try { return JSON.parse(raw || 'null')?.id || null; } catch { return null; } };
+
+function wardrobeView(row) {
+  let d = {};
+  try { d = JSON.parse(row.data) || {}; } catch { d = {}; }
+  // Só o que a prévia precisa (nada de bio inteira etc.).
+  return {
+    slot: row.slot, name: row.name, updatedAt: row.updatedAt,
+    preview: {
+      avatarUrl: d.avatarUrl || null, bannerUrl: d.bannerUrl || null, profileColor: d.profileColor || null,
+      profileStyle: d.profileStyle || null, profileNameFont: d.profileNameFont, profileNameEffect: d.profileNameEffect,
+      profileNameColor: d.profileNameColor, profileNameColor2: d.profileNameColor2, profileNameColors: d.profileNameColors,
+      profileFont: d.profileFont || null, avatarDecoration: d.avatarDecoration || null,
+    },
+  };
+}
+
+function wardrobeSlot(req, res) {
+  const slot = Number(req.params.slot);
+  if (!Number.isInteger(slot) || slot < 1 || slot > WARDROBE_SLOTS) { res.status(400).json({ error: 'Gaveta inválida.' }); return null; }
+  return slot;
+}
+
+async function listWardrobe(req, res, next) {
+  try {
+    if (!(await requireVip(req, res))) return;
+    const rows = await prisma.profileWardrobe.findMany({ where: { userId: req.user.id }, orderBy: { slot: 'asc' } });
+    res.json({ slots: WARDROBE_SLOTS, items: rows.map(wardrobeView) });
+  } catch (err) { next(err); }
+}
+
+// Salva a aparência ATUAL na gaveta (cria ou substitui). body: { name? }
+async function saveWardrobe(req, res, next) {
+  try {
+    if (!(await requireVip(req, res))) return;
+    const slot = wardrobeSlot(req, res); if (!slot) return;
+    const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: WARDROBE_SELECT });
+    const name = String(req.body?.name || '').replace(/\s+/g, ' ').trim().slice(0, 40) || `Visual ${slot}`;
+    const data = JSON.stringify(me);
+    const row = await prisma.profileWardrobe.upsert({
+      where: { userId_slot: { userId: req.user.id, slot } },
+      create: { userId: req.user.id, slot, name, data },
+      update: { name, data },
+    });
+    res.json({ item: wardrobeView(row) });
+  } catch (err) { next(err); }
+}
+
+async function renameWardrobe(req, res, next) {
+  try {
+    if (!(await requireVip(req, res))) return;
+    const slot = wardrobeSlot(req, res); if (!slot) return;
+    const name = String(req.body?.name || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!name) return res.status(400).json({ error: 'Dê um nome.' });
+    const r = await prisma.profileWardrobe.updateMany({ where: { userId: req.user.id, slot }, data: { name } });
+    if (!r.count) return res.status(404).json({ error: 'Gaveta vazia.' });
+    res.json({ ok: true, name });
+  } catch (err) { next(err); }
+}
+
+async function clearWardrobe(req, res, next) {
+  try {
+    if (!(await requireVip(req, res))) return;
+    const slot = wardrobeSlot(req, res); if (!slot) return;
+    await prisma.profileWardrobe.deleteMany({ where: { userId: req.user.id, slot } });
+    res.json({ ok: true });
+  } catch (err) { next(err); }
+}
+
+// "Vestir": copia a gaveta pro perfil, conferindo os itens comprados.
+async function applyWardrobe(req, res, next) {
+  try {
+    if (!(await requireVip(req, res))) return;
+    const slot = wardrobeSlot(req, res); if (!slot) return;
+    const row = await prisma.profileWardrobe.findUnique({ where: { userId_slot: { userId: req.user.id, slot } } });
+    if (!row) return res.status(404).json({ error: 'Gaveta vazia.' });
+    let d = {};
+    try { d = JSON.parse(row.data) || {}; } catch { d = {}; }
+    const data = {};
+    for (const f of WARDROBE_FIELDS) if (f in d) data[f] = d[f];
+    const uid = req.user.id;
+    const now = new Date();
+    const valid = { OR: [{ expiresAt: null }, { expiresAt: { gt: now } }] };
+    const ownsShop = async (where) => !!(await prisma.userShopItem.findFirst({ where: { userId: uid, ...valid, item: where } }));
+    const skipped = [];
+    const drop = (f, label) => { delete data[f]; skipped.push(label); };
+
+    const fontId = jsonId(data.profileFont);
+    if (data.profileFont && (!fontId || !(await ownsShop({ id: fontId })))) drop('profileFont', 'fonte');
+    if (data.profileStyle) {
+      const item = await prisma.shopItem.findFirst({ where: { kind: 'STYLE', key: `style:${data.profileStyle}` }, select: { id: true } });
+      if (item && !(await ownsShop({ id: item.id }))) drop('profileStyle', 'estilo de perfil');
+    }
+    if (String(data.profileNameEffect || '').startsWith('FX_')) {
+      const key = `textfx:${data.profileNameEffect.slice(3).toLowerCase()}`;
+      if (!(await ownsShop({ key }))) { drop('profileNameEffect', 'efeito de texto'); }
+    }
+    const decoId = jsonId(data.avatarDecoration);
+    if (data.avatarDecoration && (!decoId || !(await prisma.userAvatarDecoration.findFirst({ where: { userId: uid, decorationId: decoId, ...valid } })))) drop('avatarDecoration', 'decoração');
+    const fxId = jsonId(data.profileEffect);
+    if (data.profileEffect && (!fxId || !(await prisma.userProfileEffect.findFirst({ where: { userId: uid, effectId: fxId, ...valid } })))) drop('profileEffect', 'efeito de perfil');
+    if (data.selectedPendantId && !(await prisma.pendant.findUnique({ where: { id: data.selectedPendantId }, select: { id: true } }))) drop('selectedPendantId', 'pingente');
+
+    const user = await prisma.user.update({ where: { id: uid }, data, select: SELF_USER_FIELDS });
+    await broadcastUserUpdate(req, user);
+    res.json({ user, skipped });
+  } catch (err) { next(err); }
+}
+
 module.exports = {
   setCallTile,
   uploadCallTileImage,
   requireVip,
+  listWardrobe, saveWardrobe, renameWardrobe, clearWardrobe, applyWardrobe,
   updateProfile, updateUsername, uploadAvatar, uploadBanner, uploadMiniProfileBanner, uploadIdCard, removeIdCard,
   setStatus, setCustomStatus, searchUsers, getUser, setActiveTag, voteProfile, setPreferredTheme, setLayoutStyle, setEmojiStyle, setChatZoom, setInterfaceZoom,
   setDisplayedAchievements, hasFullProfileAccess, hasActivityAccess, sanitizeBannerFraming, broadcastUserUpdate,

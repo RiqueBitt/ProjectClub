@@ -17,6 +17,7 @@ export const PLANS = [
       'Personalização de cartão',
       'Pingente',
       'Placa de identificação',
+      ['Armário com ', '6 visuais de perfil'],
     ],
   },
   {
@@ -49,6 +50,7 @@ export const COMPARE = [
   ['Personalização de cartão', false, true, true],
   ['Pingente', false, true, true],
   ['Placa de identificação', false, true, true],
+  ['Armário (6 visuais de perfil)', false, true, true],
   ['Servidor particular', false, false, true],
   ['BLACKOUT +', false, false, true],
 ];

@@ -21,6 +21,9 @@ const FRAMES = [
   { id: 'gold', label: 'Dourada' },
 ];
 
+// Cor de cada moldura quando a pessoa não escolheu outra (pro seletor de cor).
+const FRAME_DEFAULT = { glow: '#9aa6ff', neon: '#3cf0ff', gold: '#f5c542', none: '#ffffff' };
+
 export default function CallTileSettings({ user, setUser }) {
   const pref = callTilePref(user);
   const [busy, setBusy] = useState(false);
@@ -31,7 +34,7 @@ export default function CallTileSettings({ user, setUser }) {
     catch (e) { setErr(e?.response?.data?.error || 'Não foi possível salvar.'); }
     finally { setBusy(false); }
   };
-  const save = (patch) => run(() => setCallTile({ bg: pref.bg, name: pref.name, frame: pref.frame, ring: '', dim: pref.dim, wave: pref.wave, ...patch }));
+  const save = (patch) => run(() => setCallTile({ bg: pref.bg, name: pref.name, frame: pref.frame, ring: '', dim: pref.dim, wave: pref.wave, frameColor: pref.frameColor, ...patch }));
   const pickImage = (file) => run(() => uploadCallTileImage(file));
   const bgUrl = pref.bg === 'image' ? pref.img : pref.bg === 'banner' ? user?.bannerUrl : null;
   const banner = bgUrl ? proxyImage(bgUrl) : null;
@@ -43,8 +46,8 @@ export default function CallTileSettings({ user, setUser }) {
       <p className="dim">Como o seu cartão aparece pra todo mundo quando você está numa chamada de voz.</p>
       <div className="ctile-row">
         <div
-          className={`ctile-preview${banner ? ' has-banner' : ''}${pref.dim && banner ? ' is-dimmed' : ''} ctile-f-${pref.frame}`}
-          style={{ '--ct-color': color, ...(pref.ring ? { '--ct-ring': pref.ring } : {}), ...(banner ? { '--ct-banner': `url(${JSON.stringify(banner)})` } : {}) }}
+          className={`ctile-preview${banner ? ' has-banner' : ''}${pref.dim && banner ? ' is-dimmed' : ''} ctile-f-${pref.frame}${pref.frameColor && pref.frame !== 'none' ? ' has-frame-color' : ''}`}
+          style={{ '--ct-color': color, ...(pref.ring ? { '--ct-ring': pref.ring } : {}), ...(pref.frameColor ? { '--ct-frame': pref.frameColor } : {}), ...(banner ? { '--ct-banner': `url(${JSON.stringify(banner)})` } : {}) }}
           aria-label="Prévia do quadradinho"
         >
           <UserAvatar user={user} size={56} />
@@ -72,6 +75,14 @@ export default function CallTileSettings({ user, setUser }) {
                 className={`ctile-chip${pref.frame === o.id ? ' is-on' : ''}`} onClick={() => save({ frame: o.id })}>{o.label}</button>
             ))}
           </div>
+          {pref.frame !== 'none' && (
+            <div className="ctile-ring">
+              <span className="ctile-frame-dot" style={{ '--ct-frame': pref.frameColor || FRAME_DEFAULT[pref.frame] }} aria-hidden="true" />
+              <span className="ctile-sublabel">Cor da moldura</span>
+              <input type="color" value={pref.frameColor || FRAME_DEFAULT[pref.frame]} disabled={busy} onChange={(e) => save({ frameColor: e.target.value })} aria-label="Cor da moldura" />
+              {pref.frameColor && <button type="button" className="btn-link" disabled={busy} onClick={() => save({ frameColor: '' })}>Cor original</button>}
+            </div>
+          )}
           <span className="ctile-label">Cor quando você fala</span>
           <span className="dim ctile-note">O contorno e as ondas da foto. Com moldura, é a própria moldura que acende.</span>
           <div className="ctile-ring">
