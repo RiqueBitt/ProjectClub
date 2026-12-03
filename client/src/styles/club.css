@@ -597,8 +597,7 @@ html[data-visual='club'] .gh-tab.on { background: var(--club-sel-bg); color: var
 html[data-visual='club'] .gh-tab.on svg { color: currentColor; }
 
 /* Central */
-html[data-visual='club'] .home-section-title,
-html[data-visual='club'] .an-section-title { font-weight: 700; }
+html[data-visual='club'] .home-section-title{ font-weight: 700; }
 
 /* Notificações e listas */
 html[data-visual='club'] .pk-hero .pk-btn:not(.primary) { background: transparent; }
@@ -620,7 +619,7 @@ html[data-visual='club'] .jh-hero-content { color: var(--header-primary); }
 html[data-visual='club'] .jh-hero-art { color: var(--text-muted); opacity: .25; filter: none; }
 html[data-visual='club'] .jh-promo-btn { background: var(--club-sel-bg); color: var(--club-sel-fg); border-radius: 999px; }
 html[data-visual='club'] .jh-title { color: var(--header-primary); font-stretch: 125%; font-weight: 800; letter-spacing: -0.045em; }
-html[data-visual='club'] .jh-blackout .jh-title { letter-spacing: .12em; }
+
 html[data-visual='club'] .jh-text { color: var(--text-muted); }
 html[data-visual='club'] .jh-kicker { color: var(--text-muted); text-transform: none; letter-spacing: 0; font-weight: 600; }
 html[data-visual='club'] .jh-cta { background: var(--club-sel-bg); color: var(--club-sel-fg); border-radius: 999px; }
@@ -674,8 +673,7 @@ html[data-visual='club'] .home-empty { border: 0; background: var(--bg-modifier-
 
 /* Títulos de seção: só o texto, na fonte larga */
 html[data-visual='club'] .home-section-head h2 svg,
-html[data-visual='club'] .pk-section-title > svg,
-html[data-visual='club'] .an-section-head svg { display: none; }
+html[data-visual='club'] .pk-section-title > svg{ display: none; }
 html[data-visual='club'] .home-section-head h2,
 html[data-visual='club'] .pk-section-title {
   font-stretch: 118%; font-weight: 800; letter-spacing: -0.03em; font-size: 17px;
@@ -1096,9 +1094,9 @@ html[data-visual='club'] .vc-lobby-card h2 {
 }
 html[data-visual='club'] .vc-lobby-topic { font-size: 15px; max-width: 46ch; }
 html[data-visual='club'] .vc-lobby-people { margin: 22px 0 4px; gap: 12px; }
-html[data-visual='club'] .vc-stack > * { box-shadow: 0 0 0 4px var(--bg-primary); }
-html[data-visual='club'] .vc-stack > * + * { margin-left: -12px; }
-html[data-visual='club'] .vc-stack-more { background: var(--club-surface); }
+
+
+
 html[data-visual='club'] .vc-lobby-people p { color: var(--text-muted); font-size: 14.5px; }
 html[data-visual='club'] .vc-chip-live { background: none !important; border: 0 !important; padding: 0; height: auto; color: var(--red); font-weight: 650; }
 html[data-visual='club'] .vc-chip-live svg { display: none; }

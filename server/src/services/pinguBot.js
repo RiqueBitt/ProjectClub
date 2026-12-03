@@ -902,6 +902,7 @@ function askAi(ctx, { kind, question }) {
   if (!online) { replyAsPingu(target, OFFLINE_REPLY).catch(() => {}); return; }
   const now = Date.now();
   if (now - (lastAskAt.get(message.authorId) || 0) < USER_COOLDOWN_MS) return; // segura o spam em silêncio
+  if (lastAskAt.size > 5000) lastAskAt.clear(); // teto (um por pessoa, nunca encolhia)
   lastAskAt.set(message.authorId, now);
   const replyIsPingu = message.replyTo?.authorId === pinguId;
   const normalized = normalize(question);

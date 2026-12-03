@@ -17,6 +17,7 @@ import {
 import { nameStyleProps } from '../../utils/nameStyle';
 import { proxyImage } from '../../utils/imageProxy';
 import { PROFILE_STYLES } from '../../utils/profileStyle';
+import useObjectUrl from '../../utils/useObjectUrl';
 
 // Painel da staff → Loja: Fontes do nome, Estilos de perfil, Cartões da carteira e "Dar item".
 
@@ -579,7 +580,8 @@ function BannerEditor({ banner, collections, onSaved, onDelete }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value }));
-  const preview = file ? URL.createObjectURL(file) : banner?.imageUrl ? proxyImage(banner.imageUrl) : null;
+  const fileUrl = useObjectUrl(file);
+  const preview = fileUrl || (banner?.imageUrl ? proxyImage(banner.imageUrl) : null);
   const save = async (e) => {
     e.preventDefault(); setBusy(true); setMsg('');
     try {

@@ -9,6 +9,7 @@ let seq = 0;
 function push(matchId, by, seat, key) {
   const now = Date.now();
   if (now - (lastBy.get(by) || 0) < 2500) return null;
+  if (lastBy.size > 5000) lastBy.clear(); // teto (um por pessoa, nunca encolhia)
   lastBy.set(by, now);
   seq += 1;
   const e = { id: seq, by, seat, key, text: EMOTES[key], at: now };

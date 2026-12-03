@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import Modal from '../Modal.jsx';
 import { uploadIdCard } from '../../api/endpoints';
+import useObjectUrl from '../../utils/useObjectUrl';
 
 // Shown right after picking a file for the "Placa de identificação" (see
 // User.idCardUrl) — a quick "here's how it'll look, keep it?" step before
@@ -10,7 +11,7 @@ import { uploadIdCard } from '../../api/endpoints';
 export default function IdCardPreviewModal({ file, onClose, onSaved }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
-  const previewUrl = URL.createObjectURL(file);
+  const previewUrl = useObjectUrl(file);
 
   const confirm = async () => {
     setUploading(true);
