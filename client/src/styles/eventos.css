@@ -110,6 +110,10 @@ html.pc-ev2-detalhes .usb-avatar::before {
 /* Com o cartão aberto, o efeito na tela some pra não passar por cima dele. */
 .pc-ev2-fx { transition: opacity .25s; }
 html:has(.pc-ev2-card) .pc-ev2-fx { opacity: 0; }
+.pc-ev2-card-top { position: relative; }
+.pc-ev2-card-top .pc-ev2-twinkle { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+html.reduced-motion-pref .pc-ev2-card-top .pc-ev2-twinkle { animation: none; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .pc-ev2-card-top .pc-ev2-twinkle { animation: none; opacity: .7; } }
 .pc-ev2-card-hero { display: block; width: 100%; height: 190px; object-fit: cover; }
 .pc-ev2-card .pc-xm2-card-title b { background: var(--ev-title); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ev-accent) 45%, transparent)); }
 .pc-ev2-card .pc-xm2-card-title small { color: color-mix(in srgb, var(--ev-accent) 70%, #fff); border-color: color-mix(in srgb, var(--ev-accent) 50%, transparent); }

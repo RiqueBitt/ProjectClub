@@ -195,6 +195,18 @@ function sagPath(W, o) {
   return d;
 }
 
+
+// Fio com lâmpadas (as lâmpadas são spans animados, iguais às do Natal).
+function bulbWire(W, o, colors, spans, step = 30, skip = () => false) {
+  const d = sagPath(W, o);
+  let h = `<path d="${d}" stroke="#000" stroke-opacity=".35" stroke-width="2" fill="none" transform="translate(0 1)"/><path d="${d}" stroke="#2c3a30" stroke-width="1.3" fill="none"/>`;
+  for (let x = 14, i = 0; x < W; x += step, i++) {
+    if (skip(x)) continue;
+    spans.push({ k: 'bulb', x, y: Math.round(sagY(x, o) + 1), a: Math.round(-sagSlope(x, o) * 1.6), c: colors[i % colors.length], i });
+  }
+  return h;
+}
+
 const ROPE_A = { period: 160, offset: 0, top: 6, sag: 11 };
 const ROPE_B = { period: 160, offset: 80, top: 9, sag: 8 };
 
@@ -211,20 +223,24 @@ export function stripArt(season, width) {
 
   if (season === 'anonovo') {
     // Dois festões de franja (dourado e prateado), estrelas e globos espelhados.
-    const tinsel = (o, base, light) => {
+    // Festão de franja: um monte de fiozinhos em volta da curva.
+    const tinsel = (o, shades) => {
       const d = sagPath(W, o);
-      return `<path d="${d}" stroke="#000" stroke-opacity=".35" stroke-width="8" fill="none" transform="translate(0 1.5)"/>`
-        + `<path d="${d}" stroke="${base}" stroke-width="7" fill="none"/>`
-        + `<path d="${d}" stroke="${light}" stroke-width="7" stroke-dasharray="1 2.2" fill="none"/>`
-        + `<path d="${d}" stroke="#fff" stroke-width="5" stroke-dasharray=".6 5" stroke-dashoffset="2" fill="none" opacity=".85"/>`;
+      let t = `<path d="${d}" stroke="#000" stroke-opacity=".35" stroke-width="9" fill="none" transform="translate(0 2)"/><path d="${d}" stroke="${shades[0]}" stroke-width="5" fill="none"/>`;
+      for (let x = -4; x < W + 4; x += 1.6) {
+        const y = sagY(x, o); const a = R() * Math.PI * 2; const l = 3 + R() * 3.4;
+        t += `<path d="M${f1(x)} ${f1(y)} l${f1(Math.cos(a) * l)} ${f1(Math.sin(a) * l)}" stroke="${shades[1 + Math.floor(R() * (shades.length - 1))]}" stroke-width="1.1"/>`;
+      }
+      return t;
     };
-    h += tinsel(ROPE_B, '#8e97a8', '#e6ebf3') + tinsel(ROPE_A, '#b9861f', '#ffe08a');
+    h += tinsel(ROPE_B, ['#7d8799', '#c9d1de', '#ffffff', '#9aa3b6', '#e6ebf3']) + tinsel(ROPE_A, ['#a8761a', '#ffe08a', '#f2c35b', '#fff4c9', '#c8901f']);
     for (let x = 80, i = 0; x < W; x += 160, i++) {
-      h += discoBall(x, sagY(x, ROPE_A) + 2, 7, 10 + (i % 2) * 6, R);
+      h += discoBall(x, sagY(x, ROPE_A) + 3, 9, 10 + (i % 2) * 7, R);
+      spans.push({ k: 'twinkle', x: x - 3, y: Math.round(sagY(x, ROPE_A) + 3 + 10 + (i % 2) * 7 + 6), i: i + 3 });
     }
     for (let x = 40, i = 0; x < W; x += 80, i++) {
       const y = sagY(x, ROPE_A) + 2; const L = 6 + (i % 3) * 5;
-      h += `<path d="M${x} ${f1(y)} V${f1(y + L)}" stroke="#f2c35b" stroke-width=".7"/>${star5(x, y + L + 5, 5.4, 'fill="url(#gold)" stroke="#fff4c9" stroke-width=".6" filter="url(#sh)"')}`;
+      h += `<circle cx="${x}" cy="${f1(y + L + 5)}" r="9" fill="#ffd23f" opacity=".22" filter="url(#gl)"/><path d="M${x} ${f1(y)} V${f1(y + L)}" stroke="#f2c35b" stroke-width=".7"/>${star5(x, y + L + 5, 6.2, 'fill="url(#gold)" stroke="#fff4c9" stroke-width=".6" filter="url(#sh)"')}`;
     }
     for (let x = 0; x < W + 1; x += 160) {
       h += `<g transform="translate(${x} 6)" filter="url(#sh)">${star5(0, 0, 8, 'fill="url(#gold)" stroke="#fff4c9" stroke-width=".8"')}<circle r="2" fill="#fff4c9"/></g>`;
@@ -247,8 +263,13 @@ export function stripArt(season, width) {
       for (let k = 0; k < n; k++) d += ` c4.6 0 4.6 4.4 0 4.4 c-4.6 0 -4.6 4.4 0 4.4`;
       h += `<path d="${d}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round" filter="url(#sh)"/>`;
     }
+    h += bulbWire(W, { period: 160, offset: 80, top: 16, sag: 9 }, ['#ff4fa3', '#ffd23f', '#4fd1ff', '#3ff08c', '#a46bff', '#ff8a1f'], spans, 26, (x) => x % 160 < 22 || x % 160 > 138);
     for (let x = 0, i = 0; x < W + 1; x += 160, i++) {
-      h += `<g filter="url(#sh)">${mask(x, 18, 0.95, ['#c21f8f', '#2a7bff', '#14a35b', '#7b2fbf'][i % 4], '#ffd23f', i % 2 === 1)}</g>`;
+      [-9, 0, 9].forEach((dx, k) => {
+        const L = 26 + (k % 2) * 8; const c = cols[(i + k * 2) % cols.length];
+        h += `<path d="M${x + dx * 0.4} 26 Q${x + dx} ${26 + L / 2} ${x + dx} ${26 + L}" stroke="#ffd23f" stroke-width=".7" fill="none"/><g filter="url(#sh)"><circle cx="${x + dx}" cy="${26 + L + 3}" r="3.6" fill="${c}"/><circle cx="${x + dx}" cy="${26 + L + 3}" r="3.6" fill="url(#gloss)"/></g>`;
+      });
+      h += `<g filter="url(#sh)">${mask(x, 18, 1.2, ['#c21f8f', '#2a7bff', '#14a35b', '#7b2fbf'][i % 4], '#ffd23f', i % 2 === 1)}</g>`;
     }
     for (let i = 0; i < W / 9; i++) {
       const x = R() * W; const y = 2 + R() * 22; const c = pick(R, cols);
@@ -266,6 +287,7 @@ export function stripArt(season, width) {
     const d = sagPath(W, ROPE_A);
     h += `<path d="${d}" stroke="#000" stroke-opacity=".4" stroke-width="2.4" fill="none" transform="translate(0 1)"/><path d="${d}" stroke="#3b2a1e" stroke-width="1.6" fill="none"/>`;
     h += cobweb(0, 0, 44);
+    h += bulbWire(W, { period: 160, offset: 0, top: 3, sag: 7 }, ['#ff8a1f', '#a46bff', '#7dff5a', '#ff8a1f', '#ffd23f'], spans, 40, (x) => x % 160 < 16 || x % 160 > 144);
     const kinds = ['p', 'b', 'g', 'b'];
     for (let x = 20, i = 0; x < W; x += 40, i++) {
       const y = sagY(x, ROPE_A) + 1; const k = kinds[i % 4];
@@ -286,14 +308,15 @@ export function stripArt(season, width) {
   if (season === 'festajunina') {
     // Dois varais de bandeirinhas cruzados e lanternas de papel nos ganchos.
     const cols = ['#e63946', '#f4a261', '#2a9d8f', '#ffd166', '#8338ec', '#06d6a0', '#ef476f', '#118ab2', '#ff8a1f'];
-    [ROPE_B, ROPE_A].forEach((o, j) => {
-      const d = sagPath(W, o);
+    h += bulbWire(W, { period: 160, offset: 0, top: 27, sag: 11 }, ['#ffd27a', '#ffb43d', '#fff1c2'], spans, 22, (x) => x % 160 < 16 || x % 160 > 144);
+    {
+      const o = ROPE_A; const d = sagPath(W, o);
       h += `<path d="${d}" stroke="#000" stroke-opacity=".3" stroke-width="1.6" fill="none" transform="translate(0 1)"/><path d="${d}" stroke="#e9dcc2" stroke-width="1" fill="none"/>`;
-      for (let x = 7 + j * 6; x < W; x += 13) {
-        if (Math.abs(((x - o.offset) % 160 + 160) % 160) < 6) continue;
-        h += `<g filter="url(#sh)">${flag(x, sagY(x, o), sagSlope(x, o), pick(R, cols), Math.floor(R() * 4), R)}</g>`;
+      for (let x = 10; x < W; x += 15) {
+        if (Math.abs(((x % 160) + 160) % 160) < 9 || ((x % 160) + 160) % 160 > 151) continue;
+        h += `<g filter="url(#sh)" transform="translate(${f1(x)} ${f1(sagY(x, o))}) scale(1.3) translate(${f1(-x)} ${f1(-sagY(x, o))})">${flag(x, sagY(x, o), sagSlope(x, o), pick(R, cols), Math.floor(R() * 4), R)}</g>`;
       }
-    });
+    }
     for (let x = 0, i = 0; x < W + 1; x += 160, i++) {
       const cs = [['#e63946', '#ffd166'], ['#2a9d8f', '#f4a261'], ['#8338ec', '#ffd166'], ['#ff8a1f', '#e63946']][i % 4];
       h += lantern(x, ROPE_A.top - 1, 1.15, cs[0], cs[1]);
@@ -308,12 +331,13 @@ export function stripArt(season, width) {
     const d = sagPath(W, ROPE_A);
     h += `<path d="${d}" stroke="#000" stroke-opacity=".3" stroke-width="1.6" fill="none" transform="translate(0 1)"/><path d="${d}" stroke="#f4eefe" stroke-width="1" fill="none"/>`;
     let li = 0;
-    for (let x = 14; x < W; x += 17.5) {
+    h += bulbWire(W, { period: 160, offset: 0, top: 30, sag: 11 }, cols, spans, 26, (x) => x % 160 < 22 || x % 160 > 138);
+    for (let x = 14; x < W; x += 20) {
       const off = ((x % 160) + 160) % 160;
       if (off < 12 || off > 148) continue;
       const y = sagY(x, ROPE_A); const a = sagSlope(x, ROPE_A); const ch = word[li % word.length]; const c = cols[li % cols.length]; li++;
-      h += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})" filter="url(#sh)"><path d="M-7.6 0 H7.6 L0 17Z" fill="${c}"/><path d="M-7.6 0 H7.6 L0 17Z" fill="url(#gloss)" opacity=".3"/>`
-        + (ch === '★' ? star5(0, 5.4, 3.6, 'fill="#fff"') : `<text x="0" y="8.6" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="8" fill="#fff">${ch}</text>`)
+      h += `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a)})" filter="url(#sh)"><path d="M-9 0 H9 L0 21Z" fill="${c}"/><path d="M-9 0 H9 L0 21Z" fill="url(#gloss)" opacity=".3"/><path d="M-9 0 H9" stroke="#fff" stroke-width="1" opacity=".5"/>`
+        + (ch === '★' ? star5(0, 6.6, 4.2, 'fill="#fff"') : `<text x="0" y="10.4" text-anchor="middle" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="9.6" fill="#fff" stroke="#000" stroke-opacity=".25" stroke-width=".6">${ch}</text>`)
         + '</g>';
     }
     for (let x = 30, i = 0; x < W; x += 52 + R() * 30, i++) {

@@ -81,23 +81,32 @@ function fireworksSim(lite) {
         if (rnd() < 0.7) sparks.push({ x: r.x, y: r.y + 4, vx: (rnd() - 0.5) * 12, vy: 20 + rnd() * 20, life: 0.35, max: 0.35, c: '#ffd9a0', s: 2.2 });
         ctx.globalAlpha = 0.9; ctx.drawImage(sprite('#ffe9b8'), r.x - 4, r.y - 4, 8, 8);
         if (r.y > r.ty) return true;
-        const n = lite ? 30 : 58; const ring = rnd() < 0.3;
+        const n = lite ? 34 : 76; const kind = rnd();
         for (let i = 0; i < n; i++) {
-          const a = (i / n) * Math.PI * 2 + rnd() * 0.15; const sp = (ring ? 110 : 40 + rnd() * 90) * k;
-          sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.3 + rnd() * 0.8, max: 2.1, c: r.pal[i % 2], s: 5 + rnd() * 3, tw: rnd() < 0.35 });
+          const a = (i / n) * Math.PI * 2 + rnd() * 0.12;
+          // anel perfeito, esfera cheia ou "chorão" (cai devagar, vida longa)
+          const sp = (kind < 0.3 ? 150 : kind < 0.75 ? 60 + rnd() * 110 : 90 + rnd() * 40) * k;
+          sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: (kind >= 0.75 ? 2.2 : 1.4) + rnd() * 0.8, max: kind >= 0.75 ? 3 : 2.2, c: r.pal[i % 2], s: 6 + rnd() * 4, tw: rnd() < 0.4, trail: true, g: kind >= 0.75 ? 70 : 42 });
         }
-        sparks.push({ x: r.x, y: r.y, vx: 0, vy: 0, life: 0.25, max: 0.25, c: '#ffffff', s: 60 * k });
+        if (!lite && kind < 0.5) {
+          for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * 55 * k, vy: Math.sin(a) * 55 * k, life: 1.1, max: 1.6, c: '#ffffff', s: 5, tw: true }); }
+        }
+        sparks.push({ x: r.x, y: r.y, vx: 0, vy: 0, life: 0.3, max: 0.3, c: r.pal[0], s: 110 * k });
         return false;
       });
       sparks = sparks.filter((p) => {
         p.life -= dt;
         if (p.life <= 0) return false;
         const drag = 1 - 1.5 * dt;
-        p.vx *= drag; p.vy = p.vy * drag + 42 * dt;
+        p.vx *= drag; p.vy = p.vy * drag + (p.g || 42) * dt;
         p.x += p.vx * dt; p.y += p.vy * dt;
         let a = Math.min(1, p.life / p.max * 1.6);
         if (p.tw && p.life < 0.8) a *= 0.4 + 0.6 * Math.abs(Math.sin(p.life * 30));
-        ctx.globalAlpha = a * 0.9;
+        if (p.trail) {
+          ctx.globalAlpha = a * 0.45; ctx.strokeStyle = p.c; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 0.09, p.y - p.vy * 0.09); ctx.stroke();
+        }
+        ctx.globalAlpha = a * 0.95;
         ctx.drawImage(sprite(p.c), p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
         return true;
       });
@@ -155,8 +164,9 @@ function confettiSim(colors, { lite, serpentinas = false, baloes = false }) {
       for (const b of bits) {
         b.y += b.vy * dt; b.sw += dt * 1.6; b.x += (b.vx + Math.sin(b.sw) * 16) * dt; b.rot += b.vr * dt; b.flip += b.vf * dt;
         if (b.y > h + 12) Object.assign(b, bit(-12));
-        ctx.globalAlpha = 0.88; ctx.fillStyle = b.c;
-        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(1, Math.cos(b.flip));
+        const cf = Math.cos(b.flip);
+        ctx.globalAlpha = 0.5 + 0.45 * Math.abs(cf); ctx.fillStyle = b.c;
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot); ctx.scale(1, cf);
         if (b.round) { ctx.beginPath(); ctx.arc(0, 0, b.bh * 0.9, 0, Math.PI * 2); ctx.fill(); } else ctx.fillRect(-b.bw / 2, -b.bh / 2, b.bw, b.bh);
         ctx.restore();
       }
@@ -166,7 +176,7 @@ function confettiSim(colors, { lite, serpentinas = false, baloes = false }) {
 
 // Morcegos batendo as asas pela tela e umas luzinhas roxas flutuando.
 function batsSim(lite) {
-  let w = 0; let h = 0; let bats = []; let motes = [];
+  let w = 0; let h = 0; let bats = []; let motes = []; let ghosts = [];
   const bat = (first) => {
     const dir = rnd() < 0.5 ? 1 : -1;
     return { dir, x: first ? rnd() * w : (dir > 0 ? -40 : w + 40), y: h * (0.06 + rnd() * 0.5), vx: dir * (55 + rnd() * 70), amp: 14 + rnd() * 26, ph: rnd() * 6.3, fl: 11 + rnd() * 6, s: 0.8 + rnd() * 0.9, wait: first ? 0 : rnd() * 6, t: rnd() * 10 };
@@ -175,6 +185,7 @@ function batsSim(lite) {
     resize(W, H) {
       w = W; h = H;
       bats = Array.from({ length: lite ? 3 : 7 }, () => bat(true));
+      ghosts = lite ? [] : Array.from({ length: 2 }, (_, i) => ({ x: rnd() * w, y: h * (0.3 + rnd() * 0.5), vx: (i ? -1 : 1) * (14 + rnd() * 10), ph: rnd() * 6.3, s: 1.4 + rnd() * 0.8 }));
       motes = lite ? [] : Array.from({ length: 16 }, () => ({ x: rnd() * w, y: rnd() * h, vy: -(6 + rnd() * 10), ph: rnd() * 6.3, c: rnd() < 0.5 ? '#a46bff' : '#ff8a1f' }));
     },
     step(dt, ctx) {
@@ -186,6 +197,21 @@ function batsSim(lite) {
         ctx.drawImage(sprite(m.c), m.x + Math.sin(m.ph) * 10 - 5, m.y - 5, 10, 10);
       }
       ctx.globalCompositeOperation = 'source-over';
+      for (const g of ghosts) {
+        g.x += g.vx * dt; g.ph += dt * 1.2;
+        if (g.x > w + 60) g.x = -60; if (g.x < -60) g.x = w + 60;
+        const y = g.y + Math.sin(g.ph) * 18;
+        ctx.save(); ctx.translate(g.x, y); ctx.scale(g.s * (g.vx < 0 ? -1 : 1), g.s); ctx.rotate(Math.sin(g.ph) * 0.12);
+        ctx.globalAlpha = 0.22 + 0.12 * Math.sin(g.ph * 1.7);
+        ctx.fillStyle = '#efeaff';
+        ctx.beginPath(); ctx.moveTo(-9, 10); ctx.lineTo(-9, -1); ctx.arc(0, -1, 9, Math.PI, 0); ctx.lineTo(9, 10);
+        for (let k = 0; k < 4; k++) { const x0 = 9 - k * 4.5; ctx.quadraticCurveTo(x0 - 1.1, 7 + Math.sin(g.ph * 3 + k) * 2, x0 - 2.25, 10); ctx.quadraticCurveTo(x0 - 3.4, 13, x0 - 4.5, 10); }
+        ctx.fill();
+        ctx.fillStyle = '#1b1230'; ctx.globalAlpha *= 1.6;
+        ctx.beginPath(); ctx.ellipse(-3, -2, 1.6, 2.3, 0, 0, Math.PI * 2); ctx.ellipse(3, -2, 1.6, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 3.2, 1.4, 1.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
       ctx.fillStyle = '#140a20';
       for (const b of bats) {
         if (b.wait > 0) { b.wait -= dt; continue; }
@@ -214,11 +240,29 @@ function batsSim(lite) {
 
 // Fagulhas da fogueira subindo do pé da tela.
 function sparksSim(lite) {
-  let w = 0; let h = 0; let sp = [];
+  let w = 0; let h = 0; let sp = []; let lamps = [];
+  const lamp = (first) => ({ x: 40 + rnd() * (w - 80), y: first ? h * (0.2 + rnd() * 0.8) : h + 40 + rnd() * 200, vy: -(10 + rnd() * 8), ph: rnd() * 6.3, s: 0.8 + rnd() * 0.7, c: ['#e63946', '#ffd166', '#ff8a1f', '#2a9d8f'][Math.floor(rnd() * 4)] });
   const spark = (first) => ({ x: rnd() * w, y: first ? h * (0.35 + rnd() * 0.7) : h + 6 + rnd() * 40, vy: -(34 + rnd() * 52), vx: (rnd() - 0.5) * 12, ph: rnd() * 6.3, s: 4 + rnd() * 5, c: rnd() < 0.5 ? '#ffb43d' : rnd() < 0.5 ? '#ff7a1a' : '#ffe08a' });
   return {
-    resize(W, H) { w = W; h = H; sp = Array.from({ length: lite ? 22 : Math.min(64, Math.round(w / 22)) }, () => spark(true)); },
+    resize(W, H) { w = W; h = H; sp = Array.from({ length: lite ? 22 : Math.min(64, Math.round(w / 22)) }, () => spark(true)); lamps = lite ? [] : Array.from({ length: 3 }, () => lamp(true)); },
     step(dt, ctx) {
+      // Balões de papel subindo bem devagar, com a chama acesa embaixo.
+      for (const l of lamps) {
+        l.y += l.vy * dt; l.ph += dt;
+        if (l.y < -60) Object.assign(l, lamp(false));
+        const x = l.x + Math.sin(l.ph * 0.7) * 12; const fade = Math.min(1, l.y / (h * 0.35));
+        ctx.save(); ctx.translate(x, l.y); ctx.scale(l.s, l.s); ctx.globalAlpha = 0.75 * fade;
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(sprite('#ff9a2e'), -22, -10, 44, 44);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = l.c;
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.bezierCurveTo(12, -14, 13, 2, 7, 10); ctx.lineTo(-7, 10); ctx.bezierCurveTo(-13, 2, -12, -14, 0, -16); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(0, -16); ctx.bezierCurveTo(5, -10, 5, 2, 3, 10); ctx.moveTo(0, -16); ctx.bezierCurveTo(-5, -10, -5, 2, -3, 10); ctx.stroke();
+        ctx.fillStyle = `rgba(255,${200 + Math.round(Math.sin(l.ph * 9) * 40)},90,1)`;
+        ctx.beginPath(); ctx.ellipse(0, 12.5, 2.4, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
       ctx.globalCompositeOperation = 'lighter';
       for (const p of sp) {
         p.y += p.vy * dt; p.ph += dt * 3.2; p.x += (p.vx + Math.sin(p.ph) * 9) * dt;
@@ -293,6 +337,7 @@ function Strip({ season, still }) {
       <img src={src} alt="" width={w} height={STRIP.height} draggable={false} />
       {art.spans.map((s) => {
         const style = { left: `${s.x}px`, top: `${s.y}px`, animationDelay: `${((s.i * 0.37) % 2.4).toFixed(2)}s` };
+        if (s.k === 'bulb') return <i key={`b${s.x}`} className="pc-xm2-bulb" style={{ left: `${s.x}px`, top: `${s.y}px`, transform: `rotate(${s.a}deg)`, '--c': s.c, animationDelay: `${(s.i % 12) * 0.14}s` }} />;
         if (s.k === 'spider') return <i key={`${s.k}${s.x}`} className="pc-ev2-spider" style={style}><img src={SPIDER} alt="" /></i>;
         if (s.k === 'balloon') return <i key={`${s.k}${s.x}`} className="pc-ev2-balloon" style={style}><img src={balloonUrl(s.c)} alt="" /></i>;
         return <i key={`${s.k}${s.x}`} className={`pc-ev2-${s.k}`} style={style} />;
@@ -419,6 +464,7 @@ const PART_LABELS = {
   aniversario: { efeito: 'Balões', faixa: 'Bandeirolas' },
 };
 const pad = (n) => String(n).padStart(2, '0');
+const HERO_SPARKS = [[8, 18, 0], [22, 64, 0.8], [36, 12, 1.6], [52, 30, 0.4], [66, 16, 1.2], [80, 58, 2], [92, 24, 0.6], [44, 78, 1.8], [72, 84, 1]];
 
 /** Ícone do selo da barra de cima no estilo Detalhado. */
 const BADGES = new Map();
@@ -438,7 +484,10 @@ export function EventCard({ season }) {
   const parts = [['efeito', PART_LABELS[season].efeito], ['faixa', PART_LABELS[season].faixa], ['banner', 'Cena no banner'], ['detalhes', 'Chapéu e enfeites']];
   return (
     <>
-      <img className="pc-ev2-card-hero" src={hero} alt="" draggable={false} />
+      <div className="pc-ev2-card-top">
+        <img className="pc-ev2-card-hero" src={hero} alt="" draggable={false} />
+        {HERO_SPARKS.map(([x, y, d], i) => <i key={i} className="pc-ev2-twinkle" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
+      </div>
       {['tl', 'tr', 'bl', 'br'].map((k) => (
         <svg key={k} className={`pc-xm2-corner ${k}`} viewBox="0 0 34 34" aria-hidden="true">
           <path d="M3 31 V12 Q3 3 12 3 H31" stroke="var(--ev-accent)" strokeWidth="1.6" fill="none" />
