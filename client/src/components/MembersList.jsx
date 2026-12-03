@@ -172,7 +172,7 @@ function MemberGroup({ label, name, role, members, roles, dim, cargosEnabled }) 
           onClick={(e) => useStore.getState().openMiniProfile(m.user.id, e.currentTarget.getBoundingClientRect(), 'left')}
         >
           <div className="avatar-wrap small">
-            <UserAvatar user={m.user} size={32} />
+            <UserAvatar user={m.user} size={32} still />
             <PresenceDot status={m.liveStatus || 'OFFLINE'} userId={m.user.id} />
           </div>
           <div className="member-row-text">

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import PenguinAvatar, { isPenguinAvatarUrl, penguinColorFromUrl } from './PenguinAvatar.jsx';
 import { proxyImage } from '../utils/imageProxy';
 import '../styles/avatar-deco.css';
@@ -48,10 +49,12 @@ export function DecorationOverlay({ deco, size, avatarSize = size }) {
 
 const OUTER_KEYS = ['margin', 'marginLeft', 'marginRight', 'marginTop', 'marginBottom', 'position', 'top', 'left', 'right', 'bottom', 'alignSelf', 'gridArea', 'order'];
 
-export default function UserAvatar({ user, size = 32, className = '', style = {}, noDecoration = false }) {
+// still: foto PARADA (só o primeiro quadro de um GIF/WebP animado) — usado na
+// lista de membros, onde só a placa de identificação anima (dez/2026).
+export default function UserAvatar({ user, size = 32, className = '', style = {}, noDecoration = false, still = false }) {
   // Molduras de avatar desligadas em nov/2026 (pedido do dono): só a foto.
   const deco = noDecoration || true ? null : parseDecoration(user?.avatarDecoration);
-  if (!deco) return <BaseAvatar user={user} size={size} className={className} style={style} />;
+  if (!deco) return <BaseAvatar user={user} size={size} className={className} style={style} still={still} />;
   const scale = Math.min(2.8, Math.max(1, Number(deco.s) || 1.2));
   // A caixa (layout) continua com o tamanho do avatar; só a moldura cresce.
   const decoSize = Math.round(size * scale);
@@ -63,7 +66,7 @@ export default function UserAvatar({ user, size = 32, className = '', style = {}
   for (const k of OUTER_KEYS) if (style[k] !== undefined) outer[k] = style[k];
   return (
     <span className="avatar-deco-wrap" style={outer}>
-      <BaseAvatar user={user} size={size} className={className} style={{ position: 'relative', zIndex: 0, ...stripOuter(style) }} />
+      <BaseAvatar user={user} size={size} className={className} style={{ position: 'relative', zIndex: 0, ...stripOuter(style) }} still={still} />
       <DecorationOverlay deco={deco} size={decoSize} avatarSize={size} />
     </span>
   );
@@ -75,7 +78,7 @@ function stripOuter(style) {
   return out;
 }
 
-function BaseAvatar({ user, size, className, style }) {
+function BaseAvatar({ user, size, className, style, still }) {
   const url = user?.avatarUrl;
   // BUG CORRIGIDO: 'var(--brand)' é a cor de destaque do TEMA — uma
   // variável de CSS que muda dependendo do tema escolhido por QUEM ESTÁ
@@ -109,7 +112,9 @@ function BaseAvatar({ user, size, className, style }) {
   if (url) {
     return (
       <div className={`avatar ${className}`} style={wrapperStyle}>
-        <img src={proxyImage(url)} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        {still
+          ? <StillImage src={proxyImage(url)} size={size} />
+          : <img src={proxyImage(url)} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </div>
     );
   }
@@ -119,4 +124,28 @@ function BaseAvatar({ user, size, className, style }) {
       {(user?.displayName || '?')[0]?.toUpperCase()}
     </div>
   );
+}
+
+// Primeiro quadro da imagem desenhado num <canvas> (recortado como o
+// object-fit: cover): GIF/WebP animado fica parado e não gasta CPU
+// redesenhando quadros numa lista com dezenas de pessoas.
+function StillImage({ src, size }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    let alive = true;
+    const img = new Image();
+    img.decoding = 'async';
+    img.onload = () => {
+      const c = ref.current;
+      if (!alive || !c) return;
+      const px = Math.max(1, Math.round(size * Math.min(window.devicePixelRatio || 1, 3)));
+      c.width = px; c.height = px;
+      const w = img.naturalWidth; const h = img.naturalHeight;
+      const side = Math.min(w, h);
+      try { c.getContext('2d').drawImage(img, (w - side) / 2, (h - side) / 2, side, side, 0, 0, px, px); } catch { /* ignora */ }
+    };
+    img.src = src;
+    return () => { alive = false; img.onload = null; img.src = ''; };
+  }, [src, size]);
+  return <canvas ref={ref} aria-hidden="true" style={{ width: '100%', height: '100%', display: 'block' }} />;
 }
