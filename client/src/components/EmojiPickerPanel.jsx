@@ -5,7 +5,8 @@ import emojiGroups from 'unicode-emoji-json/data-by-group.json';
 import StyledEmoji from './StyledEmoji.jsx';
 import PersonalStickersSection from './PersonalStickersSection.jsx';
 import CreatorStickersSection from './CreatorStickersSection.jsx';
-import { addFavoriteGif, removeFavoriteGif, searchGifsApi, listGifCategories } from '../api/endpoints';
+import { addFavoriteGif, removeFavoriteGif, searchGifsApi } from '../api/endpoints';
+import { freshTrending, loadGifCategories, pickerCache, preloadPicker, saveTrending } from '../utils/pickerPreload';
 import starIcon from '../assets/icons/star.png';
 
 // Item pedido: "coloque os emojis personalizados dentro do menu de
@@ -18,16 +19,14 @@ import starIcon from '../assets/icons/star.png';
 // comunidade tenha criado.
 const UNICODE_ALL = emojiGroups.flatMap((g) => g.emojis.map((e) => ({ emoji: e.emoji, name: e.name, lower: e.name.toLowerCase() })));
 const UNICODE_COLLECTION_KEY = 'unicode-default';
-// Quantos emojis padrão entram no 1º quadro ao abrir (o resto vem logo em
-// seguida, quando o navegador fica livre) — abrir não trava mais.
+// Os emojis padrão aparecem todos de uma vez ao abrir. Ficam em pedaços
+// memorizados, e o navegador pula o desenho dos botões fora da tela
+// (content-visibility no CSS), então abrir continua leve.
 const UNICODE_FIRST_BATCH = 240;
 const UNICODE_BATCH = 280;
 
-// Cache da sessão: categorias de GIF (mudam raramente) e "GIFs em alta"
-// (5 min). Antes eram buscadas no servidor (EUA) a CADA abertura.
-let gifCategoriesCache = null;
-let trendingCache = null; // { at, results }
-const TRENDING_TTL_MS = 5 * 60 * 1000;
+// Categorias de GIF, "GIFs em alta" e figurinhas ficam pré-carregadas
+// (utils/pickerPreload.js): o menu já abre com tudo.
 
 // Rodapé de prévia com estado PRÓPRIO: passar o mouse num emoji só
 // redesenha este rodapé. Antes o estado ficava no seletor inteiro e cada
@@ -54,7 +53,7 @@ const ImageGrid = memo(function ImageGrid({ list, className, onPickItem, nameOf 
     <div className={className}>
       {list.map((e) => (
         <button key={e.id} title={nameOf(e)} data-pv-img={e.url} data-pv-name={nameOf(e)} onClick={() => onPickItem(e)}>
-          <img src={e.url} alt={e.name} loading="lazy" decoding="async" />
+          <img src={e.url} alt={e.name} decoding="async" />
         </button>
       ))}
     </div>
@@ -79,7 +78,7 @@ const UNICODE_CHUNKS = (() => {
 
 function UnicodeGrid({ chunks, onPickEmoji }) {
   return (
-    <div className="emoji-picker-grid">
+    <div className="emoji-picker-grid emoji-picker-grid-all">
       {chunks.map((list, i) => <UnicodeChunk key={i} list={list} onPickEmoji={onPickEmoji} />)}
     </div>
   );
@@ -140,17 +139,6 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
     setHovered(el.dataset.pvImg ? { img: el.dataset.pvImg, name: el.dataset.pvName } : { emoji: el.dataset.pvEmoji, name: el.dataset.pvName });
   };
   const [query, setQuery] = useState('');
-  // Emojis padrão em lotes (ver UNICODE_FIRST_BATCH): cada lote entra
-  // quando o navegador fica livre, sem travar a rolagem nem o mouse.
-  const [unicodeChunks, setUnicodeChunks] = useState(1);
-  const unicodeAll = unicodeChunks >= UNICODE_CHUNKS.length;
-  useEffect(() => {
-    if (unicodeAll) return undefined;
-    const ric = window.requestIdleCallback || ((cb) => setTimeout(cb, 16));
-    const cic = window.cancelIdleCallback || clearTimeout;
-    const id = ric(() => setUnicodeChunks((n) => n + 1), { timeout: 200 });
-    return () => cic(id);
-  }, [unicodeChunks, unicodeAll]);
   // Callbacks estáveis pras grades memorizadas.
   const onPickRef = useRef(onPick); onPickRef.current = onPick;
   const onPickStickerRef = useRef(onPickSticker); onPickStickerRef.current = onPickSticker;
@@ -210,16 +198,16 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
   }, [usableStickers, serverStickers]);
 
   const q = query.trim().toLowerCase();
-  const shownChunks = useMemo(() => UNICODE_CHUNKS.slice(0, unicodeChunks), [unicodeChunks]);
+  const shownChunks = UNICODE_CHUNKS;
   const unicodeMatches = useMemo(() => (q ? [UNICODE_ALL.filter((e) => e.lower.includes(q))] : null), [q]);
 
   // --- GIFs (movido de GifPicker.jsx pra virar uma aba aqui dentro) ---
   const [gifSubTab, setGifSubTab] = useState('search'); // 'search' | 'favorites'
-  const [gifResults, setGifResults] = useState([]);
+  const [gifResults, setGifResults] = useState(() => freshTrending() || pickerCache.trending?.results || []);
   const [gifLoading, setGifLoading] = useState(false);
   const [gifFailed, setGifFailed] = useState(false);
   const gifDebounceRef = useRef(null);
-  const [gifCategories, setGifCategories] = useState(null); // null = carregando, [] = API não devolveu nada
+  const [gifCategories, setGifCategories] = useState(() => pickerCache.gifCategories); // null = carregando, [] = API não devolveu nada
   const [activeGifCategory, setActiveGifCategory] = useState(null); // { name, searchterm } | null = mural
 
   const favoriteGifs = useStore((s) => s.favoriteGifs);
@@ -233,9 +221,10 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
   useEffect(() => () => gifAbortRef.current?.abort(), []);
   const searchGifs = async (term) => {
     // "Em alta" (busca vazia) recente: aparece na hora, sem ir ao servidor.
-    if (!term.trim() && trendingCache && Date.now() - trendingCache.at < TRENDING_TTL_MS) {
+    const fresh = !term.trim() && freshTrending();
+    if (fresh) {
       gifAbortRef.current?.abort();
-      setGifFailed(false); setGifLoading(false); setGifResults(trendingCache.results);
+      setGifFailed(false); setGifLoading(false); setGifResults(fresh);
       return;
     }
     gifAbortRef.current?.abort();
@@ -247,7 +236,7 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
       const data = await searchGifsApi(term.trim(), { signal: ctrl.signal });
       if (ctrl.signal.aborted) return;
       const results = (data.results || []).filter((g) => g.full);
-      if (!term.trim()) trendingCache = { at: Date.now(), results };
+      if (!term.trim()) saveTrending(results);
       setGifResults(results);
     } catch (err) {
       if (ctrl.signal.aborted || err?.code === 'ERR_CANCELED') return;
@@ -258,18 +247,19 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
     }
   };
 
-  // Categorias: só quando a aba de GIFs é aberta, e uma vez por sessão.
+  // Categorias e "em alta" já vêm pré-carregadas; se ainda não chegaram (ou
+  // venceram), busca assim que o menu abre — em qualquer aba — pra trocar pra
+  // GIFs ser instantâneo.
   useEffect(() => {
-    if (tab !== 'gifs' || gifCategories !== null) return undefined;
-    if (gifCategoriesCache) { setGifCategories(gifCategoriesCache); return undefined; }
+    preloadPicker();
+    if (gifCategories !== null) return undefined;
     let alive = true;
-    listGifCategories()
-      .then((data) => { gifCategoriesCache = (data.tags || []).slice(0, 12); if (alive) setGifCategories(gifCategoriesCache); })
+    loadGifCategories()
+      .then((tags) => { if (alive) setGifCategories(tags); })
       .catch(() => { if (alive) setGifCategories([]); });
     return () => { alive = false; };
-  }, [tab, gifCategories]);
-
-  useEffect(() => { if (tab === 'gifs' && gifSubTab === 'search' && !activeGifCategory) searchGifs(''); }, [tab, gifSubTab]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (onPickGif && !activeGifCategory && (tab === 'gifs' ? gifSubTab === 'search' : true)) searchGifs(''); }, [tab, gifSubTab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openGifCategory = (cat) => { setActiveGifCategory(cat); searchGifs(cat.searchterm); };
   const backToGifMural = () => { setActiveGifCategory(null); setQuery(''); searchGifs(''); };
@@ -471,7 +461,7 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
               {gifSubTab === 'search' && !gifLoading && !gifFailed && shownGifs.length === 0 && <div className="dim">Nenhum resultado.</div>}
               {shownGifs.map((g) => (
                 <button key={g.id} className="gif-picker-tile" onClick={() => { onPickGif(g.full); onClose?.(); }}>
-                  <img src={g.preview} alt="" loading="lazy" style={g.width && g.height ? { aspectRatio: `${g.width} / ${g.height}` } : undefined} />
+                  <img src={g.preview} alt="" decoding="async" style={g.width && g.height ? { aspectRatio: `${g.width} / ${g.height}` } : undefined} />
                   <span
                     className={`gif-favorite-btn ${favoriteGifIds.has(g.id ?? g.full) ? 'active' : ''}`}
                     role="button"

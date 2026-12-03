@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { lazyWithRetry as lazy } from '../utils/lazyWithRetry';
 import ErrorBoundary from './ErrorBoundary.jsx';
+import { preloadPicker } from '../utils/pickerPreload';
 
 // O seletor carrega a lista completa de emojis Unicode (~400 KB). Ele só
 // é baixado na primeira vez que alguém abre o seletor, em vez de entrar
@@ -13,7 +14,13 @@ const EmojiPickerPanel = lazy(loadPanel);
 // a baixar no clique.
 if (typeof window !== 'undefined') {
   const ric = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
-  setTimeout(() => ric(() => { loadPanel().catch(() => {}); }, { timeout: 8000 }), 4000);
+  setTimeout(() => ric(() => { loadPanel().catch(() => {}); preloadPicker(); }, { timeout: 8000 }), 2500);
+}
+
+/** Chamado quando o mouse/dedo chega no botão do menu: garante tudo pronto pro clique. */
+export function warmPicker() {
+  loadPanel().catch(() => {});
+  preloadPicker();
 }
 
 // Fronteira de erro LOCAL: se o pedaço do seletor falhar (ex.: deploy no

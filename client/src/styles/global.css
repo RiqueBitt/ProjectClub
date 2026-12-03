@@ -6698,3 +6698,7 @@ h2 > .ui-stroke-icon:first-child, h3 > .ui-stroke-icon:first-child, h4 > .ui-str
 .profile-edit-connections-grid > label { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .profile-edit-connections-grid input { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
 .profile-edit-connections-grid .connection-label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+/* Seletor de emojis: todos os emojis padrão entram de uma vez; os botões fora
+   da tela não são desenhados até rolar até eles (EmojiPickerPanel.jsx). */
+.emoji-picker-popover .emoji-picker-grid-all > button { content-visibility: auto; contain-intrinsic-size: auto 40px; }
