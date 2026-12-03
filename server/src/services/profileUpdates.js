@@ -23,6 +23,7 @@ async function friendIdsOf(userId) {
 async function profileChanged(req, userId) {
   const last = lastProfileNotice.get(userId) || 0;
   if (Date.now() - last < PROFILE_COOLDOWN_MS) return;
+  if (lastProfileNotice.size > 5000) lastProfileNotice.clear(); // teto (um por pessoa, nunca encolhia)
   lastProfileNotice.set(userId, Date.now());
   const { getExtraPrefs, getExtraPrefsMany } = require('../controllers/settingsController');
   const mine = await getExtraPrefs(userId);

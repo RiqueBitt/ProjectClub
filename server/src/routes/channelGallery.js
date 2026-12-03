@@ -72,6 +72,7 @@ router.post('/channels/:channelId/albums', async (req, res, next) => {
     if (!photos.length) throw fail(400, 'Adicione pelo menos uma foto.');
     const last = lastPost.get(req.user.id) || 0;
     if (Date.now() - last < 10000) throw fail(429, 'Espere alguns segundos antes de publicar de novo.');
+    if (lastPost.size > 5000) lastPost.clear(); // teto (um por pessoa, nunca encolhia)
     lastPost.set(req.user.id, Date.now());
     const album = await prisma.channelGalleryAlbum.create({
       data: {

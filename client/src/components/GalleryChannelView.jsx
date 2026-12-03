@@ -47,12 +47,22 @@ function Composer({ channelId, onDone, onCancel }) {
   const [erro, setErro] = useState('');
   const [drag, setDrag] = useState(false);
   const fileRef = useRef(null);
+  // Prévias "blob:" das fotos: soltas ao tirar a foto ou fechar o formulário.
+  const previewsRef = useRef([]);
+  useEffect(() => () => previewsRef.current.forEach((u) => URL.revokeObjectURL(u)), []);
+  const blobUrl = (f) => { const u = URL.createObjectURL(f); previewsRef.current.push(u); return u; };
+  const dropPhoto = (i) => setPhotos((x) => x.filter((p, j) => {
+    if (j !== i) return true;
+    URL.revokeObjectURL(p.preview);
+    previewsRef.current = previewsRef.current.filter((u) => u !== p.preview);
+    return false;
+  }));
 
   const addFiles = async (files) => {
     const imgs = [...files].filter((f) => f.type.startsWith('image/')).slice(0, MAX_PHOTOS - photos.length);
     if (!imgs.length) return;
     const start = photos.length;
-    setPhotos((p) => [...p, ...imgs.map((f) => ({ preview: URL.createObjectURL(f), caption: '', status: 'up' }))]);
+    setPhotos((p) => [...p, ...imgs.map((f) => ({ preview: blobUrl(f), caption: '', status: 'up' }))]);
     for (let i = 0; i < imgs.length; i += 1) {
       try {
         // eslint-disable-next-line no-await-in-loop
@@ -106,7 +116,7 @@ function Composer({ channelId, onDone, onCancel }) {
               {p.status === 'err' && <span className="gc-up-st">Falhou</span>}
               <div className="gc-up-bar">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Mover pra esquerda">‹</button>
-                <button type="button" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label="Tirar foto">×</button>
+                <button type="button" onClick={() => dropPhoto(i)} aria-label="Tirar foto">×</button>
                 <button type="button" onClick={() => move(i, 1)} disabled={i === photos.length - 1} aria-label="Mover pra direita">›</button>
               </div>
               <input placeholder="Legenda" maxLength={300} value={p.caption} onChange={(e) => setPhotos((x) => x.map((y, j) => (j === i ? { ...y, caption: e.target.value } : y)))} />

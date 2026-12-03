@@ -49,13 +49,16 @@ function entrar(n){var app=document.getElementById('mvApp');if(app&&!app.hidden)
 // Câmera da call no lugar da arte da classe (aba Grupo): o app manda os vídeos.
 // (dez/2026: "Psiônico" virou "Psíquico" no site — tokens antigos acham a arte pelo nome novo.)
 var cams={};
-function camLoop(){var vs={};try{vs=(B.videos&&B.videos())||{}}catch(e){vs={}}
+function dropCam(v){try{v.pause();v.srcObject=null}catch(e){}v.remove()}
+function camLoop(){if(document.hidden)return;var vs={};try{vs=(B.videos&&B.videos())||{}}catch(e){vs={}}
   var lis=document.querySelectorAll('#mvParty .ff7-party > li');
   for(var i=0;i<lis.length&&i<4;i++){var sd=docs['mesaSlots/s'+(i+1)],uid=sd&&sd.uid,st=uid&&vs[uid],ret=lis[i].querySelector('.ff7-ret');if(!ret)continue;
     var v=ret.querySelector('video.pc-cam');
-    if(!st){if(v)v.remove();continue}
+    if(!st){if(v)dropCam(v);continue}
     if(!v){v=cams[uid];if(!v){v=document.createElement('video');v.className='pc-cam';v.muted=true;v.autoplay=true;v.playsInline=true;v.setAttribute('playsinline','');cams[uid]=v}ret.appendChild(v)}
     if(v.srcObject!==st){v.srcObject=st;try{v.play()}catch(e){}}}
+  // Quem desligou a câmera (ou saiu): solta o vídeo guardado — senão ele segura a transmissão antiga na memória.
+  for(var k in cams){if(!vs[k]){dropCam(cams[k]);delete cams[k]}}
 }
 setInterval(camLoop,700);
 var cst=document.createElement('style');cst.textContent='.ff7-ret{position:relative}.ff7-ret video.pc-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;z-index:2}';document.head.appendChild(cst);

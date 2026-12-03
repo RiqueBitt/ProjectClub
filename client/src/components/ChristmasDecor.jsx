@@ -87,7 +87,9 @@ function Snow() {
     };
     const tick = (t) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+      // ~30 quadros por segundo bastam pra neve e gastam metade da CPU/bateria.
+      if (t - last < 32) return;
+      const dt = Math.min(0.08, (t - last) / 1000 || 0.033);
       last = t;
       if (document.hidden) return;
       ctx.clearRect(0, 0, w, h);

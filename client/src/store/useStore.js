@@ -727,7 +727,14 @@ export const useStore = create((set, get) => ({
     // marca — sem isso, TODAS as mensagens (histórico inteiro incluído)
     // animavam juntas toda vez que um chat abria, em vez de só a
     // mensagem que realmente acabou de chegar.
-    return { messagesByRoom: { ...s.messagesByRoom, [roomKey]: [...existing, { ...message, _animateIn: true }] } };
+    let next = [...existing, { ...message, _animateIn: true }];
+    // Sala em segundo plano (não é a que está na tela) que só recebe
+    // mensagem nova: guarda só as últimas — ao abrir, o ChatWindow zera e
+    // recarrega do servidor de qualquer jeito. Sem isso, um canal
+    // movimentado deixado de lado por horas crescia sem fim na memória.
+    const onScreen = roomKey === `channel:${s.activeChannelId}` || roomKey === `conversation:${s.activeConversationId}` || roomKey.startsWith('thread:');
+    if (!onScreen && next.length > BACKGROUND_ROOM_MAX) next = next.slice(-BACKGROUND_ROOM_KEEP);
+    return { messagesByRoom: { ...s.messagesByRoom, [roomKey]: next } };
   }),
   // Aplica dados públicos atualizados de um usuário (tag, avatar, nome...)
   // em todo lugar que já tem uma cópia em cache: lista de membros da
@@ -884,6 +891,9 @@ if (typeof window !== 'undefined') {
 // ficam com mensagens na memória (antes, cada canal/DM visitado ficava
 // pra sempre). Abrir uma sala de novo recarrega do servidor, como já era.
 const MAX_CACHED_ROOMS = 8;
+// Sala em segundo plano: passou de BACKGROUND_ROOM_MAX mensagens, fica só com as últimas BACKGROUND_ROOM_KEEP.
+const BACKGROUND_ROOM_MAX = 400;
+const BACKGROUND_ROOM_KEEP = 150;
 const roomLru = [];
 function touchRoom(roomKey) {
   const i = roomLru.indexOf(roomKey);

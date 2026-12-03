@@ -119,6 +119,7 @@ router.post('/channels/:channelId/posts', async (req, res, next) => {
     if (!title) throw fail(400, 'Dê um título ao post.');
     const last = lastPost.get(req.user.id) || 0;
     if (Date.now() - last < 15000) throw fail(429, 'Espere alguns segundos antes de publicar outro post.');
+    if (lastPost.size > 5000) lastPost.clear(); // teto (um por pessoa, nunca encolhia)
     lastPost.set(req.user.id, Date.now());
     const tags = cleanTags(req.body.tags);
     const post = await prisma.forumPost.create({ data: { channelId, authorId: req.user.id, title, content, imageUrl, tags: tags.length ? JSON.stringify(tags) : null } });

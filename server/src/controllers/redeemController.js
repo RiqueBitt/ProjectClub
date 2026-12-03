@@ -18,7 +18,8 @@ function tooMany(userId) {
   attempts.set(userId, list);
   return list.length >= 10;
 }
-const miss = (userId) => attempts.set(userId, [...(attempts.get(userId) || []), Date.now()]);
+// Teto: o Map é por pessoa e nunca encolhia sozinho.
+const miss = (userId) => { if (attempts.size > 5000) attempts.clear(); attempts.set(userId, [...(attempts.get(userId) || []), Date.now()]); };
 
 // POST /decorations/redeem { code }
 async function redeem(req, res, next) {

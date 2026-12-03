@@ -171,6 +171,7 @@ async function githubUser(id) {
   try {
     const u = await gh(`${API}/user/${encodeURIComponent(id)}`);
     const out = { id: String(u.id), login: u.login, name: u.name || null, avatar: u.avatar_url || null };
+    if (ghUsers.size > 5000) ghUsers.clear(); // teto (um por pessoa, nunca encolhia)
     ghUsers.set(id, out);
     return out;
   } catch { return null; }

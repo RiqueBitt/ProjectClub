@@ -360,7 +360,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 .icon-btn-small:hover { color: var(--interactive-active); background: var(--bg-modifier-hover); }
 
 /* ---------- Splash ---------- */
-.splash-screen { height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg-deepest); }
+
 .maintenance-screen { height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg-deepest); padding: 20px; }
 .error-boundary-screen { height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg-deepest); padding: 20px; }
 .error-boundary-card {
@@ -387,7 +387,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 .announcement-description { color: var(--text-normal); white-space: pre-wrap; }
 .announcement-link-btn { display: inline-block; margin: 8px 0; }
 .announcement-ok-btn { width: 100%; margin-top: 8px; }
-.splash-logo { width: 64px; height: 64px; border-radius: 16px; background: var(--brand); color: #fff; font-size: 32px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
 
 /* Item pedido: "crie uma tela de carregamento que só vai sair
    quando carregar tudo... vai ter o ícone do Project Club com a logo
@@ -421,15 +421,12 @@ hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 /* ---------- Auth screens: estilos em styles/auth.css (prefixo .pc-).
    Aqui ficam só .auth-form / .auth-error / .auth-hint, que também são
    usados por modais do app (CreateChannelModal, UserSettingsModal...). */
-.template-preview-card { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.template-preview-icon { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; }
-.template-preview-icon-fallback {
-  display: flex; align-items: center; justify-content: center; background: var(--brand);
-  color: #fff; font-size: 28px; font-weight: 700;
-}
-.template-preview-stats { display: flex; gap: 12px; list-style: none; padding: 0; margin: 4px 0; font-size: 13px; color: var(--text-muted); flex-wrap: wrap; justify-content: center; }
-.template-link-row { display: flex; gap: 8px; margin-top: 8px; }
-.template-link-row input { flex: 1; }
+
+
+
+
+
+
 .auth-form { display: flex; flex-direction: column; gap: 22px; text-align: left; margin-top: 8px; }
 .auth-form label {
   font-size: 11.5px; font-weight: 700; letter-spacing: 0.4px; color: #8b93bd;
@@ -1833,31 +1830,27 @@ button.chat-header-avatar { padding: 0; border-radius: 50%; flex-shrink: 0; }
 .server-tag-option.active { box-shadow: inset 0 0 0 1px var(--brand); }
 
 /* ---------- Onboarding (OnboardingWizardModal.jsx / OnboardingBuilderTab.jsx) ---------- */
-.onboarding-step { display: flex; flex-direction: column; gap: 12px; text-align: center; align-items: center; }
-.onboarding-step h2 { margin: 0; color: var(--header-primary); }
-.onboarding-options { display: flex; flex-direction: column; gap: 8px; width: 100%; }
-.onboarding-option { padding: 10px 14px; border-radius: 8px; background: var(--bg-elevated); text-align: left; font-size: 14px; color: var(--text-normal); }
-.onboarding-option:hover { background: var(--bg-modifier-hover); }
-.onboarding-option.active { box-shadow: inset 0 0 0 2px var(--brand); background: rgba(24,119,242,.12); }
-.onboarding-builder-question { background: var(--bg-secondary-alt, var(--bg-elevated)); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
-.onboarding-builder-question-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.onboarding-builder-question-row input[type="text"], .onboarding-builder-question-row input:not([type]) { flex: 1; min-width: 160px; }
-.onboarding-builder-option-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+
+
+
+
+
+
+
+ .onboarding-builder-question-row input:not([type]) { flex: 1; min-width: 160px; }
+
 .onboarding-builder-option-row input:not(.onboarding-emoji-input) { flex: 1; }
-.onboarding-emoji-input { width: 48px; flex-shrink: 0; }
+
 
 /* Full-screen onboarding takeover (OnboardingWizardModal.jsx) — sits above
    literally everything else in the app (highest z-index anywhere, see the
    .modal-overlay z-index: 300 above) since the whole point is the server
    stays completely hidden until the person finishes or explicitly skips. */
-.onboarding-fullscreen {
-  position: fixed; inset: 0; z-index: 500; background: var(--bg-deepest);
-  display: flex; align-items: center; justify-content: center; padding: 24px;
-  overflow-y: auto;
-}
-.onboarding-fullscreen-box { width: min(480px, 100%); }
-.onboarding-fullscreen .onboarding-step h1 { color: var(--header-primary); margin: 0; }
-.onboarding-progress { font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: .04em; }
+
+
+
+
 .role-list-col { display: flex; flex-direction: column; gap: 8px; }
 .role-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; max-height: 420px; }
 .role-list-item { display: flex; align-items: center; gap: 8px; padding: 8px; border-radius: 4px; cursor: pointer; font-size: 13px; }
@@ -2197,7 +2190,7 @@ button.chat-header-avatar { padding: 0; border-radius: 50%; flex-shrink: 0; }
 .mod-action-menu button:hover { background: var(--bg-modifier-hover); }
 .mod-action-menu button.danger { color: var(--red); }
 .mod-action-menu button.has-badge { background: rgba(59,165,93,.12); }
-.timeout-badge { font-size: 10px; background: var(--yellow); color: #000; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+
 
 /* ---------- Context menu ---------- */
 .context-menu {
@@ -2433,7 +2426,7 @@ button.chat-header-avatar { padding: 0; border-radius: 50%; flex-shrink: 0; }
      modal (see .modal-box above) they simply don't fit and the row
      overflows/clips. Stacking to one column keeps every field usable. */
   .invite-create-row, .emoji-upload-row { grid-template-columns: 1fr; }
-  .discover-filters { flex-direction: column; align-items: stretch; }
+  
   .role-manager { grid-template-columns: 1fr; min-height: 0; }
 
   /* Sidebar-plus-content settings shell doesn't fit side by side on a phone
@@ -2475,8 +2468,8 @@ button.chat-header-avatar { padding: 0; border-radius: 50%; flex-shrink: 0; }
 .prompt-dialog-box input { width: 100%; }
 .dropdown-divider { height: 1px; background: var(--border); margin: 4px 0; }
 .text-danger { color: var(--red); }
-.template-out-of-sync { background: rgba(242,63,67,.1); border: 1px solid var(--red); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
-.template-current { display: flex; flex-direction: column; gap: 8px; }
+
+
 .form-error { color: var(--red); font-size: 12px; margin: 4px 0; }
 
 /* ---------- User profile modal ---------- */
@@ -3527,33 +3520,30 @@ button.mention-chip-user:focus-visible { outline: 2px solid var(--brand); outlin
 .mention-autocomplete-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
 /* ---------- Discover Servers ---------- */
-.discover-page { padding: 24px; overflow-y: auto; flex: 1; }
-.discover-header { margin-bottom: 20px; }
-.discover-header h1 { margin: 0 0 4px; }
-.discover-filters { display: flex; gap: 8px; margin-top: 12px; }
-.discover-filters input { flex: 1; }
-.discover-empty { text-align: center; padding: 60px 0; }
-.discover-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-.discover-card { background: var(--bg-secondary-alt); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s ease, box-shadow .15s ease; }
-.discover-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.35); }
-.discover-card-banner { height: 84px; background: var(--brand); background-size: cover; background-position: center; }
-.discover-card-banner img { width: 100%; height: 100%; object-fit: cover; }
+
+
+
+
+
+
+
+
+
+
+
 /* The avatar sits centered, straddling the seam between banner and body —
    negative margin pulls it up over the banner, and the border matches the
    card body color so it reads as a clean cutout circle either side. */
-.discover-card-avatar-wrap { display: flex; justify-content: center; margin-top: -38px; }
-.discover-card-avatar {
-  width: 76px; height: 76px; font-size: 28px; border: 4px solid var(--bg-secondary-alt);
-  box-shadow: 0 4px 12px rgba(0,0,0,.35);
-}
-.discover-card-body { padding: 10px 16px 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
-.discover-card-name { font-weight: 700; font-size: 16px; max-width: 100%; }
-.discover-card-members { font-size: 12px; }
-.discover-card-desc { font-size: 13px; color: var(--text-muted); margin: 0; max-height: 54px; overflow: hidden; }
-.discover-category-chip { background: var(--bg-elevated); font-size: 11px; padding: 2px 8px; border-radius: 10px; }
-.discover-tags-row { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
-.discover-tag-chip { font-size: 11px; color: var(--text-link); cursor: pointer; }
-.discover-join-btn { margin-top: 6px; width: 100%; }
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Admin panel (conteúdo das ferramentas; o shell está em staff.css) ---------- */
 .admin-search-input { width: 100%; margin: 12px 0; padding: 8px 10px; }
@@ -3608,7 +3598,7 @@ button.mention-chip-user:focus-visible { outline: 2px solid var(--brand); outlin
 .rules-editor textarea { font-family: inherit; font-size: 14px; line-height: 1.6; padding: 12px; resize: vertical; }
 
 /* ---------- Tickets channel ---------- */
-.tickets-channel-view { flex: 1; overflow-y: auto; padding: 24px; max-width: 720px; margin: 0 auto; width: 100%; }
+
 .ticket-open-panel { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; background: var(--bg-elevated); padding: 16px; border-radius: 8px; margin-bottom: 16px; }
 .ticket-open-panel input { width: 100%; max-width: 360px; }
 .ticket-support-roles { display: flex; flex-direction: column; gap: 4px; max-height: 160px; overflow-y: auto; background: var(--bg-elevated); padding: 8px 10px; border-radius: 6px; }
@@ -3667,21 +3657,21 @@ a.embed-card-title:hover { text-decoration: underline; }
 .ticket-nested-branch { color: var(--text-muted); flex-shrink: 0; }
 
 /* ---------- Onboarding hub (fixed "channel" — see OnboardingHubView.jsx) ---------- */
-.onboarding-hub-link { flex-shrink: 0; }
+
 /* Thin gray rule separating the pinned Integração/Impulsos entries at the
    top of the channel sidebar from the server's actual channel list below —
    same idea as the divider Discord itself uses between sidebar groups. */
 .sidebar-section-divider { height: 1px; background: var(--border); margin: 6px 8px; flex-shrink: 0; }
-.onboarding-hub-view { padding: 24px; max-width: 640px; margin: 0 auto; overflow-y: auto; height: 100%; box-sizing: border-box; }
-.onboarding-hub-header { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
-.onboarding-hub-header h2 { margin: 0; color: var(--header-primary); }
-.onboarding-hub-icon { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-.onboarding-hub-hint { margin-bottom: 18px; }
-.onboarding-hub-question { background: var(--bg-secondary-alt, var(--bg-elevated)); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
-.onboarding-hub-question h3 { margin: 0 0 10px; font-size: 15px; }
-.onboarding-hub-multi { font-weight: 400; font-size: 12px; }
-.onboarding-hub-actions { justify-content: flex-start; margin-top: 4px; }
-.onboarding-hub-saving { margin-left: auto; font-size: 12px; }
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Reactions (Message.jsx / ForumChannelView.jsx) ---------- */
 .reaction-limit-hint { font-size: 11px; color: var(--text-muted); padding: 2px 6px; }
@@ -3789,38 +3779,30 @@ a.embed-card-title:hover { text-decoration: underline; }
   margin-left: 8px; font-size: 10px; font-weight: 700; text-transform: uppercase;
   color: var(--green); background: rgba(35,165,90,.15); border-radius: 4px; padding: 1px 6px;
 }
-.boosts-tab { gap: 18px; }
+
 /* A proper themed card instead of the same flat gray as every other
    settings block — a soft brand-colored gradient wash + a subtle border,
    since this is the one screen in the whole app that's specifically about
    the server's boost status, it should look like it. */
-.boosts-status-card {
-  background: linear-gradient(160deg, rgba(24,119,242,.16), var(--bg-secondary-alt) 65%);
-  border: 1px solid rgba(24,119,242,.35); border-radius: 12px; padding: 18px;
-  display: flex; flex-direction: column; gap: 10px;
-}
-.boosts-status-header { display: flex; align-items: center; justify-content: space-between; }
-.boosts-status-count { font-size: 22px; font-weight: 700; color: var(--header-primary); display: flex; align-items: center; gap: 6px; }
-.boosts-balance-chip { background: var(--bg-elevated); border-radius: 20px; padding: 4px 12px; font-size: 12px; font-weight: 600; }
-.boosts-progress-bar { height: 8px; border-radius: 4px; background: var(--bg-elevated); overflow: hidden; }
-.boosts-progress-fill { height: 100%; background: linear-gradient(90deg, var(--brand), #ff9d5c); border-radius: 4px; }
-.boosts-progress-label { font-size: 12px; }
-.boosts-hint { font-size: 12px; margin: 4px 0 0; }
-.vanity-input-row { display: flex; align-items: center; gap: 6px; }
-.vanity-input-row input { flex: 1; }
-.boosts-tiers { display: flex; flex-direction: row; flex-wrap: wrap; gap: 14px; }
+
+
+
+
+
+
+
+
+
+
+
 /* Each Nível gets its own accent color (matching the colored boost gem
    next to the server name — see .sidebar-header-boost-drop's tier-1/2/3)
    instead of every tier card looking identical except for opacity. */
-.boosts-tier-card {
-  background: var(--bg-secondary-alt); border-radius: 10px; padding: 16px; opacity: 0.6;
-  border: 1px solid transparent; flex: 1 1 200px; min-width: 200px; display: flex; flex-direction: column;
-  transition: transform .15s, opacity .15s;
-}
-.boosts-tier-card.unlocked { opacity: 1; box-shadow: 0 4px 18px rgba(0,0,0,.18); }
-.boosts-tier-card[data-tier="1"].unlocked { border-color: #4f8ff7; box-shadow: 0 0 0 1px #4f8ff733, 0 4px 18px rgba(79,143,247,.2); }
-.boosts-tier-card[data-tier="2"].unlocked { border-color: #8b3ff2; box-shadow: 0 0 0 1px #8b3ff233, 0 4px 18px rgba(139,63,242,.2); }
-.boosts-tier-card[data-tier="3"].unlocked { border-color: #ff5fc4; box-shadow: 0 0 0 1px #ff5fc433, 0 4px 18px rgba(255,95,196,.22); }
+
+
+
+
+
 /* The "buy" actions (next level, shop items) used to just be a plain
    .btn-secondary — same muted gray as any other secondary button in the
    app, which made the one action actually worth highlighting here (it
@@ -3831,27 +3813,17 @@ a.embed-card-title:hover { text-decoration: underline; }
    version is also centered and full-width under the perk list (it's a
    vertical stack); the shop item's version stays at the end of its
    horizontal row. */
-.boosts-tier-card .btn-primary,
-.boosts-shop-item .btn-primary,
-.boosts-status-card .btn-primary {
-  box-shadow: 0 0 12px rgba(24,119,242,.45);
-}
+
 .boosts-tier-card .btn-primary:not(:disabled):hover,
 .boosts-shop-item .btn-primary:not(:disabled):hover,
 .boosts-status-card .btn-primary:not(:disabled):hover {
   box-shadow: 0 0 18px rgba(24,119,242,.65);
 }
-.boosts-tier-card .btn-primary:disabled,
-.boosts-shop-item .btn-primary:disabled,
-.boosts-status-card .btn-primary:disabled {
-  box-shadow: none;
-}
-.boosts-tier-card .btn-primary {
-  margin-top: auto; align-self: center; width: 100%; text-align: center;
-}
-.boosts-tier-header { display: flex; align-items: center; gap: 10px; font-weight: 700; margin-bottom: 8px; }
-.boosts-tier-badge { margin-left: auto; font-size: 11px; background: var(--brand); color: #fff; border-radius: 10px; padding: 2px 8px; font-weight: 600; }
-.boosts-perk-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+
+
+
+
+
 
 /* ---------- Stickers (StickerManagerModal.jsx / EmojiPicker.jsx) ---------- */
 .emoji-dropzone.disabled { cursor: not-allowed; opacity: 0.5; }
@@ -3869,32 +3841,22 @@ a.embed-card-title:hover { text-decoration: underline; }
 .sticker-message-image { display: block; max-width: 128px; max-height: 128px; margin-top: 4px; object-fit: contain; }
 
 /* ---------- Soundboard (SoundboardManagerModal.jsx / SoundboardUploadModal.jsx / SoundboardPanel.jsx) ---------- */
-.sound-file-picker { display: inline-block; }
-.sound-trim-block { display: flex; flex-direction: column; gap: 8px; background: var(--bg-secondary-alt); border-radius: 8px; padding: 12px; }
-.sound-trim-block input[type="range"] { width: 100%; }
-.sound-manage-list { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; list-style: none; padding: 0; }
-.sound-manage-item { display: flex; align-items: center; gap: 10px; background: var(--bg-secondary-alt); border-radius: 8px; padding: 8px 12px; }
-.sound-emoji { font-size: 18px; }
-.sound-name { max-width: 140px; }
 
-.soundboard-panel {
-  position: absolute; bottom: calc(100% + 8px); right: 0; width: min(340px, 90vw); max-height: 380px;
-  background: var(--bg-floating); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
-  display: flex; flex-direction: column; z-index: 60;
-}
-.soundboard-panel-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; font-weight: 700; border-bottom: 1px solid var(--border); }
-.soundboard-panel-body { overflow-y: auto; padding: 10px 14px 14px; }
-.soundboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.soundboard-sound-btn {
-  display: flex; align-items: center; gap: 8px; background: var(--bg-elevated); border: 1px solid transparent;
-  border-radius: 8px; padding: 10px; font-size: 13px; font-weight: 600; text-align: left; transition: transform .1s, border-color .12s;
-}
-.soundboard-sound-btn:hover { background: var(--bg-modifier-hover); transform: translateY(-1px); }
-.soundboard-sound-btn.playing { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 0 12px rgba(24,119,242,.4); }
-.soundboard-sound-emoji {
-  font-size: 18px; width: 30px; height: 30px; border-radius: 8px; background: var(--bg-secondary-alt);
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Custom audio player (CustomAudioPlayer.jsx) — used instead of the
    browser's own <audio controls> everywhere in the app (soundboard
@@ -3966,16 +3928,8 @@ a.embed-card-title:hover { text-decoration: underline; }
 .ticket-channel-banner p { margin: 0; padding: 10px 16px; font-size: 13px; white-space: pre-wrap; }
 
 /* ---------- Boost-gated actions (locked notices/hints on disabled buttons) ---------- */
-.boost-locked-notice {
-  background: var(--bg-secondary-alt);
-  border: 1px dashed var(--border);
-  border-radius: 6px;
-  padding: 12px 14px;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-.boost-locked-hint { display: block; margin-top: 4px; font-size: 11px; }
+
+
 .btn-secondary.disabled,
 .role-icon-upload.disabled { opacity: 0.5; cursor: not-allowed; }
 /* Item pedido: editor de cargo "meio confuso" — emoji e imagem enviada
@@ -4001,48 +3955,22 @@ a.embed-card-title:hover { text-decoration: underline; }
 .role-icon-remove:hover { background: var(--red); color: #fff; }
 
 /* ---------- Boosts hub (BoostsHubView.jsx) ---------- */
-.boosts-hub-view { padding: 24px; max-width: 720px; margin: 0 auto; overflow-y: auto; }
-.boosts-hub-view h1 { font-size: 20px; margin-bottom: 4px; }
-.boosts-hub-view .dim { margin-bottom: 20px; }
-.boosts-balance-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--bg-secondary-alt);
-  border-radius: 20px;
-  padding: 6px 14px;
-  font-size: 13px;
-  font-weight: 600;
-  margin-bottom: 16px;
-}
-.boosts-shop { margin: 24px 0; }
-.boosts-shop h2, .boosts-shop h4 { font-size: 16px; margin-bottom: 12px; font-weight: 700; }
-.boosts-shop-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-.boosts-shop-item {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  background: var(--bg-secondary-alt);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 16px;
-  transition: border-color .12s, transform .12s;
-  position: relative;
-  overflow: hidden;
-}
-.boosts-shop-item:hover { border-color: rgba(24,119,242,.4); transform: translateY(-1px); }
-.boosts-shop-item::before {
-  content: '';
-  position: absolute; inset: 0 0 auto 0; height: 3px;
-  background: linear-gradient(90deg, var(--brand), #ff9d5c);
-  opacity: 0; transition: opacity .12s;
-}
-.boosts-shop-item:hover::before { opacity: 1; }
-.boosts-shop-item.owned { border-color: rgba(35,165,90,.4); }
-.boosts-shop-item-info { display: flex; flex-direction: column; gap: 3px; flex: 1; }
-.boosts-shop-item-name { font-weight: 700; font-size: 14px; }
-.boosts-shop-item-desc { font-size: 12px; color: var(--text-muted); }
-.boosts-shop-item .btn-primary, .boosts-shop-item .boosts-tier-badge { align-self: flex-start; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ---------- Icons8 pack — replaces plain-emoji chrome glyphs across the
    app (see client/src/assets/icons). Kept as one shared base class so every
@@ -4076,7 +4004,6 @@ a.embed-card-title:hover { text-decoration: underline; }
 [data-theme='facebook'] .sidebar,
 [data-theme='facebook'] .server-rail,
 [data-theme='facebook'] .members-sidebar,
-[data-theme='facebook'] .dm-sidebar,
 [data-theme='facebook'] .channel-header,
 [data-theme='facebook'] .modal-box,
 [data-theme='facebook'] .settings-panel,
@@ -4526,13 +4453,10 @@ a.embed-card-title:hover { text-decoration: underline; }
 
 
 /* Seletor de avatar de pinguim (ver UserSettingsModal.jsx, aba Meu perfil) */
-.penguin-avatar-picker { display: flex; flex-wrap: wrap; gap: 10px; }
-.penguin-avatar-option {
-  width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  border: 3px solid transparent; padding: 2px;
-}
-.penguin-avatar-option:hover { background: var(--bg-modifier-hover); }
-.penguin-avatar-option.active { border-color: var(--brand); }
+
+
+
+
 
 /* ---------- Cartão de foto/banner reformulado, topo da aba "Editar
    perfil" (UserSettingsModal.jsx, aba PROFILE) — banner ocupa a largura
@@ -5986,15 +5910,15 @@ a.embed-card-title:hover { text-decoration: underline; }
 /* Página de Proteção e Privacidade (PrivacyPage.jsx) — layout de artigo,
    mais estreito que as seções de marketing acima, pensado pra leitura de
    texto corrido em vez de blocos/cards. */
-.legal-doc { max-width: 720px; margin: 0 auto; padding: 70px 6vw 120px; color: var(--lp-text); line-height: 1.75; }
-.legal-doc h1 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 6px; }
-.legal-doc-updated { color: var(--lp-muted); margin-bottom: 44px; font-size: 15px; }
-.legal-doc h2 { font-size: 21px; margin: 42px 0 12px; }
-.legal-doc h3 { font-size: 17px; margin: 28px 0 10px; color: var(--lp-muted); }
-.legal-doc p { margin: 10px 0; font-size: 15.5px; }
-.legal-doc ul, .legal-doc ol { margin: 10px 0 10px 22px; font-size: 15.5px; }
-.legal-doc li { margin: 6px 0; }
-.legal-doc em { color: var(--lp-muted); }
+
+
+
+
+
+
+
+
+
 .landing-section-head { text-align: center; max-width: 600px; margin: 0 auto 56px; }
 .landing-tag { font-size: 12px; color: var(--lp-blue-b); letter-spacing: 1.5px; text-transform: uppercase; }
 .landing-section-head h2 { font-size: clamp(22px, 3.4vw, 32px); margin-top: 14px; line-height: 1.5; }
@@ -6637,7 +6561,7 @@ a.embed-card-title:hover { text-decoration: underline; }
   /* Barra do topo apertada (nome da comunidade cortado em "Comunid…"):
      no celular saem a busca rápida (a lupa no topo do canal faz o mesmo)
      e o modo foco (não existe no celular). */
-  .top-search-bar-actions .qs-trigger,
+  
   .top-search-bar-actions .pc-focus-btn { display: none; }
 }
 /* Ícones de interface em traço (components/UiIcon.jsx). Classe própria pra
