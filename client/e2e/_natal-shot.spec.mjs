@@ -8,18 +8,20 @@ test.skip(!process.env.NATAL_SHOT, 'só com NATAL_SHOT');
 if (process.env.PW_CHROME) test.use({ launchOptions: { executablePath: process.env.PW_CHROME } });
 
 const STYLE = process.env.NATAL_STYLE || 'detalhado';
+// NATAL_SEASON troca a data (anonovo, carnaval, halloween, festajunina, aniversario).
+const SEASON = process.env.NATAL_SEASON || 'natal';
 
 test('natal', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc' && !process.env.NATAL_MOBILE, 'só no PC');
-  await page.addInitScript((style) => {
+  await page.addInitScript(([style, season]) => {
     try {
       localStorage.setItem('theme', 'dark');
       sessionStorage.setItem('inicio-redirect-done', '1');
-      localStorage.setItem('pc-season-preview', 'natal');
+      localStorage.setItem('pc-season-preview', season);
       const p = JSON.parse(localStorage.getItem('pc-layout-prefs') || '{}');
       localStorage.setItem('pc-layout-prefs', JSON.stringify({ ...p, eventStyle: style }));
     } catch { /* */ }
-  }, STYLE);
+  }, [STYLE, SEASON]);
   await page.route('**/api/**', (route) => handler(route));
   await page.route('**/socket.io/**', (r) => r.abort());
   await page.route('**/mock-img/**', (route) => imageHandler(route));
@@ -27,7 +29,7 @@ test('natal', async ({ page }, info) => {
   await page.locator('.top-search-bar').waitFor({ timeout: 30000 });
   await page.waitForTimeout(2500);
   const dir = process.env.NATAL_SHOT;
-  await page.screenshot({ path: `${dir}/natal-${STYLE}-${info.project.name}.png` });
+  await page.screenshot({ path: `${dir}/${SEASON}-${STYLE}-${info.project.name}.png` });
   if (process.env.NATAL_DUMP) {
     const dump = await page.evaluate(() => {
       const pick = (sel) => [...document.querySelectorAll(sel)].slice(0, 3).map((e) => `${e.tagName}.${[...e.classList].join('.')}`);
@@ -44,7 +46,7 @@ test('natal', async ({ page }, info) => {
   if (process.env.NATAL_POP) {
     await page.locator('.pc-season-badge').click();
     await page.waitForTimeout(800);
-    await page.screenshot({ path: `${dir}/natal-${STYLE}-cartao.png` });
+    await page.screenshot({ path: `${dir}/${SEASON}-${STYLE}-cartao.png` });
   }
 });
 

@@ -1,0 +1,152 @@
+/* ================================================================
+   Estilo "Detalhado" das outras datas: Ano Novo, Carnaval, Halloween,
+   Festa Junina e Aniversário (components/EventDecor.jsx, utils/eventArt.js).
+   html.pc-ev2 só existe nessas datas com o estilo Detalhado.
+   O varal, o banner e o cartão reaproveitam a base do Natal (natal.css).
+   ================================================================ */
+
+/* Barra de cima: brilho das cores da data nos cantos. */
+html.pc-ev2 .app-shell .top-search-bar::after { display: none; }
+html.pc-ev2[data-pc-season='anonovo'] .app-shell .top-search-bar { background-image: radial-gradient(90% 260% at 0% 0%, rgba(242, 195, 91, .24), transparent 42%), radial-gradient(90% 260% at 100% 0%, rgba(120, 140, 255, .22), transparent 42%); }
+html.pc-ev2[data-pc-season='carnaval'] .app-shell .top-search-bar { background-image: radial-gradient(90% 260% at 0% 0%, rgba(255, 79, 163, .26), transparent 42%), radial-gradient(90% 260% at 100% 0%, rgba(255, 210, 63, .2), transparent 42%); }
+html.pc-ev2[data-pc-season='halloween'] .app-shell .top-search-bar { background-image: radial-gradient(90% 260% at 0% 0%, rgba(255, 138, 31, .24), transparent 42%), radial-gradient(90% 260% at 100% 0%, rgba(141, 75, 255, .26), transparent 42%); }
+html.pc-ev2[data-pc-season='festajunina'] .app-shell .top-search-bar { background-image: radial-gradient(90% 260% at 0% 0%, rgba(232, 163, 61, .26), transparent 42%), radial-gradient(90% 260% at 100% 0%, rgba(217, 69, 43, .22), transparent 42%); }
+html.pc-ev2[data-pc-season='aniversario'] .app-shell .top-search-bar { background-image: radial-gradient(90% 260% at 0% 0%, rgba(255, 111, 181, .24), transparent 42%), radial-gradient(90% 260% at 100% 0%, rgba(79, 209, 255, .2), transparent 42%); }
+
+/* Faixa de 22px embaixo da barra pro varal (igual ao Natal, só no PC). */
+@media (min-width: 601px) {
+  html.pc-ev2.pc-ev2-faixa.layout-n2-root { --n2-top-height: 66px; }
+  html.pc-ev2.pc-ev2-faixa { --top-search-bar-height: 74px; }
+  html.pc-ev2.pc-ev2-faixa .app-shell .top-search-bar { padding-bottom: 22px; }
+  html.pc-ev2.pc-ev2-faixa .layout-n2 .top-search-bar-form { top: calc(50% - 11px + env(safe-area-inset-top, 0px) / 2); }
+}
+
+/* ---------- Peças do varal que se mexem ---------- */
+.pc-ev2-strip > i { position: absolute; pointer-events: none; }
+
+/* Ano Novo: brilhos piscando no festão. */
+.pc-ev2-twinkle { width: 12px; height: 12px; margin: -6px 0 0 -6px; animation: pc-ev2-twinkle 2.4s ease-in-out infinite; }
+.pc-ev2-twinkle::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle, #fff 0 1.4px, transparent 2px),
+    linear-gradient(0deg, transparent 44%, rgba(255, 244, 201, .95) 50%, transparent 56%),
+    linear-gradient(90deg, transparent 44%, rgba(255, 244, 201, .95) 50%, transparent 56%);
+  filter: drop-shadow(0 0 3px #ffe08a);
+}
+@keyframes pc-ev2-twinkle { 0%, 100% { transform: scale(.2) rotate(0); opacity: 0; } 40% { transform: scale(1) rotate(45deg); opacity: 1; } 70% { transform: scale(.5) rotate(90deg); opacity: .5; } }
+
+/* Carnaval: paetês brilhando. */
+.pc-ev2-sequin { width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: conic-gradient(#ff4fa3, #ffd23f, #4fd1ff, #3ff08c, #a46bff, #ff4fa3); animation: pc-ev2-sequin 1.8s ease-in-out infinite; }
+@keyframes pc-ev2-sequin { 0%, 100% { filter: brightness(.8); transform: rotate(0) scale(.85); } 50% { filter: brightness(1.6) drop-shadow(0 0 4px #fff); transform: rotate(180deg) scale(1.15); } }
+
+/* Halloween: luz tremida dentro das abóboras e aranhas descendo pelo fio. */
+.pc-ev2-flame { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 200, 80, .55), rgba(255, 120, 20, .18) 45%, transparent 70%); mix-blend-mode: screen; animation: pc-ev2-flicker 1.6s steps(1, end) infinite; }
+@keyframes pc-ev2-flicker { 0% { opacity: .9; } 12% { opacity: .55; } 22% { opacity: 1; } 47% { opacity: .7; } 61% { opacity: .95; } 78% { opacity: .5; } 90% { opacity: .85; } }
+.pc-ev2-spider { width: 18px; height: 62px; margin-left: -9px; top: -40px !important; animation: pc-ev2-spider 7s ease-in-out infinite; }
+.pc-ev2-spider::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 10px; width: 1px; background: rgba(220, 214, 255, .7); }
+.pc-ev2-spider img { position: absolute; left: 0; bottom: 0; width: 18px; height: 16px; animation: pc-ev2-spider-wiggle 1.2s ease-in-out infinite; filter: drop-shadow(0 0 2px rgba(210, 190, 255, .85)) drop-shadow(0 0 5px rgba(160, 110, 255, .5)); }
+@keyframes pc-ev2-spider { 0%, 100% { transform: translateY(0); } 40%, 55% { transform: translateY(30px); } }
+@keyframes pc-ev2-spider-wiggle { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+
+/* Festa Junina: chama acesa dentro das lanternas. */
+.pc-ev2-lantern { width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 230, 140, .75), rgba(255, 150, 40, .22) 45%, transparent 70%); mix-blend-mode: screen; animation: pc-ev2-flicker 2.2s steps(1, end) infinite; }
+
+/* Aniversário: balões pendurados balançando. */
+.pc-ev2-balloon { width: 18px; height: 32px; margin-left: -9px; transform-origin: 50% 0; animation: pc-ev2-swing 3.2s ease-in-out infinite alternate; }
+.pc-ev2-balloon img { display: block; width: 18px; height: 32px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .45)); }
+@keyframes pc-ev2-swing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+.pc-ev2-strip.is-still > i, .pc-ev2-strip.is-still > i img { animation: none; }
+html.reduced-motion-pref .pc-ev2-strip > i, html.reduced-motion-pref .pc-ev2-strip > i img { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pc-ev2-strip > i, .pc-ev2-strip > i img { animation: none; } }
+
+/* ---------- Chão da tela ---------- */
+.pc-ev2-floor { position: fixed; left: 0; right: 0; bottom: 0; height: 150px; z-index: 899; pointer-events: none; }
+.pc-ev2-floor.is-halloween {
+  background:
+    radial-gradient(ellipse 30% 70% at 15% 100%, rgba(170, 140, 255, .2), transparent 70%),
+    radial-gradient(ellipse 35% 80% at 55% 100%, rgba(150, 110, 230, .16), transparent 70%),
+    radial-gradient(ellipse 30% 70% at 90% 100%, rgba(170, 140, 255, .2), transparent 70%);
+  background-size: 140% 100%; animation: pc-ev2-fog 26s ease-in-out infinite alternate;
+}
+@keyframes pc-ev2-fog { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.pc-ev2-floor.is-festajunina { height: 120px; background: radial-gradient(ellipse 60% 100% at 50% 100%, rgba(255, 140, 40, .15), transparent 70%); animation: pc-ev2-flicker 3s steps(1, end) infinite; }
+html.pc-focus-mode .pc-ev2-floor { display: none; }
+@media (max-width: 760px) { .pc-ev2-floor { display: none; } }
+html.reduced-motion-pref .pc-ev2-floor { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pc-ev2-floor { animation: none; } }
+
+/* ---------- Detalhes: campo de mensagem e chapéu no seu avatar ---------- */
+html.pc-ev2-detalhes .chat-composer .message-input-row { position: relative; }
+html.pc-ev2-detalhes .chat-composer .message-input-row::before {
+  content: ''; position: absolute; left: 12px; right: 34px; top: -6px; height: 9px; pointer-events: none; z-index: 1;
+  background: var(--pc-ev2-edge) repeat-x 0 0 / 40px 9px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35));
+}
+html.pc-ev2-detalhes .chat-composer .message-input-row::after {
+  content: ''; position: absolute; right: -8px; top: -18px; width: 42px; height: 32px; pointer-events: none; z-index: 2;
+  background: var(--pc-ev2-corner) no-repeat center / contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .4));
+}
+html.pc-ev2-detalhes .usb-avatar::before {
+  content: ''; position: absolute; z-index: 3; pointer-events: none;
+  top: -12px; left: 3px; width: 28px; height: 21px; transform: rotate(-14deg);
+  background: var(--pc-ev2-hat) no-repeat center / contain; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45));
+}
+
+/* ---------- Selo ---------- */
+.pc-season-badge.pc-ev2-badge { background: radial-gradient(circle, color-mix(in srgb, var(--pc-season-a) 22%, transparent), transparent 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pc-season-a) 55%, transparent); }
+.pc-season-badge.pc-ev2-badge:hover, .pc-season-badge.pc-ev2-badge.is-open { background: radial-gradient(circle, color-mix(in srgb, var(--pc-season-a) 38%, transparent), transparent 72%); }
+.pc-season-badge.pc-ev2-badge img { display: block; width: 24px; height: 24px; }
+
+/* ---------- Cartão do selo ---------- */
+.pc-season-pop.pc-ev2-card {
+  --ev-accent: #f2c35b;
+  background: var(--ev-bg); border-color: color-mix(in srgb, var(--ev-accent) 60%, transparent);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .65), 0 0 0 4px color-mix(in srgb, var(--ev-accent) 10%, transparent), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.pc-ev2-card::before { border-color: color-mix(in srgb, var(--ev-accent) 28%, transparent); }
+/* Título comprido (ex.: "Vem aí o Carnaval!"): a data desce pra linha de baixo. */
+.pc-ev2-card .pc-xm2-card-title { flex-wrap: wrap; row-gap: 6px; }
+.pc-ev2-card .pc-xm2-card-title b { font-size: 23px; white-space: nowrap; }
+/* Com o cartão aberto, o efeito na tela some pra não passar por cima dele. */
+.pc-ev2-fx { transition: opacity .25s; }
+html:has(.pc-ev2-card) .pc-ev2-fx { opacity: 0; }
+.pc-ev2-card-top { position: relative; }
+.pc-ev2-card-top .pc-ev2-twinkle { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+html.reduced-motion-pref .pc-ev2-card-top .pc-ev2-twinkle { animation: none; opacity: .7; }
+@media (prefers-reduced-motion: reduce) { .pc-ev2-card-top .pc-ev2-twinkle { animation: none; opacity: .7; } }
+.pc-ev2-card-hero { display: block; width: 100%; height: 190px; object-fit: cover; }
+.pc-ev2-card .pc-xm2-card-title b { background: var(--ev-title); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ev-accent) 45%, transparent)); }
+.pc-ev2-card .pc-xm2-card-title small { color: color-mix(in srgb, var(--ev-accent) 70%, #fff); border-color: color-mix(in srgb, var(--ev-accent) 50%, transparent); }
+.pc-ev2-count-l { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 1.3px; color: color-mix(in srgb, var(--ev-accent) 65%, #fff); margin-bottom: -6px; }
+.pc-ev2-card .pc-xm2-count div { border-color: color-mix(in srgb, var(--ev-accent) 38%, transparent); }
+.pc-ev2-card .pc-xm2-count div::before { height: 3px; background: var(--ev-bar); opacity: .9; }
+.pc-ev2-card .pc-xm2-count b { text-shadow: 0 0 14px color-mix(in srgb, var(--ev-accent) 55%, transparent); }
+.pc-ev2-card .pc-xm2-progress i { background: var(--ev-bar); box-shadow: 0 0 10px color-mix(in srgb, var(--ev-accent) 55%, transparent); }
+.pc-ev2-card .pc-xm2-chip.on { background: color-mix(in srgb, var(--ev-accent) 16%, transparent); border-color: color-mix(in srgb, var(--ev-accent) 55%, transparent); color: color-mix(in srgb, var(--ev-accent) 60%, #fff); }
+.pc-ev2-card .pc-xm2-chip.on i { background: var(--ev-accent); }
+
+.pc-ev2-card.s-anonovo {
+  --ev-accent: #f2c35b; --ev-bg: linear-gradient(170deg, #0b0f2e 0%, #18144a 45%, #2a1640 100%);
+  --ev-title: linear-gradient(180deg, #fff6d6, #f2c35b);
+  --ev-bar: linear-gradient(90deg, #b9861f, #ffe08a, #fff, #ffe08a, #b9861f);
+}
+.pc-ev2-card.s-carnaval {
+  --ev-accent: #ffd23f; --ev-bg: linear-gradient(170deg, #3a0a4a 0%, #57125e 45%, #1c0a3a 100%);
+  --ev-title: linear-gradient(90deg, #ff6fb5, #ffd23f, #5fdcff);
+  --ev-bar: repeating-linear-gradient(-45deg, #ff4fa3 0 8px, #ffd23f 8px 16px, #4fd1ff 16px 24px, #3ff08c 24px 32px);
+}
+.pc-ev2-card.s-halloween {
+  --ev-accent: #ff8a1f; --ev-bg: linear-gradient(170deg, #1d0a2a 0%, #260d33 45%, #130611 100%);
+  --ev-title: linear-gradient(180deg, #ffd27a, #ff8a1f);
+  --ev-bar: repeating-linear-gradient(-45deg, #ff8a1f 0 8px, #2a1438 8px 14px);
+}
+.pc-ev2-card.s-festajunina {
+  --ev-accent: #ffd166; --ev-bg: linear-gradient(170deg, #0e1638 0%, #2a1c30 50%, #3a2414 100%);
+  --ev-title: linear-gradient(180deg, #fff1b0, #ffb43d);
+  --ev-bar: repeating-linear-gradient(90deg, #e63946 0 10px, #ffd166 10px 20px, #2a9d8f 20px 30px, #8338ec 30px 40px);
+}
+.pc-ev2-card.s-aniversario {
+  --ev-accent: #ff8ad0; --ev-bg: linear-gradient(170deg, #1d0f45 0%, #3e1e70 50%, #5a1f66 100%);
+  --ev-title: linear-gradient(90deg, #ffd23f, #ff6fb5, #5fdcff);
+  --ev-bar: repeating-linear-gradient(-45deg, #ff5fa8 0 8px, #fff 8px 11px, #4fd1ff 11px 19px, #fff 19px 22px);
+}

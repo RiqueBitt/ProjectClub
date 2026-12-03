@@ -33,13 +33,13 @@ export function useXmasPrefs() {
   return p;
 }
 
-function reducedMotion() {
+export function reducedMotion() {
   const sys = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   return sys || document.documentElement.classList.contains('reduced-motion-pref');
 }
 
 // Acha um elemento da casca do app e acompanha se ele for trocado.
-function useShellElement(selector) {
+export function useShellElement(selector) {
   const [el, setEl] = useState(() => document.querySelector(selector));
   useEffect(() => {
     const find = () => setEl((cur) => { const n = document.querySelector(selector); return cur === n ? cur : n; });
@@ -51,7 +51,7 @@ function useShellElement(selector) {
   return el;
 }
 
-function useWidth(el) {
+export function useWidth(el) {
   const [w, setW] = useState(0);
   useEffect(() => {
     if (!el) return undefined;
