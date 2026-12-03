@@ -457,7 +457,7 @@ export function EventStyleSettings() {
       <h4>Estilo de eventos</h4>
       <p className="dim">
         Como as datas especiais aparecem no Project Club: Natal, Ano Novo, Carnaval, Festa Junina, Halloween e o aniversário do Project Club.
-        Fica salvo na sua conta. Por enquanto o Natal é a data com os enfeites completos; nas outras, Detalhado e Clássico ficam iguais.
+        Fica salvo na sua conta. No Detalhado cada data tem o seu jeito: guirlanda e neve no Natal, fogos no Ano Novo, confete e serpentina no Carnaval, bandeirinhas e fogueira na Festa Junina, abóboras e morcegos no Halloween e balões no aniversário.
       </p>
       <div className="event-style-options" role="radiogroup" aria-label="Estilo de eventos">
         {EVENT_STYLES.map((opt) => {

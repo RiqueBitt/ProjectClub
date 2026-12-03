@@ -15,6 +15,7 @@ import '../styles/appearance.css';
 import { isChannelPath, isDmPath } from '../utils/prettyLinks';
 import ChristmasDecor, { natalCountdown, saveXmasPrefs, useXmasPrefs, XmasCard } from './ChristmasDecor.jsx';
 import { wreathSvg } from '../utils/natalArt';
+import EventDecor, { EVENT_SEASONS, EventCard, eventBadgeUrl } from './EventDecor.jsx';
 
 const WREATH = wreathSvg();
 
@@ -229,6 +230,14 @@ function SeasonPopover({ season, info, onClose, eventStyle }) {
       </div>
     );
   }
+  // Ano Novo, Carnaval, Halloween, Festa Junina e Aniversário: cartão ilustrado (EventDecor.jsx).
+  if (EVENT_SEASONS.includes(season) && eventStyle === 'detalhado') {
+    return (
+      <div className={`pc-season-pop pc-xm2-card pc-ev2-card s-${season}`} ref={ref} role="dialog" aria-label={info.label}>
+        <EventCard season={season} />
+      </div>
+    );
+  }
   const cd = season === 'natal' ? natalCountdown() : null;
   const Toggle = ({ k, title, sub }) => (
     <div className="pc-switch-row">
@@ -260,6 +269,12 @@ function SeasonPopover({ season, info, onClose, eventStyle }) {
   );
 }
 
+function badgeClass(season, eventStyle) {
+  if (eventStyle !== 'detalhado') return '';
+  if (season === 'natal') return 'pc-xm2-badge';
+  return EVENT_SEASONS.includes(season) ? 'pc-ev2-badge' : '';
+}
+
 function TopBarExtras({ focusMode, onToggleFocus, season, eventStyle }) {
   const slot = useTopBarSlot();
   const [open, setOpen] = useState(false);
@@ -269,12 +284,14 @@ function TopBarExtras({ focusMode, onToggleFocus, season, eventStyle }) {
   return createPortal(
     <span className="pc-topbar-extras">
       {info && (
-        <button type="button" className={`pc-season-badge pc-season-${season} ${season === 'natal' && eventStyle === 'detalhado' ? 'pc-xm2-badge' : ''} ${open ? 'is-open' : ''}`} title={`${info.label}: ${info.greeting}`}
+        <button type="button" className={`pc-season-badge pc-season-${season} ${badgeClass(season, eventStyle)} ${open ? 'is-open' : ''}`} title={`${info.label}: ${info.greeting}`}
           aria-label={info.greeting} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {season === 'natal' && eventStyle === 'detalhado'
             // eslint-disable-next-line react/no-danger -- desenho fixo, feito no próprio código (utils/natalArt.js)
             ? <span dangerouslySetInnerHTML={{ __html: WREATH }} />
-            : <Icon name={season} size={16} />}
+            : EVENT_SEASONS.includes(season) && eventStyle === 'detalhado'
+              ? <img src={eventBadgeUrl(season)} alt="" draggable={false} />
+              : <Icon name={season} size={16} />}
         </button>
       )}
       {info && open && <SeasonPopover season={season} info={info} onClose={close} eventStyle={eventStyle} />}
@@ -516,6 +533,7 @@ export default function AppShellExtras() {
       <AnimatedBackground mode={animatedBg} />
       <TopBarExtras focusMode={focusMode} onToggleFocus={() => setFocusMode(!focusMode)} season={season} eventStyle={eventStyle} />
       {season === 'natal' && (eventStyle === 'detalhado' || eventStyle === 'classico') && <ChristmasDecor style={eventStyle} />}
+      {EVENT_SEASONS.includes(season) && (eventStyle === 'detalhado' || eventStyle === 'classico') && <EventDecor key={season} season={season} style={eventStyle} />}
       {!focusMode && <SidebarResizeHandle />}
     </>
   );
