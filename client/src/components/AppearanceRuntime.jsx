@@ -13,7 +13,10 @@ import {
   SIDEBAR_WIDTH_MIN, SIDEBAR_WIDTH_MAX, rememberPath, saveScrollPosition, readScrollPosition } from '../utils/appearance';
 import '../styles/appearance.css';
 import { isChannelPath, isDmPath } from '../utils/prettyLinks';
-import ChristmasDecor, { natalCountdown, saveXmasPrefs, useXmasPrefs } from './ChristmasDecor.jsx';
+import ChristmasDecor, { natalCountdown, saveXmasPrefs, useXmasPrefs, XmasCard } from './ChristmasDecor.jsx';
+import { wreathSvg } from '../utils/natalArt';
+
+const WREATH = wreathSvg();
 
 // Ícones locais (traço, mesmo estilo de PageIcons.jsx).
 const ICONS = {
@@ -208,7 +211,7 @@ function useTopBarSlot() {
 
 // Cartão que abre no selo da estação: saudação, contagem regressiva (Natal)
 // e as chaves dos enfeites (neve e luzinhas) deste aparelho.
-function SeasonPopover({ season, info, onClose }) {
+function SeasonPopover({ season, info, onClose, eventStyle }) {
   const ref = useRef(null);
   const xmas = useXmasPrefs();
   useEffect(() => {
@@ -218,6 +221,14 @@ function SeasonPopover({ season, info, onClose }) {
     document.addEventListener('keydown', key);
     return () => { document.removeEventListener('pointerdown', down); document.removeEventListener('keydown', key); };
   }, [onClose]);
+  // Natal no estilo Detalhado: cartão ilustrado (ChristmasDecor.jsx).
+  if (season === 'natal' && eventStyle === 'detalhado') {
+    return (
+      <div className="pc-season-pop pc-xm2-card" ref={ref} role="dialog" aria-label={info.label}>
+        <XmasCard />
+      </div>
+    );
+  }
   const cd = season === 'natal' ? natalCountdown() : null;
   const Toggle = ({ k, title, sub }) => (
     <div className="pc-switch-row">
@@ -238,18 +249,18 @@ function SeasonPopover({ season, info, onClose }) {
           <span className="pc-season-count-l">{cd.label}{cd.extra && <small>{cd.extra}</small>}</span>
         </div>
       )}
-      {season === 'natal' && (
+      {season === 'natal' && eventStyle === 'classico' && (
         <div className="pc-season-toggles">
           <Toggle k="neve" title="Neve caindo" sub="Flocos leves por cima do site" />
           <Toggle k="luzes" title="Luzinhas" sub="Varal piscando embaixo da barra de cima" />
         </div>
       )}
-      <p className="pc-season-pop-foot">Os temas da estação podem ser desligados em Configurações → Aparência.</p>
+      <p className="pc-season-pop-foot">Mude o estilo ou desligue os temas em Configurações → Aparência → Estilo de eventos.</p>
     </div>
   );
 }
 
-function TopBarExtras({ focusMode, onToggleFocus, season }) {
+function TopBarExtras({ focusMode, onToggleFocus, season, eventStyle }) {
   const slot = useTopBarSlot();
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
@@ -258,12 +269,15 @@ function TopBarExtras({ focusMode, onToggleFocus, season }) {
   return createPortal(
     <span className="pc-topbar-extras">
       {info && (
-        <button type="button" className={`pc-season-badge pc-season-${season} ${open ? 'is-open' : ''}`} title={`${info.label}: ${info.greeting}`}
+        <button type="button" className={`pc-season-badge pc-season-${season} ${season === 'natal' && eventStyle === 'detalhado' ? 'pc-xm2-badge' : ''} ${open ? 'is-open' : ''}`} title={`${info.label}: ${info.greeting}`}
           aria-label={info.greeting} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          <Icon name={season} size={16} />
+          {season === 'natal' && eventStyle === 'detalhado'
+            // eslint-disable-next-line react/no-danger -- desenho fixo, feito no próprio código (utils/natalArt.js)
+            ? <span dangerouslySetInnerHTML={{ __html: WREATH }} />
+            : <Icon name={season} size={16} />}
         </button>
       )}
-      {info && open && <SeasonPopover season={season} info={info} onClose={close} />}
+      {info && open && <SeasonPopover season={season} info={info} onClose={close} eventStyle={eventStyle} />}
       <button
         type="button"
         className={`top-search-bar-icon-btn pc-focus-btn ${focusMode ? 'is-on' : ''}`}
@@ -429,6 +443,7 @@ export default function AppShellExtras() {
   const setFocusMode = useStore((s) => s.setFocusMode);
   const animatedBg = useStore((s) => s.layoutPrefs.animatedBg);
   const seasonal = useStore((s) => s.layoutPrefs.seasonal);
+  const eventStyle = useStore((s) => s.layoutPrefs.eventStyle) || 'detalhado';
   const [season, setSeason] = useState(() => document.documentElement.getAttribute('data-pc-season') || null);
 
   useScrollMemory(location.pathname);
@@ -499,8 +514,8 @@ export default function AppShellExtras() {
     <>
       <a href="#conteudo" className="pc-skip-link" onClick={skipToContent}>Pular para o conteúdo</a>
       <AnimatedBackground mode={animatedBg} />
-      <TopBarExtras focusMode={focusMode} onToggleFocus={() => setFocusMode(!focusMode)} season={season} />
-      {season === 'natal' && <ChristmasDecor />}
+      <TopBarExtras focusMode={focusMode} onToggleFocus={() => setFocusMode(!focusMode)} season={season} eventStyle={eventStyle} />
+      {season === 'natal' && (eventStyle === 'detalhado' || eventStyle === 'classico') && <ChristmasDecor style={eventStyle} />}
       {!focusMode && <SidebarResizeHandle />}
     </>
   );

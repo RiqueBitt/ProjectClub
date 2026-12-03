@@ -344,11 +344,13 @@ fn layout_rule(key: &str, v: &Value) -> bool {
                 "azul", "roxo", "verde", "laranja", "rosa", "vermelho", "amarelo", "mono",
             ],
         ),
+        // Configurações → Aparência → Estilo de eventos (igual ao Node).
+        "eventStyle" => is_str_in(v, &["detalhado", "classico", "minimalista", "desligado"]),
         _ => false,
     }
 }
 
-const LAYOUT_KEYS: [&str; 16] = [
+const LAYOUT_KEYS: [&str; 17] = [
     "density",
     "corners",
     "sidebarWidth",
@@ -365,6 +367,7 @@ const LAYOUT_KEYS: [&str; 16] = [
     "visual",
     "theme",
     "accent",
+    "eventStyle",
 ];
 
 fn sanitize_layout_prefs(v: &Value) -> Option<Value> {

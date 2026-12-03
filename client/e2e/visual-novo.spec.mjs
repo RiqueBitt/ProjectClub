@@ -53,7 +53,7 @@ test('aparência: trocar tema e cor de destaque aplica na hora e salva na conta'
   expect(brand.toLowerCase()).toBe('#a970ff');
   await expect.poll(() => patches.some((p) => p.layoutPrefs?.theme === 'claro' && p.layoutPrefs?.accent === 'roxo'), { timeout: 5000 }).toBe(true);
   // Visual clássico: tira o atributo e a barra de ícones.
-  await page.getByRole('radiogroup', { name: 'Estilo' }).getByRole('radio', { name: 'Clássico' }).click();
+  await page.getByRole('radiogroup', { name: 'Estilo', exact: true }).getByRole('radio', { name: 'Clássico' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
   await expect(page.locator('.club-rail')).toHaveCount(0);
 });
