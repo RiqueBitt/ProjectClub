@@ -15,15 +15,19 @@ html.pc-xm2 .app-shell .top-search-bar::after { display: none; }
 /* A barra de cima ganha uma faixa de 22px embaixo pra guirlanda morar
    (senão ela cobriria os títulos logo abaixo); os botões continuam no
    mesmo lugar, na parte de cima. html.pc-xm2-faixa = guirlanda/luzes/gelo ligados. */
-html.pc-xm2.pc-xm2-faixa.layout-n2-root { --n2-top-height: 66px; }
-html.pc-xm2.pc-xm2-faixa { --top-search-bar-height: 74px; }
-html.pc-xm2.pc-xm2-faixa .app-shell .top-search-bar { padding-bottom: 22px; }
+@media (min-width: 601px) {
+  html.pc-xm2.pc-xm2-faixa.layout-n2-root { --n2-top-height: 66px; }
+  html.pc-xm2.pc-xm2-faixa { --top-search-bar-height: 74px; }
+  html.pc-xm2.pc-xm2-faixa .app-shell .top-search-bar { padding-bottom: 22px; }
+}
 
 /* Guirlanda: a parte parada é uma imagem só; as lâmpadas são elementos. */
 .pc-xm2-garland {
   position: absolute; left: 0; top: calc(100% - 22px); width: 100%; height: 60px;
   pointer-events: none; z-index: 30; overflow: hidden;
 }
+/* No celular a barra não cresce: a guirlanda fica logo embaixo dela. */
+@media (max-width: 600px) { .pc-xm2-garland { top: 100%; } }
 .pc-xm2-garland img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
 .pc-xm2-bulb {
   position: absolute; width: 9px; height: 13px; margin-left: -4.5px; transform-origin: 50% 0;
