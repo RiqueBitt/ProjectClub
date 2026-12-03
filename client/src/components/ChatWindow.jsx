@@ -26,7 +26,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import RulesChannelView from './RulesChannelView.jsx';
 import ForumChannelView from './ForumChannelView.jsx';
 import GalleryChannelView from './GalleryChannelView.jsx';
-import EmojiPicker from './EmojiPicker.jsx';
+import EmojiPicker, { warmPicker } from './EmojiPicker.jsx';
 import RichMessageInput from './RichMessageInput.jsx';
 import UserAvatar from './UserAvatar.jsx';
 import ThreadPanel, { ThreadsButton } from './ThreadPanel.jsx';
@@ -1952,7 +1952,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
           <div className="composer-picker-anchor">
             {/* Um botão só pra Emojis, Figurinhas e GIFs (igual ao celular):
                 abre o seletor com abas, na última aba usada. */}
-            <button ref={emojiBtnRef} type="button" className={`icon-btn chat-composer-btn chat-media-picker-btn ${emojiPickerOpen ? 'on' : ''}`} title="Emojis, figurinhas e GIFs" aria-label="Emojis, figurinhas e GIFs" aria-haspopup="dialog" aria-expanded={emojiPickerOpen} onClick={() => setPickerTab((t) => (t ? null : readLastPickerTab()))}>
+            <button ref={emojiBtnRef} type="button" className={`icon-btn chat-composer-btn chat-media-picker-btn ${emojiPickerOpen ? 'on' : ''}`} title="Emojis, figurinhas e GIFs" aria-label="Emojis, figurinhas e GIFs" aria-haspopup="dialog" aria-expanded={emojiPickerOpen} onPointerEnter={warmPicker} onFocus={warmPicker} onClick={() => setPickerTab((t) => (t ? null : readLastPickerTab()))}>
               <ChatIcon name="smile" />
             </button>
             <ActivitiesComposerButton onShowCard={showWalletCard} onSendActivity={sendGif} />

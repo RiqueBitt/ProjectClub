@@ -1,25 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { listPersonalStickers, uploadPersonalSticker, deletePersonalSticker } from '../api/endpoints';
+import { uploadPersonalSticker, deletePersonalSticker } from '../api/endpoints';
+import { loadPersonalStickers, pickerCache, setPersonalStickersCache } from '../utils/pickerPreload';
 import '../styles/personalStickers.css';
 
 // Pacote de figurinhas personalizadas: seção "Minhas figurinhas" no topo da
 // aba Figurinhas do seletor. Só a própria pessoa vê e usa as dela.
-// Cache em nível de módulo: abrir/fechar o seletor não busca tudo de novo.
-let cache = null; // { stickers, hidden, limit, tier }
+// Fica pré-carregado (utils/pickerPreload.js): o seletor abre já com elas.
 
 export default function PersonalStickersSection({ query = '', onPickSticker, onClose }) {
   const navigate = useNavigate();
-  const [data, setData] = useState(cache);
+  const [data, setData] = useState(() => pickerCache.personal?.data || null);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef(null);
 
-  const update = (next) => { cache = next; setData(next); };
+  const update = (next) => { setPersonalStickersCache(next); setData(next); };
 
   useEffect(() => {
     let alive = true;
-    listPersonalStickers()
-      .then((d) => { if (alive) update({ stickers: d.stickers || [], hidden: d.hidden || 0, limit: d.limit || 0, tier: d.tier }); })
+    loadPersonalStickers()
+      .then((d) => { if (alive) setData(d); })
       .catch(() => { /* sem conexão: fica com o cache (ou nada) */ });
     return () => { alive = false; };
   }, []);

@@ -1,22 +1,19 @@
 import { useEffect, useState } from 'react';
-import { listCreatorStickers } from '../api/fase8';
+import { loadCreatorStickers, pickerCache, invalidateCreatorStickers as invalidate } from '../utils/pickerPreload';
 
 // Seção "Loja dos criadores" na aba Figurinhas do seletor (Fase 8): as
 // figurinhas que a pessoa comprou (e as próprias aprovadas). Some quando
-// não tem nenhuma. Cache curto pra não buscar a cada abertura.
-let cache = null; // { at, stickers }
-const TTL = 30_000;
+// não tem nenhuma. Fica pré-carregado (utils/pickerPreload.js).
 
 // Chamado depois de uma compra pra próxima abertura do seletor já mostrar.
-export function invalidateCreatorStickers() { cache = null; }
+export function invalidateCreatorStickers() { invalidate(); }
 
 export default function CreatorStickersSection({ query = '', onPickSticker, onClose }) {
-  const [stickers, setStickers] = useState(cache?.stickers || []);
+  const [stickers, setStickers] = useState(() => pickerCache.creator?.stickers || []);
   useEffect(() => {
-    if (cache && Date.now() - cache.at < TTL) return undefined;
     let alive = true;
-    listCreatorStickers()
-      .then((d) => { cache = { at: Date.now(), stickers: d.stickers || [] }; if (alive) setStickers(cache.stickers); })
+    loadCreatorStickers()
+      .then((list) => { if (alive) setStickers(list); })
       .catch(() => { /* sem conexão ou sistema novo ainda sem tabela: só não mostra */ });
     return () => { alive = false; };
   }, []);
@@ -29,7 +26,7 @@ export default function CreatorStickersSection({ query = '', onPickSticker, onCl
       <div className="sticker-picker-grid">
         {list.map((s) => (
           <button key={s.id} type="button" title={s.name} onClick={() => { onPickSticker({ id: `criador-${s.id}`, name: s.name, url: s.url }); onClose?.(); }}>
-            <img src={s.url} alt={s.name} loading="lazy" />
+            <img src={s.url} alt={s.name} decoding="async" />
           </button>
         ))}
       </div>
