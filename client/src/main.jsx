@@ -69,6 +69,20 @@ if (window.electronAPI?.isLite) document.documentElement.classList.add('is-lite-
 else if (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 2) {
   document.documentElement.classList.add('is-low-end');
 }
+// Janela sem foco (jogando com o Project Club aberto do lado, outro monitor,
+// outra janela por cima): as animações decorativas infinitas (efeitos de
+// nome, brilhos, Natal…) param — cada uma redesenhava a janela a cada
+// quadro e disputava a placa de vídeo com o jogo. Volta ao focar.
+// Vídeo, áudio, call e o conteúdo não mudam (ver styles/lite-mode.css).
+{
+  const html = document.documentElement;
+  let t = 0;
+  const idle = () => { clearTimeout(t); t = setTimeout(() => { if (!document.hasFocus()) html.classList.add('pc-unfocused'); }, 1500); };
+  const awake = () => { clearTimeout(t); html.classList.remove('pc-unfocused'); };
+  window.addEventListener('blur', idle);
+  window.addEventListener('focus', awake);
+  document.addEventListener('visibilitychange', () => (document.hidden ? html.classList.add('pc-unfocused') : (document.hasFocus() && awake())));
+}
 // Navegador antigo sem color-mix() (Electron 22 do Lite, Chrome < 111):
 // converte as cores do CSS (utils/legacyColorMix.js). Nos atuais não faz nada.
 installColorMixFallback();

@@ -19,3 +19,11 @@ html:is(.is-lite-app, .is-low-end) *::after {
 html:is(.is-lite-app, .is-low-end) { scroll-behavior: auto; }
 /* Fundos de "vidro" ficam sólidos o bastante pra ler sem o desfoque. */
 html:is(.is-lite-app, .is-low-end) :is(.modal-overlay, .lp-cmd) { background: rgba(0, 0, 0, .72); }
+
+/* Janela sem foco (main.jsx põe html.pc-unfocused depois de 1,5 s):
+   animações decorativas param no quadro em que estão — sem redesenhar a
+   janela a cada quadro enquanto a pessoa joga. Transições curtas e
+   vídeo/áudio não são afetados. */
+html.pc-unfocused *, html.pc-unfocused *::before, html.pc-unfocused *::after {
+  animation-play-state: paused !important;
+}

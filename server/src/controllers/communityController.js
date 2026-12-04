@@ -34,6 +34,9 @@ async function loadCommunityShared() {
         status: true, customStatus: true, customStatusEmoji: true, profileColor: true,
         profileNameFont: true, profileNameEffect: true, profileNameColor: true, profileNameColor2: true, profileNameColors: true, profileFont: true,
         accountLevel: true, tagEmoji: true, tagText: true, timeoutUntil: true, idCardUrl: true, idCardFraming: true,
+        // Quadradinho da call de quem assina (VoiceChannelView pega os outros
+        // daqui): sem estes campos todo mundo via os outros com o quadradinho simples.
+        supporterTier: true, bannerUrl: true, callTileStyle: true, callTileImage: true,
         roles: { select: { roleId: true } },
         clanTag: { select: { tag: true, clan: { select: { icon: true, iconColor: true } } } },
       },
