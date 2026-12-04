@@ -9,6 +9,15 @@
 // diz a versão do NOSSO app, só do Chromium/Electron em si).
 const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
+// Janela escondida/minimizada há um tempo (aviso do main.js): solta os
+// caches da página que ficam na RAM (imagens já decodificadas, folhas de
+// estilo e scripts em memória). Nada some: o que estava pré-carregado
+// continua no cache do disco e volta na hora ao abrir a janela de novo.
+ipcRenderer.on('pc:trim-memory', () => {
+  try { webFrame.clearCache(); } catch { /* ok */ }
+  try { window.dispatchEvent(new Event('pc-trim-memory')); } catch { /* ok */ }
+});
+
 // Dados de abertura que o main.js já manda junto na criação da janela
 // (webPreferences.additionalArguments --pc-boot=<base64 JSON>): versão e
 // caminho do .exe respondem na hora, sem ida e volta de IPC no carregamento.
