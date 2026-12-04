@@ -13,7 +13,9 @@ test('psHost: roda scripts em sequência, aguenta "exit" e acentos', { skip: !is
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pc-pshost-'));
   const a = path.join(dir, 'a.ps1');
   const b = path.join(dir, "b'aspas.ps1");
-  fs.writeFileSync(a, "Write-Output 'Canção do Ano'\nif ($true) { Write-Output 'null'; exit }\nWrite-Output 'nunca'\n", 'utf-8');
+  // Com BOM: o Windows PowerShell 5.1 lê .ps1 sem BOM como ANSI (o texto
+  // de verdade vem da central de mídia do Windows, não do script).
+  fs.writeFileSync(a, "\uFEFFWrite-Output 'Canção do Ano'\nif ($true) { Write-Output 'null'; exit }\nWrite-Output 'nunca'\n", 'utf-8');
   fs.writeFileSync(b, "if (-not ('PcTest.U' -as [type])) { Add-Type -Namespace PcTest -Name U -MemberDefinition 'public static int Dois() { return 2; }' }\n[PcTest.U]::Dois()\n", 'utf-8');
   try {
     const first = await psHost.runScript(a);
