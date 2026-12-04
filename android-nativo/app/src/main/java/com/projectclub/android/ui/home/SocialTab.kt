@@ -1,5 +1,6 @@
 package com.projectclub.android.ui.home
 
+import com.projectclub.android.ui.common.userNameStyle
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -128,7 +129,7 @@ fun SocialTab(repo: Repository, actions: HomeActions) {
                         Column(Modifier.width(66.dp).clip(RoundedCornerShape(14.dp)).clickable { dm(u) }, horizontalAlignment = Alignment.CenterHorizontally) {
                             Avatar(u, 58.dp, statusOf(u))
                             Spacer(Modifier.height(6.dp))
-                            Text(u.name, color = PC.Text, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(u.name, style = userNameStyle(u, MaterialTheme.typography.bodySmall, fallback = PC.Text), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -157,7 +158,7 @@ fun SocialTab(repo: Repository, actions: HomeActions) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Avatar(f.user, 44.dp)
                                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                                    Text(f.user.name, color = PC.Header, style = MaterialTheme.typography.titleSmall)
+                                    Text(f.user.name, style = userNameStyle(f.user, MaterialTheme.typography.titleSmall, fallback = PC.Header))
                                     Text("@${f.user.username}", color = PC.Muted, style = MaterialTheme.typography.bodySmall)
                                 }
                                 listOf("accept" to "Aceitar", "decline" to "Recusar").forEach { (action, label) ->
@@ -182,7 +183,7 @@ fun SocialTab(repo: Repository, actions: HomeActions) {
                             Avatar(u, 48.dp, statusOf(u))
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f)) {
-                                Text(u.name, color = PC.Header, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(u.name, style = userNameStyle(u, MaterialTheme.typography.titleSmall, fallback = PC.Header), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(u.customStatus?.takeIf { it.isNotBlank() } ?: "@${u.username}", color = PC.Muted, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(PC.Surface2), contentAlignment = Alignment.Center) {

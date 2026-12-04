@@ -37,11 +37,19 @@ data class User(
     val customStatusEmoji: String? = null,
     val profileColor: String? = null,
     val profileNameColor: String? = null,
+    /** Segunda cor do nome (gradiente, pop, sombra 3D...). */
+    val profileNameColor2: String? = null,
+    /** Cores do Arco-íris/Glitch personalizadas: JSON ["#ff5757", ...]. */
+    val profileNameColors: String? = null,
+    /** Fonte grátis do nome (NORMAL, PIXEL, CARTOON...). */
+    val profileNameFont: String? = null,
     /** Efeito do nome; "FX_<CHAVE>" = efeito de texto da Loja (ui/common/NameFx.kt). */
     val profileNameEffect: String? = null,
     val platformRole: String? = null,
     val accountLevel: Int? = null,
     val email: String? = null,
+    /** Verificação em duas etapas ligada (só vem no próprio usuário). */
+    val twoFactorEnabled: Boolean? = null,
     val createdAt: String? = null,
     /** Status da conta (só vem no /auth/me, pra própria pessoa). */
     val isPlatformBanned: Boolean? = null,

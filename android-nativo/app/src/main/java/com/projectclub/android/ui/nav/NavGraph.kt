@@ -165,6 +165,8 @@ class AppNavigator(
             "conquistas" -> progress("conquistas")
             "forum", "posts" -> seg.getOrNull(1)?.let { ref -> resolveThen("/forum/" + enc(ref), ref) { post(it) } } ?: forum()
             "comunidades" -> seg.getOrNull(1)?.let(::forumCommunity) ?: forum()
+            "assinatura" -> go("assinatura")
+            "seguranca" -> settings()
             "comunidade" -> when (seg.getOrNull(1)) { "galeria" -> gallery(); else -> events() }
             "evento", "eventos" -> seg.getOrNull(1)?.let { ref -> resolveThen("/evento/" + enc(ref), ref) { event(it) } } ?: events()
             "anuncios" -> announcements()
@@ -172,7 +174,8 @@ class AppNavigator(
             "clans" -> clubs()
             "admin" -> site(uri.path.orEmpty().ifBlank { "/admin" } + (uri.query?.let { "?$it" } ?: ""))
             "tickets" -> tickets()
-            "compendio-blackout", "blackout" -> com.projectclub.android.ui.praca.BlackoutActivity.open(context)
+            "compendio-blackout", "blackout" -> com.projectclub.android.ui.praca.BlackoutActivity.open(context, mesas = uri.getQueryParameter("mesa") == "1")
+            "mesa" -> com.projectclub.android.ui.praca.MesaActivity.parse(uri)?.let { (id, inv) -> com.projectclub.android.ui.praca.MesaActivity.open(context, id, inv) }
             "atividade" -> activity()
             "search" -> search()
             "entrar-qr" -> {
@@ -235,6 +238,7 @@ fun NavGraphBuilder.featureScreens(repo: Repository, nav: AppNav) {
     screen("profile-edit") { EditProfileScreen(repo, nav) }
     screen("store?tab={tab}", listOf("tab")) { StoreScreen(repo, nav, it?.getString("tab")?.ifBlank { null }) }
     screen("economy") { EconomyScreen(repo, nav) }
+    screen("assinatura") { com.projectclub.android.ui.store.AssinaturaScreen(repo, nav) }
     screen("progress?tab={tab}", listOf("tab")) { ProgressScreen(repo, nav, it?.getString("tab")?.ifBlank { null }) }
     screen("forum") { ForumScreen(repo, nav) }
     screen("forum/c/{slug}", listOf("slug")) { ForumCommunityScreen(repo, nav, it?.getString("slug").orEmpty()) }

@@ -143,6 +143,7 @@ open class SiteActivity : ComponentActivity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url
+                if (request.isForMainFrame && interceptUrl(url)) return true
                 val base = Uri.parse(Config.baseUrl)
                 // links pra fora do site abrem no navegador do aparelho
                 if (!url.host.equals(base.host, ignoreCase = true)) {
@@ -167,6 +168,9 @@ open class SiteActivity : ComponentActivity() {
 
         open()
     }
+
+    /** A tela pode tratar um link do site no app (ex.: /mesa/<id> abre a Mesa nativa). true = tratado. */
+    protected open fun interceptUrl(url: Uri): Boolean = false
 
     /** Já tem sessão própria no WebView? Vai direto; senão, entra pelo app. */
     protected open fun open() {

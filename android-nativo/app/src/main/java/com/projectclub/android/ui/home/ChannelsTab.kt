@@ -1,5 +1,6 @@
 package com.projectclub.android.ui.home
 
+import com.projectclub.android.ui.common.userNameStyle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -130,6 +131,7 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
                 }
                 Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(PC.Line))
             }
+            item(key = "mesas-ao-vivo") { ActiveMesas(repo) }
             items(c.channels.sortedBy { it.position }, key = { it.id }) { row(it) }
             c.categories.sortedBy { it.position }.forEach { cat ->
                 val isCollapsed = collapsed[cat.id] == true
@@ -253,7 +255,7 @@ private fun ChannelRow(ch: Channel, unread: Boolean, mentions: Int, inCall: List
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Avatar(u, 24.dp)
                         Spacer(Modifier.width(9.dp))
-                        Text(u?.name ?: "…", color = PC.Text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text(u?.name ?: "…", style = userNameStyle(u, MaterialTheme.typography.bodyMedium, fallback = PC.Text), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         if (p.screenSharing) Icon(Icons.Outlined.ScreenShare, "Compartilhando a tela", tint = PC.Red, modifier = Modifier.padding(start = 6.dp).size(16.dp))
                         if (p.muted) Icon(Icons.Outlined.MicOff, "Mudo", tint = PC.Faint, modifier = Modifier.padding(start = 6.dp).size(15.dp))
                     }

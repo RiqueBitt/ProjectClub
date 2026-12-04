@@ -1,5 +1,6 @@
 package com.projectclub.android.ui.chat
 
+import com.projectclub.android.ui.common.userNameStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -186,7 +187,7 @@ private fun ThreadBubble(m: Message, isRoot: Boolean = false) {
         Avatar(m.author, 36.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(m.author?.name ?: "Usuário", color = PC.Header, fontWeight = FontWeight.Bold)
+            Text(m.author?.name ?: "Usuário", style = userNameStyle(m.author, androidx.compose.material3.LocalTextStyle.current.copy(fontWeight = FontWeight.Bold), fallback = PC.Header))
             val body = m.content?.takeIf { it.isNotBlank() } ?: if (isRoot) null else when {
                 m.attachments.isNotEmpty() -> "📎 Anexo"
                 m.stickerUrl != null -> "🏷️ Figurinha"

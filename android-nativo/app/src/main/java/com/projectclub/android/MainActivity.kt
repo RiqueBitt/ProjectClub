@@ -231,7 +231,12 @@ class MainActivity : ComponentActivity() {
             openRoom = { r -> appNav.room(r) },
             openWeb = { p -> appNav.link(p) },
             joinVoice = { ch, title -> joinVoice(ch, title, nav) },
-            openCall = { nav.navigate("voice") { launchSingleTop = true } },
+            // Call de uma mesa do BLACKOUT: "Voltar" abre a mesa (a call é a voz dela).
+            openCall = {
+                val ch = app.voice.state.value.channelName
+                if (ch?.startsWith("bomesa:") == true) com.projectclub.android.ui.praca.MesaActivity.open(this, ch.removePrefix("bomesa:"))
+                else nav.navigate("voice") { launchSingleTop = true }
+            },
         )
         val callBar: @Composable () -> Unit = {
             if (call.channelName != null && call.status != CallStatus.Idle && route != "voice") {

@@ -105,13 +105,13 @@ fun MiniProfileSheet(
                     Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp).size(width = 40.dp, height = 4.dp).clip(CircleShape).background(Color(0x99FFFFFF)))
                 }
                 Box(Modifier.fillMaxWidth().padding(horizontal = 18.dp)) {
-                    Box(Modifier.offset(y = (-44).dp).size(96.dp).clip(CircleShape).background(st?.base ?: PC.Surface), contentAlignment = Alignment.Center) {
+                    Box(Modifier.offset(y = (-44).dp).size(96.dp).background(st?.base ?: PC.Surface, CircleShape), contentAlignment = Alignment.Center) {
                         Avatar(u, 82.dp, presence[userId] ?: if (isMe) "ONLINE" else "OFFLINE")
                     }
                 }
                 Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 0.dp).offset(y = (-34).dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(u?.name ?: "…", style = nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont).let { b -> com.projectclub.android.ui.common.nameFxStyle(u?.profileNameEffect)?.let { b.merge(it) } ?: b }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text(u?.name ?: "…", style = com.projectclub.android.ui.common.userNameStyle(u, nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont)), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         profile?.user?.tagEmoji?.let { Spacer(Modifier.width(6.dp)); Text(it) }
                     }
                     Text(listOfNotNull(u?.username?.let { "@$it" }, u?.pronouns?.takeIf { it.isNotBlank() }).joinToString(" · "), color = st?.muted ?: PC.Muted, style = MaterialTheme.typography.bodyMedium, fontFamily = st?.bodyFont)

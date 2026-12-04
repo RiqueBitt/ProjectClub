@@ -1,5 +1,6 @@
 package com.projectclub.android.ui.chat
 
+import com.projectclub.android.ui.common.userNameStyle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -251,8 +252,8 @@ private fun MemberItem(r: MemberRow, dim: Boolean, onClick: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                u.name, color = r.color ?: PC.Header, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                u.name, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = userNameStyle(u, MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), fallback = r.color ?: PC.Header),
             )
             val status = listOfNotNull(u.customStatusEmoji?.takeIf { it.isNotBlank() }, u.customStatus?.takeIf { it.isNotBlank() }).joinToString(" ")
             if (status.isNotBlank()) {

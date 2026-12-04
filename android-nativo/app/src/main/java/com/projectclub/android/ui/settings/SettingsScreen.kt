@@ -184,6 +184,7 @@ fun SettingsScreen(repo: Repository, nav: AppNav) {
                 Line(Icons.Outlined.Mail, "E-mail", me?.email ?: "—", PC.Green) { }
                 Line(Icons.Outlined.Lock, "Trocar senha", null, PC.Yellow) { dialog = "password" }
             }
+            TwoFactorCard(repo)
 
             Section("Status da conta")
             AccountStatusCard(me)

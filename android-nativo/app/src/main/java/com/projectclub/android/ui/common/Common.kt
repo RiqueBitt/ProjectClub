@@ -74,12 +74,15 @@ val LocalMobileUsers = androidx.compose.runtime.staticCompositionLocalOf<Set<Str
 /** Avatar redondo (com a bolinha de presença, se [status] vier). */
 @Composable
 fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modifier = Modifier, decoration: Boolean = true) {
-    // Bolinha de presença: fica DENTRO do quadrado do avatar (nada de offset
-    // pra fora, que era cortado pelo clip do card/linha) e abre um "recorte"
-    // transparente no avatar em volta dela — funciona em qualquer fundo, sem
-    // depender de um anel com a cor do fundo.
+    // Bolinha de presença igual ao site: na borda de baixo/direita, metade
+    // pra fora do círculo da foto (um pouquinho além do quadrado, como o
+    // bottom/right -2px do site), com um "recorte" transparente em volta —
+    // funciona em qualquer fundo, sem depender de um anel com a cor do fundo.
+    // Quem mostra o avatar não pode cortar com clip redondo (ver
+    // MiniProfileSheet): a bolinha e a moldura passam da borda da foto.
     val dot = (size.value * 0.30f).coerceAtLeast(10f).dp
     val gap = (size.value * 0.05f).coerceIn(2f, 4f).dp
+    val out = (size.value * 0.04f).coerceIn(1f, 3f).dp
     val mobile = status == "ONLINE" && user?.id != null && user.id in LocalMobileUsers.current
     val phoneW = dot * 0.72f
     val phoneH = dot * 1.1f
@@ -88,11 +91,11 @@ fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modi
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
-                val g = gap.toPx()
+                val g = gap.toPx(); val o = out.toPx()
                 if (mobile) {
                     val w = phoneW.toPx() + g * 2; val h = phoneH.toPx() + g * 2
                     drawRoundRect(
-                        Color.Black, topLeft = Offset(this.size.width - w, this.size.height - h),
+                        Color.Black, topLeft = Offset(this.size.width - w + o, this.size.height - h + o),
                         size = Size(w, h), cornerRadius = CornerRadius(dot.toPx() * 0.3f + g),
                         blendMode = BlendMode.Clear,
                     )
@@ -100,7 +103,7 @@ fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modi
                     val r = dot.toPx() / 2
                     drawCircle(
                         Color.Black, radius = r + g,
-                        center = Offset(this.size.width - r, this.size.height - r),
+                        center = Offset(this.size.width - r + o, this.size.height - r + o),
                         blendMode = BlendMode.Clear,
                     )
                 }
@@ -127,8 +130,9 @@ fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modi
         }
         // Moldura da Loja (User.avatarDecoration = JSON {url, s, x, y}): por
         // cima do avatar, maior que ele (s = escala) e deslocada (x/y em %).
-        // Molduras desligadas em nov/2026 (pedido do dono): não desenha mais.
-        if (false && decoration) avatarDecorationOf(user?.avatarDecoration)?.let { d ->
+        // Desenhada POR FORA da foto (maior que ela e "vazando" em volta), como
+        // o DecorationOverlay do site — nunca encolhe a foto pra caber dentro.
+        if (decoration) avatarDecorationOf(user?.avatarDecoration)?.let { d ->
             val decoSize = size * d.scale
             AsyncImage(
                 model = Config.media(d.url), contentDescription = null,
@@ -141,7 +145,7 @@ fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modi
             if (mobile) {
                 // Online só pelo celular: um celularzinho verde no lugar da bolinha.
                 Box(
-                    Modifier.zIndex(2f).align(Alignment.BottomEnd).size(width = phoneW, height = phoneH)
+                    Modifier.zIndex(2f).align(Alignment.BottomEnd).offset(out, out).size(width = phoneW, height = phoneH)
                         .clip(RoundedCornerShape(dot * 0.22f)).background(PC.presence(status)),
                 ) {
                     Box(
@@ -150,7 +154,7 @@ fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modi
                     )
                 }
             } else Box(
-                Modifier.zIndex(2f).align(Alignment.BottomEnd).size(dot)
+                Modifier.zIndex(2f).align(Alignment.BottomEnd).offset(out, out).size(dot)
                     .clip(CircleShape).background(PC.presence(status)),
             )
         }

@@ -267,7 +267,7 @@ fun StoreScreen(repo: Repository, nav: AppNav, initialTab: String?) {
                             }
                         }
                         if (tab == StoreTab.Card) {
-                            item(key = "cartao") { CardStylesSection(repo, me) }
+                            item(key = "cartao") { CardStylesSection(repo, me, s.cards) { scope.launch { load() } } }
                         } else if (tab == StoreTab.Collections) {
                             if (s.collections.isEmpty()) item {
                                 EmptyState(Icons.Outlined.LocalMall, "Nenhuma coleção", "As coleções da loja aparecem aqui.")
@@ -586,7 +586,7 @@ private val CARD_OPTIONS = listOf(
 )
 
 @Composable
-private fun CardStylesSection(repo: com.projectclub.android.data.Repository, me: com.projectclub.android.data.User?) {
+private fun CardStylesSection(repo: com.projectclub.android.data.Repository, me: com.projectclub.android.data.User?, forSale: List<com.projectclub.android.data.StoreShopItem> = emptyList(), onBought: () -> Unit = {}) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var eco by remember { mutableStateOf<com.projectclub.android.data.EcoWallet?>(null) }
@@ -626,8 +626,32 @@ private fun CardStylesSection(repo: com.projectclub.android.data.Repository, me:
                                 busy = null
                             }
                         }, enabled = busy == null)
-                        // Esmeralda, Sakura e Carbono viraram itens da Loja (nov/2026): compra no site.
-                        else -> Chip(when (id) { "GOLD" -> "Assinante"; "RAINBOW" -> "Super Assinante"; else -> "Na Loja do site" }, PC.Yellow)
+                        // Cartões da Loja: compra aqui mesmo, em moedas ou gemas (POST /api/decorations/cards/:id/buy).
+                        else -> {
+                            val item = forSale.firstOrNull { it.key == "card:$id" }
+                            if (item == null || id == "GOLD" || id == "RAINBOW") {
+                                Chip(when (id) { "GOLD" -> "Assinante"; "RAINBOW" -> "Super Assinante"; else -> "Esgotado" }, PC.Yellow)
+                            } else Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                fun buyCard(gems: Boolean) {
+                                    busy = id
+                                    scope.launch {
+                                        runCatching {
+                                            repo.api.post<com.projectclub.android.data.StoreBuyResult>(
+                                                "/api/decorations/cards/${item.id}/buy",
+                                                buildJsonObject { put("currency", if (gems) "gems" else "coins"); put("expectedPrice", if (gems) item.priceGems ?: 0 else item.priceCoins ?: 0) },
+                                            )
+                                        }.onSuccess {
+                                            eco = w.copy(cardStyles = (w.cardStyles + id).distinct())
+                                            Toast.makeText(ctx, "Cartão comprado! Toque em \"Usar este\".", Toast.LENGTH_SHORT).show()
+                                            onBought()
+                                        }.onFailure { Toast.makeText(ctx, it.message ?: "Não deu pra comprar.", Toast.LENGTH_SHORT).show() }
+                                        busy = null
+                                    }
+                                }
+                                item.priceCoins?.takeIf { it > 0 }?.let { c -> PillButton(if (busy == id) "Comprando…" else "$c moedas", { buyCard(false) }, enabled = busy == null) }
+                                item.priceGems?.takeIf { it > 0 }?.let { g -> PillButton("$g gemas", { buyCard(true) }, enabled = busy == null) }
+                            }
+                        }
                     }
                 }
             }
