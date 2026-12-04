@@ -29,7 +29,15 @@ try {
 //  - HardwareMediaKeyHandling: o app não "rouba" as teclas de mídia
 //    (play/pause) do Spotify/player do sistema.
 if (!process.env.PROJECT_CLUB_NO_SWITCHES) {
-  app.commandLine.appendSwitch('disable-features', 'SpareRendererForSitePerProcess,HardwareMediaKeyHandling');
+  //  - MediaRouter / DialMediaRouteProvider: procura Chromecast/TVs na
+  //    rede o tempo todo (mDNS/SSDP) — o app não transmite pra TV.
+  //  - Translate, OptimizationHints, InterestFeedContentSuggestions,
+  //    AutofillServerCommunication: serviços do Chrome sem uso aqui.
+  app.commandLine.appendSwitch('disable-features', [
+    'SpareRendererForSitePerProcess', 'HardwareMediaKeyHandling',
+    'MediaRouter', 'DialMediaRouteProvider', 'GlobalMediaControls',
+    'Translate', 'OptimizationHints', 'InterestFeedContentSuggestions', 'AutofillServerCommunication',
+  ].join(','));
 }
 const security = require('./security');
 const oauthWindow = require('./oauthWindow');
@@ -976,6 +984,24 @@ if (!gotLock) {
 
     // Estado de maximizado pro TitleBar.jsx (antes isso era registrado
     // antes da janela existir — mainWindow ainda era null — e nunca ligava).
+    // ECONOMIA DE MEMÓRIA: 45 s escondida (bandeja) ou minimizada, sem
+    // chamada nem som tocando → a página solta os caches em RAM (ver
+    // preload.js 'pc:trim-memory'). Pré-carregado continua no disco.
+    let trimTimer = null;
+    const scheduleTrim = () => {
+      clearTimeout(trimTimer);
+      trimTimer = setTimeout(() => {
+        if (!mainWindow || mainWindow.isDestroyed()) return;
+        if (voiceCallActive || audioPlaying) return;
+        if (mainWindow.isVisible() && !mainWindow.isMinimized()) return;
+        try { mainWindow.webContents.send('pc:trim-memory'); } catch { /* fechando */ }
+      }, 45_000);
+      trimTimer.unref?.();
+    };
+    mainWindow.on('hide', scheduleTrim);
+    mainWindow.on('minimize', scheduleTrim);
+    mainWindow.on('show', () => clearTimeout(trimTimer));
+    mainWindow.on('restore', () => clearTimeout(trimTimer));
     mainWindow.on('maximize', () => mainWindow?.webContents.send('window-maximized-changed', true));
     mainWindow.on('unmaximize', () => mainWindow?.webContents.send('window-maximized-changed', false));
 

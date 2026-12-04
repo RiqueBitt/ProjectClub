@@ -154,15 +154,20 @@ function ParticlesBackdrop() {
     // Também pausa com o app parado/sem foco (classe pc-idle — ver
     // utils/liveRefresh.js): ninguém está olhando, não gasta CPU/GPU.
     const onVisibility = () => {
-      const paused = document.hidden || document.documentElement.classList.contains('pc-idle');
+      const cl = document.documentElement.classList;
+      const paused = document.hidden || cl.contains('pc-idle') || cl.contains('pc-unfocused');
       if (paused) stop(); else if (!timer) loop();
     };
     draw(); loop(); onVisibility();
+    // Janela sem foco (html.pc-unfocused, ver main.jsx) também pausa.
+    const mo = new MutationObserver(onVisibility);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pc-idle-change', onVisibility);
     return () => {
       stop();
+      mo.disconnect();
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('pc-idle-change', onVisibility);

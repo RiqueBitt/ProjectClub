@@ -110,6 +110,9 @@ export function startConsoleWarning({ win = typeof window !== 'undefined' ? wind
   printFull(out);
   const timer = win.setInterval(() => {
     if (win.document?.hidden) return; // aba escondida: ninguém está olhando
+    // Janela sem foco (jogando com o app do lado): o console também não está
+    // sendo olhado; não acumula mensagem na memória à toa.
+    if (typeof win.document?.hasFocus === 'function' && !win.document.hasFocus()) return;
     printReminder(out);
   }, intervalMs);
   const stop = () => {

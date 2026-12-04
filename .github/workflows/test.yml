@@ -58,3 +58,18 @@ jobs:
           node-version: 22
       - name: Rodar os testes do app de PC
         run: npm test
+
+  # O PowerShell "quente" do detector de atividade (psHost.js) só existe no
+  # Windows: testa num Windows de verdade.
+  desktop-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: PowerShell quente do detector de atividade
+        run: node --test test/psHost.test.js

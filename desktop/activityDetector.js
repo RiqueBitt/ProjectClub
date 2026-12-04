@@ -7,7 +7,7 @@
 // precisa de conta/chave de API do Spotify — não é integração com o
 // Spotify em si, é "o sistema operacional já sabe o que está tocando,
 // só perguntamos pra ele".
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 const path = require('path');
 const os = require('os');
 const fs = require('fs');
@@ -15,12 +15,29 @@ const { matchProcessName, steamCoverUrl } = require('./gameDatabase');
 const steamDetector = require('./steamDetector');
 const { matchProcessName: matchAppProcessName } = require('./appDatabase');
 
-function run(cmd) {
+// execFile direto no programa (antes era exec, que abria um cmd.exe/sh a
+// mais por consulta só pra repassar o comando).
+function runFile(file, args) {
   return new Promise((resolve) => {
-    exec(cmd, { windowsHide: true, timeout: 5000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
+    execFile(file, args, { windowsHide: true, timeout: 5000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
       resolve(err ? '' : stdout);
     });
   });
+}
+function run(cmd) {
+  return new Promise((resolve) => {
+    require('child_process').exec(cmd, { windowsHide: true, timeout: 5000, maxBuffer: 4 * 1024 * 1024 }, (err, stdout) => {
+      resolve(err ? '' : stdout);
+    });
+  });
+}
+// Scripts .ps1: no PowerShell que já fica aberto (psHost.js — sem pagar
+// a abertura de um powershell.exe a cada 2 s); se ele falhar, um novo.
+const psHost = require('./psHost');
+async function runPs(scriptPath) {
+  const out = await psHost.runScript(scriptPath);
+  if (out != null) return out;
+  return runFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', scriptPath]);
 }
 
 // ---------- Detecção de jogo (processos do sistema) ----------
@@ -28,7 +45,7 @@ async function listProcessNames(platform) {
   if (platform === 'win32') {
     // /fo csv /nh = formato CSV sem cabeçalho — bem mais simples de
     // separar do que o formato de tabela padrão do tasklist.
-    const out = await run('tasklist /fo csv /nh');
+    const out = await runFile('tasklist.exe', ['/fo', 'csv', '/nh']);
     return out.split('\n').map((line) => {
       const match = line.match(/^"([^"]+)"/);
       return match ? match[1] : null;
@@ -36,7 +53,7 @@ async function listProcessNames(platform) {
   }
   // Linux — "comm" já devolve só o nome do executável, uma linha por
   // processo, sem precisar recortar nada.
-  const out = await run('ps -eo comm=');
+  const out = await runFile('ps', ['-eo', 'comm=']);
   return out.split('\n').map((l) => l.trim()).filter(Boolean);
 }
 
@@ -58,7 +75,7 @@ let visibleSet = null; // Set de nomes (minúsculo, sem .exe) | null = não sabe
 let visibleSteamGame = false;
 const STEAM_GAME_PATH = /[\\/]steamapps[\\/]common[\\/]/i;
 const WIN_VISIBLE_PS_SCRIPT = `
-Add-Type -Namespace PcWin -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);'
+if (-not ('PcWin.U' -as [type])) { Add-Type -Namespace PcWin -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);' }
 Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and [PcWin.U]::IsWindowVisible($_.MainWindowHandle) -and -not [PcWin.U]::IsIconic($_.MainWindowHandle) } | ForEach-Object { $_.ProcessName + '|' + $_.Path }
 `;
 let visibleScriptWritten = false;
@@ -72,7 +89,7 @@ async function listVisibleWindowProcesses(platform) {
       // Script em arquivo (igual ao do Spotify): sem briga de aspas com o cmd.
       const scriptPath = path.join(os.tmpdir(), 'project-club-visible-windows.ps1');
       if (!visibleScriptWritten || !fs.existsSync(scriptPath)) { fs.writeFileSync(scriptPath, WIN_VISIBLE_PS_SCRIPT, 'utf-8'); visibleScriptWritten = true; }
-      const out = await run(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${scriptPath}"`);
+      const out = await runPs(scriptPath);
       if (!out.trim()) { visibleSet = null; visibleSteamGame = false; return null; }
       const rows = out.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf('|'); return i < 0 ? [l, ''] : [l.slice(0, i), l.slice(i + 1)]; });
       visibleSet = new Set(rows.map(([n]) => n.toLowerCase()));
@@ -291,7 +308,7 @@ async function detectSpotifyWindows() {
     fs.writeFileSync(scriptPath, SPOTIFY_PS_SCRIPT, 'utf-8');
     spotifyScriptWritten = true;
   }
-  const out = await run(`powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "${scriptPath}"`);
+  const out = await runPs(scriptPath);
   const trimmed = out.trim();
   if (!trimmed || trimmed === 'null') return null;
   try {
@@ -484,6 +501,7 @@ function stopActivityDetection() {
   if (timer) clearInterval(timer);
   timer = null;
   lastSentKey = null;
+  psHost.shutdown();
 }
 
 module.exports = { startActivityDetection, stopActivityDetection, mergeSteamGame };

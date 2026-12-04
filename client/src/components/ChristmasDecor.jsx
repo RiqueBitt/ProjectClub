@@ -38,15 +38,36 @@ function reducedMotion() {
   return sys || document.documentElement.classList.contains('reduced-motion-pref');
 }
 
+// Laço de animação que DORME de verdade com a janela escondida ou sem foco
+// (html.pc-unfocused, ver main.jsx): antes o requestAnimationFrame seguia
+// acordando a página a cada quadro só pra pular o desenho.
+function sleepyLoop(tick) {
+  const html = document.documentElement;
+  let raf = 0; let on = false;
+  const loop = (t) => { raf = requestAnimationFrame(loop); tick(t); };
+  const sync = () => {
+    const paused = document.hidden || html.classList.contains('pc-unfocused');
+    if (paused && on) { cancelAnimationFrame(raf); on = false; } else if (!paused && !on) { on = true; raf = requestAnimationFrame(loop); }
+  };
+  const mo = new MutationObserver(sync);
+  mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('visibilitychange', sync);
+  sync();
+  return () => { mo.disconnect(); document.removeEventListener('visibilitychange', sync); cancelAnimationFrame(raf); on = false; };
+}
+
 // Acha um elemento da casca do app e acompanha se ele for trocado.
 function useShellElement(selector) {
   const [el, setEl] = useState(() => document.querySelector(selector));
   useEffect(() => {
     const find = () => setEl((cur) => { const n = document.querySelector(selector); return cur === n ? cur : n; });
     find();
-    const mo = new MutationObserver(find);
+    // O chat muda o DOM o tempo todo: procura no máximo uma vez a cada 400 ms.
+    let t = 0;
+    const later = () => { if (!t) t = setTimeout(() => { t = 0; find(); }, 400); };
+    const mo = new MutationObserver(later);
     mo.observe(document.body, { childList: true, subtree: true });
-    return () => mo.disconnect();
+    return () => { mo.disconnect(); clearTimeout(t); };
   }, [selector]);
   return el;
 }
@@ -71,7 +92,7 @@ function Snow() {
     const canvas = ref.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    let w = 0; let h = 0; let flakes = []; let raf = 0; let last = 0;
+    let w = 0; let h = 0; let flakes = []; let last = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const make = (y) => ({
       x: Math.random() * w, y: y ?? Math.random() * h,
@@ -86,13 +107,10 @@ function Snow() {
       flakes = Array.from({ length: n }, () => make());
     };
     const tick = (t) => {
-      raf = requestAnimationFrame(tick);
       // ~30 quadros por segundo bastam pra neve e gastam metade da CPU/bateria.
       if (t - last < 32) return;
       const dt = Math.min(0.08, (t - last) / 1000 || 0.033);
       last = t;
-      // Sem foco (jogando com o app do lado): a neve para, sem redesenhar.
-      if (document.hidden || document.documentElement.classList.contains('pc-unfocused')) return;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
         f.y += f.s * dt; f.p += dt * 0.9;
@@ -106,8 +124,8 @@ function Snow() {
     };
     resize();
     window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+    const stop = sleepyLoop(tick);
+    return () => { stop(); window.removeEventListener('resize', resize); };
   }, []);
   return <canvas ref={ref} className="pc-xmas-snow" aria-hidden="true" />;
 }
@@ -149,7 +167,7 @@ function DetailedSnow() {
       }
       g.beginPath(); g.arc(0, 0, r * 0.16, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
     });
-    let w = 0; let h = 0; let flakes = []; let raf = 0; let last = 0; let acc = 0;
+    let w = 0; let h = 0; let flakes = []; let last = 0; let acc = 0;
     const make = (layer, y) => {
       const base = { layer, x: Math.random() * w, y: y ?? Math.random() * h, p: Math.random() * Math.PI * 2 };
       if (layer === 0) return { ...base, r: 2 + Math.random() * 2.5, s: 10 + Math.random() * 14, a: 0.25 + Math.random() * 0.2, d: 4 + Math.random() * 8 };
@@ -168,11 +186,10 @@ function DetailedSnow() {
       ];
     };
     const tick = (t) => {
-      raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
       last = t;
       acc += dt;
-      if (document.hidden || acc < 1 / 32) return;
+      if (acc < 1 / 32) return;
       const step = acc; acc = 0;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
@@ -193,8 +210,8 @@ function DetailedSnow() {
     };
     resize();
     window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); };
+    const stop = sleepyLoop(tick);
+    return () => { stop(); window.removeEventListener('resize', resize); };
   }, []);
   return <canvas ref={ref} className="pc-xmas-snow" aria-hidden="true" />;
 }
