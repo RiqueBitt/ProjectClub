@@ -150,6 +150,11 @@ function createApp() {
   // Nenhum domínio de provedor de voz externo é liberado.
   app.use(helmet({
     crossOriginEmbedderPolicy: false,
+    // YouTube (Assistir juntos / Música da call) exige saber de que site o
+    // player embutido está sendo aberto: com "no-referrer" (padrão do
+    // helmet) o player fica vazio com o erro 153. Este é o padrão dos
+    // navegadores: manda só o endereço do site (nunca a página) pra fora.
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],

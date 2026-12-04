@@ -5,7 +5,9 @@ html.pc-call-embed, html.pc-call-embed body, html.pc-call-embed #root { backgrou
 .cae > * { pointer-events: auto; }
 .cae-stage { position: absolute; top: 0; left: 0; right: 0; padding: 6px 12px; }
 .cae-stage .vc-screens { display: block; height: auto; }
-.cae-stage .ytw-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; }
+/* Celular deitado: 16:9 na largura toda ficava mais alto que a tela e cobria
+   a call inteira de preto. Agora no máximo 62% da altura, centralizado. */
+.cae-stage .ytw-stage { position: relative; width: min(100%, calc(62vh * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; }
 .cae-stage .ytw-stage .ytw-bar { opacity: 1; }
 .cae-backdrop { position: fixed; inset: 0; border: 0; padding: 0; background: rgba(0, 0, 0, .45); cursor: default; }
 /* Menu e soundboard como painel embaixo (o mesmo visual do PC). */
@@ -28,5 +30,5 @@ html.pc-call-embed, html.pc-call-embed body, html.pc-call-embed #root { backgrou
 .cae-table .rpg-players { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .cae-table .rpg-seat { padding: 8px; }
 .cae-table .rpg-log { max-height: 280px; }
-.cae-rpg-stage .ytw-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; }
+.cae-rpg-stage .ytw-stage { position: relative; width: min(100%, calc(62vh * 16 / 9)); margin: 0 auto; aspect-ratio: 16 / 9; }
 .cae-rpg-share { margin: auto; display: flex; flex-direction: column; gap: 8px; padding: 70px 16px 16px; }

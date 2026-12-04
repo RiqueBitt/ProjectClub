@@ -708,8 +708,8 @@ class VoiceManager(context: Context, private val repo: Repository, private val s
     fun bindRemoteVideo(view: SurfaceView, userId: String): Boolean =
         if (usingOwn) own?.bindRemoteVideo(view, userId) ?: false else false
 
-    fun unbindRemoteVideo(userId: String) {
-        if (usingOwn) own?.unbindRemoteVideo(userId)
+    fun unbindRemoteVideo(userId: String, view: SurfaceView? = null) {
+        if (usingOwn) own?.unbindRemoteVideo(userId, view)
     }
 
     fun leave(notifyServer: Boolean = true) {

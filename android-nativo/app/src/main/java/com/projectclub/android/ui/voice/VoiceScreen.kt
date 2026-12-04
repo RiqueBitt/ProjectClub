@@ -190,8 +190,10 @@ fun VoiceScreen(voice: VoiceManager, repo: Repository, onBack: () -> Unit) {
         ),
         screen = { userId, modifier ->
             Box(modifier) {
-                AndroidView(factory = { c -> voice.createVideoView(c).also { voice.bindRemoteVideo(it, userId) } }, modifier = Modifier.fillMaxSize())
-                DisposableEffect(userId) { onDispose { voice.unbindRemoteVideo(userId) } }
+                // Guarda QUAL vídeo esta caixa criou: ao sair, solta só ele (não o novo que já entrou no lugar).
+                val made = remember(userId) { arrayOfNulls<android.view.SurfaceView>(1) }
+                AndroidView(factory = { c -> voice.createVideoView(c).also { made[0] = it; voice.bindRemoteVideo(it, userId) } }, modifier = Modifier.fillMaxSize())
+                DisposableEffect(userId) { onDispose { voice.unbindRemoteVideo(userId, made[0]) } }
             }
         },
     )
