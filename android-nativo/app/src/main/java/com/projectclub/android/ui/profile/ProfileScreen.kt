@@ -608,7 +608,7 @@ private fun ProfileHeader(u: ProfileUser, status: String, birthday: Boolean) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    u.name, style = com.projectclub.android.ui.common.userNameStyle(u, nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont)),
+                    u.name, style = com.projectclub.android.ui.common.userNameStyle(u.toUser(), nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont)),
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 if (birthday) { Spacer(Modifier.width(8.dp)); Text("🎂", fontSize = 22.sp) }

@@ -267,7 +267,7 @@ fun StoreScreen(repo: Repository, nav: AppNav, initialTab: String?) {
                             }
                         }
                         if (tab == StoreTab.Card) {
-                            item(key = "cartao") { CardStylesSection(repo, me, s.cards) { load() } }
+                            item(key = "cartao") { CardStylesSection(repo, me, s.cards) { scope.launch { load() } } }
                         } else if (tab == StoreTab.Collections) {
                             if (s.collections.isEmpty()) item {
                                 EmptyState(Icons.Outlined.LocalMall, "Nenhuma coleção", "As coleções da loja aparecem aqui.")
