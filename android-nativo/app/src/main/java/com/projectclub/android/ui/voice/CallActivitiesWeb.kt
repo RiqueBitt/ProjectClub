@@ -63,7 +63,14 @@ class CallActivitiesWeb(context: Context, private val repo: Repository, val chan
     private var pendingViewers: String? = null
     private val path = "/embed/atividades-call/${Uri.encode(channelId)}"
 
-    val web: WebView = WebView(context).apply {
+    // Ao girar a tela o WebView muda de tamanho e, em alguns aparelhos, volta
+    // com fundo preto por cima da chamada: reaplica o fundo transparente.
+    val web: WebView = object : WebView(context) {
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            setBackgroundColor(Color.TRANSPARENT)
+        }
+    }.apply {
         setBackgroundColor(Color.TRANSPARENT)
         with(settings) {
             javaScriptEnabled = true

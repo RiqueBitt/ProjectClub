@@ -47,7 +47,8 @@ const SECURITY_HEADERS: [(&str, &str); 13] = [
     ("cross-origin-opener-policy", "same-origin"),
     ("cross-origin-resource-policy", "same-origin"),
     ("origin-agent-cluster", "?1"),
-    ("referrer-policy", "no-referrer"),
+    // Igual ao Node (server/src/app.js): o player do YouTube precisa do Referer.
+    ("referrer-policy", "strict-origin-when-cross-origin"),
     (
         "strict-transport-security",
         "max-age=15552000; includeSubDomains",

@@ -1079,8 +1079,15 @@ class MediasoupEngine(private val context: Context, private val events: Events) 
         return true
     }
 
-    fun unbindRemoteVideo(userId: String) {
-        val r = sinks.remove(userId) ?: return
+    /**
+     * Solta o vídeo de [view]. BUG CORRIGIDO (tela preta ao girar/tela cheia):
+     * quando a tela muda de layout, o Compose cria o vídeo NOVO antes de
+     * desmontar o antigo — e o desmontar soltava "o vídeo da pessoa", que já
+     * era o novo. Agora cada um solta só o próprio.
+     */
+    fun unbindRemoteVideo(userId: String, view: SurfaceView? = null) {
+        val r = (view as? SurfaceViewRenderer) ?: sinks[userId] ?: return
+        if (sinks[userId] === r) sinks.remove(userId)
         consumers.values.filter { it.peerId == userId && it.kind == "video" }
             .forEach { runCatching { (it.consumer.track as? VideoTrack)?.removeSink(r) } }
         runCatching { r.release() }
