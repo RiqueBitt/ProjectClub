@@ -91,7 +91,8 @@ function Snow() {
       if (t - last < 32) return;
       const dt = Math.min(0.08, (t - last) / 1000 || 0.033);
       last = t;
-      if (document.hidden) return;
+      // Sem foco (jogando com o app do lado): a neve para, sem redesenhar.
+      if (document.hidden || document.documentElement.classList.contains('pc-unfocused')) return;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {
         f.y += f.s * dt; f.p += dt * 0.9;
