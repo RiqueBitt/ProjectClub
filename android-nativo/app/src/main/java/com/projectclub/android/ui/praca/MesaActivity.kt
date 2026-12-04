@@ -92,6 +92,13 @@ class MesaActivity : SiteActivity() {
                 if (inRoom) wasIn = true else if (wasIn) finish()
             }
         }
+        // Câmeras de quem está na mesa.
+        jobs += lifecycleScope.launch {
+            app.voice.state.collect { st ->
+                val myId = app.repo.me.value?.id
+                syncVideos(if (st.channelName == room) st.remoteVideo - setOfNotNull(myId) else emptySet())
+            }
+        }
         // Eventos da mesa (documentos e sala) → página.
         jobs += lifecycleScope.launch {
             app.repo.realtime.events.filter { it.name == "bomesa:doc" || it.name == "bomesa:room" }.collect { e ->
@@ -105,6 +112,44 @@ class MesaActivity : SiteActivity() {
         }
     }
 
+    // ---------- câmeras de quem está na mesa ----------
+    // Faixa no canto de baixo com a câmera (ou tela) de quem está mandando
+    // vídeo na call da mesa; o celular só recebe (como na call do app).
+    private var strip: android.widget.LinearLayout? = null
+    private val bound = mutableMapOf<String, android.view.View>()
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun syncVideos(ids: Set<String>) {
+        val parent = web.parent as? android.widget.FrameLayout ?: return
+        val s = strip ?: android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            ).apply { gravity = android.view.Gravity.BOTTOM or android.view.Gravity.START; setMargins(dp(8), 0, 0, dp(10)) }
+        }.also { parent.addView(it); strip = it }
+        (bound.keys - ids).toList().forEach { id -> app.voice.unbindRemoteVideo(id); s.removeView(bound.remove(id)) }
+        (ids - bound.keys).forEach { id ->
+            val card = android.widget.FrameLayout(this).apply {
+                layoutParams = android.widget.LinearLayout.LayoutParams(dp(116), dp(86)).apply { marginEnd = dp(6) }
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat(); setColor(0xFF111114.toInt()); setStroke(dp(1), 0x55E5383B)
+                }
+                clipToOutline = true
+            }
+            val v = app.voice.createVideoView(this)
+            v.setZOrderMediaOverlay(true)
+            card.addView(v, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+            val name = mesa?.members?.firstOrNull { it.id == id }?.let { it.displayName ?: it.username } ?: "Jogador"
+            card.addView(android.widget.TextView(this).apply {
+                text = name; setTextColor(android.graphics.Color.WHITE); textSize = 10f; maxLines = 1
+                setPadding(dp(6), dp(2), dp(6), dp(2)); setBackgroundColor(0x99000000.toInt())
+            }, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.BOTTOM or android.view.Gravity.START))
+            s.addView(card)
+            app.voice.bindRemoteVideo(v, id)
+            bound[id] = card
+        }
+    }
+
     private fun js(code: String) = runOnUiThread { if (!isFinishing) web.evaluateJavascript(code, null) }
 
     override fun interceptUrl(url: Uri): Boolean {
@@ -115,6 +160,8 @@ class MesaActivity : SiteActivity() {
 
     override fun onDestroy() {
         jobs.forEach { it.cancel() }
+        bound.keys.toList().forEach { app.voice.unbindRemoteVideo(it) }
+        bound.clear()
         runCatching { app.repo.realtime.emit("bomesa:leave", JSONObject().put("channelId", mesaId)) }
         super.onDestroy()
     }

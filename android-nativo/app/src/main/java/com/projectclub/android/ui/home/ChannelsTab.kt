@@ -131,6 +131,7 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
                 }
                 Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(PC.Line))
             }
+            item(key = "mesas-ao-vivo") { ActiveMesas(repo) }
             items(c.channels.sortedBy { it.position }, key = { it.id }) { row(it) }
             c.categories.sortedBy { it.position }.forEach { cat ->
                 val isCollapsed = collapsed[cat.id] == true

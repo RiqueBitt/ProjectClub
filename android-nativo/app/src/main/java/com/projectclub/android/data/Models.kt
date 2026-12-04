@@ -48,6 +48,8 @@ data class User(
     val platformRole: String? = null,
     val accountLevel: Int? = null,
     val email: String? = null,
+    /** Verificação em duas etapas ligada (só vem no próprio usuário). */
+    val twoFactorEnabled: Boolean? = null,
     val createdAt: String? = null,
     /** Status da conta (só vem no /auth/me, pra própria pessoa). */
     val isPlatformBanned: Boolean? = null,
