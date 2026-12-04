@@ -172,7 +172,8 @@ class AppNavigator(
             "clans" -> clubs()
             "admin" -> site(uri.path.orEmpty().ifBlank { "/admin" } + (uri.query?.let { "?$it" } ?: ""))
             "tickets" -> tickets()
-            "compendio-blackout", "blackout" -> com.projectclub.android.ui.praca.BlackoutActivity.open(context)
+            "compendio-blackout", "blackout" -> com.projectclub.android.ui.praca.BlackoutActivity.open(context, mesas = uri.getQueryParameter("mesa") == "1")
+            "mesa" -> com.projectclub.android.ui.praca.MesaActivity.parse(uri)?.let { (id, inv) -> com.projectclub.android.ui.praca.MesaActivity.open(context, id, inv) }
             "atividade" -> activity()
             "search" -> search()
             "entrar-qr" -> {

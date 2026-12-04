@@ -1,5 +1,6 @@
 package com.projectclub.android.ui.voice
 
+import com.projectclub.android.ui.common.userNameStyle
 import android.app.Activity
 import android.media.projection.MediaProjectionManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -95,7 +96,6 @@ import com.projectclub.android.data.User
 import com.projectclub.android.data.VoiceParticipant
 import com.projectclub.android.ui.common.Avatar
 import com.projectclub.android.Config
-import com.projectclub.android.ui.common.nameFxStyle
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.projectclub.android.ui.theme.PC
@@ -423,7 +423,7 @@ private fun PeopleGrid(people: List<Person>, onPerson: (Person) -> Unit) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             BigAvatar(people[0], 132.dp)
             Spacer(Modifier.height(18.dp))
-            Text(people[0].user?.name ?: "Você", style = MaterialTheme.typography.titleLarge, color = PC.Header, fontWeight = FontWeight.Bold)
+            Text(people[0].user?.name ?: "Você", style = userNameStyle(people[0].user, MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), fallback = PC.Header))
             Spacer(Modifier.height(6.dp))
             Text("Só você por aqui. Quando alguém entrar, aparece aqui.", color = PC.Muted, textAlign = TextAlign.Center)
         }
@@ -453,7 +453,6 @@ private fun PersonCard(p: Person, compact: Boolean, onClick: () -> Unit) {
     // feio); ela continua na lista de membros e no perfil.
     val banner = Config.media(p.user?.bannerUrl)
     val baseName = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall
-    val fx = nameFxStyle(p.user?.profileNameEffect)
     Box(
         Modifier.fillMaxWidth().aspectRatio(if (compact) 0.86f else 0.95f).clip(shape)
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), PC.Surface2.copy(alpha = 0.95f))))
@@ -468,8 +467,8 @@ private fun PersonCard(p: Person, compact: Boolean, onClick: () -> Unit) {
             BigAvatar(p, if (compact) 64.dp else 84.dp)
             Spacer(Modifier.height(10.dp))
             Text(
-                p.user?.name ?: "…", color = PC.Header, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = if (fx != null) baseName.merge(fx) else baseName,
+                p.user?.name ?: "…", maxLines = 1, overflow = TextOverflow.Ellipsis,
+                style = userNameStyle(p.user, baseName.copy(fontWeight = FontWeight.Bold), fallback = PC.Header),
             )
             if (p.isMe) Text("você", color = PC.Muted, style = MaterialTheme.typography.labelSmall)
         }
@@ -518,7 +517,7 @@ private fun MiniPerson(p: Person, onClick: () -> Unit) {
             }
         }
         Spacer(Modifier.height(4.dp))
-        Text(if (p.isMe) "Você" else p.user?.name ?: "…", color = PC.Text, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(if (p.isMe) "Você" else p.user?.name ?: "…", style = userNameStyle(p.user, androidx.compose.ui.text.TextStyle(fontSize = 11.sp), fallback = PC.Text), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -1,5 +1,7 @@
 package com.projectclub.android.ui.chat
 
+import androidx.compose.material3.LocalTextStyle
+import com.projectclub.android.ui.common.userNameStyle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -408,7 +410,7 @@ fun ChatScreen(
                 val path = repo.roomPath(room) // link bonito (/canal/<nome>, /dm/<@>)
                 (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("link", "${com.projectclub.android.Config.baseUrl}$path?m=${m.id}"))
                 menuFor = null
-                toast("Link copiado.")
+                if (android.os.Build.VERSION.SDK_INT < 33) toast("Link copiado.") // 13+: o sistema já avisa
             }
             if (!m.content.isNullOrBlank()) SheetItem(Icons.Filled.ContentCopy, "Copiar texto") {
                 (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("mensagem", m.content))
@@ -427,7 +429,7 @@ fun ChatScreen(
             SheetItem(Icons.Filled.Tag, "Copiar ID da mensagem") {
                 (ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("id", m.id))
                 menuFor = null
-                toast("ID copiado.")
+                if (android.os.Build.VERSION.SDK_INT < 33) toast("ID copiado.")
             }
             if (m.authorId != null && m.authorId != me?.id) SheetItem(Icons.Filled.Flag, "Denunciar", danger = true) { menuFor = null; reportFor = m }
             if (m.authorId == me?.id) {
@@ -510,7 +512,7 @@ private fun MessageItem(
     ) {
         val openUser = com.projectclub.android.ui.profile.LocalOpenUser.current
         val authorId = author?.id ?: m.authorId
-        if (header) Avatar(author, 40.dp, modifier = Modifier.clip(CircleShape).clickable { authorId?.let(openUser) }) else Spacer(Modifier.width(40.dp))
+        if (header) Avatar(author, 40.dp, modifier = Modifier.clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, null) { authorId?.let(openUser) }) else Spacer(Modifier.width(40.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             m.replyTo?.let { r ->
@@ -525,8 +527,10 @@ private fun MessageItem(
             }
             if (header) Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    author?.name ?: "Usuário", fontWeight = FontWeight.Bold, color = nameColor(author?.profileNameColor, author?.id),
-                    modifier = Modifier.clickable { authorId?.let(openUser) },
+                    author?.name ?: "Usuário",
+                    style = userNameStyle(author, LocalTextStyle.current.copy(fontWeight = FontWeight.Bold), fallback = nameColor(author?.profileNameColor, author?.id)),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false).clickable { authorId?.let(openUser) },
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(formatTime(m.createdAt), color = PC.Muted, style = MaterialTheme.typography.labelSmall)

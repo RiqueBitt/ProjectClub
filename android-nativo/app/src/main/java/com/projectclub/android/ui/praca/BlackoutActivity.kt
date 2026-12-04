@@ -30,15 +30,25 @@ class BlackoutActivity : SiteActivity() {
         lifecycleScope.launch {
             try {
                 val s: BlackoutSession = (application as App).repo.api.post("/api/blackout/session")
-                web.loadUrl("${Config.baseUrl}/blackout/?t=${Uri.encode(s.ticket)}")
+                // "Abrir uma mesa" (Jogos → BLACKOUT): já abre a lista de mesas do compêndio.
+                val lobby = if (intent?.getBooleanExtra(EXTRA_MESAS, false) == true) "#mesa" else ""
+                web.loadUrl("${Config.baseUrl}/blackout/?t=${Uri.encode(s.ticket)}$lobby")
             } catch (e: Exception) {
                 showLoadingError(e.message ?: "Sem acesso ao BLACKOUT.")
             }
         }
     }
 
+    // O compêndio manda pra /mesa/<id> ao abrir/entrar numa mesa: abre a Mesa do app (voz + mesa).
+    override fun interceptUrl(url: Uri): Boolean {
+        val (id, invite) = MesaActivity.parse(url) ?: return false
+        MesaActivity.open(this, id, invite)
+        return true
+    }
+
     companion object {
-        fun open(context: Context) =
-            context.startActivity(Intent(context, BlackoutActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        const val EXTRA_MESAS = "mesas"
+        fun open(context: Context, mesas: Boolean = false) =
+            context.startActivity(Intent(context, BlackoutActivity::class.java).putExtra(EXTRA_MESAS, mesas).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

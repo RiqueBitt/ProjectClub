@@ -130,6 +130,7 @@ private fun HomeTab(repo: Repository, nav: AppNav, parties: List<GameParty>?, go
         onBuild = { nav.route("gamehub/build/${it.id}") },
         onClip = { c -> openVideo(ctx, nav, c.url) },
         onLibrary = { nav.games("me") },
+        blackout = { BlackoutCard(repo) },
     )
 }
 
@@ -152,6 +153,7 @@ fun HubHomeContent(
     onClip: (GameClip) -> Unit,
     onLibrary: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
+    blackout: (@Composable () -> Unit)? = null,
 ) {
     val free = deals?.free.orEmpty()
     val open = parties.orEmpty()
@@ -194,6 +196,7 @@ fun HubHomeContent(
                 }
             }
         }
+        if (blackout != null) item(key = "blackout") { blackout() }
         item(key = "shortcuts") {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 shortcuts.chunked(2).forEach { pair ->

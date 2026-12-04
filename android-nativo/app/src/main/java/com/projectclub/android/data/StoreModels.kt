@@ -156,6 +156,8 @@ data class StoreShop(
     /** Efeitos de texto do nome (no lugar dos efeitos de perfil). */
     val textEffects: List<StoreShopItem> = emptyList(),
     val equippedTextEffect: String? = null,
+    /** Cartões da carteira à venda (kind CARD, key "card:<ESTILO>"). */
+    val cards: List<StoreShopItem> = emptyList(),
     /** Opcional: o servidor ainda não manda; se mandar, a tela mostra o selo de Assinante. */
     val subscriber: Boolean = false,
 )

@@ -1,5 +1,6 @@
 package com.projectclub.android.ui.inbox
 
+import com.projectclub.android.ui.common.userNameStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -141,7 +142,7 @@ private fun InboxItem(m: InboxMessage, onOpen: () -> Unit, onUnsave: (() -> Unit
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(m.author?.name ?: "Alguém", color = PC.Header, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(m.author?.name ?: "Alguém", style = userNameStyle(m.author, MaterialTheme.typography.titleSmall, fallback = PC.Header), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.width(8.dp))
                 Text(formatTime(m.createdAt), color = PC.Faint, style = MaterialTheme.typography.labelSmall)
             }
