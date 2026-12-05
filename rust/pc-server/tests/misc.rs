@@ -1,0 +1,382 @@
+//! Rotas pequenas portadas: aniversariantes, avisos, rankings e companhia.
+
+mod common;
+
+use std::time::Duration;
+
+use common::{Calls, Env, SECRET, add_user, fake_node, setup_with};
+use pc_server::auth::Tokens;
+use serde_json::{Value, json};
+
+async fn env() -> Option<(Env, Calls)> {
+    let calls: Calls = Default::default();
+    let node = fake_node(calls.clone()).await;
+    let env = setup_with(|c| pc_server::config::Config {
+        node_upstream: format!("http://{node}"),
+        ..c
+    })
+    .await?;
+    env.redis_url.as_ref()?;
+    Some((env, calls))
+}
+
+async fn call(env: &Env, method: &str, path: &str, user: &str, body: Value) -> (u16, Value) {
+    let n = uuid::Uuid::new_v4().as_u128();
+    let mut req = reqwest::Client::new()
+        .request(method.parse().unwrap(), format!("http://{}{path}", env.gw))
+        .header(
+            "x-forwarded-for",
+            format!("10.10.{}.{}", (n >> 8) as u8, n as u8),
+        )
+        .bearer_auth(Tokens::new(SECRET).sign(user, Duration::from_secs(900)));
+    if !body.is_null() {
+        req = req.json(&body);
+    }
+    let r = req.send().await.unwrap();
+    let st = r.status().as_u16();
+    (st, r.json().await.unwrap_or(Value::Null))
+}
+
+fn uid(p: &str) -> String {
+    format!("{p}{}", &uuid::Uuid::new_v4().simple().to_string()[..10])
+}
+
+async fn take(calls: &Calls) -> Vec<(String, Value)> {
+    tokio::time::sleep(Duration::from_millis(250)).await;
+    let mut c = calls.lock().unwrap();
+    let out = c.iter().map(|(p, _, b)| (p.clone(), b.clone())).collect();
+    c.clear();
+    out
+}
+
+async fn befriend(env: &Env, a: &str, b: &str) {
+    sqlx::query("INSERT INTO Friendship (id, requesterId, addresseeId, status, createdAt, updatedAt) VALUES (UUID(), ?, ?, 'ACCEPTED', UTC_TIMESTAMP(3), UTC_TIMESTAMP(3))")
+        .bind(a)
+        .bind(b)
+        .execute(&env.db)
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+async fn aniversariantes_entre_amigos() {
+    let Some((env, _calls)) = env().await else {
+        return;
+    };
+    let (me, hoje, logo, longe, estranho) = (uid("ba"), uid("bh"), uid("bl"), uid("bf"), uid("bx"));
+    add_user(&env.db, &me, "").await;
+    add_user(
+        &env.db,
+        &hoje,
+        ", birthDate|, UTC_DATE() - INTERVAL 20 YEAR",
+    )
+    .await;
+    add_user(
+        &env.db,
+        &logo,
+        ", birthDate|, UTC_DATE() - INTERVAL 20 YEAR + INTERVAL 3 DAY",
+    )
+    .await;
+    add_user(
+        &env.db,
+        &longe,
+        ", birthDate|, UTC_DATE() - INTERVAL 20 YEAR + INTERVAL 40 DAY",
+    )
+    .await;
+    add_user(
+        &env.db,
+        &estranho,
+        ", birthDate|, UTC_DATE() - INTERVAL 20 YEAR",
+    )
+    .await;
+    let (st, r) = call(&env, "GET", "/api/birthdays/upcoming", &me, Value::Null).await;
+    assert_eq!((st, r), (200, json!({ "today": [], "upcoming": [] })));
+    for f in [&hoje, &logo, &longe] {
+        befriend(&env, &me, f).await;
+    }
+    let (_, r) = call(&env, "GET", "/api/birthdays/upcoming", &me, Value::Null).await;
+    assert_eq!(r["today"].as_array().unwrap().len(), 1);
+    assert_eq!(r["today"][0]["id"], hoje.as_str());
+    let keys: Vec<&str> = r["today"][0]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "displayName",
+            "username",
+            "avatarUrl",
+            "profileColor",
+            "day",
+            "month"
+        ]
+    );
+    assert_eq!(r["upcoming"].as_array().unwrap().len(), 1);
+    assert_eq!(r["upcoming"][0]["id"], logo.as_str());
+}
+
+#[tokio::test]
+async fn avisos_salvos() {
+    let Some((env, _calls)) = env().await else {
+        return;
+    };
+    let (a, b) = (uid("na"), uid("nb"));
+    add_user(&env.db, &a, "").await;
+    add_user(&env.db, &b, "").await;
+    for (id, user, data) in [
+        ("n1", &a, "{\"x\":1}"),
+        ("n2", &a, "quebrado"),
+        ("n3", &b, ""),
+    ] {
+        sqlx::query("INSERT INTO UserNotice (id, userId, kind, title, data, createdAt) VALUES (?, ?, 'K', 'T', ?, UTC_TIMESTAMP(3))")
+            .bind(format!("{id}{a}"))
+            .bind(user)
+            .bind(data)
+            .execute(&env.db)
+            .await
+            .unwrap();
+    }
+    let (st, r) = call(&env, "GET", "/api/notices", &a, Value::Null).await;
+    assert_eq!(st, 200);
+    assert_eq!(r["unread"], 2);
+    let n = r["notices"].as_array().unwrap();
+    assert_eq!(n.len(), 2);
+    let keys: Vec<&str> = n[0]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "kind",
+            "title",
+            "body",
+            "link",
+            "data",
+            "readAt",
+            "createdAt"
+        ]
+    );
+    let datas: Vec<Value> = n.iter().map(|x| x["data"].clone()).collect();
+    assert!(datas.contains(&json!({ "x": 1 })) && datas.contains(&Value::Null));
+
+    // não mexe no aviso dos outros
+    let (st, _) = call(
+        &env,
+        "POST",
+        &format!("/api/notices/n3{a}/read"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200);
+    let (_, r) = call(&env, "GET", "/api/notices", &b, Value::Null).await;
+    assert_eq!(r["unread"], 1);
+    call(
+        &env,
+        "POST",
+        &format!("/api/notices/n1{a}/read"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    let (_, r) = call(&env, "GET", "/api/notices", &a, Value::Null).await;
+    assert_eq!(r["unread"], 1);
+    call(&env, "POST", "/api/notices/read-all", &a, Value::Null).await;
+    let (_, r) = call(&env, "GET", "/api/notices", &a, Value::Null).await;
+    assert_eq!(r["unread"], 0);
+    let (st, r) = call(
+        &env,
+        "DELETE",
+        &format!("/api/notices/n2{a}"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    assert_eq!((st, r), (200, json!({ "ok": true })));
+    let (_, r) = call(&env, "GET", "/api/notices", &a, Value::Null).await;
+    assert_eq!(r["notices"].as_array().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn rankings_entre_amigos() {
+    let Some((env, _calls)) = env().await else {
+        return;
+    };
+    let (a, b, cc) = (uid("ka"), uid("kb"), uid("kc"));
+    for u in [&a, &b, &cc] {
+        add_user(&env.db, u, "").await;
+    }
+    let (_, r) = call(
+        &env,
+        "GET",
+        "/api/rankings/top-among-friends",
+        &a,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(
+        r,
+        json!({ "rankings": { "FUNNY": [], "TRUSTWORTHY": [], "CREATIVE": [], "COOL": [] } })
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        &format!("/api/rankings/{b}"),
+        &a,
+        json!({ "category": "LINDO" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Categoria inválida."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        &format!("/api/rankings/{a}"),
+        &a,
+        json!({ "category": "FUNNY" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Você não pode votar em si mesmo."))
+    );
+    let (st, _) = call(
+        &env,
+        "POST",
+        &format!("/api/rankings/{b}"),
+        &a,
+        json!({ "category": "FUNNY" }),
+    )
+    .await;
+    assert_eq!(st, 200);
+    call(
+        &env,
+        "POST",
+        &format!("/api/rankings/{b}"),
+        &cc,
+        json!({ "category": "FUNNY" }),
+    )
+    .await;
+    // trocar o voto não soma
+    call(
+        &env,
+        "POST",
+        &format!("/api/rankings/{cc}"),
+        &a,
+        json!({ "category": "FUNNY" }),
+    )
+    .await;
+    let (_, r) = call(&env, "GET", "/api/rankings/mine", &a, Value::Null).await;
+    assert_eq!(r["votes"].as_array().unwrap().len(), 1);
+    assert_eq!(r["votes"][0]["target"]["id"], cc.as_str());
+    befriend(&env, &a, &b).await;
+    befriend(&env, &cc, &a).await;
+    let (_, r) = call(
+        &env,
+        "GET",
+        "/api/rankings/top-among-friends",
+        &a,
+        Value::Null,
+    )
+    .await;
+    let funny = r["rankings"]["FUNNY"].as_array().unwrap();
+    assert_eq!(funny.len(), 2);
+    assert_eq!(
+        (funny[0]["user"]["id"].as_str(), funny[0]["votes"].as_i64()),
+        (Some(b.as_str()), Some(1))
+    );
+}
+
+#[tokio::test]
+async fn namoro_confirmado_pelos_dois() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let (a, b) = (uid("ra"), uid("rb"));
+    add_user(&env.db, &a, "").await;
+    add_user(&env.db, &b, "").await;
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/relationships/request",
+        &a,
+        json!({ "partnerId": a }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Você não pode namorar consigo mesmo."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/relationships/request",
+        &a,
+        json!({ "partnerId": b }),
+    )
+    .await;
+    assert_eq!(st, 201, "{r}");
+    let id = r["request"]["id"].as_str().unwrap().to_string();
+    let got = take(&calls).await;
+    let from = &got[0].1["emits"][0]["payload"]["from"];
+    assert_eq!(from["id"], a.as_str());
+    assert!(
+        from.get("email").is_none() && from.get("passwordHash").is_none(),
+        "só os campos públicos"
+    );
+    let (st, _) = call(
+        &env,
+        "POST",
+        "/api/relationships/request",
+        &b,
+        json!({ "partnerId": a }),
+    )
+    .await;
+    assert_eq!(st, 409);
+    let (_, r) = call(
+        &env,
+        "GET",
+        "/api/relationships/pending/mine",
+        &b,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(r["requests"][0]["requester"]["id"], a.as_str());
+    let (st, _) = call(
+        &env,
+        "POST",
+        &format!("/api/relationships/{id}/respond"),
+        &a,
+        json!({ "action": "accept" }),
+    )
+    .await;
+    assert_eq!(st, 404, "só quem recebeu responde");
+    let (st, r) = call(
+        &env,
+        "POST",
+        &format!("/api/relationships/{id}/respond"),
+        &b,
+        json!({ "action": "accept" }),
+    )
+    .await;
+    assert_eq!((st, r), (200, json!({ "ok": true })));
+    let (_, r) = call(&env, "GET", &format!("/api/users/{a}"), &b, Value::Null).await;
+    assert_eq!(r["user"]["relationshipPartnerId"], b.as_str());
+    let (st, _) = call(&env, "POST", "/api/relationships/end", &a, Value::Null).await;
+    assert_eq!(st, 200);
+    let (st, r) = call(&env, "POST", "/api/relationships/end", &b, Value::Null).await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Você não está em um relacionamento confirmado."))
+    );
+}

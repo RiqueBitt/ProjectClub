@@ -3927,6 +3927,20 @@ CREATE TABLE `PlazaAsset` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- CreateTable
+CREATE TABLE `ProfileWardrobe` (
+    `id` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `slot` INTEGER NOT NULL,
+    `name` VARCHAR(40) NOT NULL,
+    `data` TEXT NOT NULL,
+    `updatedAt` DATETIME(3) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `ProfileWardrobe_userId_slot_key`(`userId`, `slot`),
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- AddForeignKey
 ALTER TABLE `User` ADD CONSTRAINT `User_selectedPendantId_fkey` FOREIGN KEY (`selectedPendantId`) REFERENCES `Pendant`(`id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
