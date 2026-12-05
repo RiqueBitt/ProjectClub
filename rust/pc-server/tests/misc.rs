@@ -625,3 +625,136 @@ async fn meta_de_doacoes() {
     .await;
     assert_eq!(st, 404);
 }
+
+#[tokio::test]
+async fn conquistas() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let (staff, user, amigo) = (uid("ca"), uid("cu"), uid("cf"));
+    add_user(&env.db, &staff, ", platformRole|, 'MODERATOR'").await;
+    add_user(&env.db, &user, "").await;
+    add_user(&env.db, &amigo, "").await;
+    befriend(&env, &user, &amigo).await;
+
+    let (st, r) = call(&env, "POST", "/api/achievements/admin", &user, json!({})).await;
+    assert_eq!((st, r["error"].as_str()), (403, Some("Sem permissão.")));
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/achievements/admin",
+        &staff,
+        json!({ "key": "x", "name": " ", "description": "d" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Preencha chave, nome e descrição."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/achievements/admin",
+        &staff,
+        json!({ "key": "x", "name": "n", "description": "d", "progressType": "NADA", "target": 1 }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Tipo de progresso inválido."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/achievements/admin",
+        &staff,
+        json!({ "key": "Dois Amigos!", "name": " Social ", "description": "Tenha 2 amigos", "progressType": "FRIENDS_COUNT", "target": "2", "rarity": "EPIC" }),
+    )
+    .await;
+    assert_eq!(st, 201, "{r}");
+    let a = r["achievement"].clone();
+    assert_eq!(
+        (
+            a["key"].as_str(),
+            a["name"].as_str(),
+            a["target"].as_i64(),
+            a["rarity"].as_str()
+        ),
+        (Some("dois_amigos_"), Some("Social"), Some(2), Some("EPIC"))
+    );
+    let got = take(&calls).await;
+    assert_eq!(got[0].1["emits"][0]["event"], "achievement:catalog-update");
+    let (st, _) = call(&env, "POST", "/api/achievements/admin", &staff, json!({ "key": "dois amigos!", "name": "n", "description": "d", "progressType": "FRIENDS_COUNT", "target": 1 })).await;
+    assert_eq!(st, 409);
+
+    // secreta: "???" até desbloquear
+    let (_, r) = call(&env, "POST", "/api/achievements/admin", &staff, json!({ "key": "segredo", "name": "S", "description": "d", "progressType": "POSTS_CREATED", "target": 1 })).await;
+    let secret_id = r["achievement"]["id"].as_str().unwrap().to_string();
+    let (st, r) = call(
+        &env,
+        "PATCH",
+        &format!("/api/achievements/admin/{secret_id}"),
+        &staff,
+        json!({ "hidden": 1 }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["achievement"]["hidden"].as_bool()),
+        (200, Some(true))
+    );
+
+    let (_, r) = call(&env, "GET", "/api/achievements", &user, Value::Null).await;
+    let list = r["achievements"].as_array().unwrap();
+    let social = list.iter().find(|x| x["key"] == "dois_amigos_").unwrap();
+    assert_eq!(
+        (social["progress"].as_i64(), social["unlocked"].as_bool()),
+        (Some(1), Some(false))
+    );
+    let keys: Vec<&str> = social
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "key",
+            "name",
+            "description",
+            "iconUrl",
+            "rarity",
+            "progressType",
+            "target",
+            "position",
+            "enabled",
+            "hidden",
+            "createdAt",
+            "unlocked",
+            "unlockedAt",
+            "progress"
+        ]
+    );
+    let masked = list.iter().find(|x| x["id"] == secret_id.as_str()).unwrap();
+    assert_eq!(
+        (masked["name"].as_str(), masked["progressType"].as_str()),
+        (Some("???"), Some("SECRET"))
+    );
+
+    let (st, r) = call(
+        &env,
+        "DELETE",
+        &format!("/api/achievements/admin/{secret_id}"),
+        &staff,
+        Value::Null,
+    )
+    .await;
+    assert_eq!((st, r), (200, json!({ "deleted": true })));
+    let (_, r) = call(&env, "GET", "/api/achievements/admin", &staff, Value::Null).await;
+    assert_eq!(r["achievements"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        r["rarities"],
+        json!(["COMMON", "RARE", "EPIC", "LEGENDARY"])
+    );
+}

@@ -470,6 +470,15 @@ fn ported(state: &AppState) -> Router<AppState> {
             "/api/donation-goal/entries/{id}",
             delete(routes::donation::remove_entry),
         )
+        .route("/api/achievements", get(routes::achievements::list))
+        .route(
+            "/api/achievements/admin",
+            get(routes::achievements::admin_list).post(routes::achievements::admin_create),
+        )
+        .route(
+            "/api/achievements/admin/{id}",
+            patch(routes::achievements::admin_update).delete(routes::achievements::admin_delete),
+        )
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)
