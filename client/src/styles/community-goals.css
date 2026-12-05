@@ -62,3 +62,10 @@
   .gw-goal-head { flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .gw-fill, .gw-me-bar span { transition: none; } }
+
+/* Bônus de todos os desafios batidos (+500 moedas e 20 gemas pra todo mundo). */
+.gw-bonus { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; color: var(--text-normal);
+  background: color-mix(in srgb, #f5c542 12%, var(--bg-primary)); border: 1px dashed color-mix(in srgb, #f5c542 55%, transparent); }
+.gw-bonus svg { color: #f5c542; flex: 0 0 auto; }
+.gw-bonus b { color: #f5c542; }
+.gw-bonus.is-done { border-style: solid; }

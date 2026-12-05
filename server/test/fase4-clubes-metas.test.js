@@ -141,6 +141,27 @@ test('metas coletivas: padrão da semana, meta batida avisa ao vivo e paga quem 
   assert.equal(await goals.closeIfDue({ db, now: MONDAY }), null, 'metas já pagas');
 });
 
+test('metas coletivas: 300 moedas por desafio e, todos batidos, +500 moedas e 20 gemas pra todo mundo', async () => {
+  reset();
+  const s = spies();
+  const io = { to: () => ({ emit: () => {} }) };
+  const db = fase4Db({ user: [{ id: 'ana', coins: 0, gems: 0, isPlatformBanned: false, accountDisabledAt: null }, { id: 'bia', coins: 0, gems: 0, isPlatformBanned: false, accountDisabledAt: null }] });
+  const prev = spTime.previousWeekBounds(MONDAY);
+  await goals.ensureWeek(prev.key, { db });
+  assert.ok(goals.DEFAULT_GOALS.every((g) => g.rewardCoins === 300));
+  const counter = { scope: 'COMMUNITY_WEEK', scopeId: 'all', periodKey: prev.key, messages: 1e6, voiceMinutes: 1e6, forumPosts: 1e6 };
+  assert.equal((await goals.checkReached(counter, { db, io, now: LAST_WEEK })).length, goals.DEFAULT_GOALS.length);
+  db._store.activityCounter.push({ scope: 'USER_WEEK', scopeId: 'ana', periodKey: prev.key, points: 40 });
+  const r = await goals.closeIfDue({ db, now: MONDAY, notify: s.notify, ledger: s.ledgerFn });
+  assert.equal(r.bonusPaid, 2);
+  const ana = db._store.user.find((u) => u.id === 'ana');
+  const bia = db._store.user.find((u) => u.id === 'bia');
+  assert.equal(ana.coins, 300 * goals.DEFAULT_GOALS.length + 500, 'participou: desafios + bônus');
+  assert.equal(ana.gems, 20);
+  assert.equal(bia.coins, 500, 'não participou: só o bônus');
+  assert.equal(bia.gems, 20);
+});
+
 test('metas coletivas: staff valida tipo, meta e recompensa', async () => {
   reset();
   const db = fase4Db();
