@@ -1,0 +1,13 @@
+Fontes próprias do Project Club (visual Fusão, dez/2026)
+
+PC Sans     — menus, chat e textos (400, 500, 600, 700)
+PC Display  — títulos (700, 800, 900)
+
+Feitas a partir da Archivo (Omnibus-Type, SIL Open Font License 1.1 — ver
+OFL.txt): largura e peso fixos e TODOS os cantos das letras arredondados,
+pra juntar o corpo largo do visual Minimalista com o jeito macio do
+Clássico (logo, ícones e botões arredondados). Como manda a OFL, a obra
+derivada tem nome próprio e continua livre (não pode ser vendida sozinha).
+
+Gerar de novo: python3 client/scripts/fontes-pc.py (precisa de fonttools e brotli;
+lê a Archivo de node_modules/@fontsource-variable/archivo).

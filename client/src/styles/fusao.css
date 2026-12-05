@@ -1,0 +1,139 @@
+/* ============================================================
+   Visual "Fusão" (dez/2026) — o melhor do Clássico + Minimalista
+   ------------------------------------------------------------
+   Do Minimalista: a barra de ícones, as linhas finas, mais
+   informação na tela, rótulos em mono e títulos largos.
+   Do Clássico: as cores de cada seção (Central azul, Amigos
+   laranja, Economia verde, Progresso dourado, Game Hub roxo), o
+   banner do clube de ponta a ponta, o fundo azulado e os cantos
+   arredondados.
+   Fontes próprias: PC Sans (menus, chat) e PC Display (títulos),
+   feitas a partir da Archivo (SIL OFL 1.1) com os cantos
+   arredondados — ver public/fonts/pc/LEIA-ME.txt.
+   Vale por cima do club.css: html[data-visual='club'][data-fusao].
+   ============================================================ */
+
+@font-face { font-family: 'PC Sans'; src: url('/fonts/pc/pc-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'PC Sans'; src: url('/fonts/pc/pc-sans-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'PC Sans'; src: url('/fonts/pc/pc-sans-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'PC Sans'; src: url('/fonts/pc/pc-sans-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'PC Display'; src: url('/fonts/pc/pc-display-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+
+/* 1. Tokens: grafite azulado (do Clássico) com as linhas do Minimalista */
+html[data-visual='club'][data-fusao] {
+  --club-font: 'PC Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+  --fz-display: 'PC Display', 'PC Sans', system-ui, sans-serif;
+  --bg-deepest: #0A0B10;
+  --bg-primary: #0D0E14;
+  --bg-primary-solid: #0D0E14;
+  --bg-secondary: #10121A;
+  --bg-elevated: #171A24;
+  --bg-elevated-solid: #171A24;
+  --bg-floating: #151822;
+  --bg-floating-solid: #151822;
+  --club-surface: #131620;
+  --club-surface-2: #191C27;
+  --club-line: rgba(148, 163, 214, .09);
+  --club-line-2: rgba(148, 163, 214, .17);
+  --text-muted: #8389A0;
+  --header-secondary: #A9AEC4;
+
+  /* cores de cada seção (as do Clássico) */
+  --fz-central: #4C9FFF;
+  --fz-amigos: #FF8A3D;
+  --fz-economia: #2DBE6C;
+  --fz-progresso: #E9B949;
+  --fz-gamehub: #A78BFA;
+  --fz-mods: #F472B6;
+  --fz-comunidade: #38BDF8;
+  --fz-gold: #E9B949;
+  --fz-r: 12px;
+}
+
+/* Títulos: PC Display (larga e com cantos macios) */
+html[data-visual='club'][data-fusao] :is(h1, .club-wide, .chat-title, .sidebar-header-name, .gh-brand-name, .settings-modal-content h2, .modal-header h2, .modal-title) {
+  font-family: var(--fz-display); font-stretch: 100%; font-weight: 800; letter-spacing: -0.03em;
+}
+html[data-visual='club'][data-fusao] h2 { font-family: var(--fz-display); font-weight: 800; letter-spacing: -0.025em; }
+
+/* 2. Barra de ícones: cada seção com a sua cor; a ativa ganha um fundo
+      da cor e a barrinha na esquerda (como os servidores do Clássico). */
+html[data-visual='club'][data-fusao] .club-rail { background: var(--bg-deepest); border-right: 1px solid var(--club-line); }
+html[data-visual='club'][data-fusao] .club-rail-btn { --fz-c: var(--text-muted); position: relative; color: var(--fz-c); border-radius: 14px; transition: border-radius .18s, background .15s, color .15s; }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Comunidade'] { --fz-c: var(--fz-comunidade); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Central'] { --fz-c: var(--fz-central); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Amigos'] { --fz-c: var(--fz-amigos); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Game Hub'] { --fz-c: var(--fz-gamehub); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Mod Manager'] { --fz-c: var(--fz-mods); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Economia'] { --fz-c: var(--fz-economia); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Progresso'] { --fz-c: var(--fz-progresso); }
+html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Assinatura'] { --fz-c: var(--fz-gold); }
+html[data-visual='club'][data-fusao] .club-rail-btn:hover { background: color-mix(in srgb, var(--fz-c) 14%, transparent); color: var(--fz-c); }
+html[data-visual='club'][data-fusao] .club-rail-btn.is-active,
+html[data-visual='club'][data-fusao] .club-rail-btn.is-gold.is-active {
+  background: color-mix(in srgb, var(--fz-c) 20%, transparent); color: var(--fz-c);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-c) 40%, transparent);
+}
+html[data-visual='club'][data-fusao] .club-rail-btn.is-active::before {
+  content: ''; position: absolute; left: -12px; top: 50%; width: 4px; height: 22px; margin-top: -11px;
+  border-radius: 0 4px 4px 0; background: var(--fz-c);
+}
+
+/* 3. Lateral: banner do clube de ponta a ponta (como no Clássico) */
+html[data-visual='club'][data-fusao] .n2-sidebar { background: var(--bg-secondary); }
+html[data-visual='club'][data-fusao] .n2-sidebar .sidebar-banner {
+  margin: 0 !important; width: 100% !important; border-radius: 0 !important; position: relative;
+  border-bottom: 1px solid var(--club-line);
+}
+html[data-visual='club'][data-fusao] .n2-sidebar .sidebar-banner::after {
+  content: ''; position: absolute; inset: auto 0 0 0; height: 36px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-secondary) 85%, transparent));
+}
+html[data-visual='club'][data-fusao] .n2-sidebar .sidebar-banner-img { max-height: 112px; }
+
+/* Categorias: rótulo em mono, pequeno e espaçado (cara de painel) */
+html[data-visual='club'][data-fusao] .n2-sidebar .category-label {
+  font-family: var(--club-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
+}
+
+/* Canais: canto arredondado do Clássico; o aberto ganha a cor da marca
+   e a barrinha na esquerda, em vez da pílula branca. */
+html[data-visual='club'][data-fusao] .n2-sidebar .channel-item { border-radius: 10px; position: relative; }
+html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active {
+  background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--header-primary); font-weight: 650;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 28%, transparent);
+}
+html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active::before {
+  content: ''; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--brand);
+}
+html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active :is(img.ui-icon:not(.custom-icon), span.channel-hash:not(.custom-icon)) { filter: none; opacity: 1; }
+html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active .icon-btn-small img { filter: none; }
+
+/* Rodapé do usuário: cartão escuro arredondado (Clássico) */
+html[data-visual='club'][data-fusao] .n2-sidebar .user-status-bar {
+  margin: 8px; border-radius: 14px; border: 1px solid var(--club-line); background: var(--bg-deepest); padding: 8px 8px 8px 10px;
+}
+
+/* 4. Cartões e painéis: linhas finas + um brilho de cima (Clássico) */
+html[data-visual='club'][data-fusao] :is(.home-card, .hc-card, .hub-card, .home-panel, .events-calendar, .home-section > .card) {
+  border-radius: 16px;
+}
+html[data-visual='club'][data-fusao] .home-hero { border-radius: 18px; box-shadow: inset 0 0 0 1px var(--club-line-2); }
+
+/* Botões principais: pílula da marca com leve degradê */
+html[data-visual='club'][data-fusao] .btn-primary {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 92%, #fff), var(--brand)); color: #fff;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 28%, transparent);
+}
+
+/* 5. Barra de cima: busca em pílula com linha fina */
+html[data-visual='club'][data-fusao] .top-search-bar-input-wrap { border-radius: 999px; box-shadow: inset 0 0 0 1px var(--club-line-2); background: var(--bg-secondary); }
+
+/* 6. Chat: nomes em PC Sans forte, hora em mono */
+html[data-visual='club'][data-fusao] :is(.message-timestamp, .msg-time, .message-time) { font-family: var(--club-mono); font-size: 11px; letter-spacing: .02em; }
+html[data-visual='club'][data-fusao] .chat-input-wrapper, html[data-visual='club'][data-fusao] .chat-composer { border-radius: 16px; }
+
+/* Lista de membros: títulos dos cargos em mono (mais informação, menos ruído) */
+html[data-visual='club'][data-fusao] :is(.member-group-title, .members-group-header, .member-role-header) {
+  font-family: var(--club-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
+}
