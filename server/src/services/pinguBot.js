@@ -33,8 +33,11 @@
 //   PINGU_OLLAMA_URL  ex.: https://38-92-41-54.sslip.io  (proxy na VPS)
 //   PINGU_OLLAMA_KEY  senha do proxy (Authorization: Bearer …)
 //   PINGU_MODEL       padrão qwen3.5:2b (na VPS: qwen3.5:2b-q4_K_M)
-//   PINGU_NUM_CTX (1024), PINGU_NUM_THREAD (2), PINGU_KEEP_ALIVE (-1 = sempre carregado),
+//   PINGU_NUM_CTX (2048), PINGU_NUM_THREAD (2), PINGU_KEEP_ALIVE (-1 = sempre carregado),
 //   PINGU_STREAM (1; 0 desliga o streaming), PINGU_REWARM (1; 0 desliga o reaquecimento)
+//   Pesquisa na internet (services/pingu/web.js): PINGU_WEB (1; 0 desliga),
+//   PINGU_SEARXNG_URL (SearXNG próprio, opcional), PINGU_BRAVE_KEY (opcional);
+//   sem nenhum dos dois usa DuckDuckGo e Wikipédia (sem chave).
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { normalize } = require('./pingu/text');
@@ -43,6 +46,7 @@ const { createLru, createInflight, cacheKeyFor } = require('./pingu/cache');
 const { createMemory, isFollowUp } = require('./pingu/memory');
 const { createThrottle } = require('./pingu/stream');
 const { parseIntent } = require('./pingu/intents');
+const webLib = () => require('./pingu/web');
 // Banco e Redis só quando o Pingu está ligado (os testes dos filtros não
 // precisam conectar em nada). Os testes trocam o banco e o "include" das
 // mensagens por versões de mentira (_test.setDeps).
@@ -70,7 +74,9 @@ const MAX_ANSWER = 600;
 const CONTEXT_CHARS = 240;
 // num_ctx e num_thread NUNCA mudam entre pedidos: trocar qualquer um faz o
 // Ollama recarregar o modelo (vários segundos).
-const NUM_CTX = Number(process.env.PINGU_NUM_CTX) || 1024;
+// 2048: cabe o system prompt + instruções da equipe + resultado da pesquisa
+// na internet sem cortar o começo (o Ollama corta o que passa do limite).
+const NUM_CTX = Number(process.env.PINGU_NUM_CTX) || 2048;
 const NUM_THREAD = Number(process.env.PINGU_NUM_THREAD) || 2;
 const NUM_PREDICT = 120;
 const MAX_INSTRUCTIONS = 2000;
@@ -729,6 +735,30 @@ async function runAnswer(job) {
   job.ctrl = new AbortController();
   const entry = { cancelled: false };
   active.set(job.sourceMessageId, entry);
+  // Antes de perguntar à IA (ex.: pesquisar na internet): avisa na mensagem.
+  if (job.prepare) {
+    // Apagaram a pergunta (ou a resposta) enquanto pesquisava: para aqui.
+    entry.cancel = ({ placeholderGone = false } = {}) => {
+      if (entry.cancelled) return;
+      entry.cancelled = true;
+      closed = true;
+      perf.cancelled += 1;
+      if (!placeholderGone) removePinguMessage(placeholder).catch(() => {});
+    };
+    if (!sharing && depth === 0) updatePinguMessage(placeholder, '🔎 Pesquisando na internet…', { streaming: true }).catch(() => {});
+    try {
+      const prep = await job.prepare();
+      if (prep?.messages) job.messages = prep.messages;
+      job.sources = prep?.sources || '';
+    } catch (err) {
+      console.warn('[pingu] preparar:', err?.message || err);
+    }
+    if (entry.cancelled) {
+      if (active.get(job.sourceMessageId) === entry) active.delete(job.sourceMessageId);
+      byPlaceholder.delete(placeholder.id);
+      return null;
+    }
+  }
   const { promise, shared } = inflight.run(job.dedupeKey || null, (emit) => generate(job, emit), onPartial);
   if (shared) perf.sharedHits += 1;
   entry.cancel = ({ placeholderGone = false } = {}) => {
@@ -752,7 +782,8 @@ async function runAnswer(job) {
     throttle.finish();
     const text = cleanAnswer(res.text, { truncated: res.truncated, max: job.budget.maxAnswer, keepFormat: job.kind === 'rewrite' })
       || 'Hmm, não consegui pensar numa resposta. Pode perguntar de outro jeito? 🐧';
-    await updatePinguMessage(placeholder, text, { persist: true });
+    const finalText = job.sources ? `${text}${job.sources}` : text;
+    await updatePinguMessage(placeholder, finalText, { persist: true });
     if (job.cacheKey && !shared) answerCache.set(job.cacheKey, text);
     if (job.roomId) memory.remember(job.userId, job.roomId, job.question, text);
     return text;
@@ -925,14 +956,35 @@ function askAi(ctx, { kind, question }) {
       return;
     }
   }
-  const budget = promptLib.budgetFor(kind, kind === 'rewrite' ? reply?.content : question);
-  const userTurn = promptLib.buildUserTurn({
-    question, wiki: kind === 'question' ? wikiContextFor(question) : null, reply, task: kind === 'question' ? null : kind, normalized,
+  const wiki = kind === 'question' ? wikiContextFor(question) : null;
+  const build = (web = null) => promptLib.buildMessages({
+    system: systemPrompt(), memory: mem, previousAnswer,
+    userTurn: promptLib.buildUserTurn({ question, wiki, web, reply, task: kind === 'question' ? null : kind, normalized }),
   });
-  const messages = promptLib.buildMessages({ system: systemPrompt(), memory: mem, previousAnswer, userTurn });
+  // Pesquisa na internet (services/pingu/web.js): só pra pergunta normal que
+  // precisa de coisa de fora (notícia, preço, "quem é"...) ou quando pedem.
+  const webPlan = kind === 'question' ? webLib().shouldSearch(question, { wikiHit: !!wiki }) : { search: false };
+  if (webPlan.search) {
+    perf.webSearches = (perf.webSearches || 0) + 1;
+    runAnswer({
+      target, sourceMessageId: message.id, userId: message.authorId, roomId: ctx.roomId,
+      question, kind, messages: build(), budget: promptLib.budgetFor('web', question), cacheKey: null, dedupeKey: null,
+      prepare: async () => {
+        const found = await webLib().search(webPlan.query);
+        const web = webLib().buildContext(found);
+        if (!web) {
+          perf.webMisses = (perf.webMisses || 0) + 1;
+          return { messages: build(webPlan.explicit ? '(a busca não trouxe resultado agora)' : null), sources: '' };
+        }
+        return { messages: build(web), sources: webLib().sourcesLine(found) };
+      },
+    }).catch((err) => console.warn('[pingu] resposta:', err?.message || err));
+    return;
+  }
+  const budget = promptLib.budgetFor(kind, kind === 'rewrite' ? reply?.content : question);
   runAnswer({
     target, sourceMessageId: message.id, userId: message.authorId, roomId: ctx.roomId,
-    question, kind, messages, budget, cacheKey, dedupeKey: cacheKey ? `${cacheVersion()}|${cacheKey}` : null,
+    question, kind, messages: build(), budget, cacheKey, dedupeKey: cacheKey ? `${cacheVersion()}|${cacheKey}` : null,
   }).catch((err) => console.warn('[pingu] resposta:', err?.message || err));
 }
 
