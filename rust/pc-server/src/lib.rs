@@ -361,6 +361,36 @@ fn ported(state: &AppState) -> Router<AppState> {
             "/api/testimonials/{id}/respond",
             post(routes::wall::testimonial_respond),
         )
+        .route("/api/fans/{id}", get(routes::profile_social::fan_status))
+        .route(
+            "/api/fans/{id}/toggle",
+            post(routes::profile_social::fan_toggle),
+        )
+        .route("/api/traits/{id}", get(routes::profile_social::trait_get))
+        .route(
+            "/api/traits/{id}/toggle",
+            post(routes::profile_social::trait_toggle),
+        )
+        .route(
+            "/api/profile-polls",
+            post(routes::profile_social::poll_create),
+        )
+        .route(
+            "/api/profile-polls/author/{id}",
+            get(routes::profile_social::poll_list),
+        )
+        .route(
+            "/api/profile-polls/{id}/vote",
+            post(routes::profile_social::poll_vote),
+        )
+        .route(
+            "/api/profile-polls/{id}",
+            delete(routes::profile_social::poll_remove),
+        )
+        .route(
+            "/api/profile-visits/{id}",
+            get(routes::profile_social::visit_list).post(routes::profile_social::visit_register),
+        )
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)

@@ -17,6 +17,7 @@ pub mod passkeys;
 pub mod profile;
 pub mod profile_edit;
 pub mod profile_extras;
+pub mod profile_social;
 pub mod qr_login;
 pub mod session;
 pub mod shop;
