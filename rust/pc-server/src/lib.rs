@@ -410,6 +410,48 @@ fn ported(state: &AppState) -> Router<AppState> {
             "/api/users/me/wardrobe/{slot}/apply",
             post(routes::wardrobe::apply),
         )
+        .route("/api/birthdays/upcoming", get(routes::birthdays::upcoming))
+        .route("/api/notices", get(routes::social_extras::notices_list))
+        .route(
+            "/api/notices/read-all",
+            post(routes::social_extras::notices_read_all),
+        )
+        .route(
+            "/api/notices/{id}/read",
+            post(routes::social_extras::notices_read_one),
+        )
+        .route(
+            "/api/notices/{id}",
+            delete(routes::social_extras::notices_remove),
+        )
+        .route(
+            "/api/rankings/mine",
+            get(routes::social_extras::ranking_mine),
+        )
+        .route(
+            "/api/rankings/top-among-friends",
+            get(routes::social_extras::ranking_top),
+        )
+        .route(
+            "/api/rankings/{id}",
+            post(routes::social_extras::ranking_vote),
+        )
+        .route(
+            "/api/relationships/pending/mine",
+            get(routes::social_extras::relationship_pending),
+        )
+        .route(
+            "/api/relationships/request",
+            post(routes::social_extras::relationship_request),
+        )
+        .route(
+            "/api/relationships/end",
+            post(routes::social_extras::relationship_end),
+        )
+        .route(
+            "/api/relationships/{id}/respond",
+            post(routes::social_extras::relationship_respond),
+        )
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)

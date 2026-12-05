@@ -3,6 +3,7 @@
 
 pub mod account;
 pub mod auth;
+pub mod birthdays;
 pub mod ctx;
 pub mod devices;
 pub mod economy;
@@ -21,6 +22,7 @@ pub mod profile_social;
 pub mod qr_login;
 pub mod session;
 pub mod shop;
+pub mod social_extras;
 pub mod system;
 pub mod users;
 pub mod wall;
