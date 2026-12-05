@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useStore } from '../store/useStore';
 import { getShop } from '../api/decorations';
 import { PLANS, COMPARE, TIER_NAME } from '../utils/subscriptionPlans';
+import VipHub from '../components/VipHub.jsx';
 import '../styles/assinatura.css';
 
 // Assinatura (estilo da página do Nitro do Discord): abertura, os planos,
@@ -47,8 +48,13 @@ export default function AssinaturaPage() {
   const tier = asFree ? 'NONE' : (supporter?.tier || 'NONE');
   const subscribed = tier !== 'NONE';
 
+  // Ainda carregando a categoria: não pisca a página de planos pra quem assina.
+  if (!supporter && !asFree) return <div className="sub-page" aria-busy="true" />;
+
   return (
     <div className={`sub-page${subscribed ? ' is-vip' : ''}`}>
+      {subscribed ? <VipHub user={user} tier={tier} supporter={supporter} /> : (
+      <>
       <section className="sub-hero">
         <div className="sub-hero-glow" aria-hidden="true" />
         <div className="sub-hero-inner">
@@ -138,8 +144,11 @@ export default function AssinaturaPage() {
         </div>
       </section>
 
+      </>
+      )}
+
       <section className="sub-section">
-        <h2 className="sub-h2">Compare os planos</h2>
+        <h2 className="sub-h2">{subscribed ? 'Os planos lado a lado' : 'Compare os planos'}</h2>
         <div className="sub-table-wrap">
           <table className="sub-table">
             <thead>
@@ -185,6 +194,7 @@ export default function AssinaturaPage() {
         </div>
       </section>
 
+      {!subscribed && (
       <section className="sub-final">
         <h2>Pronto para apoiar?</h2>
         <p>Escolha um plano: o pagamento é por Pix e as vantagens chegam na sua conta.</p>
@@ -194,6 +204,8 @@ export default function AssinaturaPage() {
           ))}
         </div>
       </section>
+      )}
+      {subscribed && <div className="sub-vip-end" />}
     </div>
   );
 }
