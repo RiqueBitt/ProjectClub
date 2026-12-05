@@ -2,6 +2,7 @@
 //! o que ainda passa pelo proxy.
 
 pub mod account;
+pub mod achievements;
 pub mod auth;
 pub mod birthdays;
 pub mod ctx;
@@ -14,6 +15,7 @@ pub mod gifs;
 pub mod login;
 pub mod me;
 pub mod missions;
+pub mod notif_overrides;
 pub mod oauth;
 pub mod passkeys;
 pub mod profile;

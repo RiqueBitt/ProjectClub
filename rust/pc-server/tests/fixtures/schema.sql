@@ -709,6 +709,7 @@ CREATE TABLE `Channel` (
     `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     `slug` VARCHAR(100) NULL,
     `tempOwnerId` VARCHAR(191) NULL,
+    `instanceId` VARCHAR(64) NULL,
 
     INDEX `Channel_slug_idx`(`slug`),
     PRIMARY KEY (`id`)
@@ -3939,6 +3940,28 @@ CREATE TABLE `ProfileWardrobe` (
 
     UNIQUE INDEX `ProfileWardrobe_userId_slot_key`(`userId`, `slot`),
     PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `Instance` (
+    `id` VARCHAR(64) NOT NULL,
+    `name` VARCHAR(60) NOT NULL,
+    `icon` VARCHAR(32) NULL,
+    `position` INTEGER NOT NULL DEFAULT 0,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    PRIMARY KEY (`id`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- CreateTable
+CREATE TABLE `InstanceMember` (
+    `instanceId` VARCHAR(64) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `addedById` VARCHAR(191) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+
+    INDEX `InstanceMember_userId_idx`(`userId`),
+    PRIMARY KEY (`instanceId`, `userId`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- AddForeignKey

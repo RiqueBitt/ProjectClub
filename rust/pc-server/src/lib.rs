@@ -14,6 +14,7 @@ pub mod iron;
 pub mod js;
 pub mod levels;
 pub mod node;
+pub mod perms;
 pub mod prisma_json;
 pub mod proxy;
 pub mod qr;
@@ -469,6 +470,23 @@ fn ported(state: &AppState) -> Router<AppState> {
         .route(
             "/api/donation-goal/entries/{id}",
             delete(routes::donation::remove_entry),
+        )
+        .route("/api/achievements", get(routes::achievements::list))
+        .route(
+            "/api/achievements/admin",
+            get(routes::achievements::admin_list).post(routes::achievements::admin_create),
+        )
+        .route(
+            "/api/achievements/admin/{id}",
+            patch(routes::achievements::admin_update).delete(routes::achievements::admin_delete),
+        )
+        .route(
+            "/api/notification-overrides",
+            get(routes::notif_overrides::list),
+        )
+        .route(
+            "/api/notification-overrides/{kind}/{id}",
+            put(routes::notif_overrides::update),
         )
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
