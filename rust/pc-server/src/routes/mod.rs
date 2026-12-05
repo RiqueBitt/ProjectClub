@@ -6,6 +6,7 @@ pub mod auth;
 pub mod birthdays;
 pub mod ctx;
 pub mod devices;
+pub mod donation;
 pub mod economy;
 pub mod export;
 pub mod friends;
