@@ -316,7 +316,8 @@ export default function EmojiPicker({ serverEmojis = [], serverStickers = [], on
         {onPickSticker && <button className={tab === 'stickers' ? 'active' : ''} onClick={() => { setTab('stickers'); setQuery(''); }}>Figurinhas</button>}
         {onPickGif && <button className={tab === 'gifs' ? 'active' : ''} onClick={() => { setTab('gifs'); setQuery(''); setActiveGifCategory(null); }}>GIFs</button>}
       </div>
-      {tab === 'gifs' && !showGifMural && (
+      {/* A seta de voltar só faz sentido dentro de uma categoria ou busca (não nos Favoritos). */}
+      {tab === 'gifs' && !showGifMural && gifSubTab === 'search' && (activeGifCategory || query.trim()) && (
         <div className="gif-picker-header">
           <button type="button" className="gif-picker-back" onClick={backToGifMural} title="Voltar">←</button>
           <span className="gif-picker-header-title truncate">{activeGifCategory ? activeGifCategory.name : (query.trim() ? `Resultados para "${query}"` : '')}</span>
