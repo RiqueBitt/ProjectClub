@@ -63,6 +63,10 @@ data class Palette(
             brand = Color(0xFF4C9FFF), brandDark = Color(0xFF2E7FE0), brandSoft = Color(0x264C9FFF), mention = Color(0x334C9FFF),
             gradient = null,
         )
+        /** Natal (dezembro): o padrão com o destaque vermelho do site (#d93a3a). */
+        val Natal = Default.copy(
+            brand = Color(0xFFD93A3A), brandDark = Color(0xFFB52E2E), brandSoft = Color(0x26D93A3A), mention = Color(0x33D93A3A),
+        )
     }
 }
 
@@ -102,7 +106,10 @@ object ThemeStore {
         else -> COLOR_THEMES.firstOrNull { it.id == themeId }
     }
 
-    private fun recompute() { palette = current()?.let(::paletteOf) ?: Palette.Default }
+    // Sem tema colorido escolhido, no Natal o destaque fica vermelho (igual ao site).
+    private fun recompute() { palette = current()?.let(::paletteOf) ?: if (Season.isNatal) Palette.Natal else Palette.Default }
+    /** Recalcula (ex.: ligaram/desligaram os temas da estação). */
+    fun refresh() = recompute()
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)

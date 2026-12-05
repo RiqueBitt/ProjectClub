@@ -239,6 +239,9 @@ fun SettingsScreen(repo: Repository, nav: AppNav) {
                 AppIconPicker(repo, settings) { settings = it }
             }
 
+            Section("Temas da estação")
+            PcCard(padding = PaddingValues(6.dp)) { com.projectclub.android.ui.common.SeasonSettings() }
+
             Section("Aparência e acessibilidade")
             PcCard(padding = PaddingValues(6.dp)) {
                 val scale by AppPrefs.textScale.collectAsState()
