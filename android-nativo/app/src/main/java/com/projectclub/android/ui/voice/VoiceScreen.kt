@@ -491,11 +491,18 @@ private fun Badge(icon: ImageVector, color: Color, label: String) {
     }
 }
 
+@Composable
+private fun speakingPulse(): androidx.compose.runtime.State<Float> {
+    val t = rememberInfiniteTransition(label = "ring")
+    return t.animateFloat(1f, 1.08f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "p")
+}
+
 /** Avatar com o anel de quem fala (pulsando de leve). */
 @Composable
 private fun BigAvatar(p: Person, size: androidx.compose.ui.unit.Dp) {
-    val t = rememberInfiniteTransition(label = "ring")
-    val pulse by t.animateFloat(1f, 1.08f, infiniteRepeatable(tween(700, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "p")
+    // Pulso só enquanto fala — antes rodava pra todo mundo da call o tempo
+    // inteiro (redesenhando cada avatar a cada quadro) e só era ignorado.
+    val pulse = if (p.speaking) speakingPulse() else null
     val ring by animateFloatAsState(if (p.speaking) 1f else 0f, tween(200), label = "r")
     // BUG CORRIGIDO ("a tela compartilhada fica subindo e descendo quando
     // alguém fala"): o anel só existia enquanto a pessoa falava e era 14 dp
@@ -504,7 +511,7 @@ private fun BigAvatar(p: Person, size: androidx.compose.ui.unit.Dp) {
     // sempre reservado; só a cor acende e apaga (e o pulso é só desenho).
     Box(Modifier.size(size + 14.dp), contentAlignment = Alignment.Center) {
         Box(
-            Modifier.matchParentSize().graphicsLayer { val k = if (p.speaking) pulse else 1f; scaleX = k; scaleY = k; alpha = ring }.clip(CircleShape)
+            Modifier.matchParentSize().graphicsLayer { val k = pulse?.value ?: 1f; scaleX = k; scaleY = k; alpha = ring }.clip(CircleShape)
                 .background(PC.Green.copy(alpha = 0.18f)).border(3.dp, PC.Green, CircleShape),
         )
         Avatar(p.user, size)

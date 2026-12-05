@@ -36,6 +36,12 @@ private val FX = mapOf(
     "FX_NATAL" to Fx(listOf(Color(0xFFFF4B4B), Color(0xFFFFD34D), Color(0xFF3EE07A), Color(0xFF5AB8FF), Color(0xFFFF4B4B)), Color(0x99FFDC78), ms = 2400),
 )
 
+@Composable
+private fun namePhase(ms: Int): Float {
+    val t = rememberInfiniteTransition(label = "namefx")
+    return t.animateFloat(0f, 1f, infiniteRepeatable(tween(ms, easing = LinearEasing), RepeatMode.Restart), label = "p").value
+}
+
 fun isNameFx(effect: String?): Boolean = effect != null && FX.containsKey(effect)
 
 /**
@@ -45,9 +51,9 @@ fun isNameFx(effect: String?): Boolean = effect != null && FX.containsKey(effect
 @Composable
 fun nameFxStyle(effect: String?, animate: Boolean = true): TextStyle? {
     val fx = effect?.let { FX[it] } ?: return null
-    val t = rememberInfiniteTransition(label = "namefx")
-    val anim = t.animateFloat(0f, 1f, infiniteRepeatable(tween(fx.ms, easing = LinearEasing), RepeatMode.Restart), label = "p")
-    val p = if (animate) anim.value else 0f
+    // Parado (listas, chat): nem cria a animação — antes ela rodava escondida
+    // a cada quadro em CADA nome com efeito da tela, só pra ser ignorada.
+    val p = if (animate) namePhase(fx.ms) else 0f
     if (fx.solid != null) {
         // Elétrico pisca o brilho; Synthwave balança a sombra ciano.
         val glow = if (fx.offsetShadow == null) (0.55f + 0.45f * kotlin.math.abs(kotlin.math.sin(p * 6.283f * 2))) else 1f
