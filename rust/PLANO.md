@@ -95,9 +95,12 @@ Cada fase é publicável sozinha, só quando o dono liberar.
         "amanhã 9h", "15/10 14:00") conferido contra o do Node; quem dispara
         na hora continua sendo o job do Node (05/12/2026)
   - [x] meta de doações (`/api/donation-goal`)
-  - [ ] próximo: conquistas (precisa do progresso de cada tipo),
-        notificações por canal (precisa das permissões), envios de imagem,
-        mensagens, comunidades/posts, staff
+  - [x] conquistas (`/api/achievements`, com o progresso de cada tipo e o
+        cadastro da staff)
+  - [x] permissões de canal (`src/perms.rs`, igual ao `authz` do Node:
+        cargos, @everyone, instâncias, categoria e canal) e notificações por
+        canal/categoria (`/api/notification-overrides`)
+  - [ ] próximo: envios de imagem, mensagens, comunidades/posts, staff
   - [ ] depois: amigos, mensagens, comunidades, economia, staff…
 
 ### Fase 1 — o que já tem

@@ -758,3 +758,136 @@ async fn conquistas() {
         json!(["COMMON", "RARE", "EPIC", "LEGENDARY"])
     );
 }
+
+#[tokio::test]
+async fn notificacoes_por_canal() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let me = uid("oa");
+    add_user(&env.db, &me, "").await;
+    let (ch, hidden, cat) = (uid("ch"), uid("hd"), uid("ct"));
+    for sql in [
+        format!(
+            "INSERT INTO Role (id, name, permissions, isDefault, updatedAt) VALUES ('every{me}', '@everyone', '1', true, UTC_TIMESTAMP(3))"
+        ),
+        format!(
+            "INSERT INTO Category (id, name, updatedAt) VALUES ('{cat}', 'Cat', UTC_TIMESTAMP(3))"
+        ),
+        format!(
+            "INSERT INTO Channel (id, name, categoryId, updatedAt) VALUES ('{ch}', 'geral', '{cat}', UTC_TIMESTAMP(3))"
+        ),
+        format!(
+            "INSERT INTO Channel (id, name, updatedAt) VALUES ('{hidden}', 'staff', UTC_TIMESTAMP(3))"
+        ),
+        format!(
+            "INSERT INTO PermissionOverwrite (id, channelId, targetType, targetId, allow, deny) VALUES (UUID(), '{hidden}', 'ROLE', 'every{me}', '0', '1')"
+        ),
+    ] {
+        sqlx::query(&sql).execute(&env.db).await.unwrap();
+    }
+    let put = |path: String| path;
+    let (st, r) = call(
+        &env,
+        "PUT",
+        &put(format!("/api/notification-overrides/canal/{ch}")),
+        &me,
+        json!({ "level": "ALL" }),
+    )
+    .await;
+    assert_eq!((st, r["error"].as_str()), (400, Some("Alvo inválido.")));
+    let (st, r) = call(
+        &env,
+        "PUT",
+        &format!("/api/notification-overrides/channel/{hidden}"),
+        &me,
+        json!({ "level": "ALL" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (404, Some("Canal não encontrado.")),
+        "canal que a pessoa não vê"
+    );
+    let (st, r) = call(
+        &env,
+        "PUT",
+        &format!("/api/notification-overrides/channel/{ch}"),
+        &me,
+        json!({}),
+    )
+    .await;
+    assert_eq!((st, r["error"].as_str()), (400, Some("Nada para alterar.")));
+
+    let (st, r) = call(
+        &env,
+        "PUT",
+        &format!("/api/notification-overrides/channel/{ch}"),
+        &me,
+        json!({ "level": "none", "mute": { "minutes": 60 } }),
+    )
+    .await;
+    assert_eq!(st, 200, "{r}");
+    assert_eq!(r["targetKey"], format!("ch:{ch}"));
+    let o = &r["override"];
+    let keys: Vec<&str> = o.as_object().unwrap().keys().map(String::as_str).collect();
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "targetKey",
+            "channelId",
+            "categoryId",
+            "level",
+            "mutedUntil",
+            "muteForever",
+            "updatedAt"
+        ]
+    );
+    assert_eq!(
+        (o["level"].as_str(), o["muteForever"].as_bool()),
+        (Some("NONE"), Some(false))
+    );
+    assert!(o["mutedUntil"].is_string());
+    let got = take(&calls).await;
+    assert_eq!(
+        got[0].1["emits"][0]["event"],
+        "notification-override:update"
+    );
+
+    // só o nível muda; o silêncio continua
+    let (_, r) = call(
+        &env,
+        "PUT",
+        &format!("/api/notification-overrides/channel/{ch}"),
+        &me,
+        json!({ "level": "MENTIONS" }),
+    )
+    .await;
+    assert_eq!(r["override"]["level"], "MENTIONS");
+    assert!(r["override"]["mutedUntil"].is_string());
+    let (_, r) = call(
+        &env,
+        "PUT",
+        &format!("/api/notification-overrides/category/{cat}"),
+        &me,
+        json!({ "mute": { "forever": true } }),
+    )
+    .await;
+    assert_eq!(r["override"]["muteForever"], true);
+    let (_, r) = call(&env, "GET", "/api/notification-overrides", &me, Value::Null).await;
+    assert_eq!(r["overrides"].as_array().unwrap().len(), 2);
+
+    // tudo de volta ao padrão: some
+    let (_, r) = call(
+        &env,
+        "PUT",
+        &format!("/api/notification-overrides/channel/{ch}"),
+        &me,
+        json!({ "level": "DEFAULT", "mute": null }),
+    )
+    .await;
+    assert!(r["override"].is_null());
+    let (_, r) = call(&env, "GET", "/api/notification-overrides", &me, Value::Null).await;
+    assert_eq!(r["overrides"].as_array().unwrap().len(), 1);
+}

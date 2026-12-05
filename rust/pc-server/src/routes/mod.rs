@@ -15,6 +15,7 @@ pub mod gifs;
 pub mod login;
 pub mod me;
 pub mod missions;
+pub mod notif_overrides;
 pub mod oauth;
 pub mod passkeys;
 pub mod profile;
