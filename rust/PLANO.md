@@ -91,7 +91,11 @@ Cada fase é publicável sozinha, só quando o dono liberar.
         `/api/users/me/wardrobe`) — o envio da imagem continua no Node
   - [x] aniversariantes, avisos salvos (`/api/notices`), rankings entre
         amigos e namoro confirmado (`/api/relationships`)
-  - [ ] próximo: lembretes (precisa do leitor de "em 2h / amanhã 9h"),
+  - [x] lembretes (`/api/reminders`), com o leitor de horário ("em 2h",
+        "amanhã 9h", "15/10 14:00") conferido contra o do Node; quem dispara
+        na hora continua sendo o job do Node (05/12/2026)
+  - [x] meta de doações (`/api/donation-goal`)
+  - [ ] próximo: conquistas (precisa do progresso de cada tipo),
         notificações por canal (precisa das permissões), envios de imagem,
         mensagens, comunidades/posts, staff
   - [ ] depois: amigos, mensagens, comunidades, economia, staff…

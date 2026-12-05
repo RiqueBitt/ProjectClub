@@ -380,3 +380,248 @@ async fn namoro_confirmado_pelos_dois() {
         (400, Some("Você não está em um relacionamento confirmado."))
     );
 }
+
+#[tokio::test]
+async fn lembretes() {
+    let Some((env, _calls)) = env().await else {
+        return;
+    };
+    let (a, b) = (uid("la"), uid("lb"));
+    add_user(&env.db, &a, "").await;
+    add_user(&env.db, &b, "").await;
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders/preview",
+        &a,
+        json!({ "when": "xyz" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Não entendi o horário."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders/preview",
+        &a,
+        json!({ "when": "em 2h" }),
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert!(r["dueAt"].as_str().unwrap().ends_with('Z'));
+
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "x", "when": "nunca" }),
+    )
+    .await;
+    assert_eq!(st, 400);
+    assert!(
+        r["error"]
+            .as_str()
+            .unwrap()
+            .starts_with("Não entendi o horário.")
+    );
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "  ", "when": "em 2h" }),
+    )
+    .await;
+    assert_eq!(r["error"], "Escreva do que você quer lembrar.");
+    let (_, r) = call(&env, "POST", "/api/reminders", &a, json!({ "text": "x" })).await;
+    assert_eq!(r["error"], "Horário inválido.");
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "x", "dueAt": "2020-01-01T00:00:00.000Z" }),
+    )
+    .await;
+    assert_eq!(r["error"], "Escolha um horário no futuro.");
+
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": " tomar água ", "when": "em 30m", "link": "/canal/1", "messageId": "m1" }),
+    )
+    .await;
+    assert_eq!(st, 201, "{r}");
+    let rem = r["reminder"].clone();
+    let keys: Vec<&str> = rem
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "text",
+            "link",
+            "messageId",
+            "dueAt",
+            "firedAt",
+            "createdAt"
+        ]
+    );
+    assert_eq!(
+        (rem["text"].as_str(), rem["link"].as_str()),
+        (Some("tomar água"), Some("/canal/1"))
+    );
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "y", "when": "em 1h", "link": "https://fora" }),
+    )
+    .await;
+    assert!(r["reminder"]["link"].is_null(), "só link do próprio site");
+
+    let (_, r) = call(&env, "GET", "/api/reminders", &a, Value::Null).await;
+    let active = r["active"].as_array().unwrap();
+    assert_eq!(active.len(), 2);
+    assert_eq!(active[0]["text"], "tomar água", "o mais perto primeiro");
+    assert_eq!(r["fired"], json!([]));
+
+    let id = rem["id"].as_str().unwrap();
+    let (st, _) = call(
+        &env,
+        "DELETE",
+        &format!("/api/reminders/{id}"),
+        &b,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 404, "só o dono apaga");
+    let (st, r) = call(
+        &env,
+        "DELETE",
+        &format!("/api/reminders/{id}"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    assert_eq!((st, r), (200, json!({ "ok": true })));
+}
+
+#[tokio::test]
+async fn meta_de_doacoes() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let (adm, user) = (uid("da"), uid("du"));
+    add_user(&env.db, &adm, ", platformRole|, 'ADMIN'").await;
+    add_user(&env.db, &user, "").await;
+    // banco novo de teste: sem linha ainda (o padrão)
+    let (st, r) = call(&env, "GET", "/api/donation-goal", &user, Value::Null).await;
+    assert_eq!(st, 200);
+    assert_eq!(
+        r,
+        json!({ "enabled": false, "title": "Meta do mês", "description": null, "target": 0, "raised": 0, "showDonors": true, "recent": [], "updatedAt": null })
+    );
+    let (st, r) = call(
+        &env,
+        "PUT",
+        "/api/donation-goal",
+        &user,
+        json!({ "enabled": true }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (
+            403,
+            Some("Acesso restrito a administradores da plataforma.")
+        )
+    );
+    let (st, r) = call(
+        &env,
+        "PUT",
+        "/api/donation-goal",
+        &adm,
+        json!({ "target": -5 }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Valor da meta inválido."))
+    );
+    let (st, r) = call(
+        &env,
+        "PUT",
+        "/api/donation-goal",
+        &adm,
+        json!({ "enabled": 1, "title": "  ", "target": "150.5" }),
+    )
+    .await;
+    assert_eq!(st, 200, "{r}");
+    assert_eq!(
+        (
+            r["enabled"].clone(),
+            r["title"].clone(),
+            r["target"].clone()
+        ),
+        (json!(true), json!("Meta do mês"), json!(15050))
+    );
+    let got = take(&calls).await;
+    assert_eq!(got[0].1["emits"][0]["to"], json!([]), "pra todo mundo");
+    assert_eq!(got[0].1["emits"][0]["event"], "donation-goal:update");
+
+    let (st, _) = call(
+        &env,
+        "POST",
+        "/api/donation-goal/entries",
+        &adm,
+        json!({ "amount": 0 }),
+    )
+    .await;
+    assert_eq!(st, 400);
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/donation-goal/entries",
+        &adm,
+        json!({ "amount": 20, "donorName": " Ana " }),
+    )
+    .await;
+    assert_eq!(r["raised"], 2000);
+    assert_eq!(
+        r["recent"][0],
+        json!({ "amount": 2000, "donorName": "Ana", "createdAt": r["recent"][0]["createdAt"] })
+    );
+    let (_, r) = call(&env, "GET", "/api/donation-goal/entries", &adm, Value::Null).await;
+    let e = &r["entries"][0];
+    assert_eq!(e["actorName"], format!("Nome {adm}"));
+    let id = e["id"].as_str().unwrap().to_string();
+    let (_, r) = call(
+        &env,
+        "DELETE",
+        &format!("/api/donation-goal/entries/{id}"),
+        &adm,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(r["raised"], 0);
+    let (st, _) = call(
+        &env,
+        "DELETE",
+        &format!("/api/donation-goal/entries/{id}"),
+        &adm,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 404);
+}
