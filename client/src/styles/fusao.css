@@ -1,16 +1,15 @@
 /* ============================================================
-   Visual "Fusão" (dez/2026) — o melhor do Clássico + Minimalista
+   Visual "Fusão" (dez/2026, versão 2) — Clássico + Minimalista
    ------------------------------------------------------------
-   Do Minimalista: a barra de ícones, as linhas finas, mais
-   informação na tela, rótulos em mono e títulos largos.
-   Do Clássico: as cores de cada seção (Central azul, Amigos
-   laranja, Economia verde, Progresso dourado, Game Hub roxo), o
-   banner do clube de ponta a ponta, o fundo azulado e os cantos
-   arredondados.
-   Fontes próprias: PC Sans (menus, chat) e PC Display (títulos),
-   feitas a partir da Archivo (SIL OFL 1.1) com os cantos
-   arredondados — ver public/fonts/pc/LEIA-ME.txt.
-   Vale por cima do club.css: html[data-visual='club'][data-fusao].
+   Do Minimalista: barra de ícones, linhas finas, painel "Agora",
+   rótulos em mono, títulos largos, mais informação na tela.
+   Do Clássico: as cores de cada seção, o banner do clube de ponta
+   a ponta, o fundo azulado e os cantos arredondados.
+   Ideia nova: CADA SEÇÃO PINTA O APP (--fz-sec): o ícone aberto
+   acende como um "app", e canal aberto, botões, abas, pontinhos das
+   categorias, borda dos cartões e o brilho do topo ganham a cor dela.
+   Fontes próprias: PC Sans e PC Display (public/fonts/pc/LEIA-ME.txt).
+   Liga com html[data-visual='club'][data-fusao] (por cima do club.css).
    ============================================================ */
 
 @font-face { font-family: 'PC Sans'; src: url('/fonts/pc/pc-sans-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
@@ -19,121 +18,58 @@
 @font-face { font-family: 'PC Sans'; src: url('/fonts/pc/pc-sans-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'PC Display'; src: url('/fonts/pc/pc-display-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
 
-/* 1. Tokens: grafite azulado (do Clássico) com as linhas do Minimalista */
-html[data-visual='club'][data-fusao] {
-  --club-font: 'PC Sans', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
-  --fz-display: 'PC Display', 'PC Sans', system-ui, sans-serif;
-  --bg-deepest: #0A0B10;
-  --bg-primary: #0D0E14;
-  --bg-primary-solid: #0D0E14;
-  --bg-secondary: #10121A;
-  --bg-elevated: #171A24;
-  --bg-elevated-solid: #171A24;
-  --bg-floating: #151822;
-  --bg-floating-solid: #151822;
-  --club-surface: #131620;
-  --club-surface-2: #191C27;
-  --club-line: rgba(148, 163, 214, .09);
-  --club-line-2: rgba(148, 163, 214, .17);
-  --text-muted: #8389A0;
-  --header-secondary: #A9AEC4;
-
-  /* cores de cada seção (as do Clássico) */
-  --fz-central: #4C9FFF;
-  --fz-amigos: #FF8A3D;
-  --fz-economia: #2DBE6C;
-  --fz-progresso: #E9B949;
-  --fz-gamehub: #A78BFA;
-  --fz-mods: #F472B6;
-  --fz-comunidade: #38BDF8;
-  --fz-gold: #E9B949;
-  --fz-r: 12px;
-}
-
-/* Títulos: PC Display (larga e com cantos macios) */
-html[data-visual='club'][data-fusao] :is(h1, .club-wide, .chat-title, .sidebar-header-name, .gh-brand-name, .settings-modal-content h2, .modal-header h2, .modal-title) {
-  font-family: var(--fz-display); font-stretch: 100%; font-weight: 800; letter-spacing: -0.03em;
-}
-html[data-visual='club'][data-fusao] h2 { font-family: var(--fz-display); font-weight: 800; letter-spacing: -0.025em; }
-
-/* 2. Barra de ícones: cada seção com a sua cor; a ativa ganha um fundo
-      da cor e a barrinha na esquerda (como os servidores do Clássico). */
-html[data-visual='club'][data-fusao] .club-rail { background: var(--bg-deepest); border-right: 1px solid var(--club-line); }
-html[data-visual='club'][data-fusao] .club-rail-btn { --fz-c: var(--text-muted); position: relative; color: var(--fz-c); border-radius: 14px; transition: border-radius .18s, background .15s, color .15s; }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Comunidade'] { --fz-c: var(--fz-comunidade); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Central'] { --fz-c: var(--fz-central); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Amigos'] { --fz-c: var(--fz-amigos); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Game Hub'] { --fz-c: var(--fz-gamehub); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Mod Manager'] { --fz-c: var(--fz-mods); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Economia'] { --fz-c: var(--fz-economia); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Progresso'] { --fz-c: var(--fz-progresso); }
-html[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Assinatura'] { --fz-c: var(--fz-gold); }
-html[data-visual='club'][data-fusao] .club-rail-btn:hover { background: color-mix(in srgb, var(--fz-c) 14%, transparent); color: var(--fz-c); }
-html[data-visual='club'][data-fusao] .club-rail-btn.is-active,
-html[data-visual='club'][data-fusao] .club-rail-btn.is-gold.is-active {
-  background: color-mix(in srgb, var(--fz-c) 20%, transparent); color: var(--fz-c);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-c) 40%, transparent);
-}
-html[data-visual='club'][data-fusao] .club-rail-btn.is-active::before {
-  content: ''; position: absolute; left: -12px; top: 50%; width: 4px; height: 22px; margin-top: -11px;
-  border-radius: 0 4px 4px 0; background: var(--fz-c);
-}
-
-/* 3. Lateral: banner do clube de ponta a ponta (como no Clássico) */
-html[data-visual='club'][data-fusao] .n2-sidebar { background: var(--bg-secondary); }
-html[data-visual='club'][data-fusao] .n2-sidebar .sidebar-banner {
-  margin: 0 !important; width: 100% !important; border-radius: 0 !important; position: relative;
-  border-bottom: 1px solid var(--club-line);
-}
-html[data-visual='club'][data-fusao] .n2-sidebar .sidebar-banner::after {
-  content: ''; position: absolute; inset: auto 0 0 0; height: 36px; pointer-events: none;
-  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--bg-secondary) 85%, transparent));
-}
-html[data-visual='club'][data-fusao] .n2-sidebar .sidebar-banner-img { max-height: 112px; }
-
-/* Categorias: rótulo em mono, pequeno e espaçado (cara de painel) */
-html[data-visual='club'][data-fusao] .n2-sidebar .category-label {
-  font-family: var(--club-mono); font-size: 10.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
-}
-
-/* Canais: canto arredondado do Clássico; o aberto ganha a cor da marca
-   e a barrinha na esquerda, em vez da pílula branca. */
-html[data-visual='club'][data-fusao] .n2-sidebar .channel-item { border-radius: 10px; position: relative; }
-html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active {
-  background: color-mix(in srgb, var(--brand) 16%, transparent); color: var(--header-primary); font-weight: 650;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 28%, transparent);
-}
-html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active::before {
-  content: ''; position: absolute; left: -12px; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--brand);
-}
-html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active :is(img.ui-icon:not(.custom-icon), span.channel-hash:not(.custom-icon)) { filter: none; opacity: 1; }
-html[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active .icon-btn-small img { filter: none; }
-
-/* Rodapé do usuário: cartão escuro arredondado (Clássico) */
-html[data-visual='club'][data-fusao] .n2-sidebar .user-status-bar {
-  margin: 8px; border-radius: 14px; border: 1px solid var(--club-line); background: var(--bg-deepest); padding: 8px 8px 8px 10px;
-}
-
-/* 4. Cartões e painéis: linhas finas + um brilho de cima (Clássico) */
-html[data-visual='club'][data-fusao] :is(.home-card, .hc-card, .hub-card, .home-panel, .events-calendar, .home-section > .card) {
-  border-radius: 16px;
-}
-html[data-visual='club'][data-fusao] .home-hero { border-radius: 18px; box-shadow: inset 0 0 0 1px var(--club-line-2); }
-
-/* Botões principais: pílula da marca com leve degradê */
-html[data-visual='club'][data-fusao] .btn-primary {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 92%, #fff), var(--brand)); color: #fff;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 28%, transparent);
-}
-
-/* 5. Barra de cima: busca em pílula com linha fina */
-html[data-visual='club'][data-fusao] .top-search-bar-input-wrap { border-radius: 999px; box-shadow: inset 0 0 0 1px var(--club-line-2); background: var(--bg-secondary); }
-
-/* 6. Chat: nomes em PC Sans forte, hora em mono */
-html[data-visual='club'][data-fusao] :is(.message-timestamp, .msg-time, .message-time) { font-family: var(--club-mono); font-size: 11px; letter-spacing: .02em; }
-html[data-visual='club'][data-fusao] .chat-input-wrapper, html[data-visual='club'][data-fusao] .chat-composer { border-radius: 16px; }
-
-/* Lista de membros: títulos dos cargos em mono (mais informação, menos ruído) */
-html[data-visual='club'][data-fusao] :is(.member-group-title, .members-group-header, .member-role-header) {
-  font-family: var(--club-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase;
-}
+html[data-fusao]{--club-font:'PC Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;--fz-display:'PC Display','PC Sans',system-ui,sans-serif;--fz-wide:100%;--bg-deepest:#090A0F;--bg-primary:#0C0D13;--bg-primary-solid:#0C0D13;--bg-secondary:#0F1118;--bg-elevated:#161924;--bg-elevated-solid:#161924;--bg-floating:#141722;--bg-floating-solid:#141722;--club-surface:#121520;--club-surface-2:#181B27;--club-line:rgba(148,163,214,.085);--club-line-2:rgba(148,163,214,.16);--text-muted:#848AA3;--header-secondary:#AAB0C6;--c-comunidade:#38BDF8;--c-central:#4C9FFF;--c-amigos:#FF8A3D;--c-gamehub:#A78BFA;--c-mods:#F472B6;--c-economia:#2DBE6C;--c-progresso:#F2B33D;--c-vip:#E9B949;--fz-sec:var(--c-central);--brand:var(--fz-sec);--club-accent:var(--fz-sec);--club-on-brand:#fff;--text-link:color-mix(in srgb,var(--fz-sec) 75%,#fff);--club-sel-bg:color-mix(in srgb,var(--fz-sec) 22%,#0F1118);--club-sel-fg:#fff;--club-icon-sel-filter:none}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Comunidade']){--fz-sec:var(--c-comunidade)}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Amigos']){--fz-sec:var(--c-amigos)}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Game Hub']){--fz-sec:var(--c-gamehub)}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Mod Manager']){--fz-sec:var(--c-mods)}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Economia']){--fz-sec:var(--c-economia)}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Progresso']){--fz-sec:var(--c-progresso)}
+html[data-fusao]:has(.club-rail-btn.is-active[aria-label^='Assinatura']){--fz-sec:var(--c-vip)}
+html[data-fusao] :is(h1,.club-wide,.chat-title,.sidebar-header-name,.gh-brand-name,.modal-title,.agora-title,.n2-top-title){font-family:var(--fz-display);font-stretch:var(--fz-wide);font-weight:800;letter-spacing:-.03em}
+html[data-fusao] h2{font-family:var(--fz-display);font-weight:800;letter-spacing:-.025em}
+html[data-fusao] .club-rail{background:var(--bg-deepest);border-right:1px solid var(--club-line);gap:4px;padding-top:12px}
+html[data-fusao] .club-rail-group{gap:9px}
+html[data-fusao] .club-rail-btn{--fz-c:var(--text-muted);position:relative;width:44px;height:44px;border-radius:14px;color:var(--fz-c);background:color-mix(in srgb,var(--fz-c) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fz-c) 22%,transparent);transition:transform .15s,border-radius .2s,background .2s,box-shadow .2s}
+html[data-fusao] .club-rail-btn[aria-label^='Comunidade']{--fz-c:var(--c-comunidade)}
+html[data-fusao] .club-rail-btn[aria-label^='Central']{--fz-c:var(--c-central)}
+html[data-fusao] .club-rail-btn[aria-label^='Amigos']{--fz-c:var(--c-amigos)}
+html[data-fusao] .club-rail-btn[aria-label^='Game Hub']{--fz-c:var(--c-gamehub)}
+html[data-fusao] .club-rail-btn[aria-label^='Mod Manager']{--fz-c:var(--c-mods)}
+html[data-fusao] .club-rail-btn[aria-label^='Economia']{--fz-c:var(--c-economia)}
+html[data-fusao] .club-rail-btn[aria-label^='Progresso']{--fz-c:var(--c-progresso)}
+html[data-fusao] .club-rail-btn[aria-label^='Assinatura']{--fz-c:var(--c-vip)}
+html[data-fusao] .club-rail-btn[aria-label^='Configura']{--fz-c:#8A90A8;background:transparent;box-shadow:none}
+html[data-fusao] .club-rail-btn:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--fz-c) 22%,transparent);color:color-mix(in srgb,var(--fz-c) 70%,#fff)}
+html[data-fusao] .club-rail-btn.is-active,html[data-fusao] .club-rail-btn.is-gold.is-active{color:#fff;border-radius:16px;background:linear-gradient(150deg,color-mix(in srgb,var(--fz-c) 82%,#fff),var(--fz-c) 45%,color-mix(in srgb,var(--fz-c) 70%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px color-mix(in srgb,var(--fz-c) 45%,transparent)}
+html[data-fusao] .club-rail-btn.is-active::before{content:'';position:absolute;left:-12px;top:50%;width:4px;height:26px;margin-top:-13px;border-radius:0 4px 4px 0;background:var(--fz-c);box-shadow:0 0 12px var(--fz-c)}
+html[data-fusao] .club-rail-sep{width:28px;background:var(--club-line-2)}
+html[data-fusao] .app-main{background:radial-gradient(70% 340px at 30% -40px,color-mix(in srgb,var(--fz-sec) 13%,transparent),transparent 70%),radial-gradient(circle at 1px 1px,rgba(160,175,220,.06) 1px,transparent 1.2px) 0 0/22px 22px,var(--bg-primary)}
+html[data-fusao] .chat-window{background:transparent}
+html[data-fusao] .n2-sidebar{background:linear-gradient(180deg,color-mix(in srgb,var(--fz-sec) 7%,var(--bg-secondary)),var(--bg-secondary) 260px)}
+html[data-fusao] .n2-sidebar .sidebar-banner{margin:0!important;width:100%!important;border-radius:0!important;position:relative;border-bottom:1px solid var(--club-line)}
+html[data-fusao] .n2-sidebar .sidebar-banner::after{content:'';position:absolute;inset:auto 0 0 0;height:44px;pointer-events:none;background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg-secondary) 92%,transparent))}
+html[data-fusao] .n2-sidebar .sidebar-banner-img{max-height:116px}
+html[data-fusao] .n2-sidebar .category-label{font-family:var(--club-mono);font-size:10.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--text-muted);display:flex;align-items:center;gap:8px}
+html[data-fusao] .n2-sidebar .category-label::before{content:'';width:6px;height:6px;border-radius:2px;background:var(--fz-sec);opacity:.85;flex:none}
+html[data-fusao] .n2-sidebar .channel-item{border-radius:11px;position:relative;transition:background .15s,color .15s,padding .15s}
+html[data-fusao] .n2-sidebar .channel-item:hover{background:color-mix(in srgb,var(--fz-sec) 9%,transparent);padding-left:13px}
+html[data-fusao] .n2-sidebar .channel-item.active{background:linear-gradient(90deg,color-mix(in srgb,var(--fz-sec) 26%,transparent),color-mix(in srgb,var(--fz-sec) 6%,transparent));color:#fff;font-weight:650;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fz-sec) 30%,transparent)}
+html[data-fusao] .n2-sidebar .channel-item.active::before{content:'';position:absolute;left:-12px;top:8px;bottom:8px;width:4px;border-radius:0 4px 4px 0;background:var(--fz-sec);box-shadow:0 0 10px var(--fz-sec)}
+html[data-fusao] .n2-sidebar .channel-item.active :is(img.ui-icon:not(.custom-icon),span.channel-hash:not(.custom-icon)){filter:none;opacity:1}
+html[data-fusao] .n2-sidebar .user-status-bar{margin:6px;border-radius:16px;border:1px solid var(--club-line-2);background:linear-gradient(160deg,color-mix(in srgb,var(--fz-sec) 10%,var(--bg-deepest)),var(--bg-deepest));padding:8px 8px 8px 10px}
+html[data-fusao] .top-search-bar{border-bottom:1px solid var(--club-line)}
+html[data-fusao] .n2-top-title{font-size:15px;color:#fff}
+html[data-fusao] .n2-top-title svg{color:var(--fz-sec)}
+html[data-fusao] .top-search-bar-input-wrap{border-radius:999px;box-shadow:inset 0 0 0 1px var(--club-line-2);background:color-mix(in srgb,var(--bg-secondary) 80%,transparent)}
+html[data-fusao] .chat-header{border-bottom:0;position:relative}
+html[data-fusao] .chat-header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--fz-sec) 55%,transparent),var(--club-line) 45%,transparent)}
+html[data-fusao] .message:hover{background:color-mix(in srgb,var(--fz-sec) 5%,transparent)}
+html[data-fusao] .chat-composer .message-input-row{border-radius:18px;background:var(--bg-elevated);box-shadow:inset 0 0 0 1px var(--club-line-2),0 10px 30px rgba(0,0,0,.35);transition:box-shadow .15s}
+html[data-fusao] .chat-composer:focus-within .message-input-row{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fz-sec) 60%,transparent),0 0 0 4px color-mix(in srgb,var(--fz-sec) 14%,transparent)}
+html[data-fusao] .home-hero{border-radius:20px;box-shadow:0 0 0 1px var(--club-line-2),0 24px 60px rgba(0,0,0,.4)}
+html[data-fusao] .home-section.home-card{border-radius:18px;border:1px solid transparent!important;background:linear-gradient(var(--club-surface),var(--club-surface)) padding-box,linear-gradient(160deg,color-mix(in srgb,var(--fz-sec) 45%,transparent),var(--club-line) 38%,var(--club-line)) border-box!important}
+html[data-fusao] .btn-primary{background:linear-gradient(180deg,color-mix(in srgb,var(--fz-sec) 85%,#fff),var(--fz-sec));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px color-mix(in srgb,var(--fz-sec) 30%,transparent)}
+html[data-fusao] :is(.message-timestamp,.msg-time,.message-time){font-family:var(--club-mono);font-size:11px}
+html[data-fusao] :is(.member-group-label,.agora-label){font-family:var(--club-mono);font-size:10.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase}
+html[data-fusao] ::selection{background:color-mix(in srgb,var(--fz-sec) 35%,transparent)}
