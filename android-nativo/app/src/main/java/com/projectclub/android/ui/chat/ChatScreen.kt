@@ -246,8 +246,14 @@ fun ChatScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (other != null) { Avatar(other, 32.dp, presence[other.id] ?: "OFFLINE"); Spacer(Modifier.width(10.dp)) }
                         else if (channel != null) {
+                            // Ícone do próprio canal (imagem, emoji ou o do tipo), igual à lista de canais e ao site.
                             Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(PC.BrandSoft), contentAlignment = Alignment.Center) {
-                                Icon(Icons.Filled.Tag, null, tint = PC.Brand, modifier = Modifier.size(20.dp))
+                                val chIcon = Config.media(channel.iconUrl)
+                                when {
+                                    chIcon != null -> AsyncImage(chIcon, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                    !channel.iconEmoji.isNullOrBlank() -> Text(channel.iconEmoji, fontSize = 18.sp)
+                                    else -> Icon(com.projectclub.android.ui.home.iconFor(channel), null, tint = PC.Brand, modifier = Modifier.size(20.dp))
+                                }
                             }
                             Spacer(Modifier.width(10.dp))
                         }
@@ -694,11 +700,15 @@ private fun Composer(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 6.dp), verticalAlignment = Alignment.Bottom) {
-            if (state.editing == null) IconButton(onClick = onAttach) { Icon(Icons.Filled.AddCircle, "Anexar", tint = PC.Muted) }
+        // Botões mais justos (38dp, ícone 22dp): com 4 de 48dp o campo ficava
+        // espremido e o "Conversar em…" virava "Conv...".
+        val btn = Modifier.padding(bottom = 5.dp).size(38.dp)
+        val ico = Modifier.size(22.dp)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.Bottom) {
+            if (state.editing == null) IconButton(onClick = onAttach, modifier = btn) { Icon(Icons.Filled.AddCircle, "Anexar", tint = PC.Muted, modifier = ico) }
             TextField(
                 value = text, onValueChange = onText, modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                placeholder = { Text("Conversar em $roomName", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                placeholder = { Text("Conversar em $roomName", maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium) },
                 maxLines = 6,
                 shape = RoundedCornerShape(22.dp),
                 colors = TextFieldDefaults.colors(
@@ -708,13 +718,13 @@ private fun Composer(
             )
             // Emojis, GIFs e figurinhas (o mesmo seletor do PC).
             // Atividades: rolar dados, YouTube, música e mostrar o cartão (igual ao site).
-            if (state.editing == null && text.isBlank()) IconButton(onClick = onActivities) { Icon(Icons.Outlined.Casino, "Atividades", tint = PC.Muted) }
+            if (state.editing == null && text.isBlank()) IconButton(onClick = onActivities, modifier = btn) { Icon(Icons.Outlined.Casino, "Atividades", tint = PC.Muted, modifier = ico) }
             // Mensagem de voz: grava e entra como anexo (igual ao site).
-            if (state.editing == null && text.isBlank() && state.files.isEmpty()) IconButton(onClick = onMic) { Icon(Icons.Filled.Mic, "Gravar mensagem de voz", tint = PC.Muted) }
-            if (state.editing == null) IconButton(onClick = onPicker) { Icon(Icons.Outlined.EmojiEmotions, "Emojis, GIFs e figurinhas", tint = PC.Muted) }
+            if (state.editing == null && text.isBlank() && state.files.isEmpty()) IconButton(onClick = onMic, modifier = btn) { Icon(Icons.Filled.Mic, "Gravar mensagem de voz", tint = PC.Muted, modifier = ico) }
+            if (state.editing == null) IconButton(onClick = onPicker, modifier = btn) { Icon(Icons.Outlined.EmojiEmotions, "Emojis, GIFs e figurinhas", tint = PC.Muted, modifier = ico) }
             val canSend = text.isNotBlank() || state.files.isNotEmpty()
             Box(
-                Modifier.padding(start = 4.dp, bottom = 2.dp).size(46.dp).clip(RoundedCornerShape(16.dp))
+                Modifier.padding(start = 4.dp, bottom = 3.dp).size(42.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (canSend) PC.Brand else PC.BrandSoft)
                     // Segurar o Enviar = "Enviar depois" (agendar), igual ao clique direito no PC.
                     .combinedClickable(enabled = canSend && !state.sending, onClick = onSend, onLongClick = { if (text.isNotBlank() && state.editing == null) onSchedule() }),
