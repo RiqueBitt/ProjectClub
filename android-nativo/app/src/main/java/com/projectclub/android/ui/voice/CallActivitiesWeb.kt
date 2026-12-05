@@ -53,6 +53,8 @@ class CallActivitiesWeb(context: Context, private val repo: Repository, val chan
     val layout: MutableState<ActivityLayout> = mutableStateOf(ActivityLayout())
     /** A página carregou, está logada e acompanhando a sala. */
     val ready: MutableState<Boolean> = mutableStateOf(false)
+    /** Em que pé está (a página diz): vai no aviso se tocarem antes de ficar pronta. */
+    val status: MutableState<String> = mutableStateOf("Carregando as atividades…")
     /** Na mesa de RPG, tocou em "ver a tela de fulano": o app mostra a transmissão nativa. */
     val screenRequest: MutableState<String?> = mutableStateOf(null)
     private var pendingOpen: String? = null
@@ -97,6 +99,12 @@ class CallActivitiesWeb(context: Context, private val repo: Repository, val chan
                 return request.isForMainFrame && u.host != Uri.parse(Config.baseUrl).host
             }
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                // Recarregando: até a página avisar de novo, a camada some
+                // (senão ficava no tamanho antigo, pintando o carregamento por
+                // cima da chamada — a call "toda preta").
+                ready.value = false
+                layout.value = ActivityLayout()
+                status.value = "Carregando as atividades…"
                 if (Uri.parse(url).path.orEmpty().startsWith("/login")) onLoginPage()
             }
             // O site manda pro login SEM recarregar (navegação interna) quando a
@@ -111,6 +119,8 @@ class CallActivitiesWeb(context: Context, private val repo: Repository, val chan
 
     private fun onLoginPage() {
         ready.value = false
+        layout.value = ActivityLayout()
+        status.value = "Entrando na sua conta…"
         if (handoffTried) return
         handoffTried = true
         viaHandoff()
@@ -179,6 +189,7 @@ class CallActivitiesWeb(context: Context, private val repo: Repository, val chan
             }
         }
         @JavascriptInterface fun showScreen(userId: String) { main.post { screenRequest.value = userId } }
+        @JavascriptInterface fun status(text: String) { main.post { status.value = text.take(200) } }
         @JavascriptInterface fun layout(json: String) {
             val o = runCatching { JSONObject(json) }.getOrNull() ?: return
             val l = ActivityLayout(o.optString("mode", "hidden"), o.optInt("height", 0))

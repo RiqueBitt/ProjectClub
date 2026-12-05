@@ -8,7 +8,8 @@ test.use({ viewport: { width: 412, height: 780 } });
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     window.__layouts = [];
-    window.PcCall = { layout: (j) => window.__layouts.push(JSON.parse(j)) };
+    window.__status = [];
+    window.PcCall = { layout: (j) => window.__layouts.push(JSON.parse(j)), status: (t) => window.__status.push(t) };
   });
   await page.route('**/api/**', handler);
   await page.route('**/socket.io/**', (r) => r.abort());
@@ -22,6 +23,9 @@ test('menu Atividades (com Soundboard), dados e avisos de espaço pro app', asyn
   await expect.poll(() => page.evaluate(() => window.__layouts.at(-1)?.mode)).toBe('hidden');
   // Fundo transparente (a tela nativa da chamada aparece por baixo).
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+  // A página diz ao app em que pé está (aviso do botão Atividades antes de ficar pronta).
+  await expect.poll(() => page.evaluate(() => window.__status.length)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.classList.contains('pc-call-embed'))).toBe(true);
 
   await page.evaluate(() => window.__pcActivities.open('menu'));
   const menu = page.getByRole('menu', { name: 'Atividades' });
