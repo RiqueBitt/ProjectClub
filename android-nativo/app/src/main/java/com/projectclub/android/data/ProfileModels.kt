@@ -25,6 +25,10 @@ data class ProfileUser(
     val profileFont: String? = null,
     val profileStyle: String? = null,
     val profileNameEffect: String? = null,
+    val profileNameColor: String? = null,
+    val profileNameFont: String? = null,
+    val profileNameColor2: String? = null,
+    val profileNameColors: String? = null,
     val bannerUrl: String? = null,
     val bio: String? = null,
     val pronouns: String? = null,
@@ -48,6 +52,7 @@ data class ProfileUser(
         id = id, publicId = publicId, username = username, displayName = displayName,
         avatarUrl = avatarUrl, avatarDecoration = avatarDecoration, profileEffect = profileEffect, bannerUrl = bannerUrl,
         profileFont = profileFont, profileStyle = profileStyle, profileNameEffect = profileNameEffect,
+        profileNameColor = profileNameColor, profileNameFont = profileNameFont, profileNameColor2 = profileNameColor2, profileNameColors = profileNameColors,
         bio = bio, pronouns = pronouns, status = status, customStatus = customStatus,
         customStatusEmoji = customStatusEmoji, profileColor = profileColor,
         platformRole = platformRole, accountLevel = accountLevel,
@@ -64,6 +69,8 @@ data class ProfileBadge(
     val icon: String? = null,
     val iconUrl: String? = null,
     val rarity: String? = null,
+    /** Insígnia de tempo de conta (bolo), igual ao site. */
+    val ageYears: Int? = null,
     val awardedAt: String? = null,
 )
 

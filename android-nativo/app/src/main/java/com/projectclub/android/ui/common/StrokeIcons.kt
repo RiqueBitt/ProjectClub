@@ -167,9 +167,10 @@ object StrokeIcons {
     fun isCustomBadgeImage(url: String?): Boolean = !url.isNullOrBlank() && !Regex("(^|/)badges/[A-Z0-9_]+\\.png$", RegexOption.IGNORE_CASE).containsMatchIn(url)
 
     /** Ícone + cor da insígnia, ou null se for pra mostrar a imagem própria. */
-    fun badge(key: String?, iconUrl: String?, rarity: String?): Pair<String, Color>? {
+    fun badge(key: String?, iconUrl: String?, rarity: String?, ageYears: Int? = null): Pair<String, Color>? {
         BADGE[key]?.let { (n, c) -> return n to Color(c) }
         if (isCustomBadgeImage(iconUrl)) return null
+        if ((ageYears ?: 0) > 0) return "cake" to Color(0xFFFAA61A)
         return "award" to rarityColor(rarity)
     }
 

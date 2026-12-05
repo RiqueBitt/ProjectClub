@@ -412,7 +412,7 @@ fun ProfileScreen(repo: Repository, nav: AppNav, userId: String) {
                     u.bio?.takeIf { it.isNotBlank() }?.let { bio ->
                         item(key = "bio") {
                             SectionCard("Sobre mim", Icons.Outlined.Person) {
-                                Text(bio, color = Sx.text, style = MaterialTheme.typography.bodyMedium, fontFamily = Sx.font)
+                                com.projectclub.android.ui.common.EmojiText(bio, color = Sx.text, style = MaterialTheme.typography.bodyMedium, fontFamily = Sx.font)
                             }
                         }
                     }
@@ -421,7 +421,7 @@ fun ProfileScreen(repo: Repository, nav: AppNav, userId: String) {
                         SectionCard("Insígnias", PcArt.Achievements, profile.badges.size) {
                             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 profile.badges.forEach { b ->
-                                    IconTileLabel(b.name, b.iconUrl, b.icon ?: "🏅", spec = com.projectclub.android.ui.common.StrokeIcons.badge(b.key, b.iconUrl, b.rarity), onClick = { openBadge = b })
+                                    IconTileLabel(b.name, b.iconUrl, b.icon ?: "🏅", spec = com.projectclub.android.ui.common.StrokeIcons.badge(b.key, b.iconUrl, b.rarity, b.ageYears), onClick = { openBadge = b })
                                 }
                             }
                         }
@@ -549,7 +549,7 @@ fun ProfileScreen(repo: Repository, nav: AppNav, userId: String) {
         AlertDialog(
             onDismissRequest = { openBadge = null },
             containerColor = PC.Surface2,
-            icon = { BadgeIcon(b.iconUrl, b.icon ?: "🏅", 56, com.projectclub.android.ui.common.StrokeIcons.badge(b.key, b.iconUrl, b.rarity)) },
+            icon = { BadgeIcon(b.iconUrl, b.icon ?: "🏅", 56, com.projectclub.android.ui.common.StrokeIcons.badge(b.key, b.iconUrl, b.rarity, b.ageYears)) },
             title = { Text(b.name, color = PC.Header, textAlign = TextAlign.Center) },
             text = {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
@@ -608,7 +608,7 @@ private fun ProfileHeader(u: ProfileUser, status: String, birthday: Boolean) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    u.name, style = nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont).let { b -> com.projectclub.android.ui.common.nameFxStyle(u.profileNameEffect)?.let { b.merge(it) } ?: b },
+                    u.name, style = com.projectclub.android.ui.common.nameStyled(nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont), remember(u) { u.toUser() }),
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
                 if (birthday) { Spacer(Modifier.width(8.dp)); Text("🎂", fontSize = 22.sp) }
@@ -639,13 +639,10 @@ private fun ProfileHeader(u: ProfileUser, status: String, birthday: Boolean) {
                         .padding(horizontal = 14.dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    u.customStatusEmoji?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, fontSize = 18.sp)
-                        Spacer(Modifier.width(8.dp))
-                    }
-                    u.customStatus?.takeIf { it.isNotBlank() }?.let {
-                        Text(it, color = st?.text ?: PC.Text, style = MaterialTheme.typography.bodyMedium, fontFamily = st?.bodyFont)
-                    }
+                    com.projectclub.android.ui.common.EmojiText(
+                        listOfNotNull(u.customStatusEmoji?.takeIf { it.isNotBlank() }, u.customStatus?.takeIf { it.isNotBlank() }).joinToString(" "),
+                        color = st?.text ?: PC.Text, style = MaterialTheme.typography.bodyMedium, fontFamily = st?.bodyFont,
+                    )
                 }
             }
         }

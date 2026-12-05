@@ -78,6 +78,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -524,9 +525,11 @@ private fun MessageItem(
                 }
             }
             if (header) Row(verticalAlignment = Alignment.CenterVertically) {
+                // Nome com o estilo da pessoa (cor, efeito e fonte), parado — igual ao chat do site.
                 Text(
-                    author?.name ?: "Usuário", fontWeight = FontWeight.Bold, color = nameColor(author?.profileNameColor, author?.id),
-                    modifier = Modifier.clickable { authorId?.let(openUser) },
+                    author?.name ?: "Usuário", fontWeight = FontWeight.Bold,
+                    style = com.projectclub.android.ui.common.nameStyled(LocalTextStyle.current.copy(color = nameColor(author?.profileNameColor, author?.id)), author, animate = false),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).clickable { authorId?.let(openUser) },
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(formatTime(m.createdAt), color = PC.Muted, style = MaterialTheme.typography.labelSmall)

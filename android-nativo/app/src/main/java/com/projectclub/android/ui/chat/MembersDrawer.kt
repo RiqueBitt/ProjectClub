@@ -256,7 +256,7 @@ private fun MemberItem(r: MemberRow, dim: Boolean, onClick: () -> Unit) {
             )
             val status = listOfNotNull(u.customStatusEmoji?.takeIf { it.isNotBlank() }, u.customStatus?.takeIf { it.isNotBlank() }).joinToString(" ")
             if (status.isNotBlank()) {
-                Text(status, color = PC.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall)
+                com.projectclub.android.ui.common.EmojiText(status, color = PC.Muted, maxLines = 1, style = MaterialTheme.typography.labelSmall, emojiSize = 14.sp)
             }
         }
     }
