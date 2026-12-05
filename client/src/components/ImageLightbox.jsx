@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useStore } from '../store/useStore';
 import { proxyImage } from '../utils/imageProxy';
 import ZoomableImage from './ZoomableImage.jsx';
+import UiIcon from './UiIcon.jsx';
 
 // Visualização ampliada de imagem/GIF/vídeo (item pedido) — abre ao
 // clicar em qualquer imagem enviada no chat (anexo ou GIF colado, ver
@@ -88,9 +89,9 @@ export default function ImageLightbox() {
           <a className="lightbox-btn" href={proxyImage(image.url)} target="_blank" rel="noopener noreferrer" title="Abrir o arquivo original numa aba nova">↗ Abrir original</a>
         ) : null}
         <button type="button" className="lightbox-btn" title="Baixar" onClick={download} disabled={downloading}>
-          {downloading ? '⬇ Baixando...' : '⬇ Baixar'}
+          <UiIcon name="download" size={15} /> {downloading ? 'Baixando...' : 'Baixar'}
         </button>
-        <button type="button" className="lightbox-btn" title="Fechar" onClick={closeLightbox}>✕ Fechar</button>
+        <button type="button" className="lightbox-btn" title="Fechar" onClick={closeLightbox}><UiIcon name="x" size={15} /> Fechar</button>
       </div>
       {hasMultiple && (
         <button type="button" className="lightbox-nav lightbox-nav-prev" title="Anterior" onClick={(e) => { e.stopPropagation(); goPrev(); }}>‹</button>

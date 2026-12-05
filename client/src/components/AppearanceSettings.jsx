@@ -89,8 +89,9 @@ function LivePreview({ prefs }) {
   );
 }
 
-// Visual do app (nov/2026): o visual novo com tema e cor de destaque, ou o
-// clássico de antes. Aplica na hora e salva na conta (layoutPrefs).
+// Visual do app: o Clássico (padrão) ou a Fusão (dez/2026: o Clássico e o antigo
+// Minimalista num só, com tema e cor de destaque). Aplica na hora e salva na
+// conta (layoutPrefs; por dentro a Fusão é o valor "novo").
 export function ClubVisualPicker() {
   const prefs = useStore((s) => s.layoutPrefs);
   const setPrefs = useStore((s) => s.setLayoutPrefs);
@@ -105,7 +106,7 @@ export function ClubVisualPicker() {
       <div className="pc-layout-head">
         <div>
           <h4 id="club-visual-title">Visual</h4>
-          <p>O jeito do app: cores, tema e cor de destaque. Salvo na sua conta.</p>
+          <p>O jeito do app. A Fusão junta o Clássico com o antigo Minimalista: cada seção ganha a sua cor. Salvo na sua conta.</p>
         </div>
       </div>
       <div className="club-visual-body">
@@ -113,7 +114,7 @@ export function ClubVisualPicker() {
           <span className="pc-field-label">Estilo</span>
           <Seg
             label="Estilo" value={prefs.visual} onChange={(v) => setPrefs({ visual: v })}
-            options={[{ value: 'classic', label: 'Clássico' }, { value: 'novo', label: 'Minimalista' }]}
+            options={[{ value: 'classic', label: 'Clássico' }, { value: 'novo', label: 'Fusão' }]}
           />
         </div>
         {club && (
@@ -142,13 +143,13 @@ export function ClubVisualPicker() {
                   <button
                     key={a.id} type="button" role="radio" aria-checked={prefs.accent === a.id} aria-label={a.label}
                     data-tip={a.label}
-                    className={`club-accent-dot${prefs.accent === a.id ? ' is-on' : ''}${a.id === 'mono' ? ' is-mono' : ''}`}
+                    className={`club-accent-dot${prefs.accent === a.id ? ' is-on' : ''}${a.id === 'mono' ? ' is-mono' : ''}${a.bySection ? ' is-sections' : ''}`}
                     style={{ '--dot': accentColor(a) }}
                     onClick={() => setPrefs({ accent: a.id })}
                   />
                 ))}
               </div>
-              <p className="pc-field-hint">Usada nos botões, links e no que está selecionado.</p>
+              <p className="pc-field-hint">"Por seção" pinta cada parte do app com a cor dela (Central azul, Amigos laranja, Economia verde…). As outras usam uma cor só no app todo.</p>
             </div>
             {hasColorTheme && (
               <p className="pc-field-hint club-visual-note">

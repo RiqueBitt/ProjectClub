@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CardView, Icon, UI, RARITIES, RARITY_ORDER } from './CardView.jsx';
 import { sfx } from './sfx';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Abertura de pacote: o pacote treme, explode em luz e as cartas são viradas
 // uma a uma (clique ou "Revelar todas"). Raridade alta = brilho maior.
@@ -49,8 +50,8 @@ export default function PackOpening({ pack, cards, onClose, onAgain, canAgain, e
                     <span className="tcgp-front"><CardView card={c} size={many ? 'sm' : 'md'} tilt={false} /></span>
                   </span>
                   {open && c.isNew && <span className="tcgp-new">Nova!</span>}
-                  {open && c.foil && <span className="tcgp-new is-foil">✦ Brilhante!</span>}
-                  {open && c.golden && <span className="tcgp-new is-gold">★ Dourada!</span>}
+                  {open && c.foil && <span className="tcgp-new is-foil"><UiIcon name="sparkles" size={13} /> Brilhante!</span>}
+                  {open && c.golden && <span className="tcgp-new is-gold"><UiIcon name="star" size={13} /> Dourada!</span>}
                   {open && RARITY_ORDER.indexOf(c.rarity) >= 3 && <span className="tcgp-glow" />}
                 </button>
               );

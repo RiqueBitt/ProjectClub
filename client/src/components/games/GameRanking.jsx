@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import UserAvatar from '../UserAvatar.jsx';
 import '../../styles/game-ranking.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Ranking por jogo (server/src/services/gameRanking.js): horas jogadas entre
 // quem deixou a biblioteca visível pra você (todos + amigos + você).
@@ -25,7 +26,7 @@ export default function GameRanking() {
       <div className="grk-games">
         {games.map((g) => (
           <button key={g.gameKey} type="button" className={`grk-game${open === g.gameKey ? ' active' : ''}`} onClick={() => setOpen(open === g.gameKey ? null : g.gameKey)} aria-expanded={open === g.gameKey}>
-            {g.iconUrl ? <img src={g.iconUrl} alt="" loading="lazy" /> : <span className="grk-noicon" aria-hidden="true">🎮</span>}
+            {g.iconUrl ? <img src={g.iconUrl} alt="" loading="lazy" /> : <span className="grk-noicon" aria-hidden="true"><UiIcon name="gamepad" size={18} /></span>}
             <span className="grk-name">{g.name}</span>
             <span className="grk-meta">{hours(g.totalSeconds)} · {g.players} {g.players === 1 ? 'pessoa' : 'pessoas'}</span>
           </button>

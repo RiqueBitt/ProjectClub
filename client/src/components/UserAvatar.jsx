@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PenguinAvatar, { isPenguinAvatarUrl, penguinColorFromUrl } from './PenguinAvatar.jsx';
 import { proxyImage, sizedMedia } from '../utils/imageProxy';
 import '../styles/avatar-deco.css';
@@ -78,8 +78,21 @@ function stripOuter(style) {
   return out;
 }
 
-function BaseAvatar({ user, size, className, style, still }) {
+// Cor que vai ATRÁS do avatar. Foto de verdade não ganha cor nenhuma (pedido do dono,
+// dez/2026: "foto de perfil sem fundo fica transparente mesmo, sem colocar uma cor no
+// fundo") — aparece o que estiver atrás dela. A cor do perfil continua no pinguim
+// desenhado e na inicial de quem não tem foto.
+export function avatarBackdrop(user, fallback = '#F2894D') {
   const url = user?.avatarUrl;
+  if (url && !isPenguinAvatarUrl(url)) return 'transparent';
+  return user?.profileColor || fallback;
+}
+
+function BaseAvatar({ user, size, className, style, still }) {
+  const rawUrl = user?.avatarUrl;
+  // Foto que não carregou (apagada, sem rede): volta pra inicial, senão ficava um buraco.
+  const [brokenUrl, setBrokenUrl] = useState(null);
+  const url = rawUrl && rawUrl !== brokenUrl ? rawUrl : null;
   // BUG CORRIGIDO: 'var(--brand)' é a cor de destaque do TEMA — uma
   // variável de CSS que muda dependendo do tema escolhido por QUEM ESTÁ
   // VENDO a tela (claro/escuro/Club Penguin/etc — ver global.css), não um
@@ -111,10 +124,10 @@ function BaseAvatar({ user, size, className, style, still }) {
 
   if (url) {
     return (
-      <div className={`avatar ${className}`} style={wrapperStyle}>
+      <div className={`avatar ${className}`} style={{ ...wrapperStyle, background: style?.background ?? 'transparent' }}>
         {still
           ? <StillImage src={sizedMedia(proxyImage(url), size)} size={size} />
-          : <img src={sizedMedia(proxyImage(url), size)} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+          : <img src={sizedMedia(proxyImage(url), size)} alt="" loading="lazy" decoding="async" onError={() => setBrokenUrl(url)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </div>
     );
   }

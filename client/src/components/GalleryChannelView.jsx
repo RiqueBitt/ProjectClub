@@ -8,6 +8,7 @@ import { getMyCommunityPermissions, hasPermission } from '../utils/permissions';
 import { renderRichContent } from '../utils/richTextRender.jsx';
 import UserAvatar from './UserAvatar.jsx';
 import '../styles/gallery-channel.css';
+import UiIcon from './UiIcon.jsx';
 
 // Canal do tipo GALLERY: grade de álbuns (uma foto ou várias), curtidas,
 // comentários e visualização em tela cheia. Servidor: routes/channelGallery.js.
@@ -391,7 +392,7 @@ export default function GalleryChannelView({ channel }) {
             <div className="gc-card-meta">
               <UserAvatar user={a.author} size={22} /> <span className="gc-card-who">{nome(a.author)}</span>
               <span style={{ flex: 1 }} />
-              {a.commentCount > 0 && <span className="gc-cc">💬 {a.commentCount}</span>}
+              {a.commentCount > 0 && <span className="gc-cc"><UiIcon name="message-circle" size={13} /> {a.commentCount}</span>}
               <button type="button" className={`gc-like small ${a.liked ? 'on' : ''}`} disabled={!canSend} onClick={(e) => { e.stopPropagation(); like(a); }} aria-label="Curtir">
                 <Heart on={a.liked} /> {a.likes}
               </button>

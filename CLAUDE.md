@@ -91,6 +91,26 @@ notebook e o celular são molduras em CSS e as telas são **do app de verdade**
 o dono escolheu. Pra trocar qualquer uma: `client/scripts/vitrine-fotos.mjs` (o começo do arquivo explica).
 Os dados reais usados na foto da call ficam **fora do repositório** (são perfis de pessoas).
 
+Visual do app (Configurações → Aparência → Visual → Estilo): **Clássico** (o padrão) ou **Fusão** (dez/2026: o
+Clássico e o antigo Minimalista num só; o Minimalista saiu e quem usava ele vê a Fusão). Por dentro a Fusão é o
+valor `visual: 'novo'` da conta (não mudou nada no Node nem no Rust). Ela liga `<html data-visual="club" data-fusao>`
+e carrega `client/src/styles/club.css` (a base) e, por cima, `client/src/styles/fusao.css` (`utils/appearance.js`).
+- Cada seção pinta o app com a sua cor: a barra de ícones marca a seção aberta no `<html>` (`data-fz-sec`,
+  `components/ClubRail.jsx`) e o CSS troca `--fz-sec`. Em cima da cor o texto é sempre escuro (`--fz-on`).
+- Tema: "Padrão" (id `preto`, as cores estão no `fusao.css`), Grafite, Meia-noite e Claro (cores do `club.css`).
+  Cor de destaque: "Por seção" (id `azul`) ou uma cor só no app todo. Tema colorido ligado manda nos dois.
+- Fontes próprias em `client/public/fonts/pc/` (PC Sans e PC Display, feitas da Archivo, licença OFL; ver o
+  LEIA-ME de lá). Gerar de novo: `python3 client/scripts/fontes-pc.py`.
+- Mexeu numa regra do `club.css`? Confira se o `fusao.css` não tem uma por cima (o seletor dele é mais forte).
+
+Ícones da interface: `client/src/components/UiIcon.jsx` + `client/src/utils/uiIcons.js` (desenhos do Tabler Icons,
+MIT). Botão, menu ou aviso novo usa `<UiIcon name="…" />`, não emoji. Emoji fica só onde é conteúdo (status,
+reações, seletor de emoji, textos de festa) e no Pingu (🐧). Os três botões da janela do app do PC (minimizar,
+maximizar, fechar) são desenhos próprios em `client/src/components/TitleBar.jsx` (valem no Windows e no Linux).
+
+Foto de perfil: nunca vai cor atrás de foto de verdade — foto sem fundo fica transparente (`avatarBackdrop` em
+`client/src/components/UserAvatar.jsx`). A cor do perfil fica só no pinguim desenhado e na inicial de quem não tem foto.
+
 Temas de emoji (Configurações → Aparência → Estilo de emoji): cada tema tem uma **folha** com todos os emojis do
 seletor numa imagem só (`client/src/assets/emoji-atlas/<tema>-atlas.webp` + `.json`, gerada por
 `client/scripts/emoji-atlas.mjs` a partir dos mesmos pacotes npm do CDN). O app baixa a folha logo ao abrir e

@@ -14,6 +14,7 @@ import { useContextMenu } from '../context/ContextMenuContext.jsx';
 import { sortConversations, conversationMenuItems } from '../utils/dmPins';
 import PinGlyph from './PinGlyph.jsx';
 import { conversationPath } from '../utils/prettyLinks';
+import UiIcon from './UiIcon.jsx';
 
 export default function DMSidebar() {
   const conversations = useStore((s) => s.conversations);
@@ -84,7 +85,7 @@ export default function DMSidebar() {
       </div>
       <nav className="sidebar-list">
         <NavLink to="/" end className={({ isActive }) => `sidebar-item friends-link ${isActive ? 'active' : ''}`}>
-          👥 Amigos
+          <UiIcon name="users" size={16} /> Amigos
         </NavLink>
         <div className="sidebar-section-label">
           <span>MENSAGENS DIRETAS</span>

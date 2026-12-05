@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { listPinguImages, deletePinguImage } from '../../api/endpoints';
+import UiIcon from '../UiIcon.jsx';
 
 // Painel da Equipe → Pingu → Imagens (Pingu Turbo): estado do provedor e
 // histórico de TODOS os pedidos "@pingu desenhe …" (inclusive os recusados
@@ -64,7 +65,7 @@ export default function PinguImagesAdmin() {
           <li key={r.id} className={`pgi-item s-${r.status.toLowerCase()}`}>
             {r.url && r.status === 'DONE'
               ? <a href={r.url} target="_blank" rel="noopener noreferrer" className="pgi-thumb"><img src={r.url} alt="" loading="lazy" /></a>
-              : <span className="pgi-thumb pgi-thumb-empty" aria-hidden="true">{r.status === 'BLOCKED' ? '🚫' : '🎨'}</span>}
+              : <span className="pgi-thumb pgi-thumb-empty" aria-hidden="true"><UiIcon name={r.status === 'BLOCKED' ? 'ban' : 'palette'} size={18} /></span>}
             <div className="pgi-info">
               <strong className="pgi-prompt">{r.prompt}</strong>
               <span className="dim">

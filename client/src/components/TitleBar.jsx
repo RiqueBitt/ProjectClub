@@ -12,6 +12,14 @@ import {
   launchProjectMc, onProjectMcProgress,
 } from '../utils/projectMc';
 
+// Os três botões da janela do app do PC (minimizar, maximizar/restaurar, fechar), no
+// Windows e no Linux. Desenho próprio (dez/2026): traço de ponta redonda e o quadrado de
+// cantos arredondados do logo PC, no lugar das cópias dos botões do Windows.
+const WIN_ICON = {
+  width: 12, height: 12, viewBox: '0 0 12 12', fill: 'none', stroke: 'currentColor',
+  strokeWidth: 1.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+};
+
 // "1.10.2" > "1.9.9"
 function isNewer(a, b) {
   const pa = String(a || '').split('.').map((n) => parseInt(n, 10) || 0);
@@ -413,7 +421,7 @@ export default function TitleBar() {
           aria-label="Minimizar"
           onClick={() => window.electronAPI.windowMinimize()}
         >
-          <svg width="10" height="10" viewBox="0 0 10 10"><rect y="4.5" width="10" height="1" fill="currentColor" /></svg>
+          <svg {...WIN_ICON}><path d="M2.5 6h7" /></svg>
         </button>
         <button
           type="button"
@@ -422,12 +430,12 @@ export default function TitleBar() {
           onClick={() => window.electronAPI.windowMaximizeToggle()}
         >
           {isMaximized ? (
-            <svg width="10" height="10" viewBox="0 0 10 10">
-              <rect x="1.5" y="0" width="8" height="8" fill="none" stroke="currentColor" strokeWidth="1" />
-              <rect x="0" y="2" width="8" height="8" fill="var(--bg-primary, #1a1a1a)" stroke="currentColor" strokeWidth="1" />
+            <svg {...WIN_ICON}>
+              <path d="M4.4 2.2h3.4a2 2 0 0 1 2 2v3.4" />
+              <rect x="2.2" y="4.2" width="5.6" height="5.6" rx="1.7" />
             </svg>
           ) : (
-            <svg width="10" height="10" viewBox="0 0 10 10"><rect x="0.5" y="0.5" width="9" height="9" fill="none" stroke="currentColor" strokeWidth="1" /></svg>
+            <svg {...WIN_ICON}><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="2.2" /></svg>
           )}
         </button>
         <button
@@ -436,10 +444,7 @@ export default function TitleBar() {
           aria-label="Fechar"
           onClick={() => window.electronAPI.windowClose()}
         >
-          <svg width="10" height="10" viewBox="0 0 10 10">
-            <line x1="0.5" y1="0.5" x2="9.5" y2="9.5" stroke="currentColor" strokeWidth="1.2" />
-            <line x1="9.5" y1="0.5" x2="0.5" y2="9.5" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
+          <svg {...WIN_ICON}><path d="M3 3l6 6M9 3l-6 6" /></svg>
         </button>
       </div>
     </div>

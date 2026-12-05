@@ -4,6 +4,7 @@ import { useStore } from '../store/useStore';
 import { getCommunity, setCurrentInstance } from '../api/endpoints';
 import { errText } from '../api/community';
 import '../styles/instance-switcher.css';
+import UiIcon from './UiIcon.jsx';
 
 // Seletor de instância (Pública, Amigos, Empresarial...): cada instância
 // tem as próprias categorias, canais e calls; o resto do app é igual.
@@ -78,7 +79,7 @@ export default function InstanceSwitcher({ className = '' }) {
                 <strong>{i.name}</strong>
                 <small>{i.isPublic ? 'Todo mundo' : 'Privada'}</small>
               </span>
-              {busy === i.id ? <span className="instance-switcher-busy" aria-hidden="true" /> : i.id === currentId && <span className="instance-switcher-check" aria-hidden="true">✓</span>}
+              {busy === i.id ? <span className="instance-switcher-busy" aria-hidden="true" /> : i.id === currentId && <span className="instance-switcher-check" aria-hidden="true"><UiIcon name="check" size={14} /></span>}
             </button>
           ))}
           {error && <p className="instance-switcher-error" role="alert">{error}</p>}

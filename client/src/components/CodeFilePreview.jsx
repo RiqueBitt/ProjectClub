@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import '../styles/code-preview.css';
+import UiIcon from './UiIcon.jsx';
 
 // Prévia de arquivos de texto/código no chat (igual ao Discord): mostra as
 // primeiras linhas com cores de sintaxe, botão pra expandir, trocar a
@@ -142,7 +143,7 @@ export default function CodeFilePreview({ attachment }) {
               <strong>{attachment.filename}</strong>
               <small>{total} linhas · {fmtSize(size)}</small>
               <button type="button" className="cfp-btn" onClick={() => { try { navigator.clipboard.writeText(text); } catch { /* sem área de transferência */ } }}>Copiar</button>
-              <button type="button" className="cfp-btn" onClick={() => setFull(false)} aria-label="Fechar">✕</button>
+              <button type="button" className="cfp-btn" onClick={() => setFull(false)} aria-label="Fechar"><UiIcon name="x" size={14} /></button>
             </header>
             <div className="cfp-full-body"><CodeBlock text={text} lang={lang} /></div>
           </div>

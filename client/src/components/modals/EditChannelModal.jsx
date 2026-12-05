@@ -10,6 +10,7 @@ import ChannelTypeIcon from '../ChannelTypeIcon.jsx';
 import IconPickerField, { iconValueFrom, saveIcon } from '../IconPickerField.jsx';
 import { cleanChannelName, CHANNEL_NAME_MAX } from '../../utils/channelName';
 import '../../styles/channels.css';
+import UiIcon from '../UiIcon.jsx';
 
 const TYPES = ['TEXT', 'VOICE', 'ANNOUNCEMENT', 'FORUM', 'GALLERY', 'STAGE'];
 
@@ -129,7 +130,7 @@ export default function EditChannelModal({ channel, onClose, onDeleted }) {
           <label className="channel-rpg-toggle">
             <span className="channel-rpg-row">
               <input type="checkbox" checked={rpgMode} onChange={(e) => setRpgMode(e.target.checked)} />
-              <strong>🎲 Call modo RPG</strong>
+              <strong><UiIcon name="dice" size={15} /> Call modo RPG</strong>
             </span>
             <span className="dim">Vira uma mesa: 1 mestre no topo (com a transmissão da mesa) e 4 jogadores embaixo, com nome de personagem e ficha do BLACKOUT (vida, estresse e pontos de ação) e histórico das rolagens. Sempre no máximo 5 pessoas.</span>
           </label>

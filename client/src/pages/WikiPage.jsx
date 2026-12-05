@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { listWikiPages, getWikiPage, createWikiPage, updateWikiPage, deleteWikiPage } from '../api/endpoints';
 import { WikiMarkdown } from '../utils/wikiMarkdown.jsx';
 import '../styles/wiki.css';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Wiki da comunidade (/wiki e /wiki/:slug). Todo mundo lê; a equipe
 // (ADMIN/MODERATOR) cria, edita e apaga aqui mesmo. O Pingu usa estas
@@ -98,7 +99,7 @@ export default function WikiPage() {
   return (
     <div className="wiki-page">
       <aside className="wiki-side">
-        <h1 className="wiki-title"><button type="button" onClick={() => navigate('/wiki')}>📚 Wiki</button></h1>
+        <h1 className="wiki-title"><button type="button" onClick={() => navigate('/wiki')}><UiIcon name="books" size={15} /> Wiki</button></h1>
         <input className="wiki-search" type="search" placeholder="Buscar na wiki…" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Buscar na wiki" />
         {staff && <button type="button" className="btn-secondary wiki-new" onClick={() => { setEditing('new'); }}>+ Nova página</button>}
         {pages === null ? <p className="dim">Carregando…</p> : pages.length === 0 ? <p className="dim">{query ? 'Nada encontrado.' : 'A wiki ainda está vazia.'}</p> : (

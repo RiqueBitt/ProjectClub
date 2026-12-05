@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Ico } from '../PagesKit.jsx';
 import { MockProfile, decoValue } from './ShopPreviews.jsx';
 import { nameStyleProps, nameStyleClassName } from '../../utils/nameStyle';
+import UiIcon from '../UiIcon.jsx';
 
 // Provador da Loja (igual ao "Painel de estilos de perfil" do Discord):
 // combine moldura, efeito de texto, estilo e fonte e veja no seu perfil antes de
@@ -67,7 +68,7 @@ export default function ShopTryOn({ items, user, data, ctx }) {
         </div>
         <div className="tryon-pick">
           <div className="room-chips" role="tablist">
-            {KINDS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`room-chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}{pick[k] ? ' ✓' : ''}</button>)}
+            {KINDS.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={`room-chip${tab === k ? ' on' : ''}`} onClick={() => setTab(k)}>{l}{pick[k] ? <>{' '}<UiIcon name="check" size={12} /></> : null}</button>)}
           </div>
           <div className="tryon-grid">
             <button type="button" className={`tryon-item${!pick[tab] ? ' on' : ''}`} onClick={() => setPick((p) => ({ ...p, [tab]: null }))}>

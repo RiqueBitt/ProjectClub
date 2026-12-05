@@ -10,6 +10,7 @@ import errorIcon from '../../assets/icons/error.png';
 import speakerIcon from '../../assets/icons/speaker.png';
 import trashIcon from '../../assets/icons/trash.png';
 import cancelIcon from '../../assets/icons/cancel.png';
+import UiIcon from '../UiIcon.jsx';
 
 const AUTOMOD_TYPE_LABELS = {
   BANNED_WORDS: 'Palavras bloqueadas',
@@ -23,13 +24,13 @@ const ACTION_LABELS = { DELETE: 'Apagar mensagem', WARN: 'Advertir', TIMEOUT: 'S
 // Human labels + a small icon per audit action code, so the log reads like
 // a real moderation history instead of raw enum values (MEMBER_BAN, etc.).
 const AUDIT_ACTION_LABELS = {
-  MEMBER_KICK: { label: 'Expulsou', icon: '👢' },
-  MEMBER_BAN: { label: 'Baniu', icon: '🔨' },
-  MEMBER_UNBAN: { label: 'Desbaniu', icon: '♻️' },
-  MEMBER_TIMEOUT: { label: 'Silenciou', icon: '🔇' },
+  MEMBER_KICK: { label: 'Expulsou', icon: <UiIcon name="door-exit" size={14} /> },
+  MEMBER_BAN: { label: 'Baniu', icon: <UiIcon name="hammer" size={14} /> },
+  MEMBER_UNBAN: { label: 'Desbaniu', icon: <UiIcon name="refresh" size={14} /> },
+  MEMBER_TIMEOUT: { label: 'Silenciou', icon: <UiIcon name="volume-off" size={14} /> },
   MEMBER_TIMEOUT_REMOVE: { label: 'Removeu silêncio de', icon: <img className="ui-icon-sm" src={speakerIcon} alt="" /> },
   MEMBER_WARN: { label: 'Advertiu', icon: <img className="ui-icon-sm" src={errorIcon} alt="" /> },
-  MEMBER_WARN_CLEAR: { label: 'Removeu advertência de', icon: '🧹' },
+  MEMBER_WARN_CLEAR: { label: 'Removeu advertência de', icon: <UiIcon name="eraser" size={14} /> },
   MESSAGE_DELETE: { label: 'Apagou mensagem de', icon: <img className="ui-icon-sm" src={trashIcon} alt="" /> },
 };
 
@@ -87,9 +88,9 @@ function AuditLogTab() {
           return (
             <div key={e.id} className="audit-log-entry">
               <div>
-                <span className="audit-action">{meta?.icon || '📋'} {meta?.label || e.action}</span>
+                <span className="audit-action">{meta?.icon || <UiIcon name="clipboard-list" size={14} />} {meta?.label || e.action}</span>
                 {' — '}
-                {e.actorId === 'system' ? '🤖 AutoMod' : (e.actor?.displayName || e.actorId)}
+                {e.actorId === 'system' ? <><UiIcon name="robot" size={14} /> AutoMod</> : (e.actor?.displayName || e.actorId)}
                 {e.targetId && ` → ${e.targetType?.toLowerCase() || ''} ${e.targetId}`}
               </div>
               {e.reason && <div className="audit-meta">Motivo: {e.reason}</div>}

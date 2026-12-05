@@ -12,6 +12,7 @@ import searchIcon from '../assets/icons/nav-search.png';
 import notificationsIcon from '../assets/icons/nav-notifications.png';
 import settingsIcon from '../assets/icons/settings.png';
 import { useQuickSearch, QuickResults, quickSearchKeys } from './QuickSwitcher.jsx';
+import UiIcon from './UiIcon.jsx';
 
 export const DONATE_URL = 'https://livepix.gg/projectclubr';
 const svg = (d) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
@@ -160,7 +161,7 @@ export default function TopSearchBar() {
         onClick={() => useStore.getState().toggleMobileChannelList()}
         aria-label={mobileChannelListOpen ? 'Fechar menu' : 'Abrir canais e categorias'}
       >
-        {mobileChannelListOpen ? '✕' : '☰'}
+        <UiIcon name={mobileChannelListOpen ? 'x' : 'menu'} size={20} />
       </button>
       <button type="button" className="top-search-bar-brand" onClick={() => navigate('/')} aria-label="Project Club: ir para a comunidade">
         <img className="top-search-bar-logo" src={logoIcon} alt="" />

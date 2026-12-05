@@ -10,6 +10,7 @@ import { useCinema } from '../cinema/cinemaStore';
 import { useYouTubeApp } from '../youtube/youtubeStore';
 import { useMusic } from '../music/musicStore';
 import { feat, engineApi, browserPlatform } from './platform';
+import UiIcon from '../components/UiIcon.jsx';
 
 const Fav = ({ url, favicon, size = 18 }) => <Favicon tab={{ url, favicon, loading: false }} size={size} />;
 
@@ -194,7 +195,7 @@ function BookmarksPage({ tab }) {
                 : <span><strong data-no-translate>{b.title}</strong><small data-no-translate>{displayUrl(b.url)}</small></span>}
             </button>
             <div className="pcb-bm-a">
-              <button type="button" onClick={() => setEdit(b.url)} aria-label="Renomear" title="Renomear">✎</button>
+              <button type="button" onClick={() => setEdit(b.url)} aria-label="Renomear" title="Renomear"><UiIcon name="pencil" size={13} /></button>
               <button type="button" onClick={() => useBrowser.setState({ share: { url: b.url, title: b.title } })} aria-label="Compartilhar" title="Compartilhar no Project Club"><Ico d={B.share} size={13} /></button>
               <button type="button" onClick={() => st().toggleBookmark(b.url)} aria-label="Remover" title="Remover"><Ico d={B.close} size={13} /></button>
             </div>

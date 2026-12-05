@@ -3,6 +3,7 @@ import { api } from '../../api/client';
 import { useSocket } from '../../context/SocketContext.jsx';
 import '../../styles/soundboard.css';
 import '../../styles/temp-voice.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Sala de estudos: Pomodoro compartilhado na call (server/src/sockets/focusRoom.js).
 // Todo mundo da sala vê o mesmo relógio; cada bloco de foco concluído entra
@@ -67,7 +68,7 @@ export function FocusButton({ channelId }) {
   return (
     <div className={`sb-wrap${open ? ' open' : ''}`} ref={wrapRef}>
       <button type="button" className={`vc-ctrl${state ? ' is-active' : ''}`} aria-label="Sala de estudos" aria-expanded={open} title="Sala de estudos (Pomodoro pra todo mundo da call)" onClick={() => setOpen((v) => !v)}>
-        <span aria-hidden="true" className="sb-ctrl-emoji">{state?.phase === 'break' ? '☕' : '📚'}</span>
+        <span aria-hidden="true" className="sb-ctrl-emoji"><UiIcon name={state?.phase === 'break' ? 'coffee' : 'books'} size={22} /></span>
         <span className="vc-ctrl-label">{label}</span>
       </button>
       {open && (

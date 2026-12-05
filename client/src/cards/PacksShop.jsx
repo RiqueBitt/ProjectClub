@@ -3,6 +3,7 @@ import { Icon, UI, RARITIES, RARITY_ORDER } from './CardView.jsx';
 import PackOpening from './PackOpening.jsx';
 import { cardsPacks, cardsOpenPack, errMsg } from './api';
 import '../styles/cards.css';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Loja de pacotes da Guerra das Cartas — usada na Arena (aba Pacotes) e na
 // Loja do Project Club (categoria Cartas). A compra e o sorteio acontecem
@@ -50,7 +51,7 @@ export default function PacksTab({ home, onOpened }) {
                 <span className="tcg-pack-n">{p.cardsPerPack} cartas</span>
                 {p.guaranteed && <span className="tcg-pack-guar" style={{ '--c': RARITIES[p.guaranteed]?.color }}>{RARITIES[p.guaranteed]?.label}+ garantida</span>}
                 {p.discountPercent > 0 && <span className="tcg-pack-ribbon">{p.dailyDeal ? 'Oferta do dia' : 'Oferta'} −{p.discountPercent}%</span>}
-                {p.expansion && <span className="tcg-pack-exp">✦ Nova expansão</span>}
+                {p.expansion && <span className="tcg-pack-exp"><UiIcon name="sparkles" size={12} /> Nova expansão</span>}
               </div>
               <div className="tcg-pack-body">
                 <h3 data-no-translate>{p.name}</h3>
@@ -83,7 +84,7 @@ export default function PacksTab({ home, onOpened }) {
           );
         })}
       </div>
-      <p className="tcg-dim tcg-note">As chances são por carta. Cada carta também pode vir <b>brilhante</b> (✦ {foilChance}%) ou, bem mais rara, <b>dourada</b> (★ {(goldenChance / 10).toLocaleString('pt-BR')}%). O sorteio é feito no servidor no momento da compra.</p>
+      <p className="tcg-dim tcg-note">As chances são por carta. Cada carta também pode vir <b>brilhante</b> (<UiIcon name="sparkles" size={12} /> {foilChance}%) ou, bem mais rara, <b>dourada</b> (★ {(goldenChance / 10).toLocaleString('pt-BR')}%). O sorteio é feito no servidor no momento da compra.</p>
       {opening && (
         <PackOpening
           pack={opening.pack} cards={opening.cards}

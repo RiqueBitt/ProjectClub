@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getBlackoutSheets, openBlackoutSession } from '../../api/endpoints';
 import UserAvatar from '../UserAvatar.jsx';
+import UiIcon from '../UiIcon.jsx';
 
 // Ferramentas da mesa de RPG (nov/2026):
 // - Compêndio: o site do BLACKOUT inteiro (poderes, trilhas, níveis, fichas)
@@ -121,8 +122,8 @@ export default function RpgTools({ channelId, iAmMaster, seated, mySeat, myChar,
   return (
     <>
       <div className="rpg-tools" role="toolbar" aria-label="Ferramentas da mesa">
-        <button type="button" className={open === 'compendio' ? 'on' : ''} onClick={() => setOpen(open === 'compendio' ? null : 'compendio')}>📖 Compêndio</button>
-        {seated && <button type="button" className={open === 'fichas' ? 'on' : ''} onClick={() => setOpen(open === 'fichas' ? null : 'fichas')}>📋 Fichas da mesa</button>}
+        <button type="button" className={open === 'compendio' ? 'on' : ''} onClick={() => setOpen(open === 'compendio' ? null : 'compendio')}><UiIcon name="book" size={15} /> Compêndio</button>
+        {seated && <button type="button" className={open === 'fichas' ? 'on' : ''} onClick={() => setOpen(open === 'fichas' ? null : 'fichas')}><UiIcon name="clipboard-list" size={15} /> Fichas da mesa</button>}
       </div>
       {open && (
         <div className={`rpg-drawer is-${open}`} role="dialog" aria-label={open === 'compendio' ? 'Compêndio BLACKOUT' : 'Fichas da mesa'}>

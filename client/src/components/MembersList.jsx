@@ -19,6 +19,7 @@ import ListSkeleton from './ListSkeleton.jsx';
 import { conversationPath } from '../utils/prettyLinks';
 import RoleIcon from './RoleIcon.jsx';
 import AgoraPanel from './AgoraPanel.jsx';
+import UiIcon from './UiIcon.jsx';
 
 function highestRole(member, roles) {
   const mine = (roles || []).filter((r) => !r.isDefault && member.roleIds?.includes(r.id));
@@ -118,17 +119,17 @@ function MemberGroup({ label, name, role, members, roles, dim, cargosEnabled }) 
     const isProtected = m.user.platformRole === 'ADMIN';
     const items = [
       { label: 'Ver perfil', icon: <img className="ui-icon-sm" src={personIcon} alt="" />, onClick: () => useStore.getState().openProfile(m.user.id) },
-      { label: 'Copiar ID', icon: '🆔', onClick: () => navigator.clipboard?.writeText(m.user.publicId || m.user.id) },
+      { label: 'Copiar ID', icon: <UiIcon name="id" size={16} />, onClick: () => navigator.clipboard?.writeText(m.user.publicId || m.user.id) },
       { label: 'Enviar mensagem', icon: <img className="ui-icon-sm" src={chatIcon} alt="" />, onClick: () => openDM(m.user.id), disabled: !isTarget },
     ];
     if (canManageRoles) {
-      items.push({ label: 'Adicionar cargo', icon: '🏷️', onClick: () => openAddRole(m.user.id) });
+      items.push({ label: 'Adicionar cargo', icon: <UiIcon name="tag" size={16} />, onClick: () => openAddRole(m.user.id) });
     }
     if (isTarget && !isProtected && (canModerate || canBan)) {
       items.push({ divider: true });
       if (canModerate) {
         items.push({
-          label: 'Aplicar silêncio temporário', icon: '🔇',
+          label: 'Aplicar silêncio temporário', icon: <UiIcon name="volume-off" size={16} />,
           onClick: () => { const mins = prompt('Duração (minutos):', '10'); if (mins) timeoutMember(m.user.id, { minutes: parseInt(mins, 10) }); },
         });
         items.push({
@@ -138,7 +139,7 @@ function MemberGroup({ label, name, role, members, roles, dim, cargosEnabled }) 
       }
       if (canBan) {
         items.push({
-          label: 'Banir', icon: '🔨', danger: true,
+          label: 'Banir', icon: <UiIcon name="hammer" size={16} />, danger: true,
           onClick: () => {
             if (!confirm(`Banir ${m.user.displayName}?`)) return;
             const reason = prompt('Motivo (opcional):') || undefined;

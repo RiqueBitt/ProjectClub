@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../api/client';
 import { useStore } from '../../store/useStore';
 import '../../styles/temp-voice.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Rádio do Project Club (server/src/services/radio.js): a equipe cola os
 // links do YouTube e o canal de voz toca em loop pra quem entrar.
@@ -14,7 +15,7 @@ export function RadioChip({ channelId }) {
     return () => { alive = false; };
   }, [channelId]);
   if (!on) return null;
-  return <span className="tvr-tag" title="Este canal toca música o tempo todo pra quem entrar">📻 Rádio</span>;
+  return <span className="tvr-tag" title="Este canal toca música o tempo todo pra quem entrar"><UiIcon name="radio" size={14} /> Rádio</span>;
 }
 
 export function RadioSettings({ channelId }) {
@@ -49,7 +50,7 @@ export function RadioSettings({ channelId }) {
     } finally { setBusy(false); }
   };
 
-  if (!open) return <button type="button" className="tvr-btn" onClick={() => setOpen(true)}>📻 Configurar rádio</button>;
+  if (!open) return <button type="button" className="tvr-btn" onClick={() => setOpen(true)}><UiIcon name="radio" size={15} /> Configurar rádio</button>;
   return (
     <form className="radio-form" onSubmit={save}>
       <label className="radio-label">

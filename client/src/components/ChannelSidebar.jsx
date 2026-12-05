@@ -36,6 +36,7 @@ import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import ListSkeleton from './ListSkeleton.jsx';
 import { channelPath, absoluteUrl, useRouteRoom } from '../utils/prettyLinks';
 import { TempVoiceCreateButton } from './voice/TempVoiceRoom.jsx';
+import UiIcon from './UiIcon.jsx';
 
 // Modais de staff/edição: cada um vira um pacote próprio, baixado só
 // quando é aberto (quase ninguém abre — não precisa estar no pacote inicial).
@@ -285,30 +286,30 @@ export default function ChannelSidebar({
         {menuOpen && canManage && (
           <div className="dropdown-menu server-header-menu" onClick={(e) => e.stopPropagation()}>
             <button className="server-header-menu-item" onClick={() => { addCategory(); setMenuOpen(false); }}>
-              Criar categoria <span className="server-header-menu-icon">📁</span>
+              Criar categoria <UiIcon name="folder-plus" size={15} className="server-header-menu-icon" />
             </button>
             <button className="server-header-menu-item" onClick={() => { setChannelModal({ open: true, categoryId: categories[0]?.id || null }); setMenuOpen(false); }}>
               Criar canal <img className="ui-icon-sm" src={plusIcon} alt="" />
             </button>
             <div className="dropdown-divider" />
             <button className="server-header-menu-item" onClick={() => { setCommunitySettingsOpen(true); setMenuOpen(false); }}>
-              Configurações da comunidade <span className="server-header-menu-icon">🏳️</span>
+              Configurações da comunidade <UiIcon name="flag" size={15} className="server-header-menu-icon" />
             </button>
             <button className="server-header-menu-item" onClick={() => { setRoleManagerOpen(true); setMenuOpen(false); }}>
-              Cargos <span className="server-header-menu-icon">🏷️</span>
+              Cargos <UiIcon name="tag" size={15} className="server-header-menu-icon" />
             </button>
             <button className="server-header-menu-item" onClick={() => { setEmojiManagerOpen(true); setMenuOpen(false); }}>
-              Emojis <span className="server-header-menu-icon">😀</span>
+              Emojis <UiIcon name="mood-happy" size={15} className="server-header-menu-icon" />
             </button>
             <button className="server-header-menu-item" onClick={() => { setStickerManagerOpen(true); setMenuOpen(false); }}>
-              Figurinhas <span className="server-header-menu-icon">🏷️</span>
+              Figurinhas <UiIcon name="sticker" size={15} className="server-header-menu-icon" />
             </button>
             <button className="server-header-menu-item" onClick={() => { setModerationOpen(true); setMenuOpen(false); }}>
-              Moderação <span className="server-header-menu-icon">🛡️</span>
+              Moderação <UiIcon name="shield" size={15} className="server-header-menu-icon" />
             </button>
             <div className="dropdown-divider" />
             <button className="server-header-menu-item" onClick={() => { navigate('/admin'); setMenuOpen(false); }}>
-              Painel administrativo <span className="server-header-menu-icon">🛠️</span>
+              Painel administrativo <UiIcon name="tools" size={15} className="server-header-menu-icon" />
             </button>
           </div>
         )}
@@ -582,7 +583,7 @@ function ChannelGroup({
                 <span className="truncate">{ch.name}</span>
                 {isVoiceType && ch.userLimit > 0 && (
                   <span className="channel-user-limit" title={ch.rpgMode ? 'Mesa de RPG: 1 mestre + 4 jogadores' : 'Limite de usuários no canal de voz'}>
-                    {ch.rpgMode ? '🎲 ' : ''}{rosterEntries.length}/{ch.rpgMode ? 5 : ch.userLimit}
+                    {ch.rpgMode ? <><UiIcon name="dice" size={12} />{' '}</> : null}{rosterEntries.length}/{ch.rpgMode ? 5 : ch.userLimit}
                   </span>
                 )}
                 {isVoiceType && rosterEntries.length > 0 && (

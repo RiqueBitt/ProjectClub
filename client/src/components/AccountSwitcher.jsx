@@ -3,6 +3,7 @@ import UserAvatar from './UserAvatar.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useStore } from '../store/useStore';
 import { savedAccounts, switchTo, forgetAccount, startAddAccount, rememberAccount, markAccountGone, MAX_ACCOUNTS } from '../utils/accountSwitch';
+import UiIcon from './UiIcon.jsx';
 
 // Menu "Mudar de conta" (dentro do menu de status do painel do usuário).
 export default function AccountSwitcher({ user, onDone }) {
@@ -47,7 +48,7 @@ export default function AccountSwitcher({ user, onDone }) {
             <UserAvatar user={a} size={28} /><span><b>{a.displayName}</b><small>@{a.username}</small></span>
             {busy === a.id && <em>Entrando…</em>}
           </button>
-          <button type="button" className="acs-x" title="Tirar deste aparelho" aria-label={`Tirar ${a.displayName} deste aparelho`} onClick={() => remove(a)}>✕</button>
+          <button type="button" className="acs-x" title="Tirar deste aparelho" aria-label={`Tirar ${a.displayName} deste aparelho`} onClick={() => remove(a)}><UiIcon name="x" size={13} /></button>
         </div>
       ))}
       <button type="button" className="usb-menu-item" disabled={!!busy} onClick={add}>+ Adicionar conta</button>

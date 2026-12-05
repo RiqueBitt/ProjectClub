@@ -97,7 +97,7 @@ installColorMixFallback();
 // Busca o perfil antes do clique (ver api/profileCache.js).
 installProfilePrefetch();
 
-// Visual Minimalista (styles/club.css, ~90 KB): baixa só pra quem escolheu.
+// Visual Fusão (styles/club.css + fusao.css): baixa só pra quem escolheu.
 // Quem escolheu espera ele chegar antes do primeiro desenho; o resto abre direto.
 // Aviso de segurança no console ("NÃO COLE NADA AQUI!"), a cada 5 s, em
 // qualquer página — ligado aqui, fora do React, pra existir um intervalo só.

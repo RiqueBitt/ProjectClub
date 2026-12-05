@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { proxyImage } from '../../utils/imageProxy';
 import { listPhotosByOwner, uploadPhoto, deletePhoto, getPhoto, commentOnPhoto, deletePhotoComment } from '../../api/endpoints';
 import { useStore } from '../../store/useStore';
+import UiIcon from '../UiIcon.jsx';
 
 const isVideo = (url) => /\.(mp4|webm|mov|mkv)$/i.test(url);
 
@@ -61,7 +62,7 @@ export default function PhotoAlbumModal({ ownerId, ownerName, isMe, onClose }) {
             {photos.map((p) => (
               <button key={p.id} className="photo-album-grid-item" onClick={() => setOpenPhotoId(p.id)}>
                 {isVideo(p.url) ? <video src={p.url} muted /> : <img src={proxyImage(p.url)} alt="" />}
-                {p._count?.comments > 0 && <span className="photo-album-comment-count">💬 {p._count.comments}</span>}
+                {p._count?.comments > 0 && <span className="photo-album-comment-count"><UiIcon name="message-circle" size={13} /> {p._count.comments}</span>}
               </button>
             ))}
           </div>
@@ -135,7 +136,7 @@ function PhotoLightbox({ photoId, isMe, onBack, onDeletedPhoto }) {
               <span className="profile-scrap-item-text">{c.text}</span>
             </div>
             {(c.authorId === me.id || isMe) && (
-              <button className="profile-scrap-item-remove" title="Apagar comentário" onClick={() => removeComment(c.id)}>✕</button>
+              <button className="profile-scrap-item-remove" title="Apagar comentário" onClick={() => removeComment(c.id)}><UiIcon name="x" size={13} /></button>
             )}
           </div>
         ))}

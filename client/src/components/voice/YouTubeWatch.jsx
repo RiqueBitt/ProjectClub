@@ -8,6 +8,7 @@ import YouTubeBrowser, { RelatedList } from './YouTubeBrowser.jsx';
 import UserAvatar from '../UserAvatar.jsx';
 import '../../styles/ytwatch.css';
 import { loadYouTubeApi } from '../../youtube/loadYouTubeApi.js';
+import UiIcon from '../UiIcon.jsx';
 
 // ============================================================
 // YouTube "Assistir juntos" dentro da chamada de voz.
@@ -450,7 +451,7 @@ export function ActivitiesMenu({ onPick, active = null, soundboard = false }) {
       </button>
       {soundboard && (
         <button type="button" role="menuitem" className="ytw-act-item" onClick={() => onPick('soundboard')}>
-          <span className="ytw-yt ytw-sb" aria-hidden="true">🔊</span>
+          <span className="ytw-yt ytw-sb" aria-hidden="true"><UiIcon name="volume" size={14} /></span>
           <span><strong>Soundboard</strong><small>Sons curtos que tocam pra todo mundo da sala</small></span>
         </button>
       )}

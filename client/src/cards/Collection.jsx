@@ -2,6 +2,7 @@ import CardLooks from './CardLooks.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { CardView, CardBack, ELEMENTS, RARITIES, RARITY_ORDER, ABILITIES, Icon, UI, abilityText } from './CardView.jsx';
 import { cardsSell, cardsSellFoil, cardsLevelUp, cardsCreateListing, cardsDustTable, cardsDisenchant, cardsCraft, errMsg } from './api';
+import UiIcon from '../components/UiIcon.jsx';
 
 let dustCache = null;
 function useDustTable() {
@@ -74,7 +75,7 @@ export function CardModal({ card, home, onClose, onChanged }) {
             <span>{card.kind === 'SPELL' ? 'Feitiço' : 'Unidade'}</span>
             <span>{card.collection}</span>
             <span>Força {card.power}</span>
-            {card.foil > 0 && <span style={{ '--c': '#ff4fa3' }}>✦ {card.foil} brilhante(s)</span>}
+            {card.foil > 0 && <span style={{ '--c': '#ff4fa3' }}><UiIcon name="sparkles" size={12} /> {card.foil} brilhante(s)</span>}
           </p>
           {ab?.label && <p><b>{ab.label}:</b> {abilityText(card.ability, card.abilityValue)}</p>}
           {card.description && <p>{card.description}</p>}
@@ -91,7 +92,7 @@ export function CardModal({ card, home, onClose, onChanged }) {
               {home.enabled.sell && (
                 <div className="tcg-row-btns">
                   <button type="button" className="tcg-btn" disabled={busy || card.quantity < 2} onClick={() => run(() => cardsSell(card.id, 1), 'Vendida!')}><Icon d={UI.coin} />Vender 1 (+{sellValue})</button>
-                  {card.foil > 0 && <button type="button" className="tcg-btn" disabled={busy || card.quantity < 2} onClick={() => run(() => cardsSellFoil(card.id), 'Brilhante vendida!')}>✦ Vender brilhante (+{sellValue * (home.economy.foilSellMultiplier || 3)})</button>}
+                  {card.foil > 0 && <button type="button" className="tcg-btn" disabled={busy || card.quantity < 2} onClick={() => run(() => cardsSellFoil(card.id), 'Brilhante vendida!')}><UiIcon name="sparkles" size={13} /> Vender brilhante (+{sellValue * (home.economy.foilSellMultiplier || 3)})</button>}
                 </div>
               )}
               {home.enabled.market !== false && (
@@ -109,7 +110,7 @@ export function CardModal({ card, home, onClose, onChanged }) {
               <span className="tcg-dust-bal" title="Pó de criação: desmanche cartas repetidas e crie a carta que quiser"><Icon d="M12 2l2.4 6.6L21 9l-5 4.6L17.5 21 12 17l-5.5 4L8 13.6 3 9l6.6-.4z" size={14} />Seu pó: <b>{myDust}</b></span>
               <div className="tcg-row-btns">
                 {card.quantity > 1 && <button type="button" className="tcg-btn" disabled={busy} onClick={() => run(() => cardsDisenchant(card.id, 1), `Desmanchada: +${dustGain} de pó`)}>Desmanchar 1 (+{dustGain} pó)</button>}
-                {card.golden > 0 && card.quantity > 1 && <button type="button" className="tcg-btn" disabled={busy} onClick={() => run(() => cardsDisenchant(card.id, 1, true), `Dourada desmanchada: +${dustGain * 4} de pó`)}>★ Desmanchar dourada (+{dustGain * 4})</button>}
+                {card.golden > 0 && card.quantity > 1 && <button type="button" className="tcg-btn" disabled={busy} onClick={() => run(() => cardsDisenchant(card.id, 1, true), `Dourada desmanchada: +${dustGain * 4} de pó`)}><UiIcon name="star" size={13} /> Desmanchar dourada (+{dustGain * 4})</button>}
                 <button type="button" className="tcg-btn primary" disabled={busy || myDust < craftCost} onClick={() => run(() => cardsCraft(card.id), 'Carta criada!')}>Criar com pó ({craftCost})</button>
               </div>
             </div>
@@ -167,7 +168,7 @@ export default function Collection({ cards, home, onChanged, openId, onOpenChang
       <div className="tcg-progress">
         <span>Coleção: <b>{owned}</b> de <b>{cards.length}</b></span>
         <span className="tcg-bar"><i style={{ width: `${cards.length ? (owned / cards.length) * 100 : 0}%` }} /></span>
-        <span className="tcg-dim">✦ {cards.filter((c) => c.foil > 0).length} brilhantes</span>
+        <span className="tcg-dim"><UiIcon name="sparkles" size={12} /> {cards.filter((c) => c.foil > 0).length} brilhantes</span>
         <span className="tcgb-spacer" />
         <div className="tcg-seg" role="group" aria-label="Modo de exibição">
           <button type="button" className={view === 'album' ? 'on' : ''} onClick={() => setV('album')}>Álbum</button>

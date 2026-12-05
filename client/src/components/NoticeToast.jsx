@@ -47,14 +47,18 @@ export default function NoticeToast() {
   return (
     <div className="notice-toast-stack" role="status" aria-live="polite">
       {notices.map((n) => {
-        const kind = n.kind || kindOf(n.message);
+        // O aviso já tem ícone próprio: o emoji que vinha na frente do texto ("✅ Salvo") só
+        // servia de ícone — sai do texto e ajuda a escolher o tipo (cor + ícone).
+        const lead = leadEmoji(n.message);
+        const text = lead ? String(n.message).slice(lead.length).trimStart() : n.message;
+        const kind = n.kind || LEAD_KIND[lead?.replace(/\uFE0F/g, '').trim()] || kindOf(text);
         return (
           <div key={n.id} className={`notice-toast nt-${kind}`}>
             <span className="nt-icon" aria-hidden="true">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[kind]} /></svg>
             </span>
             <span className="notice-toast-text">
-              {n.message}
+              {text}
               {n.progress && (
                 <span
                   className={`nt-progress ${n.progress.indeterminate ? 'is-indeterminate' : ''}`}
@@ -94,6 +98,14 @@ const ICONS = {
   success: 'M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3',
   info: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20ZM12 16v-4M12 8h.01',
 };
+// Emoji (um só) no começo do texto de um aviso.
+const LEAD_RE = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}\uFE0F)\s*/u;
+function leadEmoji(message) {
+  if (typeof message !== 'string') return '';
+  const m = message.match(LEAD_RE);
+  return m && m[0].length < message.length ? m[0] : '';
+}
+const LEAD_KIND = { '✅': 'success', '✔': 'success', '🎉': 'success', '❌': 'error', '⚠': 'error', '🚫': 'error' };
 function kindOf(message = '') {
   const m = String(message).toLowerCase();
   if (/não foi possível|nao foi possivel|erro|falh|inválid|negad|limite|grande demais|sem permissão/.test(m)) return 'error';

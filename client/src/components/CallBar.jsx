@@ -21,6 +21,7 @@ import { useSocket } from '../context/SocketContext.jsx';
 import { useYouTubeWatch } from './voice/YouTubeWatch.jsx';
 import { SoundboardPanel } from './voice/Soundboard.jsx';
 import { CallMusicPicker } from '../music/MusicPlayer.jsx';
+import UiIcon from './UiIcon.jsx';
 
 // Ganho por tempo em call (server/src/services/voiceRewards.js): a cada 5 min
 // o servidor paga XP + moedas; aqui aparece um "+15 XP · +3" discreto por 4s.
@@ -190,13 +191,13 @@ function MesaMusic({ yt, isMaster }) {
     <div className="cb-mesa-music" role="group" aria-label="Música da mesa">
       <span className="cb-mm-ico" aria-hidden="true"><CallIcon name="music" size={15} /></span>
       <span className="cb-mm-title" title={st?.title || 'Música'}>{st?.title || 'Música'}{st && !st.playing ? ' (pausada)' : ''}</span>
-      <button type="button" className="cb-mm-bt" onClick={() => setV(vol > 0 ? 0 : (lastVol || 80))} aria-label={vol > 0 ? 'Mutar a música pra mim' : 'Ouvir a música'} title={vol > 0 ? 'Mutar pra mim' : 'Ouvir'}>{vol > 0 ? '🔊' : '🔇'}</button>
+      <button type="button" className="cb-mm-bt" onClick={() => setV(vol > 0 ? 0 : (lastVol || 80))} aria-label={vol > 0 ? 'Mutar a música pra mim' : 'Ouvir a música'} title={vol > 0 ? 'Mutar pra mim' : 'Ouvir'}><UiIcon name={vol > 0 ? 'volume' : 'volume-off'} size={15} /></button>
       <input className="cb-mm-vol" type="range" min="0" max="100" value={vol} onChange={(e) => setV(Number(e.target.value))} aria-label="Volume da música (só pra você)" />
       {isMaster && (
         <>
           <button type="button" className="cb-mm-bt" onClick={() => yt.emit('yt:next', {})} title="Pular" aria-label="Pular música">⏭</button>
-          <button type="button" className={`cb-mm-bt${list ? ' is-on' : ''}`} onClick={() => setList((v) => !v)} title="Fila" aria-label="Ver a fila">☰{queue.length ? <small>{queue.length}</small> : null}</button>
-          <button type="button" className="cb-mm-bt" onClick={() => yt.emit('yt:close', {})} title="Parar a música" aria-label="Parar a música">✕</button>
+          <button type="button" className={`cb-mm-bt${list ? ' is-on' : ''}`} onClick={() => setList((v) => !v)} title="Fila" aria-label="Ver a fila"><UiIcon name="menu" size={15} />{queue.length ? <small>{queue.length}</small> : null}</button>
+          <button type="button" className="cb-mm-bt" onClick={() => yt.emit('yt:close', {})} title="Parar a música" aria-label="Parar a música"><UiIcon name="x" size={14} /></button>
         </>
       )}
       {isMaster && list && (

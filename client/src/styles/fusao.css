@@ -27,9 +27,15 @@
    (ł, ő, ş…), que só é baixado se uma delas aparecer na tela.
    Ver public/fonts/pc/LEIA-ME.txt.
 
-   Liga com <html data-visual="club" data-fusao> e vale por cima do
-   club.css (por isso o seletor mais forte). A seção aberta vem de
-   data-fz-sec no <html>; sem ele, o :has() olha a barra de ícones.
+   Liga com <html data-visual="club" data-fusao> (utils/appearance.js,
+   quando o visual escolhido é a Fusão) e vale por cima do club.css
+   (por isso o seletor mais forte). A seção aberta vem de data-fz-sec
+   no <html>, que a barra de ícones marca (components/ClubRail.jsx).
+
+   Tema (data-club-theme): "preto" é o padrão da Fusão (grafite
+   azulado, definido aqui); grafite, meia-noite e claro usam as cores
+   do club.css. Cor de destaque (data-accent): "azul" = cada seção com
+   a sua cor; qualquer outra vale pro app todo.
    ============================================================ */
 
 /* Português e o básico. */
@@ -78,21 +84,25 @@ html:root[data-visual='club'][data-fusao] {
   --fz-line: color-mix(in srgb, var(--fz-sec) 34%, transparent); /* contorno */
   --fz-glow: color-mix(in srgb, var(--fz-sec) 42%, transparent); /* brilho */
   --fz-lit: linear-gradient(165deg, color-mix(in srgb, var(--fz-sec) 76%, #fff) 0%, var(--fz-sec) 52%, color-mix(in srgb, var(--fz-sec) 86%, #000) 100%);
+  /* A cor da seção usada como TEXTO ou TRAÇO em cima do fundo do app: puxa pro branco no
+     tema escuro e pro preto no tema claro (--fz-tone), pra dar leitura nos dois. */
+  --fz-tone: #fff;
+  --fz-text: color-mix(in srgb, var(--fz-sec) 74%, var(--fz-tone));
 
   /* O resto do app (club.css) já usa estas variáveis: basta apontar pra seção. */
   --brand: var(--fz-sec);
   --brand-hover: color-mix(in srgb, var(--fz-sec) 84%, #fff);
   --club-accent: var(--fz-sec);
   --club-on-brand: var(--fz-on);
-  --text-link: color-mix(in srgb, var(--fz-sec) 72%, #fff);
+  --text-link: var(--fz-text);
   --club-sel-bg: color-mix(in srgb, var(--fz-sec) 20%, var(--bg-secondary));
-  --club-sel-fg: #FFFFFF;
+  --club-sel-fg: var(--header-primary);
   --club-icon-sel-filter: none;
-  color-scheme: dark;
 }
-/* Grafite azulado (do Clássico) com as linhas finas do Minimalista.
-   Com tema colorido ligado, quem pinta o fundo é o tema. */
-html:root[data-visual='club'][data-fusao]:not([data-pc-ctheme]) {
+/* Tema padrão da Fusão: grafite azulado (do Clássico) com as linhas finas do Minimalista.
+   Com tema colorido ligado, ou com os temas Grafite, Meia-noite e Claro, quem pinta o fundo
+   é o tema (club.css). */
+html:root[data-visual='club'][data-fusao]:not([data-pc-ctheme]):not([data-club-theme='grafite'], [data-club-theme='meianoite'], [data-club-theme='claro']) {
   --bg-deepest: #08090E;
   --bg-secondary: #0E1017;
   --bg-primary: #0B0C12;
@@ -114,17 +124,36 @@ html:root[data-visual='club'][data-fusao]:not([data-pc-ctheme]) {
   --scrollbar: #262A3A;
 }
 
-/* Qual seção está aberta. */
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='comunidade'], :has(.club-rail-btn.is-active[aria-label^='Comunidade'])) { --fz-sec: var(--c-comunidade); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='amigos'], :has(.club-rail-btn.is-active[aria-label^='Amigos'])) { --fz-sec: var(--c-amigos); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='jogos'], :has(.club-rail-btn.is-active[aria-label^='Game Hub'])) { --fz-sec: var(--c-jogos); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='mods'], :has(.club-rail-btn.is-active[aria-label^='Mod Manager'])) { --fz-sec: var(--c-mods); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='arena'], :has(.club-rail-btn.is-active[aria-label^='Guerra'])) { --fz-sec: var(--c-arena); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='loja'], :has(.club-rail-btn.is-active[aria-label^='Economia'])) { --fz-sec: var(--c-loja); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='progresso'], :has(.club-rail-btn.is-active[aria-label^='Progresso'])) { --fz-sec: var(--c-progresso); }
-html:root[data-visual='club'][data-fusao]:is([data-fz-sec='assinatura'], :has(.club-rail-btn.is-active[aria-label^='Assinatura'])) { --fz-sec: var(--c-assinatura); }
+/* Qual seção está aberta (components/ClubRail.jsx marca no <html>). */
+html:root[data-visual='club'][data-fusao][data-fz-sec='comunidade'] { --fz-sec: var(--c-comunidade); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='amigos'] { --fz-sec: var(--c-amigos); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='jogos'] { --fz-sec: var(--c-jogos); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='mods'] { --fz-sec: var(--c-mods); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='arena'] { --fz-sec: var(--c-arena); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='loja'] { --fz-sec: var(--c-loja); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='progresso'] { --fz-sec: var(--c-progresso); }
+html:root[data-visual='club'][data-fusao][data-fz-sec='assinatura'] { --fz-sec: var(--c-assinatura); }
+/* Cor de destaque escolhida em Aparência (qualquer uma menos "Por seção"): vale pro app todo. */
+html:root[data-visual='club'][data-fusao][data-accent='roxo'] { --fz-acc: #A970FF; }
+html:root[data-visual='club'][data-fusao][data-accent='verde'] { --fz-acc: #3DD68C; }
+html:root[data-visual='club'][data-fusao][data-accent='laranja'] { --fz-acc: #FF8A3D; }
+html:root[data-visual='club'][data-fusao][data-accent='rosa'] { --fz-acc: #FF6FAE; }
+html:root[data-visual='club'][data-fusao][data-accent='vermelho'] { --fz-acc: #FF5A5F; }
+html:root[data-visual='club'][data-fusao][data-accent='amarelo'] { --fz-acc: #F5C518; }
+html:root[data-visual='club'][data-fusao][data-accent='mono'] { --fz-acc: #FFFFFF; }
+html:root[data-visual='club'][data-fusao][data-accent]:not([data-accent='azul']):not([data-pc-ctheme]) { --fz-sec: var(--fz-acc) !important; }
 /* Tema colorido escolhido: a cor do tema vale pra todas as seções. */
 html:root[data-visual='club'][data-fusao][data-pc-ctheme] { --fz-sec: var(--brand) !important; }
+/* Tema claro: cores das seções um pouco mais fechadas e a cor-texto puxando pro preto. */
+html:root[data-visual='club'][data-fusao][data-club-theme='claro']:not([data-pc-ctheme]) {
+  --fz-tone: #000;
+  --c-comunidade: #1BA6D6; --c-inicio: #3D82F0; --c-amigos: #F0762A; --c-jogos: #8B6BF0; --c-mods: #E2559F;
+  --c-arena: #EE5670; --c-loja: #1FB86E; --c-progresso: #E0A800; --c-assinatura: #D6A52E;
+}
+html:root[data-visual='club'][data-fusao][data-club-theme='claro'][data-accent='amarelo'] { --fz-acc: #E0B000; }
+html:root[data-visual='club'][data-fusao][data-club-theme='claro'][data-accent='verde'] { --fz-acc: #1FB86E; }
+/* Preto e branco no tema claro: o destaque é o preto, então o texto em cima dele é branco. */
+html:root[data-visual='club'][data-fusao][data-club-theme='claro'][data-accent='mono']:not([data-pc-ctheme]) { --fz-acc: #1B1D24; --fz-on: #FFFFFF; }
 /* Festa ligada (Natal, Halloween…): os enfeites ficam (luzinhas, neve, gorros, cartão da temporada),
    mas a cor de destaque continua sendo a da seção. Sem isto, o vermelho do Natal entrava só em
    alguns botões e o texto escuro em cima dele ficava difícil de ler. */
@@ -164,22 +193,22 @@ html:root[data-visual='club'][data-fusao] .club-rail-sep { width: 20px; margin: 
 html:root[data-visual='club'][data-fusao] .club-rail-btn {
   --fz-c: #8A90A8;
   border-radius: 14px;
-  color: color-mix(in srgb, var(--fz-c) 86%, #fff);
+  color: color-mix(in srgb, var(--fz-c) 84%, var(--fz-tone));
   background: color-mix(in srgb, var(--fz-c) 10%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-c) 17%, transparent);
   transition: background-color .16s var(--fz-ease), box-shadow .2s var(--fz-ease), color .16s var(--fz-ease), transform .12s var(--fz-ease);
 }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Comunidade'] { --fz-c: var(--c-comunidade); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Central'] { --fz-c: var(--c-inicio); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Amigos'] { --fz-c: var(--c-amigos); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Game Hub'] { --fz-c: var(--c-jogos); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Mod Manager'] { --fz-c: var(--c-mods); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Guerra'] { --fz-c: var(--c-arena); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Economia'] { --fz-c: var(--c-loja); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Progresso'] { --fz-c: var(--c-progresso); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Assinatura'] { --fz-c: var(--c-assinatura); }
-html:root[data-visual='club'][data-fusao][data-pc-ctheme] .club-rail-btn:not([aria-label^='Configura']) { --fz-c: var(--brand); }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Configura'] { background: transparent; box-shadow: none; color: var(--text-muted); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='comunidade'] { --fz-c: var(--c-comunidade); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='inicio'] { --fz-c: var(--c-inicio); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='amigos'] { --fz-c: var(--c-amigos); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='jogos'] { --fz-c: var(--c-jogos); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='mods'] { --fz-c: var(--c-mods); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='arena'] { --fz-c: var(--c-arena); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='loja'] { --fz-c: var(--c-loja); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='progresso'] { --fz-c: var(--c-progresso); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='assinatura'] { --fz-c: var(--c-assinatura); }
+html:root[data-visual='club'][data-fusao]:is([data-pc-ctheme], [data-accent]:not([data-accent='azul'])) .club-rail-btn:not([data-sec='config']) { --fz-c: var(--fz-sec); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='config'] { background: transparent; box-shadow: none; color: var(--text-muted); }
 /* A barrinha na borda: curta ao passar o mouse, inteira na seção aberta. */
 html:root[data-visual='club'][data-fusao] .club-rail-btn::before {
   content: ''; position: absolute; left: -12px; top: 50%; width: 3px; height: 0;
@@ -189,9 +218,9 @@ html:root[data-visual='club'][data-fusao] .club-rail-btn::before {
 html:root[data-visual='club'][data-fusao] .club-rail-btn:hover {
   background: color-mix(in srgb, var(--fz-c) 19%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-c) 30%, transparent);
-  color: color-mix(in srgb, var(--fz-c) 68%, #fff);
+  color: color-mix(in srgb, var(--fz-c) 70%, var(--fz-tone));
 }
-html:root[data-visual='club'][data-fusao] .club-rail-btn[aria-label^='Configura']:hover { background: var(--bg-modifier-hover); box-shadow: none; color: var(--header-primary); }
+html:root[data-visual='club'][data-fusao] .club-rail-btn[data-sec='config']:hover { background: var(--bg-modifier-hover); box-shadow: none; color: var(--header-primary); }
 html:root[data-visual='club'][data-fusao] .club-rail-btn:hover::before { height: 10px; opacity: .9; }
 html:root[data-visual='club'][data-fusao] .club-rail-btn:active { transform: scale(.95); }
 html:root[data-visual='club'][data-fusao] .club-rail-btn.is-active,
@@ -203,7 +232,7 @@ html:root[data-visual='club'][data-fusao] .club-rail-btn.is-gold.is-active {
 html:root[data-visual='club'][data-fusao] .club-rail-btn.is-active::before { height: 24px; opacity: 1; }
 html:root[data-visual='club'][data-fusao] .club-rail-btn.is-active svg :is(path, circle, rect, line, polyline) { stroke-width: 2.1; }
 /* Avisos: bolinha vira quadradinho; o número vai em mono. */
-html:root[data-visual='club'][data-fusao] .club-rail-dot { top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 3.5px; background: #FFFFFF; box-shadow: 0 0 0 2.5px var(--bg-deepest); }
+html:root[data-visual='club'][data-fusao] .club-rail-dot { top: -3px; right: -3px; width: 10px; height: 10px; border-radius: 3.5px; background: var(--header-primary); box-shadow: 0 0 0 2.5px var(--bg-deepest); }
 html:root[data-visual='club'][data-fusao] .club-rail-dot.is-live { background: var(--red); }
 html:root[data-visual='club'][data-fusao] .club-rail-count {
   top: -5px; right: -7px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 6.5px;
@@ -242,7 +271,7 @@ html:root[data-visual='club'][data-fusao] .n2-sidebar .channel-item {
 html:root[data-visual='club'][data-fusao] .n2-sidebar .channel-item:hover { background: var(--bg-modifier-hover); color: var(--text-normal); }
 html:root[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active {
   background: linear-gradient(90deg, color-mix(in srgb, var(--fz-sec) 24%, transparent), color-mix(in srgb, var(--fz-sec) 7%, transparent));
-  color: #FFFFFF; font-weight: 600;
+  color: var(--header-primary); font-weight: 600;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-sec) 26%, transparent);
 }
 html:root[data-visual='club'][data-fusao] .n2-sidebar .channel-item.active::before {
@@ -276,7 +305,7 @@ html:root[data-visual='club'][data-fusao] .user-status-bar .usb-btn.is-off { col
    5. Barra do topo
    --------------------------------------------------------------- */
 html:root[data-visual='club'][data-fusao] .n2-top-title { font-size: 14.5px; color: var(--header-primary); }
-html:root[data-visual='club'][data-fusao] .n2-top-title-icon { background-color: var(--fz-sec); }
+html:root[data-visual='club'][data-fusao] .n2-top-title-icon { background-color: var(--fz-text); }
 html:root[data-visual='club'][data-fusao] .layout-n2 .top-search-bar-input {
   background: var(--bg-secondary); box-shadow: inset 0 0 0 1px var(--club-line-2);
   transition: background-color .15s var(--fz-ease), box-shadow .15s var(--fz-ease);
@@ -296,6 +325,18 @@ html:root[data-visual='club'][data-fusao] .layout-n2 .top-search-bar-input:focus
   html:root[data-visual='club'][data-fusao] .top-search-bar-input-wrap:is(:focus-within, :has(.top-search-bar-input:not(:placeholder-shown)))::after { opacity: 0; }
 }
 
+/* Barra de título do app do PC: os três botões da janela reagem como quadradinhos. */
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update) { position: relative; }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update)::before {
+  content: ''; position: absolute; inset: 4px 8px; border-radius: 8px; background: transparent;
+  transition: background-color .12s var(--fz-ease);
+}
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update) svg { position: relative; }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update):hover { background: transparent; }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update):hover::before { background: var(--bg-modifier-hover); }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn--close:hover { color: #FFFFFF; }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn--close:hover::before { background: #E5484D; }
+
 /* ---------------------------------------------------------------
    6. Fundo e chat
    --------------------------------------------------------------- */
@@ -306,6 +347,14 @@ html:root[data-visual='club'][data-fusao] .app-main {
     radial-gradient(58% 300px at 26% -70px, color-mix(in srgb, var(--fz-sec) 13%, transparent), transparent 72%),
     linear-gradient(to bottom, transparent 0, var(--bg-primary) 330px),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='10.8' y='10.8' width='2.4' height='2.4' rx='.75' fill='%23A8B4E6' fill-opacity='.14'/%3E%3C/svg%3E") 0 0 / 24px 24px,
+    var(--bg-primary);
+}
+/* No tema claro o pontilhado é escuro (o claro não aparecia). */
+html:root[data-visual='club'][data-fusao][data-club-theme='claro']:not([data-pc-ctheme]) .app-main {
+  background:
+    radial-gradient(58% 300px at 26% -70px, color-mix(in srgb, var(--fz-sec) 16%, transparent), transparent 72%),
+    linear-gradient(to bottom, transparent 0, var(--bg-primary) 330px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='10.8' y='10.8' width='2.4' height='2.4' rx='.75' fill='%23232A45' fill-opacity='.13'/%3E%3C/svg%3E") 0 0 / 24px 24px,
     var(--bg-primary);
 }
 html:root[data-visual='club'][data-fusao] .chat-window { background: transparent; }
@@ -330,7 +379,7 @@ html:root[data-visual='club'][data-fusao] .chat-composer .message-input-row:focu
 html:root[data-visual='club'][data-fusao] .chat-composer-btn:hover { background: var(--bg-modifier-hover); color: var(--header-primary); }
 /* Enviar: apagado enquanto não tem o que mandar; aceso (como a seção aberta) quando tem. */
 html:root[data-visual='club'][data-fusao] .chat-send-btn {
-  border-radius: 12px; opacity: 1; color: var(--fz-sec); background: var(--fz-soft);
+  border-radius: 12px; opacity: 1; color: var(--fz-text); background: var(--fz-soft);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-sec) 22%, transparent);
   transition: background-color .15s var(--fz-ease), box-shadow .2s var(--fz-ease), color .15s var(--fz-ease), transform .12s var(--fz-ease), filter .15s var(--fz-ease);
 }
@@ -381,14 +430,14 @@ html:root[data-visual='club'][data-fusao] .c4-season-btn:hover:not(:disabled) { 
 
 /* Aba aberta: o mesmo desenho em todas as páginas. */
 html:root[data-visual='club'][data-fusao] :is(.pk-tab.active, .pg-tab.active, .gh-tab.on, .social-tab.active, .fx-filter.active) {
-  color: #FFFFFF; box-shadow: inset 0 0 0 1px var(--fz-line);
+  color: var(--header-primary); box-shadow: inset 0 0 0 1px var(--fz-line);
 }
 /* Listas em pé (Loja, Configurações): o mesmo desenho do canal aberto. Na Loja a marca do item
    aberto era uma peça solta, posicionada por conta; com zoom de interface ela saía do lugar. */
 html:root[data-visual='club'][data-fusao] :is(.settings-modal-sidebar-item, .room-nav-item) { border-radius: 10px; }
 html:root[data-visual='club'][data-fusao] :is(.settings-modal-sidebar-item.active, .room-nav-item.active) {
   background: linear-gradient(90deg, color-mix(in srgb, var(--fz-sec) 24%, transparent), color-mix(in srgb, var(--fz-sec) 7%, transparent));
-  color: #FFFFFF; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-sec) 26%, transparent);
+  color: var(--header-primary); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-sec) 26%, transparent);
 }
 html:root[data-visual='club'][data-fusao] .room-nav-pill { display: none; }
 
@@ -443,8 +492,8 @@ html:root[data-visual='club'][data-fusao]:has(.modal-overlay) .shop-basket-fab {
       background: transparent; background-clip: padding-box;
       border: 3px solid transparent; border-radius: 999px; min-height: 36px;
     }
-    html:root[data-visual='club'][data-fusao] :is(:hover, :focus-within)::-webkit-scrollbar-thumb { background-color: rgba(150, 165, 215, .24); }
-    html:root[data-visual='club'][data-fusao] ::-webkit-scrollbar-thumb:hover { background-color: rgba(150, 165, 215, .42); }
+    html:root[data-visual='club'][data-fusao] :is(:hover, :focus-within)::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--text-muted) 34%, transparent); }
+    html:root[data-visual='club'][data-fusao] ::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--text-muted) 62%, transparent); }
   }
 }
 
@@ -452,13 +501,13 @@ html:root[data-visual='club'][data-fusao]:has(.modal-overlay) .shop-basket-fab {
    10. Celular (sem a barra de ícones): os destaques ganham as cores
    --------------------------------------------------------------- */
 html:root[data-visual='club'][data-fusao] .featured-channel { border-radius: 12px; }
-html:root[data-visual='club'][data-fusao] .featured-channel:not(.active) .featured-channel-icon { color: var(--fz-c, currentColor); }
+html:root[data-visual='club'][data-fusao] .featured-channel:not(.active) .featured-channel-icon { color: color-mix(in srgb, var(--fz-c, currentColor) 84%, var(--fz-tone)); }
 /* O destaque aberto usa o mesmo desenho do canal aberto. */
 html:root[data-visual='club'][data-fusao] .featured-channel.active {
   background: linear-gradient(90deg, color-mix(in srgb, var(--fz-sec) 24%, transparent), color-mix(in srgb, var(--fz-sec) 7%, transparent)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fz-sec) 26%, transparent);
 }
-html:root[data-visual='club'][data-fusao] .featured-channel.active .featured-channel-icon { color: var(--fz-sec) !important; }
+html:root[data-visual='club'][data-fusao] .featured-channel.active .featured-channel-icon { color: var(--fz-text) !important; }
 html:root[data-visual='club'][data-fusao] .featured-inicio { --fz-c: var(--c-inicio); }
 html:root[data-visual='club'][data-fusao] .featured-amigos { --fz-c: var(--c-amigos); }
 html:root[data-visual='club'][data-fusao] .featured-jogos { --fz-c: var(--c-jogos); }

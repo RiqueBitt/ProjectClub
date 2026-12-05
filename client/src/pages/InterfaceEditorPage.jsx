@@ -5,6 +5,7 @@ import { getUiLayout, updateUiLayout, resetUiLayout } from '../api/endpoints';
 import { TOP_MENU_ITEMS } from '../components/TopMenu.jsx';
 import { panelsForDevice, GRID_DIMENSIONS } from '../layoutPanels';
 import logoIcon from '../assets/icons/logo-project-club.png';
+import UiIcon from '../components/UiIcon.jsx';
 
 const PANEL_COLORS = {
   navbar: '#5865F2', topMenu: '#9B59F6',
@@ -81,11 +82,11 @@ export default function InterfaceEditorPage() {
         <p className="dim">Escolha qual versão do site você quer editar. Cada uma tem sua própria configuração.</p>
         <div className="editor-device-pick">
           <button className="editor-device-btn" onClick={() => setDevice('PC')}>
-            <span style={{ fontSize: 40 }}>🖥️</span>
+            <UiIcon name="device-desktop" size={40} />
             <span>PC</span>
           </button>
           <button className="editor-device-btn" onClick={() => setDevice('MOBILE')}>
-            <span style={{ fontSize: 40 }}>📱</span>
+            <UiIcon name="device-mobile" size={40} />
             <span>Celular</span>
           </button>
         </div>
@@ -180,13 +181,13 @@ export default function InterfaceEditorPage() {
       <div className="editor-toolbar">
         <div>
           <b>Editor de Interface</b>
-          <span className="dim" style={{ marginLeft: 8 }}>{device === 'PC' ? '🖥️ PC' : '📱 Celular'}</span>
+          <span className="dim" style={{ marginLeft: 8 }}><UiIcon name={device === 'PC' ? 'device-desktop' : 'device-mobile'} size={14} /> {device === 'PC' ? 'PC' : 'Celular'}</span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button className="btn-link" onClick={() => setDevice(null)}>Trocar dispositivo</button>
           <button className="btn-link" onClick={reset}>Restaurar padrão</button>
           <button className="btn-secondary" onClick={() => navigate('/')} disabled={saving}>Sair sem salvar</button>
-          <button className="btn-primary" onClick={save} disabled={saving}>{saving ? 'Salvando...' : '💾 Salvar e sair (F12)'}</button>
+          <button className="btn-primary" onClick={save} disabled={saving}>{saving ? 'Salvando...' : <><UiIcon name="device-floppy" size={14} /> Salvar e sair (F12)</>}</button>
         </div>
       </div>
 
@@ -202,7 +203,7 @@ export default function InterfaceEditorPage() {
                 <button className="icon-btn" onClick={() => move(i, -1)} disabled={i === 0} title="Mover pra cima">▲</button>
                 <button className="icon-btn" onClick={() => move(i, 1)} disabled={i === items.length - 1} title="Mover pra baixo">▼</button>
                 <button className="icon-btn" onClick={() => toggleHidden(item.to)} title={hidden.has(item.to) ? 'Mostrar' : 'Esconder'}>
-                  {hidden.has(item.to) ? '🚫' : '👁️'}
+                  <UiIcon name={hidden.has(item.to) ? 'eye-off' : 'eye'} size={15} />
                 </button>
               </div>
             ))}

@@ -4,6 +4,7 @@ import { useVoice } from '../../context/VoiceContext.jsx';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { useMusic } from '../../music/musicStore';
 import '../../styles/media-cards.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Cartões das atividades YouTube e Música mandadas no chat
 // (/atividade/video/<id> e /atividade/musica/<id>). Nada toca sozinho: o
@@ -116,7 +117,7 @@ export function MusicTrackCard({ videoId }) {
       </div>
       <div className="mc-music-body">
         <span className="mc-badge mc-badge-music">
-          {isPlaying ? <span className="mc-eq" aria-hidden="true"><i /><i /><i /><i /></span> : '♪'} Música
+          {isPlaying ? <span className="mc-eq" aria-hidden="true"><i /><i /><i /><i /></span> : <UiIcon name="music" size={13} />} Música
         </span>
         <strong className="mc-title" data-no-translate>{title}</strong>
         {info?.channel && <small className="mc-sub" data-no-translate>{info.channel}{info.durationSec ? ` · ${fmtDur(info.durationSec)}` : ''}</small>}
