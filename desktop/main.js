@@ -39,6 +39,9 @@ if (!process.env.PROJECT_CLUB_NO_SWITCHES) {
     'Translate', 'OptimizationHints', 'InterestFeedContentSuggestions', 'AutofillServerCommunication',
   ].join(','));
 }
+// Linux: captura de tela pelo PipeWire (Wayland) — já é o padrão nos
+// Electron atuais, mas deixa explícito pra não depender disso.
+if (process.platform === 'linux') app.commandLine.appendSwitch('enable-features', 'WebRTCPipeWireCapturer');
 const security = require('./security');
 const oauthWindow = require('./oauthWindow');
 // Som do PC na transmissão de tela sem o eco da call (Windows:
@@ -1841,15 +1844,37 @@ if (!gotLock) {
   // fica disponível de verdade depois que o Electron termina de
   // inicializar, diferente de ipcMain.handle (que pode ser registrado a
   // qualquer momento).
+  // Wayland: sessão Wayland E o Electron rodando nela (não via XWayland).
+  function isLinuxWayland() {
+    if (process.platform !== 'linux') return false;
+    const ozone = String(app.commandLine.getSwitchValue('ozone-platform') || '').toLowerCase();
+    if (ozone === 'x11' || String(process.env.ELECTRON_OZONE_PLATFORM_HINT || '').toLowerCase() === 'x11') return false;
+    if (ozone === 'wayland') return true;
+    return !!process.env.WAYLAND_DISPLAY || String(process.env.XDG_SESSION_TYPE || '').toLowerCase() === 'wayland';
+  }
+
   function setupScreenShareHandler() {
     session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
       try {
-        const sources = await desktopCapturer.getSources({
-          types: ['screen', 'window'],
-          thumbnailSize: { width: 300, height: 200 },
-          fetchWindowIcons: true,
-        });
-        const chosen = await showScreenPickerWindow(sources);
+        let chosen = null;
+        if (isLinuxWayland()) {
+          // Linux com Wayland (KDE/GNOME atuais — o Electron abre em Wayland
+          // por padrão): o sistema NÃO deixa listar telas e janelas. Quem
+          // escolhe é o seletor do próprio sistema (xdg-desktop-portal via
+          // PipeWire), que aparece nesta chamada e devolve só o que a pessoa
+          // escolheu. Antes o app pedia telas+janelas pra montar o seletor
+          // dele e recebia uma lista vazia ("não aparece nenhuma tela ou app").
+          const picked = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 0, height: 0 } });
+          chosen = picked[0] || null;
+          if (!chosen) console.warn('[compartilhar tela] Wayland: o seletor do sistema não devolveu nada (cancelado ou sem xdg-desktop-portal).');
+        } else {
+          const sources = await desktopCapturer.getSources({
+            types: ['screen', 'window'],
+            thumbnailSize: { width: 300, height: 200 },
+            fetchWindowIcons: true,
+          });
+          chosen = await showScreenPickerWindow(sources);
+        }
         if (!chosen) { callback({}); return; } // pessoa cancelou — devolve vazio, o site trata como "cancelado" normalmente
         // Só manda o som do PC quando o site pediu áudio (a pessoa pode
         // desligar "Incluir som do computador" no menu de transmitir tela).
