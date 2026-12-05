@@ -395,6 +395,21 @@ fn ported(state: &AppState) -> Router<AppState> {
             "/api/profile-visits/{id}",
             get(routes::profile_social::visit_list).post(routes::profile_social::visit_register),
         )
+        .route(
+            "/api/users/me/call-tile",
+            patch(routes::wardrobe::set_call_tile),
+        )
+        .route("/api/users/me/wardrobe", get(routes::wardrobe::list))
+        .route(
+            "/api/users/me/wardrobe/{slot}",
+            put(routes::wardrobe::save)
+                .patch(routes::wardrobe::rename)
+                .delete(routes::wardrobe::clear),
+        )
+        .route(
+            "/api/users/me/wardrobe/{slot}/apply",
+            post(routes::wardrobe::apply),
+        )
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)

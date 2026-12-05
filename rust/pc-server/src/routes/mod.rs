@@ -24,3 +24,4 @@ pub mod shop;
 pub mod system;
 pub mod users;
 pub mod wall;
+pub mod wardrobe;
