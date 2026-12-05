@@ -51,19 +51,20 @@ async function grantCoins(d, userId, coins, { kind, label }) {
 // Paga UMA vez só por (key, pessoa): cria a RewardGrant e dá as moedas na
 // mesma transação — se a linha já existe (P2002), não paga de novo.
 // Devolve as moedas pagas (0 = já tinha recebido).
-async function grantOnce(d, key, userId, coins, { kind, label }) {
+async function grantOnce(d, key, userId, coins, { kind, label, gems = 0 }) {
   const n = Math.max(0, Math.trunc(coins) || 0);
+  const g = Math.max(0, Math.trunc(gems) || 0);
   if (!userId || !key) return 0;
   try {
     await d.db.$transaction(async (tx) => {
       await tx.rewardGrant.create({ data: { key: String(key).slice(0, 64), userId, coins: n } });
-      if (n > 0) await tx.user.update({ where: { id: userId }, data: { coins: { increment: n } } });
+      if (n > 0 || g > 0) await tx.user.update({ where: { id: userId }, data: { coins: { increment: n }, ...(g > 0 ? { gems: { increment: g } } : {}) } });
     });
   } catch (err) {
     if (err?.code === 'P2002') return 0;
     throw err;
   }
-  if (n > 0) { try { d.ledger(userId, { kind, label, coins: n }); } catch { /* só registro */ } }
+  if (n > 0 || g > 0) { try { d.ledger(userId, { kind, label, coins: n, gems: g }); } catch { /* só registro */ } }
   return n;
 }
 

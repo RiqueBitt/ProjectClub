@@ -99,6 +99,12 @@ function GoalsCard({ goals }) {
       <div className="gw-goals">
         {goals.goals.map((g) => <GoalRow key={g.id} g={g} />)}
       </div>
+      {goals.allDoneBonus ? (
+        <div className={`gw-bonus${done === goals.goals.length ? ' is-done' : ''}`}>
+          <Ico name={done === goals.goals.length ? 'check' : 'gift'} size={18} />
+          <span>{done === goals.goals.length ? 'Todos batidos! ' : 'Batam todos e '}<strong>todo mundo</strong> ganha <b>+{goals.allDoneBonus.coins} moedas</b> e <b>+{goals.allDoneBonus.gems} gemas</b>.</span>
+        </div>
+      ) : null}
       <footer className={`gw-me${participated ? ' ok' : ''}`}>
         <span className="gw-me-label">{participated ? <><Ico name="check" size={15} /> Você está participando!</> : 'Sua parte'}</span>
         <span className="gw-me-bar" aria-hidden="true"><span style={{ width: `${Math.round((mine / min) * 100)}%` }} /></span>

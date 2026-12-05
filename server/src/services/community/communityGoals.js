@@ -7,6 +7,10 @@
 // semana, quem participou (pelo menos MIN_CONTRIBUTION_POINTS pontos de
 // atividade na semana) ganha a soma das recompensas das metas batidas, uma
 // vez só (RewardGrant), com um único aviso.
+//
+// Dez/2026 (pedido do dono): cada desafio batido vale 300 moedas pra quem
+// participou e, se a comunidade bater TODOS os desafios da semana, todos os
+// usuários (participando ou não) ganham +500 moedas e 20 gemas (ALL_DONE_BONUS).
 const { weekBounds, previousWeekBounds } = require('../../utils/spTime');
 const { deps, httpError, intIn, claimJob, finishJob, grantOnce, economyDisabled } = require('./common');
 
@@ -15,11 +19,14 @@ const METRICS = {
   VOICE_MINUTES: { field: 'voiceMinutes', label: 'minutos em call' },
   FORUM_POSTS: { field: 'forumPosts', label: 'posts no Fórum' },
 };
+const GOAL_REWARD = 300;
+const OLD_DEFAULT_REWARD = 40;
 const DEFAULT_GOALS = [
-  { metric: 'MESSAGES', target: 3000, rewardCoins: 40, title: 'Conversa em dia' },
-  { metric: 'VOICE_MINUTES', target: 2000, rewardCoins: 40, title: 'Call cheia' },
-  { metric: 'FORUM_POSTS', target: 25, rewardCoins: 40, title: 'Fórum movimentado' },
+  { metric: 'MESSAGES', target: 3000, rewardCoins: GOAL_REWARD, title: 'Conversa em dia' },
+  { metric: 'VOICE_MINUTES', target: 2000, rewardCoins: GOAL_REWARD, title: 'Call cheia' },
+  { metric: 'FORUM_POSTS', target: 25, rewardCoins: GOAL_REWARD, title: 'Fórum movimentado' },
 ];
+const ALL_DONE_BONUS = { coins: 500, gems: 20 };
 const MIN_CONTRIBUTION_POINTS = 5;
 const MAX_TARGET = 10_000_000;
 const MAX_REWARD = 1000;
@@ -28,7 +35,11 @@ const CLOSE_DELAY_MS = 5 * 60 * 1000;
 async function ensureWeek(weekKey, over = {}) {
   const d = deps(over);
   const n = await d.db.communityGoal.count({ where: { weekKey } });
-  if (n > 0) return false;
+  if (n > 0) {
+    // Metas padrão criadas antes do aumento (40 moedas) e ainda não pagas passam a valer 300.
+    await d.db.communityGoal.updateMany({ where: { rewardedAt: null, rewardCoins: OLD_DEFAULT_REWARD, createdById: null }, data: { rewardCoins: GOAL_REWARD } }).catch(() => {});
+    return false;
+  }
   await d.db.communityGoal.createMany({ data: DEFAULT_GOALS.map((g) => ({ ...g, weekKey })), skipDuplicates: true });
   return true;
 }
@@ -56,6 +67,7 @@ async function progress(userId, over = {}) {
     weekKey: cur.key, endsAt: cur.end,
     goals: goals.map((g) => shapeGoal(g, counter)),
     myPoints: mine?.points || 0, minContribution: MIN_CONTRIBUTION_POINTS,
+    allDoneBonus: ALL_DONE_BONUS,
   };
 }
 
@@ -108,9 +120,27 @@ async function closeIfDue(over = {}) {
         });
       }
     }
+    // Todos os desafios da semana batidos → bônus pra todo mundo.
+    let bonusPaid = 0;
+    const all = await d.db.communityGoal.findMany({ where: { weekKey: prev.key }, select: { reachedAt: true } });
+    if (all.length > 0 && all.every((g) => g.reachedAt) && !(await economyDisabled(d.db))) {
+      const users = await d.db.user.findMany({ where: { isPlatformBanned: false, accountDisabledAt: null }, select: { id: true } });
+      for (const { id } of users) {
+        // eslint-disable-next-line no-await-in-loop
+        const got = await grantOnce(d, `metas-todas:${prev.key}`, id, ALL_DONE_BONUS.coins, { kind: 'COMMUNITY_GOAL', label: 'Comunidade bateu todos os desafios da semana', gems: ALL_DONE_BONUS.gems });
+        if (!got) continue;
+        bonusPaid += 1;
+        // eslint-disable-next-line no-await-in-loop
+        await d.notify(d.io, id, {
+          kind: 'COMMUNITY_GOAL', title: 'Todos os desafios da comunidade batidos!',
+          body: `A comunidade completou todos os desafios da semana. Você ganhou ${ALL_DONE_BONUS.coins} moedas e ${ALL_DONE_BONUS.gems} gemas.`,
+          link: '/inicio', data: { weekKey: prev.key, coins: ALL_DONE_BONUS.coins, gems: ALL_DONE_BONUS.gems },
+        });
+      }
+    }
     await d.db.communityGoal.updateMany({ where: { id: { in: pending.map((g) => g.id) }, rewardedAt: null }, data: { rewardedAt: d.now } });
-    await finishJob(d.db, jobKey, `${paid} pessoas, ${coins} moedas`);
-    return { weekKey: prev.key, paid, coins, goals: pending.length };
+    await finishJob(d.db, jobKey, `${paid} pessoas, ${coins} moedas; bônus de todas: ${bonusPaid}`);
+    return { weekKey: prev.key, paid, coins, goals: pending.length, bonusPaid };
   } catch (err) {
     console.error('[metas] fechamento falhou:', err?.message || err);
     return null;
