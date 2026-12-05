@@ -14,7 +14,7 @@ html.pc-xm2 .app-shell .top-search-bar::after { display: none; }
 
 /* A barra de cima ganha uma faixa de 22px embaixo pra guirlanda morar
    (senão ela cobriria os títulos logo abaixo); os botões continuam no
-   mesmo lugar, na parte de cima. html.pc-xm2-faixa = guirlanda/luzes/gelo ligados. */
+   mesmo lugar, na parte de cima. html.pc-xm2-faixa = guirlanda/luzes ligados. */
 @media (min-width: 601px) {
   html.pc-xm2.pc-xm2-faixa.layout-n2-root { --n2-top-height: 66px; }
   html.pc-xm2.pc-xm2-faixa { --top-search-bar-height: 74px; }
@@ -56,15 +56,6 @@ html.pc-xm2 .app-shell .top-search-bar::after { display: none; }
 .pc-xm2-garland.is-still .pc-xm2-bulb::after { animation: none; }
 html.reduced-motion-pref .pc-xm2-bulb::after { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pc-xm2-bulb::after { animation: none; } }
-
-/* Cena nevada por cima da parte de baixo do banner da comunidade. */
-.app-shell .sidebar-banner:has(.pc-xm2-village) { position: relative; }
-.app-shell .sidebar-banner img.pc-xm2-village {
-  position: absolute; left: 0; right: 0; bottom: 0; top: auto; width: 100%; height: 50%;
-  object-fit: cover; object-position: center bottom; pointer-events: none; z-index: 2;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 38%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 38%);
-}
 
 /* Neve acumulada no chão da tela. */
 .pc-xm2-drift {

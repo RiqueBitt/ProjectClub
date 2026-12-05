@@ -1,19 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BULB_COLORS, GARLAND, garlandSvg, garlandY, villageSvg, driftSvg, cardSceneSvg, svgUrl } from '../utils/natalArt';
+import { BULB_COLORS, GARLAND, garlandSvg, garlandY, driftSvg, cardSceneSvg, svgUrl } from '../utils/natalArt';
 import '../styles/natal.css';
 
 // Enfeites de Natal (temporada 'natal', dezembro — utils/appearance.js).
 // Dois jeitos, conforme Configurações → Aparência → Estilo de eventos:
 // - "classico": neve simples e um varal de luzinhas embaixo da barra de cima;
-// - "detalhado": guirlanda com laços e enfeites, pingentes de gelo, luzes
-//   acendendo em sequência, neve em 3 camadas com flocos de cristal, cena
-//   nevada no banner e neve acumulada no chão e no campo de mensagem.
+// - "detalhado": guirlanda com laços e enfeites, luzes acendendo em
+//   sequência, neve em 3 camadas com flocos de cristal e neve acumulada no
+//   chão e no campo de mensagem.
 // ("minimalista" não monta nada daqui: só as cores e o selo, no CSS.)
 // Cada pessoa liga/desliga as partes no cartão do selo; fica salvo no aparelho.
 // Com "menos movimento" nada anima.
 const KEY = 'pc-natal-enfeites';
-const DEFAULTS = { neve: true, luzes: true, gelo: true, guirlanda: true, banner: true };
+// A cena no banner e o gelo saíram (dez/2026, pedido do dono): só neve, luzes e guirlanda.
+const DEFAULTS = { neve: true, luzes: true, guirlanda: true };
 
 export function readXmasPrefs() {
   try { return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { return { ...DEFAULTS }; }
@@ -96,14 +97,15 @@ function Snow() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const make = (y) => ({
       x: Math.random() * w, y: y ?? Math.random() * h,
-      r: 0.8 + Math.random() * 2.4, s: 18 + Math.random() * 38, a: 0.35 + Math.random() * 0.5,
+      r: 0.7 + Math.random() * 1.8, s: 18 + Math.random() * 38, a: 0.35 + Math.random() * 0.5,
       p: Math.random() * Math.PI * 2, d: 6 + Math.random() * 18,
     });
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = w * dpr; canvas.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.min(110, Math.round((w * h) / 16000));
+      // Mais leve (dez/2026): menos flocos.
+      const n = Math.min(60, Math.round((w * h) / 28000));
       flakes = Array.from({ length: n }, () => make());
     };
     const tick = (t) => {
@@ -172,17 +174,18 @@ function DetailedSnow() {
       const base = { layer, x: Math.random() * w, y: y ?? Math.random() * h, p: Math.random() * Math.PI * 2 };
       if (layer === 0) return { ...base, r: 2 + Math.random() * 2.5, s: 10 + Math.random() * 14, a: 0.25 + Math.random() * 0.2, d: 4 + Math.random() * 8 };
       if (layer === 1) return { ...base, r: 3 + Math.random() * 4, s: 22 + Math.random() * 30, a: 0.55 + Math.random() * 0.4, d: 8 + Math.random() * 16 };
-      return { ...base, r: 12 + Math.random() * 12, s: 30 + Math.random() * 26, a: 0.75 + Math.random() * 0.25, d: 12 + Math.random() * 18, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.8 };
+      return { ...base, r: 7 + Math.random() * 7, s: 30 + Math.random() * 26, a: 0.75 + Math.random() * 0.25, d: 12 + Math.random() * 18, rot: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.8 };
     };
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight;
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.min(120, Math.round((w * h) / 14000));
+      // Mais leve (dez/2026): menos flocos e poucos cristais grandes.
+      const n = Math.min(65, Math.round((w * h) / 26000));
       flakes = [
-        ...Array.from({ length: Math.round(n * 0.5) }, () => make(0)),
-        ...Array.from({ length: Math.round(n * 0.4) }, () => make(1)),
-        ...Array.from({ length: Math.max(6, Math.round(n * 0.12)) }, () => make(2)),
+        ...Array.from({ length: Math.round(n * 0.55) }, () => make(0)),
+        ...Array.from({ length: Math.round(n * 0.38) }, () => make(1)),
+        ...Array.from({ length: Math.max(3, Math.round(n * 0.07)) }, () => make(2)),
       ];
     };
     const tick = (t) => {
@@ -231,14 +234,14 @@ function Lights() {
   );
 }
 
-// ---------- Guirlanda + gelo + luzes (Detalhado) ----------
+// ---------- Guirlanda + luzes (Detalhado) ----------
 const BULB_STEP = 30;
 function Garland({ prefs, still }) {
   const bar = useShellElement('.app-shell .top-search-bar');
   const width = useWidth(bar);
   // Largura arredondada pra cima: a imagem só é refeita quando cresce de verdade.
   const w = width ? Math.ceil(width / 200) * 200 : 0;
-  const src = useMemo(() => (w && (prefs.gelo || prefs.guirlanda) ? svgUrl(garlandSvg(w, prefs)) : null), [w, prefs.gelo, prefs.guirlanda]); // eslint-disable-line react-hooks/exhaustive-deps
+  const src = useMemo(() => (w && prefs.guirlanda ? svgUrl(garlandSvg(w, { guirlanda: true })) : null), [w, prefs.guirlanda]);
   const bulbs = useMemo(() => {
     if (!w || !prefs.luzes) return [];
     const out = [];
@@ -258,14 +261,6 @@ function Garland({ prefs, still }) {
     </span>,
     bar,
   );
-}
-
-// ---------- Cena nevada no banner da comunidade (Detalhado) ----------
-const VILLAGE = svgUrl(villageSvg());
-function BannerScene() {
-  const banner = useShellElement('.app-shell .sidebar-banner');
-  if (!banner) return null;
-  return createPortal(<img className="pc-xm2-village" src={VILLAGE} alt="" aria-hidden="true" draggable={false} />, banner);
 }
 
 // ---------- Neve acumulada no chão (Detalhado) ----------
@@ -288,11 +283,10 @@ export default function ChristmasDecor({ style = 'detalhado' }) {
     const html = document.documentElement;
     const on = style === 'detalhado';
     html.classList.toggle('pc-xm2', on);
-    html.classList.toggle('pc-xm2-no-gelo', on && !prefs.gelo);
     html.classList.toggle('pc-xm2-no-neve', on && !prefs.neve);
-    html.classList.toggle('pc-xm2-faixa', on && (prefs.luzes || prefs.gelo || prefs.guirlanda));
-    return () => html.classList.remove('pc-xm2', 'pc-xm2-no-gelo', 'pc-xm2-no-neve', 'pc-xm2-faixa');
-  }, [style, prefs.gelo, prefs.neve, prefs.luzes, prefs.guirlanda]);
+    html.classList.toggle('pc-xm2-faixa', on && (prefs.luzes || prefs.guirlanda));
+    return () => html.classList.remove('pc-xm2', 'pc-xm2-no-neve', 'pc-xm2-faixa');
+  }, [style, prefs.neve, prefs.luzes, prefs.guirlanda]);
 
   if (style === 'classico') {
     return (
@@ -306,8 +300,7 @@ export default function ChristmasDecor({ style = 'detalhado' }) {
   return (
     <>
       {prefs.neve && !still && <DetailedSnow />}
-      {(prefs.luzes || prefs.gelo || prefs.guirlanda) && <Garland prefs={prefs} still={still} />}
-      {prefs.banner && <BannerScene />}
+      {(prefs.luzes || prefs.guirlanda) && <Garland prefs={prefs} still={still} />}
       {prefs.neve && <Drifts />}
     </>
   );
@@ -347,7 +340,7 @@ export function natalClock(now = new Date()) {
 const CARD_SCENE = cardSceneSvg();
 const pad = (n) => String(n).padStart(2, '0');
 const PARTS = [
-  ['neve', 'Neve'], ['luzes', 'Luzinhas'], ['gelo', 'Gelo'], ['guirlanda', 'Guirlanda'], ['banner', 'Cena no banner'],
+  ['neve', 'Neve'], ['luzes', 'Luzinhas'], ['guirlanda', 'Guirlanda'],
 ];
 
 /** Miolo do cartão do selo no Natal "Detalhado". */

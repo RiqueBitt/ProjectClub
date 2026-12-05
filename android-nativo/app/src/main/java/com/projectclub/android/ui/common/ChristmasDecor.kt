@@ -89,9 +89,10 @@ fun SeasonDecor() {
 
 @Composable
 private fun Snow(time: () -> Float) {
+    // Mais leve (dez/2026): menos flocos e menores.
     val flakes = remember {
         val r = Random(7)
-        List(55) { Flake(r.nextFloat(), r.nextFloat(), 0.8f + r.nextFloat() * 2.2f, 0.04f + r.nextFloat() * 0.07f, r.nextFloat() * 6.28f, 4f + r.nextFloat() * 12f, 0.35f + r.nextFloat() * 0.5f) }
+        List(34) { Flake(r.nextFloat(), r.nextFloat(), 0.7f + r.nextFloat() * 1.6f, 0.04f + r.nextFloat() * 0.07f, r.nextFloat() * 6.28f, 4f + r.nextFloat() * 12f, 0.35f + r.nextFloat() * 0.5f) }
     }
     Canvas(Modifier.fillMaxSize()) {
         val tt = time()
