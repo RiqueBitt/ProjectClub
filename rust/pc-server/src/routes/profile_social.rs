@@ -52,6 +52,23 @@ async fn count(db: &Db, sql: &str, p: Vec<db::Value>) -> db::DbResult<i64> {
 
 // --------------------------------------------------------------------- fãs
 
+/// `getStatus` do fanController: quantos fãs e se eu sou um.
+async fn fan_body(db: &Db, me: &str, target: &str) -> db::DbResult<Value> {
+    let n = count(
+        db,
+        "SELECT COUNT(*) FROM Fan WHERE targetId = ?",
+        params![target],
+    )
+    .await?;
+    let mine = count(
+        db,
+        "SELECT COUNT(*) FROM Fan WHERE fanId = ? AND targetId = ?",
+        params![me, target],
+    )
+    .await?;
+    Ok(json!({ "count": n, "isFan": mine > 0 }))
+}
+
 /// `GET /api/fans/{targetId}`.
 pub async fn fan_status(
     State(state): State<AppState>,
@@ -60,22 +77,7 @@ pub async fn fan_status(
     body: Bytes,
 ) -> Response {
     let c = prelude_or_return!(state, parts, body, true, None);
-    let out = async {
-        let n = count(
-            &c.db,
-            "SELECT COUNT(*) FROM Fan WHERE targetId = ?",
-            params![target.as_str()],
-        )
-        .await?;
-        let mine = count(
-            &c.db,
-            "SELECT COUNT(*) FROM Fan WHERE fanId = ? AND targetId = ?",
-            params![uid(&c), target.as_str()],
-        )
-        .await?;
-        Ok(reply(&c, json!({ "count": n, "isFan": mine > 0 })))
-    }
-    .await;
+    let out = async { Ok(reply(&c, fan_body(&c.db, uid(&c), &target).await?)) }.await;
     finish(out, c.counted)
 }
 
@@ -417,6 +419,36 @@ pub async fn poll_create(State(state): State<AppState>, parts: Parts, body: Byte
     finish(out, c.counted)
 }
 
+/// `listByAuthor`: as enquetes do perfil (até 20), com o meu voto.
+async fn polls_body(db: &Db, me: &str, author: &str) -> db::DbResult<Value> {
+    let polls = find_many(
+        db,
+        "ProfilePoll",
+        "WHERE authorId = ? AND postId IS NULL ORDER BY createdAt DESC LIMIT 20",
+        params![author],
+    )
+    .await?;
+    let mut mine = HashMap::new();
+    if !polls.is_empty() {
+        let marks = vec!["?"; polls.len()].join(", ");
+        let mut p: Vec<db::Value> = polls.iter().map(|x| str_of(x, "id").into()).collect();
+        p.push(me.into());
+        let rows = db::all(
+            db,
+            &format!("SELECT pollId, optionId FROM ProfilePollVote WHERE pollId IN ({marks}) AND voterId = ?"),
+            p,
+        )
+        .await?;
+        for r in &rows {
+            mine.insert(
+                db::get::<String>(r, "pollId")?,
+                db::get::<String>(r, "optionId")?,
+            );
+        }
+    }
+    Ok(json!({ "polls": shape_polls(db, polls, &mine).await? }))
+}
+
 /// `GET /api/profile-polls/author/{authorId}`: as do perfil (até 20).
 pub async fn poll_list(
     State(state): State<AppState>,
@@ -425,33 +457,7 @@ pub async fn poll_list(
     body: Bytes,
 ) -> Response {
     let c = prelude_or_return!(state, parts, body, true, None);
-    let out = async {
-        let polls = find_many(
-            &c.db,
-            "ProfilePoll",
-            "WHERE authorId = ? AND postId IS NULL ORDER BY createdAt DESC LIMIT 20",
-            params![author.as_str()],
-        )
-        .await?;
-        let mut mine = HashMap::new();
-        if !polls.is_empty() {
-            let marks = vec!["?"; polls.len()].join(", ");
-            let mut p: Vec<db::Value> = polls.iter().map(|x| str_of(x, "id").into()).collect();
-            p.push(uid(&c).into());
-            let rows = db::all(
-                &c.db,
-                &format!("SELECT pollId, optionId FROM ProfilePollVote WHERE pollId IN ({marks}) AND voterId = ?"),
-                p,
-            )
-            .await?;
-            for r in &rows {
-                mine.insert(db::get::<String>(r, "pollId")?, db::get::<String>(r, "optionId")?);
-            }
-        }
-        let shaped = shape_polls(&c.db, polls, &mine).await?;
-        Ok(reply(&c, json!({ "polls": shaped })))
-    }
-    .await;
+    let out = async { Ok(reply(&c, polls_body(&c.db, uid(&c), &author).await?)) }.await;
     finish(out, c.counted)
 }
 
@@ -544,6 +550,41 @@ pub async fn visit_register(
     finish(out, c.counted)
 }
 
+/// `listVisitors` (quem chama já conferiu que é o dono): últimos 50 e o total.
+async fn visits_body(db: &Db, target: &str) -> db::DbResult<Value> {
+    let rows = find_many(
+        db,
+        "ProfileVisit",
+        "WHERE targetId = ? ORDER BY lastVisitAt DESC LIMIT 50",
+        params![target],
+    )
+    .await?;
+    let ids: Vec<String> = rows
+        .iter()
+        .map(|r| str_of(r, "visitorId").to_string())
+        .collect();
+    let people = users::public_by_ids(db, &ids).await?;
+    let visits: Vec<Value> = rows
+        .into_iter()
+        .map(|mut r| {
+            let v = people
+                .get(str_of(&r, "visitorId"))
+                .cloned()
+                .map(Value::Object)
+                .unwrap_or(Value::Null);
+            r.insert("visitor".into(), v);
+            Value::Object(r)
+        })
+        .collect();
+    let total = count(
+        db,
+        "SELECT CAST(COALESCE(SUM(visitCount), 0) AS SIGNED) FROM ProfileVisit WHERE targetId = ?",
+        params![target],
+    )
+    .await?;
+    Ok(json!({ "visits": visits, "totalVisits": total }))
+}
+
 /// `GET /api/profile-visits/{targetId}`: só o dono vê (últimos 50 e o total).
 pub async fn visit_list(
     State(state): State<AppState>,
@@ -554,36 +595,63 @@ pub async fn visit_list(
     let c = prelude_or_return!(state, parts, body, true, None);
     let out = async {
         if target != uid(&c) {
-            return Ok(err(StatusCode::FORBIDDEN, "Só você pode ver quem visitou seu perfil."));
+            return Ok(err(
+                StatusCode::FORBIDDEN,
+                "Só você pode ver quem visitou seu perfil.",
+            ));
         }
-        let rows = find_many(
-            &c.db,
-            "ProfileVisit",
-            "WHERE targetId = ? ORDER BY lastVisitAt DESC LIMIT 50",
-            params![target.as_str()],
-        )
-        .await?;
-        let ids: Vec<String> = rows.iter().map(|r| str_of(r, "visitorId").to_string()).collect();
-        let people = users::public_by_ids(&c.db, &ids).await?;
-        let visits: Vec<Value> = rows
-            .into_iter()
-            .map(|mut r| {
-                let v = people
-                    .get(str_of(&r, "visitorId"))
-                    .cloned()
-                    .map(Value::Object)
-                    .unwrap_or(Value::Null);
-                r.insert("visitor".into(), v);
-                Value::Object(r)
-            })
-            .collect();
-        let total = count(
-            &c.db,
-            "SELECT CAST(COALESCE(SUM(visitCount), 0) AS SIGNED) FROM ProfileVisit WHERE targetId = ?",
-            params![target.as_str()],
-        )
-        .await?;
-        Ok(reply(&c, json!({ "visits": visits, "totalVisits": total })))
+        Ok(reply(&c, visits_body(&c.db, &target).await?))
+    }
+    .await;
+    finish(out, c.counted)
+}
+
+// ------------------------------------------------------------------ resumo
+
+/// `GET /api/users/{id}/summary` (profileSummaryController): o perfil
+/// (mesmo corpo de `GET /api/users/{id}`) + fã + traços + enquetes +
+/// visitantes (só no próprio perfil), numa requisição só. Parte que der
+/// erro some da resposta (no Node ficava `undefined`), igual ao Node.
+pub async fn profile_summary(
+    State(state): State<AppState>,
+    Path(id): Path<String>,
+    parts: Parts,
+    body: Bytes,
+) -> Response {
+    let c = prelude_or_return!(state, parts, body, true, None);
+    let out = async {
+        let me = uid(&c).to_string();
+        let db = &c.db;
+        let profile =
+            match crate::routes::profile::user_body(&state, db, me.clone(), id.clone()).await? {
+                Ok(v) => v,
+                Err(r) => return Ok(r),
+            };
+        let (fan, traits, polls) = tokio::join!(
+            fan_body(db, &me, &id),
+            trait_status(db, &me, &id),
+            polls_body(db, &me, &id)
+        );
+        let mut outv = Map::new();
+        outv.insert("profile".into(), profile);
+        let mut put = |k: &str, v: db::DbResult<Value>| match v {
+            Ok(v) => {
+                outv.insert(k.into(), v);
+            }
+            Err(e) => tracing::warn!("[resumo do perfil] {k}: {e}"),
+        };
+        put("fan", fan);
+        put("traits", traits);
+        put("polls", polls);
+        if id == me {
+            put("visitors", visits_body(db, &id).await);
+        }
+        let mut res = reply(&c, Value::Object(outv));
+        res.headers_mut().insert(
+            axum::http::header::CACHE_CONTROL,
+            axum::http::HeaderValue::from_static("private, no-cache"),
+        );
+        Ok(res)
     }
     .await;
     finish(out, c.counted)

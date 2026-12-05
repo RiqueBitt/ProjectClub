@@ -353,3 +353,64 @@ async fn visitas_so_o_dono_ve() {
         ]
     );
 }
+
+#[tokio::test]
+async fn resumo_do_perfil_junta_tudo() {
+    let Some((env, _calls)) = env().await else {
+        return;
+    };
+    let (a, b) = (uid("sa"), uid("sb"));
+    add_user(&env.db, &a, "").await;
+    add_user(&env.db, &b, "").await;
+    call(
+        &env,
+        "POST",
+        &format!("/api/fans/{b}/toggle"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    call(
+        &env,
+        "POST",
+        &format!("/api/profile-visits/{b}"),
+        &a,
+        Value::Null,
+    )
+    .await;
+
+    let (st, r) = call(&env, "GET", "/api/users/ninguem/summary", &a, Value::Null).await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (404, Some("Usuário não encontrado."))
+    );
+
+    // perfil de outra pessoa: sem visitantes
+    let (st, r) = call(
+        &env,
+        "GET",
+        &format!("/api/users/{b}/summary"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 200, "{r}");
+    let keys: Vec<&str> = r.as_object().unwrap().keys().map(String::as_str).collect();
+    assert_eq!(keys, ["profile", "fan", "traits", "polls"]);
+    let (_, alone) = call(&env, "GET", &format!("/api/users/{b}"), &a, Value::Null).await;
+    assert_eq!(r["profile"], alone, "mesmo corpo de GET /api/users/:id");
+    assert_eq!(r["fan"], json!({ "count": 1, "isFan": true }));
+    assert_eq!(r["polls"], json!({ "polls": [] }));
+
+    // o próprio perfil: com visitantes
+    let (_, r) = call(
+        &env,
+        "GET",
+        &format!("/api/users/{b}/summary"),
+        &b,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(r["visitors"]["totalVisits"], 1);
+    assert_eq!(r["fan"]["isFan"], false);
+}

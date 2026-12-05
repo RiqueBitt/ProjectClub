@@ -231,6 +231,10 @@ fn ported(state: &AppState) -> Router<AppState> {
         .route("/api/users/search", get(routes::users::search))
         .route("/api/users/me/ignored", get(routes::users::list_ignored))
         .route("/api/users/{id}", get(routes::profile::get_user))
+        .route(
+            "/api/users/{id}/summary",
+            get(routes::profile_social::profile_summary),
+        )
         .route("/api/users/me", patch(routes::profile_edit::update_profile))
         .route(
             "/api/users/me/username",

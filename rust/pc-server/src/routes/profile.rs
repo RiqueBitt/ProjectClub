@@ -382,219 +382,248 @@ pub async fn get_user(
 ) -> Response {
     let c = prelude_or_return!(state, parts, body, true, None);
     let out = async {
-        let me = uid(&c).to_string();
-        let db = &c.db;
-        let sql = users::public_select_sql("WHERE u.id = ?").replacen(
-            " FROM `User` u",
-            ", u.profileShowcase AS _profileShowcase FROM `User` u",
-            1,
-        );
-        let Some(r) = db::first(db, &sql, params![id.as_str()]).await? else {
-            return Ok(err(StatusCode::NOT_FOUND, "Usuário não encontrado."));
-        };
-        let mut user = users::public_user(&r)?;
-        user.insert(
-            "profileShowcase".into(),
-            json!(db::get::<Option<String>>(&r, "_profileShowcase")?),
-        );
-        if user.get("publicId").is_none_or(Value::is_null)
-            && let Some(slot) = user.get_mut("publicId")
-        {
-            *slot = json!(crate::routes::auth::ensure_public_id(db, &id).await?);
-        }
+        Ok(
+            match user_body(&state, &c.db, uid(&c).to_string(), id).await? {
+                Ok(v) => reply(&c, v),
+                Err(r) => r,
+            },
+        )
+    }
+    .await;
+    finish(out, c.counted)
+}
 
-        let full = has_full_access(db, &me, &id).await?;
-        if !full {
-            for k in HIDDEN_WHEN_RESTRICTED {
-                if let Some(v) = user.get_mut(k) {
-                    *v = Value::Null;
-                }
-            }
-            for k in ["displayedAchievements", "displayedAchievementsMini"] {
-                if let Some(v) = user.get_mut(k) {
-                    *v = json!("[]");
-                }
-            }
-            if let Some(v) = user.get_mut("profileShowcase") {
+/// Corpo de `GET /api/users/{id}` (também usado no resumo do perfil).
+/// `Err(resposta)` = o 404 de pessoa que não existe.
+pub(crate) async fn user_body(
+    state: &AppState,
+    db: &Db,
+    me: String,
+    id: String,
+) -> anyhow::Result<Result<Value, Response>> {
+    let sql = users::public_select_sql("WHERE u.id = ?").replacen(
+        " FROM `User` u",
+        ", u.profileShowcase AS _profileShowcase FROM `User` u",
+        1,
+    );
+    let Some(r) = db::first(db, &sql, params![id.as_str()]).await? else {
+        return Ok(Err(err(StatusCode::NOT_FOUND, "Usuário não encontrado.")));
+    };
+    let mut user = users::public_user(&r)?;
+    user.insert(
+        "profileShowcase".into(),
+        json!(db::get::<Option<String>>(&r, "_profileShowcase")?),
+    );
+    if user.get("publicId").is_none_or(Value::is_null)
+        && let Some(slot) = user.get_mut("publicId")
+    {
+        *slot = json!(crate::routes::auth::ensure_public_id(db, &id).await?);
+    }
+
+    let full = has_full_access(db, &me, &id).await?;
+    if !full {
+        for k in HIDDEN_WHEN_RESTRICTED {
+            if let Some(v) = user.get_mut(k) {
                 *v = Value::Null;
             }
         }
+        for k in ["displayedAchievements", "displayedAchievementsMini"] {
+            if let Some(v) = user.get_mut(k) {
+                *v = json!("[]");
+            }
+        }
+        if let Some(v) = user.get_mut("profileShowcase") {
+            *v = Value::Null;
+        }
+    }
 
-        let partner_id = user
-            .get("relationshipPartnerId")
-            .and_then(Value::as_str)
-            .filter(|s| !s.is_empty())
-            .map(String::from);
-        let partner = match partner_id.filter(|_| full) {
-            Some(pid) => db::first(
-                db,
-                &format!("SELECT {SMALL_USER} FROM `User` WHERE id = ?"),
-                params![pid.as_str()],
-            )
-            .await?
-            .map(|r| small_user(&r))
-            .transpose()?
-            .unwrap_or(Value::Null),
-            None => Value::Null,
-        };
+    let partner_id = user
+        .get("relationshipPartnerId")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .map(String::from);
+    let partner = match partner_id.filter(|_| full) {
+        Some(pid) => db::first(
+            db,
+            &format!("SELECT {SMALL_USER} FROM `User` WHERE id = ?"),
+            params![pid.as_str()],
+        )
+        .await?
+        .map(|r| small_user(&r))
+        .transpose()?
+        .unwrap_or(Value::Null),
+        None => Value::Null,
+    };
 
-        let birthday = if full {
-            let bd: Option<Option<chrono::NaiveDateTime>> =
-                db::scalar(db, "SELECT birthDate FROM `User` WHERE id = ?", params![id.as_str()])
-                    .await?;
-            let today = chrono::Utc::now().date_naive();
-            bd.flatten()
-                .is_some_and(|d| d.day() == today.day() && d.month() == today.month())
-        } else {
-            false
-        };
+    let birthday = if full {
+        let bd: Option<Option<chrono::NaiveDateTime>> = db::scalar(
+            db,
+            "SELECT birthDate FROM `User` WHERE id = ?",
+            params![id.as_str()],
+        )
+        .await?;
+        let today = chrono::Utc::now().date_naive();
+        bd.flatten()
+            .is_some_and(|d| d.day() == today.day() && d.month() == today.month())
+    } else {
+        false
+    };
 
-        let badges = if full {
-            let rows = db::all(
+    let badges = if full {
+        let rows = db::all(
                 db,
                 "SELECT b.*, ub.awardedAt AS __awardedAt FROM UserBadge ub JOIN Badge b ON b.id = ub.badgeId WHERE ub.userId = ? ORDER BY b.priority ASC",
                 params![id.as_str()],
             )
             .await?;
-            rows.into_iter()
-                .map(|r| {
-                    let mut b = row("Badge", r);
-                    let at = b.shift_remove("__awardedAt").unwrap_or(Value::Null);
-                    b.insert("awardedAt".into(), at);
-                    Value::Object(b)
-                })
-                .collect::<Vec<_>>()
-        } else {
-            vec![]
-        };
+        rows.into_iter()
+            .map(|r| {
+                let mut b = row("Badge", r);
+                let at = b.shift_remove("__awardedAt").unwrap_or(Value::Null);
+                b.insert("awardedAt".into(), at);
+                Value::Object(b)
+            })
+            .collect::<Vec<_>>()
+    } else {
+        vec![]
+    };
 
-        let mutual = if full && id != me {
-            mutual_friends(db, &me, &id).await?
-        } else {
-            vec![]
-        };
+    let mutual = if full && id != me {
+        mutual_friends(db, &me, &id).await?
+    } else {
+        vec![]
+    };
 
-        let friends_since = if id == me {
-            Value::Null
-        } else {
-            let r = db::first(
+    let friends_since = if id == me {
+        Value::Null
+    } else {
+        let r = db::first(
                 db,
                 "SELECT acceptedAt, updatedAt, createdAt FROM Friendship WHERE status = 'ACCEPTED' AND ((requesterId = ? AND addresseeId = ?) OR (requesterId = ? AND addresseeId = ?)) LIMIT 1",
                 params![me.as_str(), id.as_str(), id.as_str(), me.as_str()],
             )
             .await?;
-            match r {
-                Some(r) => {
-                    let at: Option<chrono::NaiveDateTime> = db::get(&r, "acceptedAt")?;
-                    let up: chrono::NaiveDateTime = db::get(&r, "updatedAt")?;
-                    json!(db::iso(at.unwrap_or(up)))
-                }
-                None => Value::Null,
+        match r {
+            Some(r) => {
+                let at: Option<chrono::NaiveDateTime> = db::get(&r, "acceptedAt")?;
+                let up: chrono::NaiveDateTime = db::get(&r, "updatedAt")?;
+                json!(db::iso(at.unwrap_or(up)))
             }
-        };
+            None => Value::Null,
+        }
+    };
 
-        let likes = count(db, "SELECT COUNT(*) FROM ProfileVote WHERE toUserId = ? AND value = 1", params![id.as_str()]).await?;
-        let dislikes = count(db, "SELECT COUNT(*) FROM ProfileVote WHERE toUserId = ? AND value = -1", params![id.as_str()]).await?;
-        let my_vote: Option<i64> = db::scalar(
-            db,
-            "SELECT value FROM ProfileVote WHERE fromUserId = ? AND toUserId = ?",
-            params![me.as_str(), id.as_str()],
-        )
-        .await?;
-        let post_ups = count(
+    let likes = count(
+        db,
+        "SELECT COUNT(*) FROM ProfileVote WHERE toUserId = ? AND value = 1",
+        params![id.as_str()],
+    )
+    .await?;
+    let dislikes = count(
+        db,
+        "SELECT COUNT(*) FROM ProfileVote WHERE toUserId = ? AND value = -1",
+        params![id.as_str()],
+    )
+    .await?;
+    let my_vote: Option<i64> = db::scalar(
+        db,
+        "SELECT value FROM ProfileVote WHERE fromUserId = ? AND toUserId = ?",
+        params![me.as_str(), id.as_str()],
+    )
+    .await?;
+    let post_ups = count(
             db,
             "SELECT COUNT(*) FROM PostVote v JOIN Post p ON p.id = v.postId WHERE v.value = 1 AND p.authorId = ?",
             params![id.as_str()],
         )
         .await?;
-        let comment_ups = count(
+    let comment_ups = count(
             db,
             "SELECT COUNT(*) FROM PostCommentVote v JOIN PostComment c ON c.id = v.commentId WHERE v.value = 1 AND c.authorId = ?",
             params![id.as_str()],
         )
         .await?;
 
-        let (shown, shown_mini) = if full {
-            shown_achievements(
-                db,
-                user.get("displayedAchievements").unwrap_or(&Value::Null),
-                user.get("displayedAchievementsMini").unwrap_or(&Value::Null),
-            )
+    let (shown, shown_mini) = if full {
+        shown_achievements(
+            db,
+            user.get("displayedAchievements").unwrap_or(&Value::Null),
+            user.get("displayedAchievementsMini")
+                .unwrap_or(&Value::Null),
+        )
+        .await
+    } else {
+        (vec![], vec![])
+    };
+
+    let progress = level_progress(
+        user.get("accountLevel")
+            .and_then(Value::as_i64)
+            .unwrap_or(1),
+        user.get("accountXp").and_then(Value::as_i64).unwrap_or(0),
+    );
+
+    let activity = if has_activity_access(db, &me, &id).await? {
+        let raw = state
+            .cache
+            .get_raw(&format!("activity:{id}"))
             .await
-        } else {
-            (vec![], vec![])
-        };
-
-        let progress = level_progress(
-            user.get("accountLevel").and_then(Value::as_i64).unwrap_or(1),
-            user.get("accountXp").and_then(Value::as_i64).unwrap_or(0),
-        );
-
-        let activity = if has_activity_access(db, &me, &id).await? {
-            let raw = state
-                .cache
-                .get_raw(&format!("activity:{id}"))
-                .await
-                .ok_or_else(|| anyhow::anyhow!("redis indisponível"))?;
-            match raw.filter(|t| !t.is_empty()) {
-                Some(t) => js::parse(&t).ok_or_else(|| anyhow::anyhow!("atividade com JSON quebrado"))?,
-                None => Value::Null,
+            .ok_or_else(|| anyhow::anyhow!("redis indisponível"))?;
+        match raw.filter(|t| !t.is_empty()) {
+            Some(t) => {
+                js::parse(&t).ok_or_else(|| anyhow::anyhow!("atividade com JSON quebrado"))?
             }
-        } else {
-            Value::Null
-        };
-        let featured_item = if full {
-            featured(db, &id, &me).await.unwrap_or(Value::Null)
-        } else {
-            Value::Null
-        };
+            None => Value::Null,
+        }
+    } else {
+        Value::Null
+    };
+    let featured_item = if full {
+        featured(db, &id, &me).await.unwrap_or(Value::Null)
+    } else {
+        Value::Null
+    };
 
-        // `clearIfExpired`: status personalizado vencido some (e é limpo no banco)
-        let expired = user
-            .get("customStatusExpiresAt")
-            .and_then(Value::as_str)
-            .and_then(|t| chrono::DateTime::parse_from_rfc3339(t).ok())
-            .is_some_and(|t| t <= chrono::Utc::now());
-        if expired {
-            for k in ["customStatus", "customStatusEmoji", "customStatusExpiresAt"] {
-                if let Some(v) = user.get_mut(k) {
-                    *v = Value::Null;
-                }
+    // `clearIfExpired`: status personalizado vencido some (e é limpo no banco)
+    let expired = user
+        .get("customStatusExpiresAt")
+        .and_then(Value::as_str)
+        .and_then(|t| chrono::DateTime::parse_from_rfc3339(t).ok())
+        .is_some_and(|t| t <= chrono::Utc::now());
+    if expired {
+        for k in ["customStatus", "customStatusEmoji", "customStatusExpiresAt"] {
+            if let Some(v) = user.get_mut(k) {
+                *v = Value::Null;
             }
-            let db = db.clone();
-            let target = id.clone();
-            tokio::spawn(async move {
-                let _ = db::exec(
+        }
+        let db = db.clone();
+        let target = id.clone();
+        tokio::spawn(async move {
+            let _ = db::exec(
                     &db,
                     "UPDATE `User` SET customStatus = NULL, customStatusEmoji = NULL, customStatusExpiresAt = NULL, updatedAt = ? WHERE id = ?",
                     params![db::now(), target.as_str()],
                 )
                 .await;
-            });
-        }
-
-        Ok(reply(
-            &c,
-            json!({
-                "user": user,
-                "badges": badges,
-                "mutualFriends": mutual,
-                "likeCount": likes,
-                "dislikeCount": dislikes,
-                "myVote": my_vote.unwrap_or(0),
-                "levelProgress": progress,
-                "totalUps": likes + post_ups + comment_ups,
-                "displayedAchievements": shown,
-                "displayedAchievementsMini": shown_mini,
-                "activity": activity,
-                "relationshipPartner": partner,
-                "isBirthdayToday": birthday,
-                "featuredItem": featured_item,
-                "friendsSince": friends_since,
-                "profileRestricted": !full,
-            }),
-        ))
+        });
     }
-    .await;
-    finish(out, c.counted)
+
+    Ok(Ok(json!({
+            "user": user,
+            "badges": badges,
+            "mutualFriends": mutual,
+            "likeCount": likes,
+            "dislikeCount": dislikes,
+            "myVote": my_vote.unwrap_or(0),
+            "levelProgress": progress,
+            "totalUps": likes + post_ups + comment_ups,
+            "displayedAchievements": shown,
+            "displayedAchievementsMini": shown_mini,
+            "activity": activity,
+            "relationshipPartner": partner,
+            "isBirthdayToday": birthday,
+            "featuredItem": featured_item,
+            "friendsSince": friends_since,
+            "profileRestricted": !full,
+    })))
 }
