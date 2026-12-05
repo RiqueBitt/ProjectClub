@@ -100,6 +100,11 @@ Cada fase é publicável sozinha, só quando o dono liberar.
   - [x] permissões de canal (`src/perms.rs`, igual ao `authz` do Node:
         cargos, @everyone, instâncias, categoria e canal) e notificações por
         canal/categoria (`/api/notification-overrides`)
+  - [x] mascote pinguim (`/api/pets`), registro de atualizações
+        (`/api/updates`), tickets de suporte (`/api/tickets`), ranking por
+        jogo (`/api/games/ranking`) e a leitura do Apoio
+        (`/api/supporters/admin/users|history`); XP de conta vai pro Node pelo
+        `/api/internal/award-xp` (nível, moedas do nível, extrato)
   - [ ] próximo: envios de imagem, mensagens, comunidades/posts, staff
   - [ ] depois: amigos, mensagens, comunidades, economia, staff…
 

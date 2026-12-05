@@ -109,6 +109,43 @@ pub async fn daily_claimed(state: &AppState, user_id: &str) -> Vec<serde_json::V
     }
 }
 
+/// XP de conta (`services/xp.awardXp`, pelo `/api/internal/award-xp`):
+/// devolve o `levelUp` do Node (`null` se o Node não respondeu — XP é bônus).
+pub async fn award_xp(
+    state: &AppState,
+    user_id: &str,
+    xp: i64,
+    kind: &str,
+    label: &str,
+) -> serde_json::Value {
+    let url = format!("{}/api/internal/award-xp", state.config.node_upstream);
+    let secret = internal_secret(&state.config.jwt_access_secret);
+    let r = state
+        .web
+        .post(&url)
+        .header("x-pc-internal", secret)
+        .timeout(std::time::Duration::from_secs(8))
+        .json(&json!({ "userId": user_id, "xp": xp, "kind": kind, "label": label }))
+        .send()
+        .await;
+    match r {
+        Ok(r) if r.status().is_success() => r
+            .json::<serde_json::Value>()
+            .await
+            .ok()
+            .and_then(|mut v| v.get_mut("result").map(serde_json::Value::take))
+            .unwrap_or(serde_json::Value::Null),
+        Ok(r) => {
+            tracing::error!("[xp] o Node respondeu {}", r.status());
+            serde_json::Value::Null
+        }
+        Err(e) => {
+            tracing::error!("[xp] {e}");
+            serde_json::Value::Null
+        }
+    }
+}
+
 /// `io.kickUser`: avisa o evento nos sockets da pessoa e desconecta todos.
 pub fn kick(state: &AppState, user_id: &str, event: &str, payload: serde_json::Value) {
     let url = format!("{}/api/internal/kick", state.config.node_upstream);

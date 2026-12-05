@@ -891,3 +891,495 @@ async fn notificacoes_por_canal() {
     let (_, r) = call(&env, "GET", "/api/notification-overrides", &me, Value::Null).await;
     assert_eq!(r["overrides"].as_array().unwrap().len(), 1);
 }
+
+#[tokio::test]
+async fn pinguim() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let me = uid("pg");
+    add_user(&env.db, &me, "").await;
+    sqlx::query("UPDATE User SET coins = 100 WHERE id = ?")
+        .bind(&me)
+        .execute(&env.db)
+        .await
+        .unwrap();
+    let (st, r) = call(&env, "GET", "/api/pets/catalog", &me, Value::Null).await;
+    assert_eq!((st, r["accessories"].as_array().unwrap().len()), (200, 11));
+    assert_eq!(r["stages"][1]["minScore"], 150);
+
+    let (st, r) = call(&env, "GET", "/api/pets/me", &me, Value::Null).await;
+    assert_eq!(st, 200, "{r}");
+    let keys: Vec<&str> = r["pet"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "userId",
+            "name",
+            "color",
+            "stage",
+            "stageKey",
+            "stageLabel",
+            "xp",
+            "score",
+            "next",
+            "streak",
+            "bestStreak",
+            "careCount",
+            "caredToday",
+            "mood",
+            "equipped",
+            "owned"
+        ]
+    );
+    assert_eq!(
+        (
+            r["pet"]["name"].as_str(),
+            r["pet"]["mood"].as_str(),
+            r["coins"].as_i64()
+        ),
+        (Some("Pingo"), Some("carente"), Some(100))
+    );
+
+    let (st, r) = call(&env, "PATCH", "/api/pets/me", &me, json!({ "name": "!" })).await;
+    assert_eq!((st, r["code"].as_str()), (400, Some("PET_ERROR")));
+    let (_, r) = call(
+        &env,
+        "PATCH",
+        "/api/pets/me",
+        &me,
+        json!({ "name": " Zé  Gelo ", "color": "red" }),
+    )
+    .await;
+    assert_eq!(
+        (r["pet"]["name"].as_str(), r["pet"]["color"].as_str()),
+        (Some("Zé Gelo"), Some("red"))
+    );
+
+    let (st, r) = call(&env, "POST", "/api/pets/me/care", &me, Value::Null).await;
+    assert_eq!(st, 200, "{r}");
+    assert_eq!(
+        r["gained"],
+        json!({ "petXp": 15, "accountXp": 10, "streak": 1 })
+    );
+    assert_eq!(
+        (r["pet"]["caredToday"].as_bool(), r["pet"]["mood"].as_str()),
+        (Some(true), Some("feliz"))
+    );
+    let got = take(&calls).await;
+    assert!(
+        got.iter().any(|c| c.0 == "/api/internal/award-xp"
+            && c.1["kind"] == "PET_CARE"
+            && c.1["xp"] == 10)
+    );
+    let (st, r) = call(&env, "POST", "/api/pets/me/care", &me, Value::Null).await;
+    assert_eq!((st, r["code"].as_str()), (409, Some("ALREADY_CARED")));
+
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/pets/me/accessories/coroa/buy",
+        &me,
+        Value::Null,
+    )
+    .await;
+    assert_eq!((st, r["code"].as_str()), (402, Some("NO_COINS")));
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/pets/me/accessories/gorro/buy",
+        &me,
+        Value::Null,
+    )
+    .await;
+    assert_eq!((st, r["coins"].as_i64()), (200, Some(40)));
+    let (st, _) = call(
+        &env,
+        "POST",
+        "/api/pets/me/accessories/gorro/buy",
+        &me,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 409);
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/pets/me/equip",
+        &me,
+        json!({ "slot": "rosto", "accessoryId": "gorro" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Esse acessório não vai nesse espaço."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/pets/me/equip",
+        &me,
+        json!({ "slot": "cabeca", "accessoryId": "laco" }),
+    )
+    .await;
+    assert_eq!((st, r["code"].as_str()), (403, Some("NOT_OWNED")));
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/pets/me/equip",
+        &me,
+        json!({ "slot": "cabeca", "accessoryId": "gorro" }),
+    )
+    .await;
+    assert_eq!(r["pet"]["equipped"], json!({ "cabeca": "gorro" }));
+
+    let other = uid("pv");
+    add_user(&env.db, &other, "").await;
+    let (_, r) = call(
+        &env,
+        "GET",
+        &format!("/api/pets/user/{other}"),
+        &me,
+        Value::Null,
+    )
+    .await;
+    assert!(r["pet"].is_null());
+    let (_, r) = call(
+        &env,
+        "GET",
+        &format!("/api/pets/user/{me}"),
+        &other,
+        Value::Null,
+    )
+    .await;
+    assert!(r["pet"].get("owned").is_none());
+    assert_eq!(r["pet"]["equipped"]["cabeca"], "gorro");
+}
+
+#[tokio::test]
+async fn atualizacoes_apoio_e_ranking() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let (staff, me, amigo, oculto, estranho) =
+        (uid("st"), uid("me"), uid("am"), uid("oc"), uid("es"));
+    add_user(&env.db, &staff, ", platformRole|, 'ADMIN'").await;
+    for u in [&me, &amigo, &oculto, &estranho] {
+        add_user(&env.db, u, "").await;
+    }
+    // atualizações
+    let (st, _) = call(
+        &env,
+        "POST",
+        "/api/updates",
+        &me,
+        json!({ "title": "x", "description": "y" }),
+    )
+    .await;
+    assert_eq!(st, 403);
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/updates",
+        &staff,
+        json!({ "title": "  ", "description": "y" }),
+    )
+    .await;
+    assert_eq!((st, r["error"].as_str()), (400, Some("Escreva um título.")));
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/updates",
+        &staff,
+        json!({ "title": " v2 ", "description": "novidades", "version": " " }),
+    )
+    .await;
+    assert_eq!(st, 201, "{r}");
+    let u = &r["update"];
+    assert_eq!(
+        (
+            u["title"].as_str(),
+            u["version"].is_null(),
+            u["createdBy"]["id"].as_str()
+        ),
+        (Some("v2"), true, Some(staff.as_str()))
+    );
+    let id = u["id"].as_str().unwrap().to_string();
+    let (_, r) = call(
+        &env,
+        "PATCH",
+        &format!("/api/updates/{id}"),
+        &staff,
+        json!({ "version": "1.2" }),
+    )
+    .await;
+    assert_eq!(
+        (
+            r["update"]["version"].as_str(),
+            r["update"]["title"].as_str()
+        ),
+        (Some("1.2"), Some("v2"))
+    );
+    let (st, _) = call(
+        &env,
+        "PATCH",
+        &format!("/api/updates/{id}"),
+        &staff,
+        json!({ "title": null }),
+    )
+    .await;
+    assert_eq!(st, 500, "null.trim() no Node");
+    let (_, r) = call(&env, "GET", "/api/updates", &me, Value::Null).await;
+    assert_eq!(r["updates"].as_array().unwrap().len(), 1);
+    let (_, r) = call(
+        &env,
+        "DELETE",
+        &format!("/api/updates/{id}"),
+        &staff,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(r, json!({ "deleted": true }));
+    let got = take(&calls).await;
+    let evs: Vec<&str> = got
+        .iter()
+        .filter_map(|c| c.1["emits"][0]["event"].as_str())
+        .collect();
+    assert_eq!(evs, ["update:new", "update:edit", "update:delete"]);
+
+    // apoio (só leitura)
+    sqlx::query("UPDATE User SET supporterTier = 'SUPER' WHERE id = ?")
+        .bind(&me)
+        .execute(&env.db)
+        .await
+        .unwrap();
+    let (st, _) = call(&env, "GET", "/api/supporters/admin/users", &me, Value::Null).await;
+    assert_eq!(st, 403);
+    let (_, r) = call(
+        &env,
+        "GET",
+        "/api/supporters/admin/users",
+        &staff,
+        Value::Null,
+    )
+    .await;
+    assert!(
+        r["users"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|x| x["id"] == me.as_str())
+    );
+    assert!(r["totals"]["SUPER"].as_i64().unwrap() >= 1);
+    let (_, r) = call(
+        &env,
+        "GET",
+        &format!("/api/supporters/admin/users?q=@{}", &amigo[..6]),
+        &staff,
+        Value::Null,
+    )
+    .await;
+    assert!(
+        r["users"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|x| x["id"] == amigo.as_str() && x["supporterTier"] == "NONE")
+    );
+    sqlx::query("INSERT INTO SupporterAuditLog (id, userId, actorId, fromTier, toTier, reason, createdAt) VALUES (UUID(), ?, ?, 'NONE', 'SUPER', 'teste', UTC_TIMESTAMP(3))")
+        .bind(&me).bind(&staff).execute(&env.db).await.unwrap();
+    let (_, r) = call(
+        &env,
+        "GET",
+        &format!("/api/supporters/admin/history?userId={me}"),
+        &staff,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(
+        (
+            r["entries"].as_array().unwrap().len(),
+            r["hasMore"].as_bool()
+        ),
+        (1, Some(false))
+    );
+    assert_eq!(r["entries"][0]["actor"]["id"], staff.as_str());
+
+    // ranking: amigo conta, oculto (ninguém) e estranho (amigos) não
+    befriend(&env, &me, &amigo).await;
+    befriend(&env, &oculto, &me).await;
+    sqlx::query("INSERT INTO UserSettings (id, userId, gamesVisibility, updatedAt) VALUES (UUID(), ?, 'nobody', UTC_TIMESTAMP(3))")
+        .bind(&oculto).execute(&env.db).await.unwrap();
+    let key = uid("game");
+    for (u, s) in [(&me, 100), (&amigo, 300), (&oculto, 900), (&estranho, 5000)] {
+        sqlx::query("INSERT INTO GamePlaytime (id, userId, gameKey, name, steamAppId, totalSeconds) VALUES (UUID(), ?, ?, 'Jogo X', 730, ?)")
+            .bind(u).bind(&key).bind(s).execute(&env.db).await.unwrap();
+    }
+    let (_, r) = call(&env, "GET", "/api/games/ranking", &me, Value::Null).await;
+    let g = r["games"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|g| g["gameKey"] == key.as_str())
+        .cloned()
+        .unwrap();
+    assert_eq!(
+        g,
+        json!({ "gameKey": key, "name": "Jogo X", "iconUrl": null, "steamAppId": 730, "totalSeconds": 400, "players": 2 })
+    );
+    let (_, r) = call(
+        &env,
+        "GET",
+        &format!("/api/games/ranking/{key}"),
+        &me,
+        Value::Null,
+    )
+    .await;
+    let p = r["players"].as_array().unwrap();
+    assert_eq!(
+        (
+            p.len(),
+            p[0]["user"]["id"].as_str(),
+            p[0]["position"].as_i64()
+        ),
+        (2, Some(amigo.as_str()), Some(1))
+    );
+}
+
+#[tokio::test]
+async fn tickets() {
+    let Some((env, calls)) = env().await else {
+        return;
+    };
+    let (adm, me, outro) = (uid("ta"), uid("tm"), uid("to"));
+    add_user(&env.db, &adm, ", platformRole|, 'ADMIN'").await;
+    add_user(&env.db, &me, "").await;
+    add_user(&env.db, &outro, "").await;
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/tickets",
+        &me,
+        json!({ "subject": " ", "content": "x" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Escreva um assunto."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/tickets",
+        &me,
+        json!({ "subject": " Ajuda ", "content": " não entra " }),
+    )
+    .await;
+    assert_eq!(st, 201, "{r}");
+    let t = &r["ticket"];
+    assert_eq!(
+        (
+            t["subject"].as_str(),
+            t["status"].as_str(),
+            t["author"]["id"].as_str()
+        ),
+        (Some("Ajuda"), Some("OPEN"), Some(me.as_str()))
+    );
+    assert_eq!(t["messages"][0]["content"], "não entra");
+    assert!(t.get("claimedBy").is_none());
+    let id = t["id"].as_str().unwrap().to_string();
+
+    let (st, _) = call(
+        &env,
+        "GET",
+        &format!("/api/tickets/{id}"),
+        &outro,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 403);
+    let (st, _) = call(
+        &env,
+        "POST",
+        &format!("/api/tickets/{id}/claim"),
+        &me,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 403);
+    let (_, r) = call(
+        &env,
+        "POST",
+        &format!("/api/tickets/{id}/claim"),
+        &adm,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(r["ticket"]["claimedBy"]["id"], adm.as_str());
+    let (st, r) = call(
+        &env,
+        "POST",
+        &format!("/api/tickets/{id}/messages"),
+        &adm,
+        json!({ "content": "oi" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["message"]["author"]["platformRole"].as_str()),
+        (201, Some("ADMIN"))
+    );
+    let (_, r) = call(&env, "GET", "/api/tickets/mine", &me, Value::Null).await;
+    let l = &r["tickets"][0];
+    assert_eq!(
+        (
+            l["_count"]["messages"].as_i64(),
+            l["messages"][0]["content"].as_str()
+        ),
+        (Some(2), Some("oi"))
+    );
+    let (_, r) = call(
+        &env,
+        "GET",
+        "/api/tickets/admin/all?status=CLOSED",
+        &adm,
+        Value::Null,
+    )
+    .await;
+    assert!(
+        r["tickets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|t| t["id"] != id.as_str())
+    );
+    let (_, r) = call(
+        &env,
+        "POST",
+        &format!("/api/tickets/{id}/close"),
+        &adm,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(r["ticket"]["status"], "CLOSED");
+    let (st, r) = call(
+        &env,
+        "POST",
+        &format!("/api/tickets/{id}/messages"),
+        &me,
+        json!({ "content": "e aí" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Este ticket já foi fechado."))
+    );
+    let (_, r) = call(&env, "GET", &format!("/api/tickets/{id}"), &me, Value::Null).await;
+    assert_eq!(r["ticket"]["messages"].as_array().unwrap().len(), 2);
+    let got = take(&calls).await;
+    assert!(got.iter().any(|c| c.1["emits"][0]["event"] == "ticket:new"));
+}
