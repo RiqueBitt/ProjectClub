@@ -209,7 +209,7 @@ private fun CategoryHeader(title: String, emoji: String?, iconUrl: String?, coll
     }
 }
 
-private fun iconFor(ch: Channel): ImageVector = when (ch.type) {
+fun iconFor(ch: Channel): ImageVector = when (ch.type) {
     "VOICE", "STAGE" -> Icons.AutoMirrored.Outlined.VolumeUp
     "ANNOUNCEMENT" -> Icons.Outlined.Campaign
     "FORUM" -> Icons.Outlined.Forum
