@@ -75,8 +75,7 @@ Cada fase é publicável sozinha, só quando o dono liberar.
   - [x] `/api/users`: editar perfil, trocar a ClubTag, votar, conquistas
         exibidas, denúncia de perfil, mural, lista de desejos, atividade e
         estatísticas do perfil
-  - [ ] falta em `/api/users`: resumo do perfil (depende de fãs, traços,
-        enquetes e visitas) e os envios de imagem
+  - [ ] falta em `/api/users`: os envios de imagem
   - [x] o que entrou no `main` depois do começo do branch (PRs #152–#162,
         de outras pessoas): cartão da carteira e o resto de `/api/economy`,
         busca de GIFs com largura/altura e a cestinha da Loja
@@ -86,7 +85,15 @@ Cada fase é publicável sozinha, só quando o dono liberar.
   - [x] recados (`/api/scraps`) e depoimentos (`/api/testimonials`):
         escrever, listar (100 por página), pendentes, aprovar/recusar e
         apagar, com os mesmos avisos em tempo real (05/12/2026)
-  - [ ] próximo: as outras partes do perfil (fãs, traços, enquetes, visitas)
+  - [x] fãs, traços (Confiável/Legal/Sexy), enquetes do perfil, visitas e o
+        resumo do perfil (`GET /api/users/:id/summary`) (05/12/2026)
+  - [x] quadradinho da call e Armário dos assinantes (`/api/users/me/call-tile`,
+        `/api/users/me/wardrobe`) — o envio da imagem continua no Node
+  - [x] aniversariantes, avisos salvos (`/api/notices`), rankings entre
+        amigos e namoro confirmado (`/api/relationships`)
+  - [ ] próximo: lembretes (precisa do leitor de "em 2h / amanhã 9h"),
+        notificações por canal (precisa das permissões), envios de imagem,
+        mensagens, comunidades/posts, staff
   - [ ] depois: amigos, mensagens, comunidades, economia, staff…
 
 ### Fase 1 — o que já tem
