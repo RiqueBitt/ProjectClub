@@ -488,6 +488,46 @@ fn ported(state: &AppState) -> Router<AppState> {
             "/api/notification-overrides/{kind}/{id}",
             put(routes::notif_overrides::update),
         )
+        .route("/api/pets/catalog", get(routes::pets::catalog))
+        .route(
+            "/api/pets/me",
+            get(routes::pets::me).patch(routes::pets::update),
+        )
+        .route("/api/pets/me/care", post(routes::pets::care))
+        .route("/api/pets/me/accessories/{id}/buy", post(routes::pets::buy))
+        .route("/api/pets/me/equip", post(routes::pets::equip))
+        .route("/api/pets/user/{user_id}", get(routes::pets::public))
+        .route(
+            "/api/updates",
+            get(routes::updates::list).post(routes::updates::create),
+        )
+        .route(
+            "/api/updates/{id}",
+            patch(routes::updates::update).delete(routes::updates::remove),
+        )
+        .route(
+            "/api/supporters/admin/users",
+            get(routes::supporters::search),
+        )
+        .route(
+            "/api/supporters/admin/history",
+            get(routes::supporters::history),
+        )
+        .route("/api/games/ranking", get(routes::games::top_games))
+        .route(
+            "/api/games/ranking/{game_key}",
+            get(routes::games::top_players),
+        )
+        .route("/api/tickets", post(routes::tickets::create))
+        .route("/api/tickets/mine", get(routes::tickets::mine))
+        .route("/api/tickets/admin/all", get(routes::tickets::admin_all))
+        .route("/api/tickets/{id}", get(routes::tickets::get_one))
+        .route(
+            "/api/tickets/{id}/messages",
+            post(routes::tickets::add_message),
+        )
+        .route("/api/tickets/{id}/claim", post(routes::tickets::claim))
+        .route("/api/tickets/{id}/close", post(routes::tickets::close))
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)

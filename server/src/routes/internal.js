@@ -138,6 +138,23 @@ router.post('/daily-claimed', async (req, res) => {
   res.json({ ok: true, newAchievements });
 });
 
+// XP de conta dado por uma rota do Rust (services/xp.awardXp: bônus da
+// assinatura, nível, moedas do nível, extrato). Devolve o resultado (levelUp).
+router.post('/award-xp', async (req, res) => {
+  const { userId, xp, kind, label } = req.body || {};
+  if (typeof userId !== 'string' || !userId) return res.status(400).json({ error: 'userId obrigatório.' });
+  try {
+    const out = await require('../services/xp').awardXp(userId, Number(xp) || 0, {
+      kind: typeof kind === 'string' ? kind.slice(0, 32) : 'XP',
+      label: typeof label === 'string' ? label.slice(0, 180) : 'XP',
+    });
+    res.json({ ok: true, result: out ?? null });
+  } catch (err) {
+    console.error('[internal/award-xp]', err?.message || err);
+    res.status(500).json({ error: 'Falha ao dar XP.' });
+  }
+});
+
 router.post('/after', async (req, res) => {
   const list = Array.isArray(req.body?.actions) ? req.body.actions : [];
   let done = 0;
