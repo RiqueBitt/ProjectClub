@@ -116,6 +116,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         com.projectclub.android.data.AppPrefs.init(this)
+        com.projectclub.android.ui.theme.Season.init(this)
         com.projectclub.android.ui.theme.ThemeStore.init(this)
         setContent {
             val mobileUsers by app.repo.mobileUsers.collectAsState()
@@ -125,7 +126,13 @@ class MainActivity : ComponentActivity() {
                 androidx.compose.runtime.CompositionLocalProvider(
                     com.projectclub.android.ui.common.LocalMobileUsers provides mobileUsers,
                     androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(baseDensity.density, baseDensity.fontScale * textScale),
-                ) { Root() }
+                ) {
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize()) {
+                        Root()
+                        // Natal: neve e luzinhas por cima de tudo (não pegam toque).
+                        com.projectclub.android.ui.common.SeasonDecor()
+                    }
+                }
             }
         }
     }
