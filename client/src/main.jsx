@@ -63,6 +63,13 @@ window.addEventListener('unhandledrejection', (e) => {
 if (window.electronAPI) {
   document.documentElement.classList.add('is-electron-app');
 }
+// Atividades da call no app Android (pages/embed/CallActivitiesEmbed.jsx):
+// fundo transparente JÁ no começo — antes era só depois do código da página
+// carregar, e no meio do caminho a camada pintava o fundo escuro do site por
+// cima da chamada (call "toda preta").
+if (window.location.pathname.startsWith('/embed/atividades-call')) {
+  document.documentElement.classList.add('pc-call-embed');
+}
 // Modo leve (styles/lite-mode.css): o Project Club Lite (Windows 7/8) e
 // aparelhos com até 2 GB de RAM cortam os efeitos mais pesados.
 if (window.electronAPI?.isLite) document.documentElement.classList.add('is-lite-app');

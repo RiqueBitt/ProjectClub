@@ -114,6 +114,26 @@ export default function CallActivitiesEmbed() {
   useEffect(() => {
     try { bridge()?.layout?.(JSON.stringify({ mode, height: stageH })); } catch { /* sem app */ }
   }, [mode, stageH]);
+  // Em que pé está (o app mostra isso no aviso se tocarem em Atividades antes
+  // de ficar pronta) — sem isso, "nada acontece" não dizia onde travou.
+  const [socketErr, setSocketErr] = useState('');
+  useEffect(() => {
+    if (!socket) return undefined;
+    const bad = (e) => setSocketErr(e?.message || 'erro de conexão');
+    const ok = () => setSocketErr('');
+    socket.on('connect_error', bad);
+    socket.on('connect', ok);
+    return () => { socket.off('connect_error', bad); socket.off('connect', ok); };
+  }, [socket]);
+  useEffect(() => {
+    const text = room ? 'pronto'
+      : socketErr ? `Sem conexão com o servidor (${socketErr}). Tentando de novo…`
+        : !socket ? 'Conectando ao servidor…'
+          : notInCall ? 'O servidor ainda não te vê nesta chamada. Tentando de novo…'
+            : 'Entrando na sala da chamada…';
+    try { bridge()?.status?.(text); } catch { /* sem app */ }
+  }, [room, socket, socketErr, notInCall]);
+
   // Pronta (logada e acompanhando a sala): o app libera o botão Atividades.
   useEffect(() => {
     if (!room) return;

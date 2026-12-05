@@ -214,7 +214,8 @@ fun CallLayout(
     screen: @Composable (userId: String, modifier: Modifier) -> Unit,
     activities: CallActivitiesWeb? = null,
 ) {
-    val rawLayout = activities?.layout?.value ?: ActivityLayout()
+    // Só ocupa espaço depois que a página avisou que está pronta.
+    val rawLayout = activities?.takeIf { it.ready.value }?.layout?.value ?: ActivityLayout()
     // Mesa de RPG: a camada é a tela da call; "ver a tela" mostra a transmissão nativa.
     val tableScreen = activities?.screenRequest?.value
     val actLayout = if (rawLayout.table && tableScreen != null) ActivityLayout() else rawLayout
@@ -341,7 +342,7 @@ fun CallLayout(
                 ControlDock(state, actions, picker, onActivities = activities?.let { a ->
                     {
                         picker = false
-                        if (!a.open()) android.widget.Toast.makeText(ctx, "Carregando as atividades… abre em instantes.", android.widget.Toast.LENGTH_SHORT).show()
+                        if (!a.open()) android.widget.Toast.makeText(ctx, a.status.value.takeIf { it != "pronto" } ?: "Carregando as atividades… abre em instantes.", android.widget.Toast.LENGTH_LONG).show()
                     }
                 }) { picker = !picker }
             }
