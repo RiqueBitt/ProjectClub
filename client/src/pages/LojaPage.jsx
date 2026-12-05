@@ -208,7 +208,7 @@ export default function LojaPage() {
   useEffect(() => { if (params.get('secao') === 'assinatura') navigate('/assinatura', { replace: true }); }, [params, navigate]);
   const [data, setData] = useState(null);
   const [loadError, setLoadError] = useState('');
-  const [section, setSection] = useState(() => (params.get('secao') === 'cartao' ? 'cartao' : params.get('tab') === 'trocas' ? 'trades' : CARDS_WAR_ON && params.get('cat') === 'versos' ? 'back' : 'home'));
+  const [section, setSection] = useState(() => (params.get('secao') === 'cartao' ? 'cartao' : params.get('secao') === 'exclusive' ? 'exclusive' : params.get('tab') === 'trocas' ? 'trades' : CARDS_WAR_ON && params.get('cat') === 'versos' ? 'back' : 'home'));
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('foryou');
   const [shuffleSeed, setShuffleSeed] = useState(() => Math.floor(Math.random() * 1e9));
