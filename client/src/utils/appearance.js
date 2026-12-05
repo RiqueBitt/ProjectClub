@@ -34,7 +34,7 @@ export const DEFAULT_LAYOUT_PREFS = Object.freeze({
 });
 
 export const EVENT_STYLES = [
-  { value: 'detalhado', label: 'Detalhado', hint: 'Enfeites completos: guirlanda com laços, luzes acendendo em sequência, gelo, neve em camadas e cartão ilustrado.' },
+  { value: 'detalhado', label: 'Detalhado', hint: 'Enfeites completos: guirlanda com laços, luzes acendendo em sequência, neve em camadas e cartão ilustrado.' },
   { value: 'classico', label: 'Clássico', hint: 'O visual de antes: neve simples e luzinhas piscando embaixo da barra.' },
   { value: 'minimalista', label: 'Minimalista', hint: 'Só as cores da data, a linha na barra de cima e o selo. Nada se mexe.' },
   { value: 'desligado', label: 'Desligado', hint: 'Sem nenhum tema de evento. O Project Club fica com o visual de sempre.' },

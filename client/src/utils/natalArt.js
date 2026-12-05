@@ -22,32 +22,18 @@ export function garlandY(x) {
 
 const f1 = (n) => Math.round(n * 10) / 10;
 
-/** Pingentes de gelo + neve na borda da barra + guirlanda, laços e enfeites. */
-export function garlandSvg(width, { gelo = true, guirlanda = true } = {}) {
+/** Guirlanda, laços e enfeites da barra de cima (o gelo saiu em dez/2026). */
+export function garlandSvg(width, { guirlanda = true } = {}) {
   const W = Math.max(200, Math.ceil(width));
   const H = GARLAND.height;
   const R = seeded(W + 7);
   const Y = garlandY;
   let h = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>`
-    + '<linearGradient id="ice" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".98"/><stop offset=".55" stop-color="#d9ecff" stop-opacity=".75"/><stop offset="1" stop-color="#a9d2ff" stop-opacity="0"/></linearGradient>'
     + '<radialGradient id="ball" cx=".34" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".18" stop-color="#fff" stop-opacity=".25"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient>'
     + '<linearGradient id="vel" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f04452"/><stop offset=".55" stop-color="#b8121e"/><stop offset="1" stop-color="#6e0a12"/></linearGradient>'
     + '<linearGradient id="gold" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".45" stop-color="#f2c35b"/><stop offset="1" stop-color="#9c6a1c"/></linearGradient>'
     + '<filter id="sh" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="2" stdDeviation="1.6" flood-color="#000" flood-opacity=".55"/></filter>'
     + '</defs>';
-
-  if (gelo) {
-    let cap = 'M0 0 ';
-    for (let x = 0; x <= W; x += 10) cap += `Q${x + 5} ${f1(3 + R() * 4)} ${x + 10} ${f1(1.5 + R() * 2.5)} `;
-    cap += `L${W} 0Z`;
-    h += `<path d="${cap}" fill="#f6f9ff" filter="url(#sh)"/>`;
-    for (let x = 4; x < W; x += 7 + R() * 10) {
-      const L = R() < 0.18 ? 10 + R() * 12 : 2.5 + R() * 6;
-      const w = 1.8 + R() * 2.4;
-      h += `<path d="M${f1(x - w)} 2 Q${f1(x - w * 0.2)} ${f1(2 + L * 0.55)} ${f1(x)} ${f1(2 + L)} Q${f1(x + w * 0.2)} ${f1(2 + L * 0.55)} ${f1(x + w)} 2Z" fill="url(#ice)"/>`;
-      if (L > 10) h += `<circle cx="${f1(x)}" cy="${f1(4 + L)}" r=".9" fill="#dff0ff" opacity=".9"/>`;
-    }
-  }
 
   if (guirlanda) {
     const needles = (front) => {
@@ -122,40 +108,6 @@ export function garlandSvg(width, { gelo = true, guirlanda = true } = {}) {
         + '<ellipse cx="0" cy="2" rx="4.6" ry="4" fill="url(#vel)" stroke="url(#gold)" stroke-width="1.4"/></g>';
     }
   }
-  return `${h}</svg>`;
-}
-
-/** Vilarejo nevado à noite, com aurora, lua, montanhas e o trenó dourado. */
-export function villageSvg() {
-  const R = seeded(2412);
-  let h = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 112" preserveAspectRatio="xMidYMax slice"><defs>'
-    + '<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#050c1f" stop-opacity="0"/><stop offset=".35" stop-color="#0b1838" stop-opacity=".75"/><stop offset=".7" stop-color="#16294f"/><stop offset="1" stop-color="#2b3560"/></linearGradient>'
-    + '<linearGradient id="aur" x1="0" x2="1"><stop offset="0" stop-color="#3cf0a0" stop-opacity="0"/><stop offset=".45" stop-color="#3cf0a0" stop-opacity=".55"/><stop offset=".8" stop-color="#7a6bff" stop-opacity=".3"/><stop offset="1" stop-color="#7a6bff" stop-opacity="0"/></linearGradient>'
-    + '<radialGradient id="win" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd56b" stop-opacity=".7"/><stop offset="1" stop-color="#ffd56b" stop-opacity="0"/></radialGradient>'
-    + '<linearGradient id="mt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e9f0ff"/><stop offset=".3" stop-color="#7f8fb8"/><stop offset="1" stop-color="#2b3760"/></linearGradient>'
-    + '<filter id="bl"><feGaussianBlur stdDeviation="2.5"/></filter></defs>'
-    + '<rect width="220" height="112" fill="url(#sky)"/>'
-    + '<path d="M-10 48 C40 18 90 56 140 30 S220 36 240 22" stroke="url(#aur)" stroke-width="16" fill="none" filter="url(#bl)"/>';
-  for (let i = 0; i < 40; i++) h += `<circle cx="${f1(R() * 220)}" cy="${f1(30 + R() * 34)}" r="${f1(R() * 0.8 + 0.2)}" fill="#fff" opacity="${f1(0.35 + R() * 0.6)}"/>`;
-  h += '<circle cx="182" cy="40" r="20" fill="#fff8e1" opacity=".08"/><circle cx="182" cy="40" r="9" fill="#fff6d8"/><circle cx="179" cy="38" r="1.8" fill="#efe2b6" opacity=".7"/>';
-  h += '<path d="M40 46 Q75 34 112 36" stroke="#ffe9b0" stroke-width=".7" stroke-dasharray="1 3" fill="none" opacity=".8"/>';
-  h += '<g fill="#f6d98c" transform="translate(114 28) scale(.42)"><path d="M0 9 q7 5 16 0 l2 -6 h-11 l-2 -3 h-5z"/>'
-    + [24, 38, 52].map((x) => `<g transform="translate(${x} 3)"><ellipse cx="4" cy="4" rx="5.2" ry="2.3"/><path d="M8 2 l3 -4 M1 6 l-1 4.5 M7 6 l1.2 4.5" stroke="#f6d98c" stroke-width="1"/><circle cx="9" cy="1.6" r="1.5"/></g>`).join('')
-    + '<path d="M16 5 L60 5" stroke="#f6d98c" stroke-width=".6"/></g>';
-  h += '<path d="M-10 84 L30 54 L58 74 L92 48 L130 76 L170 58 L230 86Z" fill="url(#mt)" opacity=".85"/>';
-  h += '<path d="M0 86 Q60 72 120 80 T220 76 V112 H0Z" fill="#d3def2"/>';
-  for (let i = 0; i < 10; i++) {
-    const x = 4 + i * 23 + R() * 8; const hh = 13 + R() * 11;
-    h += `<path d="M${f1(x)} ${f1(86 - hh)} l7 ${f1(hh * 0.45)} h-3 l6 ${f1(hh * 0.55)} h-20 l6 -${f1(hh * 0.55)} h-3z" fill="${R() < 0.5 ? '#14432b' : '#1b5636'}"/><path d="M${f1(x)} ${f1(86 - hh)} l4 4 h-8z" fill="#f4f8ff" opacity=".9"/>`;
-  }
-  [[22, 84, 24, 16, '#7a3b2a'], [56, 83, 30, 19, '#8c2f2f'], [146, 85, 24, 15, '#5b4a3a'], [176, 82, 30, 18, '#7a3b2a']].forEach(([x, y, w, hh, c]) => {
-    h += `<ellipse cx="${x + w / 2}" cy="${y + 4}" rx="${w * 0.9}" ry="5" fill="url(#win)"/><rect x="${x}" y="${y - hh}" width="${w}" height="${hh}" fill="${c}"/><path d="M${x - 3} ${y - hh + 1} L${x + w / 2} ${y - hh - 11} L${x + w + 3} ${y - hh + 1}Z" fill="#f6f9ff"/>`;
-    [[x + 4, y - hh + 5], [x + w - 10, y - hh + 5]].forEach(([wx, wy]) => { h += `<rect x="${wx}" y="${wy}" width="6" height="6" fill="#ffd56b"/><path d="M${wx + 3} ${wy} v6 M${wx} ${wy + 3} h6" stroke="${c}" stroke-width=".8"/>`; });
-    h += `<rect x="${x + w / 2 - 3}" y="${y - 7}" width="6" height="7" fill="#3a2418"/>`;
-    for (let k = 0; k < 6; k++) h += `<circle cx="${f1(x - 2 + k * (w + 4) / 5)}" cy="${y - hh + 1}" r=".9" fill="${['#ff5a64', '#ffd56b', '#5bc0ff'][k % 3]}"/>`;
-  });
-  h += '<g transform="translate(108 58)"><path d="M0 0 L8 11 H4.5 L11 20 H5.5 L13 29 H-13 L-5.5 20 H-11 L-4.5 11 H-8Z" fill="#17603a"/><path d="M0 -4 l1.2 2.6 2.8.2-2.1 1.8.7 2.8-2.6-1.5-2.6 1.5.7-2.8-2.1-1.8 2.8-.2z" fill="#ffd56b"/></g>';
-  h += '<path d="M0 96 Q80 88 140 94 T220 90 V112 H0Z" fill="#f6f9ff"/>';
   return `${h}</svg>`;
 }
 
