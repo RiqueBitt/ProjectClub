@@ -1,3 +1,4 @@
+import { sizedMedia } from '../utils/imageProxy';
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store/useStore';
 import { useSheetDrag } from '../utils/useSheetDrag';
@@ -54,7 +55,7 @@ const ImageGrid = memo(function ImageGrid({ list, className, onPickItem, nameOf 
     <div className={className}>
       {list.map((e) => (
         <button key={e.id} title={nameOf(e)} data-pv-img={e.url} data-pv-name={nameOf(e)} onClick={() => onPickItem(e)}>
-          <img src={e.url} alt={e.name} loading="lazy" decoding="async" />
+          <img src={sizedMedia(e.url, 48)} alt={e.name} loading="lazy" decoding="async" />
         </button>
       ))}
     </div>

@@ -108,7 +108,9 @@ fun Avatar(user: User?, size: Dp = 40.dp, status: String? = null, modifier: Modi
                 }
             }
         Box(Modifier.fillMaxSize().then(cut)) {
-            val url = Config.media(user?.avatarUrl)
+            // Miniatura no tamanho do avatar (não o arquivo de 512px inteiro).
+            val px = with(androidx.compose.ui.platform.LocalDensity.current) { size.roundToPx() }
+            val url = Config.thumb(user?.avatarUrl, px)
             if (url != null) {
                 AsyncImage(
                     model = url, contentDescription = user?.name,
@@ -248,7 +250,7 @@ fun EmojiText(
         byName.filterKeys { text.contains(":$it:") }.map { (name, e) ->
             "emoji:$name" to androidx.compose.foundation.text.InlineTextContent(
                 androidx.compose.ui.text.Placeholder(emojiSize, emojiSize, androidx.compose.ui.text.PlaceholderVerticalAlign.Center),
-            ) { coil.compose.AsyncImage(com.projectclub.android.Config.media(e.url), name, modifier = Modifier.fillMaxSize()) }
+            ) { coil.compose.AsyncImage(com.projectclub.android.Config.thumb(e.url, 96), name, modifier = Modifier.fillMaxSize()) }
         }.toMap()
     }
     Text(annotated, modifier, color = color, style = style, fontFamily = fontFamily, maxLines = maxLines, overflow = TextOverflow.Ellipsis, inlineContent = inline)

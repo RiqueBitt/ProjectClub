@@ -21,3 +21,15 @@ export function proxyImage(url) {
   if (!PROXIED_HOSTS.test(url)) return url; // outra origem — devolve como veio
   return `/api/proxy/image?url=${encodeURIComponent(url)}`;
 }
+
+// Miniatura do tamanho que aparece na tela (dez/2026): arquivo enviado
+// (/media/<chave>) aceita ?w=<largura> e o servidor devolve a imagem reduzida
+// em WebP (server/src/services/mediaCache.js) — um avatar de 512px que aparece
+// em 32px baixa ~20x menos. Outras origens voltam como vieram.
+export function sizedMedia(url, px) {
+  if (!url || typeof url !== 'string' || !px) return url;
+  const i = url.indexOf('/media/');
+  if (i < 0 || url.includes('?') || (i > 0 && !/^https?:\/\/[^/]+$/.test(url.slice(0, i)))) return url;
+  const dpr = typeof window !== 'undefined' ? Math.min(2, window.devicePixelRatio || 1) : 1;
+  return `${url}?w=${Math.ceil(px * dpr)}`;
+}

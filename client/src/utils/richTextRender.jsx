@@ -28,6 +28,7 @@
 // NOTE: lives in a .jsx file (not .js) purely so Vite's default esbuild
 // loader parses the JSX below — a sibling richText.js with the same logic
 // was abandoned mid-edit and is unused/dead; this file is the real one.
+import { sizedMedia } from './imageProxy';
 import { Fragment } from 'react';
 import { useStore } from '../store/useStore';
 import { roleTextStyle, roleWeakBackground, gradientStops } from './roleColor';
@@ -176,7 +177,8 @@ function renderInline(text, ctx, keyPrefix) {
       break;
     case 'emoji': {
       const url = emojiMap[match[1]];
-      if (url) nodes.push(<img key={key} src={url} alt={`:${match[1]}:`} title={`:${match[1]}:`} className="inline-emoji" loading="lazy" decoding="async" />);
+      // 96px cobre o emoji grande (só emojis na mensagem) em tela 2x.
+      if (url) nodes.push(<img key={key} src={sizedMedia(url, 48)} alt={`:${match[1]}:`} title={`:${match[1]}:`} className="inline-emoji" loading="lazy" decoding="async" />);
       else nodes.push(<Fragment key={key}>{match[0]}</Fragment>);
       break;
     }

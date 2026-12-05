@@ -1,5 +1,5 @@
 import { useStore } from '../store/useStore';
-import { proxyImage } from '../utils/imageProxy';
+import { proxyImage, sizedMedia } from '../utils/imageProxy';
 import StyledEmoji from './StyledEmoji.jsx';
 
 // user.customStatusEmoji is either a plain unicode emoji character, or a
@@ -21,7 +21,7 @@ export default function StatusEmoji({ emoji, className }) {
     // something always shows up next to the status, same as any other
     // "can't render this, show the raw text" fallback in the app.
     if (!found) return <span className={className}>{emoji}</span>;
-    return <img className={`status-emoji-img ${className || ''}`} src={proxyImage(found.url)} alt="" />;
+    return <img className={`status-emoji-img ${className || ''}`} src={sizedMedia(proxyImage(found.url), 24)} alt="" />;
   }
   // Item pedido: "adicione [estilo de emoji]... em tudo" — emoji unicode
   // (não shortcode de servidor) respeita o estilo escolhido pela pessoa.

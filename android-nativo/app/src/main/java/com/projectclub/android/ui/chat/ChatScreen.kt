@@ -560,7 +560,7 @@ private fun MessageItem(
                         byName.filterKeys { content.contains(":$it:") }.map { (name, e) ->
                             "emoji:$name" to androidx.compose.foundation.text.InlineTextContent(
                                 androidx.compose.ui.text.Placeholder(22.sp, 22.sp, androidx.compose.ui.text.PlaceholderVerticalAlign.Center),
-                            ) { AsyncImage(Config.media(e.url), name, modifier = Modifier.fillMaxSize()) }
+                            ) { AsyncImage(Config.thumb(e.url, 96), name, modifier = Modifier.fillMaxSize()) }
                         }.toMap()
                     }
                     Text(

@@ -121,7 +121,7 @@ fun PickerSheet(
                             item(span = { GridItemSpan(maxLineSpan) }) { Header("Da comunidade") }
                             items(emojis, key = { "c" + it.id }) { e ->
                                 Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(10.dp)).clickable { onEmoji(":${e.name}:") }, contentAlignment = Alignment.Center) {
-                                    AsyncImage(Config.media(e.url), e.name, imageLoader = loader, modifier = Modifier.size(30.dp))
+                                    AsyncImage(Config.thumb(e.url, 96), e.name, imageLoader = loader, modifier = Modifier.size(30.dp))
                                 }
                             }
                         }
