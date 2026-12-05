@@ -1,3 +1,4 @@
+import { sizedMedia } from '../utils/imageProxy';
 import { isFeatureEnabled } from '../utils/features';
 import { create } from 'zustand';
 import { updateUserSettings, setCurrentInstanceId } from '../api/endpoints';
@@ -639,7 +640,7 @@ export const useStore = create((set, get) => ({
   closeLightbox: () => set({ lightboxImage: null }),
   setLightboxIndex: (index) => set((s) => (s.lightboxImage ? { lightboxImage: { ...s.lightboxImage, index } } : {})),
   closeLinkConfirm: () => set({ pendingLinkUrl: null }),
-  setUsableEmojis: (emojis) => set({ usableEmojis: emojis }),
+  setUsableEmojis: (emojis) => { set({ usableEmojis: emojis }); prefetchEmojis(emojis); },
   setCreatorEmojiMap: (list) => set({ creatorEmojiMap: Object.fromEntries((list || []).map((e) => [e.name, e.url])) }),
   setServerStickers: (stickers) => set({ serverStickers: stickers }),
   setEmojiCollections: (collections) => set({ emojiCollections: collections }),
@@ -1018,4 +1019,28 @@ export function messageMentionsUser(message, myUserId, myRoleIds = []) {
     if (m.targetType === 'ROLE') return myRoleIds.includes(m.targetId);
     return false;
   });
+}
+
+// Dez/2026 ("emojis demoram pra carregar"): baixa as miniaturas dos emojis
+// da pessoa em segundo plano, aos poucos, quando o navegador está à toa —
+// no chat e no seletor eles já aparecem prontos (mesmo tamanho, ?w=96).
+const prefetched = new Set();
+function prefetchEmojis(list) {
+  if (typeof window === 'undefined' || !Array.isArray(list) || !list.length) return;
+  if (navigator.connection?.saveData) return;
+  const queue = list.map((e) => e?.url).filter((u) => u && !prefetched.has(u)).slice(0, 400);
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(() => fn({ timeRemaining: () => 8 }), 300));
+  const step = (deadline) => {
+    let n = 0;
+    while (queue.length && n < 12 && deadline.timeRemaining() > 2) {
+      const u = queue.shift();
+      prefetched.add(u);
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = sizedMedia(u, 48);
+      n += 1;
+    }
+    if (queue.length) idle(step);
+  };
+  setTimeout(() => idle(step), 2500);
 }

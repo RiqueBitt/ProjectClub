@@ -343,11 +343,36 @@ function createApp() {
   // nunca muda de conteúdo, só um arquivo NOVO ganha uma chave nova, então
   // o navegador pode guardar em cache local por 1 ano sem nunca servir
   // algo desatualizado, e visitas seguintes nem precisam baixar de novo.
+  const mediaCache = require('./services/mediaCache');
+  const MEDIA_INLINE_RE = /^(image\/(png|jpe?g|gif|webp)|video\/(mp4|webm|quicktime)|audio\/(mpeg|mp3|wav|ogg|webm|aac|mp4|x-m4a))$/i;
   app.get('/media/:key', async (req, res) => {
     if (!isB2Configured()) return res.status(404).end();
+    // Imagens/áudios pequenos: cache em disco do servidor + miniatura com
+    // ?w=<largura> (services/mediaCache.js). Vídeo e arquivo grande seguem
+    // direto do B2 como antes.
+    let passthrough = null;
+    try {
+      const cached = await mediaCache.get(req.params.key, req.query.w, async () => {
+        const r = await getB2ReadClient().send(new GetObjectCommand({ Bucket: env.B2_BUCKET, Key: req.params.key }));
+        const type = r.ContentType || 'application/octet-stream';
+        if (!/^(image|audio)\//i.test(type) || (r.ContentLength || 0) > 12 * 1024 * 1024) { passthrough = r; return null; }
+        const chunks = [];
+        for await (const c of r.Body) chunks.push(c);
+        return { buffer: Buffer.concat(chunks), contentType: type };
+      });
+      if (cached) {
+        res.setHeader('Content-Type', cached.contentType);
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        if (!MEDIA_INLINE_RE.test(cached.contentType)) res.setHeader('Content-Disposition', 'attachment');
+        res.setHeader('Content-Length', cached.size);
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        res.setHeader('X-Cache', cached.hit ? 'HIT' : 'MISS');
+        return pipeline(require('fs').createReadStream(cached.file), res, () => {});
+      }
+    } catch { /* cai pro caminho antigo abaixo */ }
     try {
       const client = getB2ReadClient();
-      const result = await client.send(new GetObjectCommand({ Bucket: env.B2_BUCKET, Key: req.params.key }));
+      const result = passthrough || await client.send(new GetObjectCommand({ Bucket: env.B2_BUCKET, Key: req.params.key }));
       // SEGURANÇA (auditoria de upload/storage): essa rota é quem serve
       // TUDO em produção (B2 configurado) — avatares, banners, anexos de
       // mensagem — e não tinha a mesma proteção que a rota /uploads (modo
@@ -526,7 +551,8 @@ function createApp() {
     if (/[\\/](sw\.js|manifest\.webmanifest)$/.test(filePath)) return 'no-cache';
     // Pacotes de emoji, sons e arquivos dos Mini-Jogos (menos os .html,
     // que caem no no-cache acima): nome fixo, mudam raramente — 1 dia.
-    if (/[\\/](emoji-sets|sounds|minigames|ruffle|loja)[\\/]/.test(filePath)) return 'public, max-age=86400';
+    // Dez/2026: 30 dias (antes 1 dia) — os emojis eram baixados de novo todo dia.
+    if (/[\\/](emoji-sets|sounds|minigames|ruffle|loja)[\\/]/.test(filePath)) return 'public, max-age=2592000, stale-while-revalidate=86400';
     return null;
   };
   // Otimização (item pedido): assets PRÉ-COMPRIMIDOS no build

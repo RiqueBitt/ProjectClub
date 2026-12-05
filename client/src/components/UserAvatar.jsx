@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import PenguinAvatar, { isPenguinAvatarUrl, penguinColorFromUrl } from './PenguinAvatar.jsx';
-import { proxyImage } from '../utils/imageProxy';
+import { proxyImage, sizedMedia } from '../utils/imageProxy';
 import '../styles/avatar-deco.css';
 
 // Avatar compartilhado — usado em todo lugar que hoje mostra a foto do
@@ -113,8 +113,8 @@ function BaseAvatar({ user, size, className, style, still }) {
     return (
       <div className={`avatar ${className}`} style={wrapperStyle}>
         {still
-          ? <StillImage src={proxyImage(url)} size={size} />
-          : <img src={proxyImage(url)} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+          ? <StillImage src={sizedMedia(proxyImage(url), size)} size={size} />
+          : <img src={sizedMedia(proxyImage(url), size)} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
       </div>
     );
   }

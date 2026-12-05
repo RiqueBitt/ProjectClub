@@ -22,4 +22,15 @@ object Config {
         url.startsWith("/") -> baseUrl + url
         else -> url
     }
+
+    /**
+     * Miniatura do tamanho que aparece (dez/2026): arquivo enviado
+     * ("/media/...") aceita ?w=<pixels> e o servidor devolve reduzido em WebP
+     * (server/src/services/mediaCache.js). [px] já em pixels da tela.
+     */
+    fun thumb(url: String?, px: Int): String? {
+        val full = media(url) ?: return null
+        if (px <= 0 || '?' in full || !full.startsWith("$baseUrl/media/")) return full
+        return "$full?w=$px"
+    }
 }
