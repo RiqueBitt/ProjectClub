@@ -452,6 +452,12 @@ fn ported(state: &AppState) -> Router<AppState> {
             "/api/relationships/{id}/respond",
             post(routes::social_extras::relationship_respond),
         )
+        .route(
+            "/api/reminders",
+            get(routes::reminders::list).post(routes::reminders::create),
+        )
+        .route("/api/reminders/preview", post(routes::reminders::preview))
+        .route("/api/reminders/{id}", delete(routes::reminders::remove))
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)

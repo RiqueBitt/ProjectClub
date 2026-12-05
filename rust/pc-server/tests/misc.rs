@@ -380,3 +380,139 @@ async fn namoro_confirmado_pelos_dois() {
         (400, Some("Você não está em um relacionamento confirmado."))
     );
 }
+
+#[tokio::test]
+async fn lembretes() {
+    let Some((env, _calls)) = env().await else {
+        return;
+    };
+    let (a, b) = (uid("la"), uid("lb"));
+    add_user(&env.db, &a, "").await;
+    add_user(&env.db, &b, "").await;
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders/preview",
+        &a,
+        json!({ "when": "xyz" }),
+    )
+    .await;
+    assert_eq!(
+        (st, r["error"].as_str()),
+        (400, Some("Não entendi o horário."))
+    );
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders/preview",
+        &a,
+        json!({ "when": "em 2h" }),
+    )
+    .await;
+    assert_eq!(st, 200);
+    assert!(r["dueAt"].as_str().unwrap().ends_with('Z'));
+
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "x", "when": "nunca" }),
+    )
+    .await;
+    assert_eq!(st, 400);
+    assert!(
+        r["error"]
+            .as_str()
+            .unwrap()
+            .starts_with("Não entendi o horário.")
+    );
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "  ", "when": "em 2h" }),
+    )
+    .await;
+    assert_eq!(r["error"], "Escreva do que você quer lembrar.");
+    let (_, r) = call(&env, "POST", "/api/reminders", &a, json!({ "text": "x" })).await;
+    assert_eq!(r["error"], "Horário inválido.");
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "x", "dueAt": "2020-01-01T00:00:00.000Z" }),
+    )
+    .await;
+    assert_eq!(r["error"], "Escolha um horário no futuro.");
+
+    let (st, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": " tomar água ", "when": "em 30m", "link": "/canal/1", "messageId": "m1" }),
+    )
+    .await;
+    assert_eq!(st, 201, "{r}");
+    let rem = r["reminder"].clone();
+    let keys: Vec<&str> = rem
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "id",
+            "text",
+            "link",
+            "messageId",
+            "dueAt",
+            "firedAt",
+            "createdAt"
+        ]
+    );
+    assert_eq!(
+        (rem["text"].as_str(), rem["link"].as_str()),
+        (Some("tomar água"), Some("/canal/1"))
+    );
+    let (_, r) = call(
+        &env,
+        "POST",
+        "/api/reminders",
+        &a,
+        json!({ "text": "y", "when": "em 1h", "link": "https://fora" }),
+    )
+    .await;
+    assert!(r["reminder"]["link"].is_null(), "só link do próprio site");
+
+    let (_, r) = call(&env, "GET", "/api/reminders", &a, Value::Null).await;
+    let active = r["active"].as_array().unwrap();
+    assert_eq!(active.len(), 2);
+    assert_eq!(active[0]["text"], "tomar água", "o mais perto primeiro");
+    assert_eq!(r["fired"], json!([]));
+
+    let id = rem["id"].as_str().unwrap();
+    let (st, _) = call(
+        &env,
+        "DELETE",
+        &format!("/api/reminders/{id}"),
+        &b,
+        Value::Null,
+    )
+    .await;
+    assert_eq!(st, 404, "só o dono apaga");
+    let (st, r) = call(
+        &env,
+        "DELETE",
+        &format!("/api/reminders/{id}"),
+        &a,
+        Value::Null,
+    )
+    .await;
+    assert_eq!((st, r), (200, json!({ "ok": true })));
+}

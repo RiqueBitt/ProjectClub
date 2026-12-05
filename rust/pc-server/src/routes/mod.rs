@@ -20,6 +20,7 @@ pub mod profile_edit;
 pub mod profile_extras;
 pub mod profile_social;
 pub mod qr_login;
+pub mod reminders;
 pub mod session;
 pub mod shop;
 pub mod social_extras;
