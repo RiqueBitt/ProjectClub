@@ -111,13 +111,13 @@ fun MiniProfileSheet(
                 }
                 Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 0.dp).offset(y = (-34).dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(u?.name ?: "…", style = nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont).let { b -> com.projectclub.android.ui.common.nameFxStyle(u?.profileNameEffect)?.let { b.merge(it) } ?: b }, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                        Text(u?.name ?: "…", style = com.projectclub.android.ui.common.nameStyled(nameTextStyle(MaterialTheme.typography.headlineSmall.copy(color = PC.Header), st, shopFont), u), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                         profile?.user?.tagEmoji?.let { Spacer(Modifier.width(6.dp)); Text(it) }
                     }
                     Text(listOfNotNull(u?.username?.let { "@$it" }, u?.pronouns?.takeIf { it.isNotBlank() }).joinToString(" · "), color = st?.muted ?: PC.Muted, style = MaterialTheme.typography.bodyMedium, fontFamily = st?.bodyFont)
                     u?.customStatus?.takeIf { it.isNotBlank() }?.let {
                         Spacer(Modifier.height(10.dp))
-                        Text(
+                        com.projectclub.android.ui.common.EmojiText(
                             listOfNotNull(u.customStatusEmoji, it).joinToString(" "), color = st?.text ?: PC.Text, fontFamily = st?.bodyFont,
                             modifier = Modifier.clip(RoundedCornerShape(st?.corner ?: 12.dp)).background(st?.panel ?: PC.Surface2)
                                 .then(if (st != null) Modifier.border(1.dp, st.panelBorder, RoundedCornerShape(st.corner)) else Modifier)
@@ -132,7 +132,7 @@ fun MiniProfileSheet(
                             val bio = u?.bio?.takeIf { it.isNotBlank() }
                             Text(if (st?.key == "anime") "✦ SOBRE MIM" else "SOBRE MIM", color = st?.header ?: PC.Muted, style = MaterialTheme.typography.labelSmall, fontFamily = st?.bodyFont)
                             Spacer(Modifier.height(4.dp))
-                            Text(bio ?: if (profile?.profileRestricted == true) "Perfil privado." else "Sem bio ainda.", color = if (bio != null) st?.text ?: PC.Text else st?.muted ?: PC.Muted, fontFamily = st?.bodyFont, maxLines = 6, overflow = TextOverflow.Ellipsis)
+                            com.projectclub.android.ui.common.EmojiText(bio ?: if (profile?.profileRestricted == true) "Perfil privado." else "Sem bio ainda.", color = if (bio != null) st?.text ?: PC.Text else st?.muted ?: PC.Muted, fontFamily = st?.bodyFont, maxLines = 6)
                             val badges = profile?.badges.orEmpty()
                             if (badges.isNotEmpty()) {
                                 Spacer(Modifier.height(12.dp))
@@ -140,6 +140,9 @@ fun MiniProfileSheet(
                                 Spacer(Modifier.height(6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     badges.take(8).forEach { b ->
+                                        // Mesmo desenho do site (BadgeIcon.jsx): ícone de traço colorido; imagem só se a staff enviou uma própria.
+                                        val spec = com.projectclub.android.ui.common.StrokeIcons.badge(b.key, b.iconUrl, b.rarity, b.ageYears)
+                                        if (spec != null) { com.projectclub.android.ui.common.StrokeIconTile(spec.first, spec.second, 30.dp); return@forEach }
                                         Box(Modifier.size(30.dp).clip(RoundedCornerShape(st?.corner?.coerceAtMost(8.dp) ?: 8.dp)).background(st?.base ?: PC.Surface3), contentAlignment = Alignment.Center) {
                                             val img = Config.media(b.iconUrl)
                                             if (img != null) AsyncImage(img, b.name, imageLoader = loader, modifier = Modifier.size(22.dp))

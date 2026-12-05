@@ -14,6 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -223,4 +225,31 @@ fun richText(text: String, myUsername: String?, emojis: Set<String> = emptySet()
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = PC.Muted, modifier = modifier)
+}
+
+/** Emojis próprios (`:nome:`) que a pessoa pode ver — o app inteiro lê daqui (MainActivity preenche). */
+val LocalCustomEmojis = androidx.compose.runtime.compositionLocalOf<List<com.projectclub.android.data.CustomEmoji>> { emptyList() }
+
+/**
+ * Texto de status/bio com os emojis próprios (`:blobsanta:`) virando imagem,
+ * links e **negrito** — igual ao site (StatusEmoji.jsx / renderRichContent).
+ */
+@Composable
+fun EmojiText(
+    text: String, modifier: Modifier = Modifier, color: Color = PC.Text,
+    style: androidx.compose.ui.text.TextStyle = MaterialTheme.typography.bodyMedium,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null, maxLines: Int = Int.MAX_VALUE,
+    emojiSize: androidx.compose.ui.unit.TextUnit = 20.sp,
+) {
+    val list = LocalCustomEmojis.current
+    val byName = remember(list) { list.associateBy { it.name } }
+    val annotated = remember(text, byName) { richText(text, null, byName.keys) { null } }
+    val inline = remember(text, byName, emojiSize) {
+        byName.filterKeys { text.contains(":$it:") }.map { (name, e) ->
+            "emoji:$name" to androidx.compose.foundation.text.InlineTextContent(
+                androidx.compose.ui.text.Placeholder(emojiSize, emojiSize, androidx.compose.ui.text.PlaceholderVerticalAlign.Center),
+            ) { coil.compose.AsyncImage(com.projectclub.android.Config.media(e.url), name, modifier = Modifier.fillMaxSize()) }
+        }.toMap()
+    }
+    Text(annotated, modifier, color = color, style = style, fontFamily = fontFamily, maxLines = maxLines, overflow = TextOverflow.Ellipsis, inlineContent = inline)
 }

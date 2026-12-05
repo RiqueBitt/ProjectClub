@@ -144,7 +144,7 @@ fun MoreTab(repo: Repository, actions: HomeActions, nav: com.projectclub.android
                     Text("@${me?.username ?: ""}", color = PC.Muted)
                     me?.customStatus?.takeIf { it.isNotBlank() }?.let {
                         Spacer(Modifier.height(8.dp))
-                        Text(listOfNotNull(me?.customStatusEmoji, it).joinToString(" "), color = PC.Text, style = MaterialTheme.typography.bodyMedium)
+                        com.projectclub.android.ui.common.EmojiText(listOfNotNull(me?.customStatusEmoji, it).joinToString(" "), color = PC.Text, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }

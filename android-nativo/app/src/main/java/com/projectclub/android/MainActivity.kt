@@ -277,7 +277,11 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        androidx.compose.runtime.CompositionLocalProvider(com.projectclub.android.ui.profile.LocalOpenUser provides { id: String -> miniUser = id }) {
+        val customEmojis by app.repo.emojis.collectAsState()
+        androidx.compose.runtime.CompositionLocalProvider(
+            com.projectclub.android.ui.profile.LocalOpenUser provides { id: String -> miniUser = id },
+            com.projectclub.android.ui.common.LocalCustomEmojis provides customEmojis,
+        ) {
         NavHost(nav, startDestination = "home") {
             composable("home") { HomeScreen(app.repo, actions, appNav, homeTab, { homeTab = it }, callBar) }
             composable("chat/channel/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) { e ->

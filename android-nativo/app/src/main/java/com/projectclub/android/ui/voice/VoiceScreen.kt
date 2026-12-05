@@ -95,7 +95,6 @@ import com.projectclub.android.data.User
 import com.projectclub.android.data.VoiceParticipant
 import com.projectclub.android.ui.common.Avatar
 import com.projectclub.android.Config
-import com.projectclub.android.ui.common.nameFxStyle
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
 import com.projectclub.android.ui.theme.PC
@@ -456,7 +455,7 @@ private fun PersonCard(p: Person, compact: Boolean, onClick: () -> Unit) {
     // feio); ela continua na lista de membros e no perfil.
     val banner = Config.media(p.user?.bannerUrl)
     val baseName = if (compact) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleSmall
-    val fx = nameFxStyle(p.user?.profileNameEffect)
+    val nameStyle = com.projectclub.android.ui.common.nameStyled(baseName.copy(color = PC.Header), p.user)
     Box(
         Modifier.fillMaxWidth().aspectRatio(if (compact) 0.86f else 0.95f).clip(shape)
             .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), PC.Surface2.copy(alpha = 0.95f))))
@@ -472,7 +471,7 @@ private fun PersonCard(p: Person, compact: Boolean, onClick: () -> Unit) {
             Spacer(Modifier.height(10.dp))
             Text(
                 p.user?.name ?: "…", color = PC.Header, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                style = if (fx != null) baseName.merge(fx) else baseName,
+                style = nameStyle,
             )
             if (p.isMe) Text("você", color = PC.Muted, style = MaterialTheme.typography.labelSmall)
         }

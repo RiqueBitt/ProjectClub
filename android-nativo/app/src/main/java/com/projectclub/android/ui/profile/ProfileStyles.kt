@@ -376,3 +376,43 @@ fun rememberShopFont(raw: String?): FontFamily? {
     }
     return font
 }
+
+// ---------- Fonte clássica do nome (User.profileNameFont) ----------
+// As mesmas famílias do site (client/src/utils/nameStyle.js FONT_FAMILY). O
+// arquivo .ttf vem do Google Fonts igual o servidor faz pras fontes da Loja:
+// o CSS devolve TrueType quando o pedido parece um navegador antigo.
+private val LEGACY_FONTS = mapOf(
+    "PIXEL" to "Press Start 2P", "CARTOON" to "Bangers", "MEDIEVAL" to "MedievalSharp", "HANDWRITING" to "Permanent Marker",
+    "CREEPY" to "Creepster", "FUTURISTIC" to "Orbitron", "SIGNATURE" to "Pacifico", "BOLD_CONDENSED" to "Bebas Neue",
+    "ROUNDED" to "Righteous", "CASUAL_SCRIPT" to "Caveat", "RETRO_NEON" to "Monoton", "URBAN" to "Bungee",
+    "ELEGANT_SERIF" to "Playfair Display", "PLAYFUL" to "Fredoka One", "BOLD_SCRIPT" to "Lobster",
+)
+
+/** Fontes largas ficam menores pra caber (igual FONT_SIZE_SCALE do site). */
+val LEGACY_FONT_SCALE = mapOf("PIXEL" to 0.75f, "CARTOON" to 0.8f, "CREEPY" to 0.8f, "BOLD_CONDENSED" to 0.85f, "ROUNDED" to 0.85f, "RETRO_NEON" to 0.85f, "URBAN" to 0.85f)
+
+private suspend fun googleTtf(family: String): String? = withContext(Dispatchers.IO) {
+    runCatching {
+        val conn = java.net.URL("https://fonts.googleapis.com/css2?family=" + family.replace(' ', '+')).openConnection() as java.net.HttpURLConnection
+        conn.connectTimeout = 6000; conn.readTimeout = 8000
+        conn.setRequestProperty("User-Agent", "Mozilla/4.0 (compatible; MSIE 8.0; Windows NT 6.1)")
+        val css = conn.inputStream.bufferedReader().use { it.readText() }
+        Regex("""src:\s*url\((https:[^)]+)\)""").find(css)?.groupValues?.get(1)
+    }.getOrNull()
+}
+
+@Composable
+fun rememberLegacyNameFont(key: String?): FontFamily? {
+    val family = key?.let { LEGACY_FONTS[it] } ?: return null
+    val ctx = LocalContext.current
+    val id = "legacy:$family"
+    var font by remember(id) { mutableStateOf(fontCache[id]) }
+    LaunchedEffect(id) {
+        if (font == null && !fontCache.containsKey(id)) {
+            val f = googleTtf(family)?.let { loadFont(ctx, id, it) }
+            fontCache[id] = f
+            font = f
+        }
+    }
+    return font
+}

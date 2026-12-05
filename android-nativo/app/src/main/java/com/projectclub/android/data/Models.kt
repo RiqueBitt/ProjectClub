@@ -39,6 +39,10 @@ data class User(
     val profileNameColor: String? = null,
     /** Efeito do nome; "FX_<CHAVE>" = efeito de texto da Loja (ui/common/NameFx.kt). */
     val profileNameEffect: String? = null,
+    /** Estilo de nome clássico (igual ao site, utils/nameStyle.js): fonte, 2ª cor e cores do arco-íris/glitch (JSON). */
+    val profileNameFont: String? = null,
+    val profileNameColor2: String? = null,
+    val profileNameColors: String? = null,
     val platformRole: String? = null,
     val accountLevel: Int? = null,
     val email: String? = null,
