@@ -423,6 +423,11 @@ function startActivityDetection(onChange) {
   let running = false;
   let spotifyOpen = false;
   let lastTickAt = 0;
+  // Varredura de processos (tasklist/ps + Steam + janelas visíveis): no
+  // máximo a cada ~4 s. Com o Spotify aberto o laço roda a cada 2 s só pela
+  // música — antes listava TODOS os processos do sistema a cada 2 s junto.
+  let lastScanAt = 0;
+  let lastScan = null; // { found, steamAppId }
   const tick = async () => {
     if (running) return;
     const now = Date.now();
@@ -430,7 +435,8 @@ function startActivityDetection(onChange) {
     running = true;
     lastTickAt = now;
     try {
-      const found = await detectGameOrApp(platform);
+      const fresh = !lastScan || now - lastScanAt >= 3900;
+      const found = fresh ? await detectGameOrApp(platform) : lastScan.found;
       const { app, spotifyRunning } = found;
       // BUG CORRIGIDO ("jogo em segundo plano contando como jogando"): a
       // Steam continua dizendo qual jogo está rodando mesmo com ele
@@ -438,11 +444,12 @@ function startActivityDetection(onChange) {
       // janela visível tinha acabado de tirar. Agora o AppID da Steam só
       // vale se tiver uma janela visível de um jogo da Steam na tela (ou
       // se não deu pra saber quais janelas estão abertas).
-      let steamAppId = await runningSteamAppId(platform, found.steamRunning);
-      if (steamAppId) {
+      let steamAppId = fresh ? await runningSteamAppId(platform, found.steamRunning) : lastScan.steamAppId;
+      if (fresh && steamAppId) {
         const visible = await listVisibleWindowProcesses(platform);
         if (visible && !visibleSteamGame && !(found.game && found.game.steamAppId === steamAppId)) steamAppId = null;
       }
+      if (fresh) { lastScan = { found, steamAppId }; lastScanAt = now; }
       const game = mergeSteamGame(found.game, steamAppId, steamDetector.installedGameName);
       spotifyOpen = !!spotifyRunning;
       let activity = null;
