@@ -385,7 +385,7 @@ test('fila: perguntas diretas passam na frente e tiram o trabalho de fundo quand
     if (body.messages.at(-1).content === 'primeira') await gate;
     assert.equal(body.stream, false);
     assert.equal(body.think, false);
-    assert.equal(body.options.num_ctx, 1024);
+    assert.equal(body.options.num_ctx, 2048);
     return { message: { content: `ok ${body.messages.at(-1).content}` } };
   });
   const ask = (content, priority) => bot.askModel([{ role: 'user', content }], { priority }).then((r) => r.text, (e) => e.code);

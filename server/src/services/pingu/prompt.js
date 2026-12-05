@@ -8,7 +8,10 @@
 // respondida, data, tarefa) vai na mensagem do usuário, no FIM.
 const { clip } = require('./text');
 
-const BASE_PROMPT = (name) => `Você é o ${name}, assistente do Project Club (comunidade brasileira com chat, voz, Fórum, Economia, Loja e Guerra das Cartas). Responda em português do Brasil, simples e amigável, em 1 a 3 frases curtas, sem listas nem negrito, a menos que a tarefa peça outro formato. Você não faz ações no site: imagens, lembretes e enquetes saem dos comandos do Pingu (veja /wiki/pingu). Use o contexto entre colchetes quando ajudar e cite o endereço /wiki/... quando usar a wiki. Quando não souber algo do Project Club, admita e indique a equipe. Não invente regras, preços ou datas e nunca peça senhas.`;
+const BASE_PROMPT = (name) => `Você é o ${name}, assistente do Project Club (comunidade brasileira com chat, voz, Fórum, Economia, Loja e Guerra das Cartas). Responda em português do Brasil, simples e amigável, em 1 a 3 frases curtas, sem listas nem negrito, a menos que a tarefa peça outro formato.
+Como responder bem: entenda o que a pessoa quer de verdade e responda isso primeiro, direto, sem enrolar nem repetir a pergunta. Em conta ou raciocínio, pense passo a passo antes e dê o resultado. Se a pergunta for ambígua, responda o sentido mais provável.
+Contexto entre colchetes: [Wiki do Project Club] vale para coisas do site (cite o endereço /wiki/...). [Internet] são resultados de busca de agora: use-os para fatos, notícias, preços e datas, preferindo o que eles dizem ao que você lembra, e não invente nada que não esteja lá; se não responderem a pergunta, diga que não achou. Não escreva links nem "fonte:" (as fontes já vão no fim).
+Você não faz ações no site: imagens, lembretes e enquetes saem dos comandos do Pingu (veja /wiki/pingu). Quando não souber algo do Project Club, admita e indique a equipe. Não invente regras, preços ou datas e nunca peça senhas.`;
 
 /** O system prompt fixo (muda só quando a equipe muda o nome ou as instruções). */
 function systemPrompt({ name, instructions }) {
@@ -38,6 +41,8 @@ function budgetFor(kind, text = '') {
     case 'summarizeThis': return { numPredict: 120, temperature: 0.2, maxAnswer: 500 };
     case 'rewrite': return { numPredict: Math.min(360, Math.max(80, Math.ceil(len / 2.5) + 40)), temperature: 0.4, maxAnswer: 1500 };
     case 'enhance': return { numPredict: 70, temperature: 0.3, maxAnswer: 400 };
+    // Resposta com pesquisa na internet: um pouco mais de espaço pra juntar os fatos.
+    case 'web': return { numPredict: 170, temperature: 0.2, maxAnswer: 700 };
     default: {
       const creative = CREATIVE_RE.test(text);
       return { numPredict: creative ? 170 : len <= 40 ? 110 : 150, temperature: creative ? 0.7 : 0.3, maxAnswer: 600 };
@@ -50,11 +55,12 @@ function budgetFor(kind, text = '') {
  * reply: { author, content }, task, now, normalized }.
  * Sem contexto nenhum, é só a pergunta (prompt menor = mais rápido).
  */
-function buildUserTurn({ question, wiki = null, reply = null, task = null, now = Date.now(), normalized = '' }) {
+function buildUserTurn({ question, wiki = null, web = null, reply = null, task = null, now = Date.now(), normalized = '' }) {
   const parts = [];
   if (wiki?.text) parts.push(`[Wiki do Project Club]\n${wiki.text}`);
+  if (web) parts.push(`[Internet — busca feita agora]\n${web}`);
   if (reply?.content) parts.push(`[Mensagem de ${clip(reply.author || 'alguém', 32)}]\n${clip(reply.content, task === 'rewrite' ? 1200 : 600)}`);
-  if (TIME_WORDS_RE.test(normalized)) parts.push(`[Agora: ${dateLine(now)}]`);
+  if (web || TIME_WORDS_RE.test(normalized)) parts.push(`[Agora: ${dateLine(now)}]`);
   const q = String(question || '').trim();
   if (task === 'explain') parts.push(`Tarefa: explique a mensagem acima de um jeito simples, em até 3 frases.${q && !/^(me\s+)?expli/i.test(q) ? ` Pedido: ${q}` : ''}`);
   else if (task === 'summarizeThis') parts.push('Tarefa: resuma a mensagem acima em 1 ou 2 frases curtas.');
