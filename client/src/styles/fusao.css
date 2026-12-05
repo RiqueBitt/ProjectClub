@@ -334,8 +334,8 @@ html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-
 html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update) svg { position: relative; }
 html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update):hover { background: transparent; }
 html:root[data-visual='club'][data-fusao] .app-title-bar-btn:not(.app-title-bar-btn--update):hover::before { background: var(--bg-modifier-hover); }
-html:root[data-visual='club'][data-fusao] .app-title-bar-btn--close:hover { color: #FFFFFF; }
-html:root[data-visual='club'][data-fusao] .app-title-bar-btn--close:hover::before { background: #E5484D; }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn.app-title-bar-btn--close:not(.app-title-bar-btn--update):hover { color: #FFFFFF; }
+html:root[data-visual='club'][data-fusao] .app-title-bar-btn.app-title-bar-btn--close:not(.app-title-bar-btn--update):hover::before { background: #E5484D; }
 
 /* ---------------------------------------------------------------
    6. Fundo e chat
@@ -455,6 +455,20 @@ html:root[data-visual='club'][data-fusao] .home-hero { border-radius: 20px; box-
     background:
       linear-gradient(90deg, rgb(8, 9, 14) 0%, rgb(8, 9, 14) 48%, rgba(8, 9, 14, .74) 74%, rgba(8, 9, 14, .5) 100%),
       linear-gradient(0deg, rgb(8, 9, 14) 0%, rgba(8, 9, 14, .9) 56%, rgba(8, 9, 14, 0) 100%);
+  }
+}
+/* Os outros destaques com arte (evento, coleção): a faixa escura atrás do texto fica um pouco
+   mais forte que a do app, pra o texto não brigar com arte clara ou com letras grandes. */
+@media (min-width: 701px) {
+  html:root[data-visual='club'][data-fusao] .hc-slide.has-art:not(.hc-news):not(.hc-sub) .hc-shade {
+    background:
+      linear-gradient(90deg, rgba(8, 9, 14, .92) 0%, rgba(8, 9, 14, .8) 42%, rgba(8, 9, 14, .25) 70%, rgba(8, 9, 14, 0) 88%),
+      linear-gradient(0deg, rgba(8, 9, 14, .6), transparent 50%);
+  }
+}
+@media (max-width: 700px) {
+  html:root[data-visual='club'][data-fusao] .hc-slide.has-art:not(.hc-news):not(.hc-sub) .hc-shade {
+    background: linear-gradient(0deg, rgba(8, 9, 14, .95) 0%, rgba(8, 9, 14, .8) 58%, rgba(8, 9, 14, .35) 100%);
   }
 }
 /* "Dezembro De 2026" → "Dezembro de 2026" (só a primeira letra em maiúscula). */
