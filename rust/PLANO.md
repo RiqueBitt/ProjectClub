@@ -83,8 +83,10 @@ Cada fase é publicável sozinha, só quando o dono liberar.
   - [x] amigos (`/api/friends`): lista, bloqueados, pedir (com a
         privacidade de pedidos), responder (aceitar já cria a conversa
         direta), desfazer, bloquear e desbloquear
-  - [ ] próximo: as partes do perfil (fãs, traços, enquetes, visitas,
-        recados, depoimentos)
+  - [x] recados (`/api/scraps`) e depoimentos (`/api/testimonials`):
+        escrever, listar (100 por página), pendentes, aprovar/recusar e
+        apagar, com os mesmos avisos em tempo real (05/12/2026)
+  - [ ] próximo: as outras partes do perfil (fãs, traços, enquetes, visitas)
   - [ ] depois: amigos, mensagens, comunidades, economia, staff…
 
 ### Fase 1 — o que já tem

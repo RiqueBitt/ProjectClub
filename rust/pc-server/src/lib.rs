@@ -341,6 +341,26 @@ fn ported(state: &AppState) -> Router<AppState> {
         )
         .route("/api/friends/{id}/respond", post(routes::friends::respond))
         .route("/api/friends/{id}", delete(routes::friends::remove))
+        .route(
+            "/api/scraps/{id}",
+            get(routes::wall::scrap_list)
+                .post(routes::wall::scrap_write)
+                .delete(routes::wall::scrap_remove),
+        )
+        .route(
+            "/api/testimonials/pending/mine",
+            get(routes::wall::testimonial_pending),
+        )
+        .route(
+            "/api/testimonials/{id}",
+            get(routes::wall::testimonial_list)
+                .post(routes::wall::testimonial_write)
+                .delete(routes::wall::testimonial_remove),
+        )
+        .route(
+            "/api/testimonials/{id}/respond",
+            post(routes::wall::testimonial_respond),
+        )
         .route("/api/internal", any(not_found))
         .route("/api/internal/{*rest}", any(not_found))
         .method_not_allowed_fallback(proxy::forward)
