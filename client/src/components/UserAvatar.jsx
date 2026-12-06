@@ -52,8 +52,9 @@ const OUTER_KEYS = ['margin', 'marginLeft', 'marginRight', 'marginTop', 'marginB
 // still: foto PARADA (só o primeiro quadro de um GIF/WebP animado) — usado na
 // lista de membros, onde só a placa de identificação anima (dez/2026).
 export default function UserAvatar({ user, size = 32, className = '', style = {}, noDecoration = false, still = false }) {
-  // Molduras de avatar: desligadas em nov/2026 e religadas em 06/12/2026, com a arte nova (pedido do dono).
-  const deco = noDecoration ? null : parseDecoration(user?.avatarDecoration);
+  // Molduras de avatar desligadas (pedido do dono): só a foto. Saíram em nov/2026, voltaram em
+  // 06/12/2026 com a arte nova e ele mandou desligar de novo no mesmo dia.
+  const deco = noDecoration || true ? null : parseDecoration(user?.avatarDecoration);
   if (!deco) return <BaseAvatar user={user} size={size} className={className} style={style} still={still} />;
   const scale = Math.min(2.8, Math.max(1, Number(deco.s) || 1.2));
   // A caixa (layout) continua com o tamanho do avatar; só a moldura cresce.

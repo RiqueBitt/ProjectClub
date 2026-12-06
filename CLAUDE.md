@@ -105,10 +105,11 @@ aceita de 1.2 a 1.6). Não é a escala "justa" (foto enchendo o furo: dava 1.57 
 moldura (`--molduras-base --saida <pasta>` desenha a base antiga, só pra olhar). Trocou a arte de um arquivo que já existia? Suba
 `FRAME_ART` (ou `BANNER_ART`) em `server/scripts/colecoes-data.js` e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
 guardado no navegador e o `?v=` no endereço é o que faz todo mundo ver a nova.
-As molduras ficaram **desligadas** no app de nov/2026 até 06/12/2026, quando o dono mandou religar com a arte nova: a
-foto desenha a moldura (`client/src/components/UserAvatar.jsx`; Android `ui/common/Common.kt`) e a Loja lista
-(`client/src/pages/LojaPage.jsx`, Provador em `components/shop/ShopTryOn.jsx`; Android `ui/store/StoreScreen.kt`). Equipar é pela
-Loja (Meus itens ou a página do item); o editor de perfil não tem seção de moldura.
+As molduras estão **desligadas** no app: saíram em nov/2026, voltaram em 06/12/2026 com a arte nova e o dono mandou
+desligar de novo no mesmo dia (não gostou de como ficaram). A foto não desenha moldura (`client/src/components/UserAvatar.jsx`;
+Android `ui/common/Common.kt`) e a Loja não lista (`client/src/pages/LojaPage.jsx`, Provador em `components/shop/ShopTryOn.jsx`;
+Android `ui/store/StoreScreen.kt`). Nada foi apagado: os arquivos, os itens no banco e a moldura que cada conta tinha
+equipada continuam guardados. Religar = desfazer o desligamento nesses 5 arquivos (só com o dono pedindo).
 
 Vitrine de aparelhos da página inicial (`client/src/pages/LandingPage.jsx`, `.lc-stage`): o monitor, o
 notebook e o celular são molduras em CSS e as telas são **do app de verdade**

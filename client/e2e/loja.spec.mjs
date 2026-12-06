@@ -93,9 +93,7 @@ test('busca encontra itens por nome e descrição', async ({ page }) => {
   await page.getByRole('textbox', { name: 'Buscar na loja' }).fill('neon');
   await expect(page.getByRole('heading', { name: /Resultados para/ })).toBeVisible();
   await page.getByRole('textbox', { name: 'Buscar na loja' }).fill('fogo');
-  // "Brasa" é moldura e também efeito de texto: a busca acha os dois.
-  await expect(page.locator('.room-card.k-deco', { hasText: 'Brasa' })).toBeVisible();
-  await expect(page.locator('.room-card.k-textfx', { hasText: 'Brasa' })).toBeVisible();
+  await expect(page.locator('.room-card', { hasText: 'Brasa' })).toBeVisible();
 });
 
 test('painel: gerenciamento de apoio pede motivo e confirma antes de remover', async ({ page }, info) => {

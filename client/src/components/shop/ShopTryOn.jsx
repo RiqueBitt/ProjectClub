@@ -7,7 +7,7 @@ import UiIcon from '../UiIcon.jsx';
 // Provador da Loja (igual ao "Painel de estilos de perfil" do Discord):
 // combine moldura, efeito de texto, estilo e fonte e veja no seu perfil antes de
 // comprar. Mostra o que falta comprar e quanto custa tudo junto.
-const KINDS = [['deco', 'Moldura de avatar'], ['textfx', 'Efeito de texto'], ['style', 'Estilo de perfil'], ['font', 'Fonte do nome']];
+const KINDS = [['textfx', 'Efeito de texto'], ['style', 'Estilo de perfil'], ['font', 'Fonte do nome']];
 const styleKey = (i) => i?.data?.style || (i?.key || '').replace(/^style:/, '') || null;
 const fontRaw = (i) => (i?.data?.family ? JSON.stringify({ id: i.id, family: i.data.family, url: i.data.url || null }) : null);
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
