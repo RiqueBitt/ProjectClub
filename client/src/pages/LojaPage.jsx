@@ -165,7 +165,8 @@ function allItems(data) {
       priceGems: c.source === 'SHOP' ? c.priceGems : null, owned: !!c.owned, createdAt: c.createdAt || 0, popularity: 0,
     }));
   return [
-    // Molduras de avatar saíram do Project Club (nov/2026).
+    // Molduras de avatar: saíram em nov/2026 e voltaram em 06/12/2026 com a arte nova.
+    ...(data?.decorations || []).map((d) => ({ ...d, kind: 'deco' })),
     ...(data?.textEffects || []).map((e) => ({ ...e, kind: 'textfx' })),
     ...(data?.fonts || []).map((f) => ({ ...f, kind: 'font' })),
     ...(data?.styles || []).map((st) => ({ ...st, kind: 'style' })),
@@ -397,6 +398,7 @@ export default function LojaPage() {
       { id: 'tryon', label: 'Provador', icon: 'user' },
     ] },
     { group: 'Categorias', items: [
+      ...(count('deco') > 0 ? [{ id: 'deco', label: KIND.deco.plural, icon: 'frame', n: count('deco') }] : []),
       { id: 'textfx', label: KIND.textfx.plural, icon: 'sparkles', n: count('textfx') },
       ...(count('font') > 0 ? [{ id: 'font', label: KIND.font.plural, icon: 'font', n: count('font') }] : []),
       ...(count('style') > 0 ? [{ id: 'style', label: KIND.style.plural, icon: 'palette', n: count('style') }] : []),
@@ -677,7 +679,7 @@ function Home({ items, collections, go, ctx }) {
       <section className="room-section">
         <SectionHead title="Categorias" />
         <div className="room-cats">
-          {['textfx', ...['font', 'style'].filter((k) => items.some((i) => i.kind === k)), ...(CARDS_WAR_ON && items.some((i) => i.kind === 'back') ? ['back'] : [])].map((k) => (
+          {[...(items.some((i) => i.kind === 'deco') ? ['deco'] : []), 'textfx', ...['font', 'style'].filter((k) => items.some((i) => i.kind === k)), ...(CARDS_WAR_ON && items.some((i) => i.kind === 'back') ? ['back'] : [])].map((k) => (
             <button key={k} type="button" className={`room-cat k-${k}`} onClick={() => go(k)}>
               <span className="room-cat-ico"><Ico name={KIND[k].icon} size={22} /></span>
               <strong>{KIND[k].plural}</strong>
@@ -955,7 +957,7 @@ function OwnedPage({ list, go, ctx }) {
       {list.length === 0 ? <Empty title="Inventário vazio" text="O que você comprar ou ganhar aparece aqui." action={{ label: 'Ir para a loja', onClick: () => go('home') }} /> : (
         <>
           {equipped.length > 0 && <Shelf title="Em uso agora" list={equipped} ctx={ctx} />}
-          {['textfx', 'font', 'style', 'back'].map((k) => <Shelf key={k} title={KIND[k].plural} list={list.filter((i) => i.kind === k)} ctx={ctx} />)}
+          {['deco', 'textfx', 'font', 'style', 'back'].map((k) => <Shelf key={k} title={KIND[k].plural} list={list.filter((i) => i.kind === k)} ctx={ctx} />)}
         </>
       )}
     </div>

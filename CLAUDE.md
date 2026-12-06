@@ -104,6 +104,10 @@ Cada moldura tem a sua escala (a foto encaixa por baixo do contorno de dentro): 
 moldura (`--molduras-base --saida <pasta>` desenha a base antiga, só pra olhar). Trocou a arte de um arquivo que já existia? Suba
 `FRAME_ART` (ou `BANNER_ART`) em `server/scripts/colecoes-data.js` e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
 guardado no navegador e o `?v=` no endereço é o que faz todo mundo ver a nova.
+As molduras ficaram **desligadas** no app de nov/2026 até 06/12/2026, quando o dono mandou religar com a arte nova: a
+foto desenha a moldura (`client/src/components/UserAvatar.jsx`; Android `ui/common/Common.kt`) e a Loja lista
+(`client/src/pages/LojaPage.jsx`, Provador em `components/shop/ShopTryOn.jsx`; Android `ui/store/StoreScreen.kt`). Equipar é pela
+Loja (Meus itens ou a página do item); o editor de perfil não tem seção de moldura.
 
 Vitrine de aparelhos da página inicial (`client/src/pages/LandingPage.jsx`, `.lc-stage`): o monitor, o
 notebook e o celular são molduras em CSS e as telas são **do app de verdade**

@@ -105,8 +105,8 @@ for (const vp of VIEWPORTS) {
       await page.screenshot({ path: `${SHOTS}/bau-modal-${vp.name}.png` });
     });
 
-    test('Molduras de avatar desligadas: quem tinha moldura aparece só com a foto', async ({ page }) => {
-      // Mensagens: uma do usuário que tinha moldura e uma de outro sem.
+    test('Moldura de avatar: aparece por cima da foto e a foto continua do mesmo tamanho', async ({ page }) => {
+      // Mensagens: uma de quem tem moldura e uma de outro sem. (Religadas em 06/12/2026.)
       const now = Date.now();
       const other = { ...ME, id: '5', displayName: 'Lia', username: 'lia', avatarDecoration: null };
       await page.route(/\/api\/messages(\?|$)/, (r) => json(r, { messages: [
@@ -117,7 +117,8 @@ for (const vp of VIEWPORTS) {
       await page.goto('/channels/ch2');
       const avatars = page.locator('.message .avatar.clickable');
       await expect(avatars.nth(1)).toBeVisible({ timeout: 20_000 });
-      await expect(page.locator('.avatar-decoration')).toHaveCount(0);
+      // Só quem tem moldura ganha a imagem por cima; a caixa da foto não muda de tamanho.
+      await expect(page.locator('.message .avatar-decoration')).toHaveCount(1);
       const withDeco = await avatars.nth(0).locator('img').first().boundingBox();
       const without = await avatars.nth(1).locator('img').first().boundingBox();
       expect(Math.round(withDeco.width)).toBe(Math.round(without.width));
@@ -130,10 +131,10 @@ for (const vp of VIEWPORTS) {
       const mini = page.locator('.mini-profile-card');
       await expect(mini).toBeVisible();
       await page.waitForTimeout(500);
-      await expect(mini.locator('.avatar-decoration')).toHaveCount(0);
+      await expect(mini.locator('.avatar-decoration')).toHaveCount(1);
       const miniImg = await mini.locator('.mini-profile-avatar img').first().evaluate((el) => ({ w: el.offsetWidth, h: el.offsetHeight }));
       expect(miniImg).toEqual({ w: 84, h: 84 });
-      await page.screenshot({ path: `${SHOTS}/miniperfil-sem-moldura-${vp.name}.png` });
+      await page.screenshot({ path: `${SHOTS}/miniperfil-com-moldura-${vp.name}.png` });
     });
   });
 }
