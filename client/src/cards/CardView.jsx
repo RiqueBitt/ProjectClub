@@ -1,6 +1,7 @@
 import { CoinIcon, GemIcon } from '../components/CurrencyIcon.jsx';
 import { memo, useState } from 'react';
 import { cardIcon } from './cardIcons.js';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Visual das cartas da Guerra das Cartas. Sem imagem enviada pela staff, a arte
 // é gerada (SVG determinístico a partir do elemento + nome), então toda
@@ -222,8 +223,8 @@ export function CardView({ card, size = 'md', className = '', onClick, quantity,
         )}
       </span>
       {showQty && quantity > 0 && <span className="tcg-qty">x{quantity}</span>}
-      {showQty && card.foil > 0 && <span className="tcg-foil-badge" title={`${card.foil} brilhante(s)`}>✦ {card.foil}</span>}
-      {showQty && card.golden > 0 && <span className="tcg-gold-badge" title={`${card.golden} dourada(s)`}>★ {card.golden}</span>}
+      {showQty && card.foil > 0 && <span className="tcg-foil-badge" title={`${card.foil} brilhante(s)`}><UiIcon name="sparkles" size={11} /> {card.foil}</span>}
+      {showQty && card.golden > 0 && <span className="tcg-gold-badge" title={`${card.golden} dourada(s)`}><UiIcon name="star" size={11} /> {card.golden}</span>}
       {showQty && !quantity && <span className="tcg-missing">Não tem</span>}
       {badge}
       {children}

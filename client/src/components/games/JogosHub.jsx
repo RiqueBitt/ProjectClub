@@ -13,6 +13,7 @@ import { PartyCard, CreatePartyModal } from '../../pages/gamehub/PartiesTab.jsx'
 import { ClipCard, ClipPlayer } from '../../pages/gamehub/ClipsTab.jsx';
 import { BuildCard } from '../../pages/gamehub/BuildsTab.jsx';
 import '../../styles/jogos-hub.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Game Hub → Início (nov/2026): vitrine, a Hotlist do mês (os 5 mais
 // jogados no clube), grátis da semana, partidas abertas, clipes e builds,
@@ -59,10 +60,10 @@ function BlackoutFeature({ navigate }) {
         <h2 className="jh-bo-title" id="jh-bo-h">BLACKOUT</h2>
         <p className="jh-bo-sub">Fantasia urbana no Brasil depois do Apagão. Crie seu personagem, abra uma mesa e jogue com os amigos.</p>
         <ul className="jh-bo-feats">
-          <li>🗺️ Mesa em 3D ou 2D, com tokens e neblina</li>
-          <li>📜 Fichas com trilhas, poderes e level up</li>
-          <li>🎲 Dois dados, dificuldade, estresse e a roleta</li>
-          <li>🎙️ Voz e câmera com quem você convidar</li>
+          <li><UiIcon name="map" size={15} /> Mesa em 3D ou 2D, com tokens e neblina</li>
+          <li><UiIcon name="script" size={15} /> Fichas com trilhas, poderes e level up</li>
+          <li><UiIcon name="dice" size={15} /> Dois dados, dificuldade, estresse e a roleta</li>
+          <li><UiIcon name="microphone" size={15} /> Voz e câmera com quem você convidar</li>
         </ul>
         <div className="jh-bo-cta">
           <button type="button" className="jh-bo-btn is-pri" onClick={() => navigate('/compendio-blackout?mesa=1')}>Abrir uma mesa</button>

@@ -9,6 +9,7 @@ import RpgTable from '../../components/voice/RpgTable.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
 import '../../styles/voice.css';
 import '../../styles/call-activities-embed.css';
+import UiIcon from '../../components/UiIcon.jsx';
 
 // Atividades da call DENTRO do app Android (WebView transparente por cima da
 // tela nativa da chamada). São os MESMOS componentes do PC — palco do vídeo/
@@ -161,7 +162,7 @@ export default function CallActivitiesEmbed() {
       <div className="cae-rpg-share">
         {sharing.map((p) => (
           <button key={p.userId} type="button" className="btn-primary" onClick={() => { try { bridge()?.showScreen?.(p.userId); } catch { /* sem app */ } }}>
-            📺 Ver a tela de {memberFor(p.userId)?.displayName || 'quem transmite'}
+            <UiIcon name="device-tv" size={15} /> Ver a tela de {memberFor(p.userId)?.displayName || 'quem transmite'}
           </button>
         ))}
       </div>

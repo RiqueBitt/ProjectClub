@@ -4,6 +4,7 @@ import { listServerStickers, createServerSticker, updateServerSticker, deleteSer
 import { useStore } from '../../store/useStore';
 import { usePromptDialog } from '../../utils/usePromptDialog.jsx';
 import cancelIcon from '../../assets/icons/cancel.png';
+import UiIcon from '../UiIcon.jsx';
 
 const NAME_RE = /^[a-zA-Z0-9_ ]{2,32}$/;
 const MAX_MB = 5;
@@ -164,7 +165,7 @@ export default function StickerManagerModal({ onClose }) {
               {/* Item pedido: "poder apagar categorias e mudar o ícone
                   delas" — botão de editar explícito, em vez de só o
                   clique duplo escondido de antes. */}
-              <button type="button" className="asset-collection-edit-btn" title="Editar coleção" onClick={() => { setCollectionError(''); setCollectionForm({ id: c.id, name: c.name, iconUrl: c.iconUrl, iconFile: null }); }}>✎</button>
+              <button type="button" className="asset-collection-edit-btn" title="Editar coleção" onClick={() => { setCollectionError(''); setCollectionForm({ id: c.id, name: c.name, iconUrl: c.iconUrl, iconFile: null }); }}><UiIcon name="pencil" size={13} /></button>
             </div>
           ))}
           <button type="button" className="asset-collection-chip asset-collection-add" onClick={() => { setCollectionError(''); setCollectionForm({ name: '', iconFile: null, iconUrl: null }); }}>
@@ -214,7 +215,7 @@ export default function StickerManagerModal({ onClose }) {
             <img src={previewUrl} alt="" className="emoji-dropzone-preview" />
           ) : (
             <div className="emoji-dropzone-hint">
-              <span className="emoji-dropzone-icon">🏷️</span>
+              <span className="emoji-dropzone-icon"><UiIcon name="sticker" size={30} /></span>
               Arraste uma imagem aqui ou clique para escolher
               <span className="dim">PNG, JPG, GIF ou WEBP · até {MAX_MB}MB</span>
             </div>

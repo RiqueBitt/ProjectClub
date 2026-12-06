@@ -53,7 +53,9 @@ import {
 // Item pedido: "remover o fundo preto das fotos de perfil que não têm
 // fundo e deixar transparente pra mostrar a cor do perfil". Fotos que
 // perderam a transparência (salvas antes da correção, ou exportadas por
-// outro programa) ficam com o fundo preto "chapado". A partir das bordas,
+// outro programa) ficam com o fundo preto "chapado". (Dez/2026: o dono pediu
+// que a parte transparente fique transparente de verdade, sem a cor do perfil
+// atrás — ver avatarBackdrop em UserAvatar.jsx.) A partir das bordas,
 // apaga o preto ligado ao contorno (flood fill) — o preto DENTRO do
 // desenho (olhos, contorno) fica, porque não encosta na borda.
 const BG_TOL = 38; // até onde conta como "preto"
@@ -458,8 +460,8 @@ export default function ImageCropperModal({
             <span className="ifx-bgtoggle-text">
               <b>Tirar fundo preto</b>
               <small>{bgInfo.hasAlpha
-                ? 'Sua imagem já tem fundo transparente — ele vai mostrar a cor do perfil.'
-                : bgInfo.suggest ? 'Detectamos um fundo preto: ele vira transparente e mostra a cor do seu perfil.' : 'Apaga o preto que encosta na borda da imagem.'}</small>
+                ? 'Sua imagem já tem fundo transparente — ela fica assim, sem cor atrás.'
+                : bgInfo.suggest ? 'Detectamos um fundo preto: ele vira transparente, sem cor atrás.' : 'Apaga o preto que encosta na borda da imagem.'}</small>
             </span>
             {bgBusy && <span className="ifx-spinner small" />}
           </label>
@@ -491,7 +493,7 @@ export default function ImageCropperModal({
                     <img src={shownUrl} alt="" draggable={false} style={bannerImageStyle(framing)} />
                   </span>
                 ))}
-                <span className="ifx-prev-av-note">Áreas transparentes mostram a cor do seu perfil.</span>
+                <span className="ifx-prev-av-note">Áreas transparentes ficam transparentes de verdade: aparece o que estiver atrás da foto.</span>
               </div>
             )}
           </div>

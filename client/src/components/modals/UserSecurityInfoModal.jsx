@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Modal from '../Modal.jsx';
 import { adminGetUserSecurityInfo } from '../../api/endpoints';
+import UiIcon from '../UiIcon.jsx';
 
 // Opened from the admin panel's Users tab — deliberately its own separate
 // modal (not just another column in the table) since this is genuinely
@@ -18,7 +19,7 @@ export default function UserSecurityInfoModal({ userId, onClose }) {
     <Modal title="Informações confidenciais" onClose={onClose} width="560px">
       <div className="settings-grid">
         <p className="text-danger">
-          ⚠️ Dados sensíveis — visíveis só pra staff, nunca pro próprio usuário. Use com responsabilidade (investigação de abuso/contas duplicadas), não por curiosidade.
+          <UiIcon name="alert-triangle" size={14} /> Dados sensíveis — visíveis só pra staff, nunca pro próprio usuário. Use com responsabilidade (investigação de abuso/contas duplicadas), não por curiosidade.
         </p>
         {error && <div className="auth-error">{error}</div>}
         {!data && !error && <p className="dim">Carregando...</p>}
@@ -28,7 +29,7 @@ export default function UserSecurityInfoModal({ userId, onClose }) {
               <h4>Conta</h4>
               <p className="dim">
                 {data.user.displayName} (@{data.user.username}) · ID {data.user.publicId}<br />
-                E-mail: {data.user.email} {data.user.emailVerified ? '✅' : '❌ não verificado'}<br />
+                E-mail: {data.user.email} {data.user.emailVerified ? <UiIcon name="circle-check" size={14} /> : <><UiIcon name="circle-x" size={14} /> não verificado</>}<br />
                 Criada em: {new Date(data.user.createdAt).toLocaleString('pt-BR')}<br />
                 2FA: {data.user.twoFactorEnabled ? 'Ativado' : 'Desativado'}
                 {data.user.failedLoginAttempts > 0 && <><br />Tentativas de login falhas: {data.user.failedLoginAttempts}</>}
@@ -48,7 +49,7 @@ export default function UserSecurityInfoModal({ userId, onClose }) {
 
             {data.sharedIpAccounts.length > 0 && (
               <div className="settings-block">
-                <h4 className="text-danger">⚠️ Outras contas com o mesmo IP ({data.sharedIpAccounts.length})</h4>
+                <h4 className="text-danger"><UiIcon name="alert-triangle" size={15} /> Outras contas com o mesmo IP ({data.sharedIpAccounts.length})</h4>
                 <p className="dim">Pode indicar contas alternativas da mesma pessoa (útil pra checar evasão de banimento).</p>
                 <table className="admin-table">
                   <tbody>

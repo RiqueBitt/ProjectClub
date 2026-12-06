@@ -10,6 +10,7 @@ import {
   cardsCampaign, cardsStartCampaign, cardsQueue, cardsLeaveQueue, cardsLive, cardsBrawl, cardsStartBrawl, cardsStartTutorial, cardsChest, cardsOpenChest, cardsPass, errMsg,
 } from './api';
 import { sfx } from './sfx';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Início da Arena: destaque com sua melhor carta, temporada, partida rápida,
 // missões, campanha, bots, amigos jogando agora e histórico.
@@ -231,12 +232,12 @@ export default function ArenaHome({ home, me, cards, onStartMatch, onReload, onW
 
       <section className="tcg-daily">
         <div className="tcg-daily-item is-streak" title="A primeira partida de cada dia dá moedas — e o bônus cresce a cada dia seguido.">
-          <span className="tcg-daily-icon">🔥</span>
+          <span className="tcg-daily-icon"><UiIcon name="flame" size={22} /></span>
           <span><b>{home.player.streakDays || 0} dia(s) seguidos</b><small>{home.player.lastPlayDay === todayKey() ? 'Sequência garantida hoje' : 'Jogue hoje para ganhar o bônus'}</small></span>
         </div>
         {chest && (
           <div className={`tcg-daily-item is-chest${chest.ready ? ' is-ready' : ''}`}>
-            <span className="tcg-daily-icon">{chest.ready ? '🎁' : '📦'}</span>
+            <span className="tcg-daily-icon"><UiIcon name={chest.ready ? 'gift' : 'package'} size={22} /></span>
             <span>
               <b>Baú de vitórias</b>
               <small>{chest.ready ? `${chest.ready} baú(s) prontos!` : chest.earned >= chest.max ? 'Baús de hoje abertos — volte amanhã' : `${chest.wins % chest.every}/${chest.every} vitórias para o próximo`}</small>
@@ -247,7 +248,7 @@ export default function ArenaHome({ home, me, cards, onStartMatch, onReload, onW
         )}
         {passInfo && (
           <div className="tcg-daily-item is-pass">
-            <span className="tcg-daily-icon">🏆</span>
+            <span className="tcg-daily-icon"><UiIcon name="trophy" size={22} /></span>
             <span>
               <b>Passe · nível {passInfo.level}</b>
               <small>{passInfo.levels.filter((l) => l.unlocked && !l.claimed).length ? `${passInfo.levels.filter((l) => l.unlocked && !l.claimed).length} prêmio(s) para pegar` : `${passInfo.intoLevel}/${passInfo.perLevel} XP`}</small>
@@ -275,7 +276,7 @@ export default function ArenaHome({ home, me, cards, onStartMatch, onReload, onW
             <h3>{brawl.brawl.label}</h3>
             <p>{brawl.brawl.desc}</p>
             <div className="tcg-brawl-foot">
-              <span className="tcg-dim">{brawl.wonThisWeek ? '✔ Prêmio da semana garantido' : <>1ª vitória: <b className="tcg-gold">+{brawl.reward.coins}</b> moedas e <b className="tcg-gem-t">+{brawl.reward.gems}</b> gemas</>} · termina em {timeLeft(brawl.brawl.endsAt, now)}</span>
+              <span className="tcg-dim">{brawl.wonThisWeek ? <><UiIcon name="check" size={13} /> Prêmio da semana garantido</> : <>1ª vitória: <b className="tcg-gold">+{brawl.reward.coins}</b> moedas e <b className="tcg-gem-t">+{brawl.reward.gems}</b> gemas</>} · termina em {timeLeft(brawl.brawl.endsAt, now)}</span>
               <button type="button" className="tcg-btn primary" disabled={!!busy} onClick={async () => { setBusy('brawl'); setErr(''); try { onStartMatch(await cardsStartBrawl()); } catch (e) { setErr(errMsg(e)); } finally { setBusy(''); } }}><Icon d={UI.sword} />Jogar briga</button>
             </div>
           </div>

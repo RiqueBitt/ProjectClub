@@ -17,6 +17,7 @@ import {
 import { unmuteTarget, setTargetLevel } from '../../utils/notificationPrefs';
 import '../../styles/appearance.css';
 import '../../styles/extra-prefs.css';
+import UiIcon from '../UiIcon.jsx';
 
 function Switch({ on, onChange, label }) {
   return <button type="button" role="switch" aria-checked={!!on} aria-label={label} className={`pc-switch ${on ? 'on' : ''}`} onClick={() => onChange(!on)} />;
@@ -110,7 +111,7 @@ function ColorThemes() {
           </button>
         ))}
         <button type="button" role="radio" aria-checked={p.colorTheme === 'custom'} className={`xp-theme${p.colorTheme === 'custom' ? ' on' : ''}`} onClick={() => setExtra({ colorTheme: 'custom' })}>
-          <span className="xp-theme-swatch custom" style={{ background: swatch(custom) }}>✎</span> Personalizado
+          <span className="xp-theme-swatch custom" style={{ background: swatch(custom) }}><UiIcon name="pencil" size={12} /></span> Personalizado
         </button>
       </div>
       {p.colorTheme === 'custom' && (

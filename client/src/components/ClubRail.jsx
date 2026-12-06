@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore, isChannelUnread, useMyRoleIds } from '../store/useStore';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -66,6 +67,15 @@ export default function ClubRail() {
     return item.match(path);
   };
 
+  // Fusão: a seção aberta vai pro <html> (data-fz-sec) — é ela que pinta o app
+  // (styles/fusao.css). Sem seção aberta (perfil, configurações…) fica a cor padrão.
+  const activeKey = [...main, ...more, byKey.assinatura].filter(Boolean).find(isActive)?.key || '';
+  useEffect(() => {
+    const html = document.documentElement;
+    if (activeKey) html.setAttribute('data-fz-sec', activeKey); else html.removeAttribute('data-fz-sec');
+    return () => html.removeAttribute('data-fz-sec');
+  }, [activeKey]);
+
   // Mesma ordem de prioridade dos destaques: novidade não vista, contagem, "Ao vivo".
   const badgeFor = (item, active) => {
     if (item.key === 'comunidade') return !active && unreadChannels ? { dot: true, title: 'Mensagens novas nos canais' } : null;
@@ -91,7 +101,7 @@ export default function ClubRail() {
         key={item.key} type="button"
         className={`club-rail-btn${active ? ' is-active' : ''}${item.key === 'assinatura' ? ' is-gold' : ''}`}
         onClick={() => go(item.to)} aria-label={label} aria-current={active ? 'page' : undefined}
-        data-tip={item.label} data-tip-side="right"
+        data-tip={item.label} data-tip-side="right" data-sec={item.key}
       >
         <Glyph name={item.icon} />
         {badge?.dot && <i className="club-rail-dot" aria-hidden="true" />}
@@ -111,7 +121,7 @@ export default function ClubRail() {
         {byKey.assinatura && button(byKey.assinatura)}
         <button
           type="button" className="club-rail-btn" onClick={() => useStore.getState().openSettings()}
-          aria-label="Configurações" data-tip="Configurações" data-tip-side="right"
+          aria-label="Configurações" data-tip="Configurações" data-tip-side="right" data-sec="config"
         >
           <Glyph name="cog" />
         </button>

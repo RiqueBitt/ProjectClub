@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Peças visuais compartilhadas do Cinema (Lançamentos e Clássicos grátis).
 
@@ -73,7 +74,7 @@ export function CineCard({ it, prog, onOpen, onRemove }) {
         <span className="cine-card-media">
           <Art src={it.thumbnail} alt="" />
           <span className="cine-card-kind">{KIND[it.kind] || 'Filme'}</span>
-          {it.rating && !onRemove ? <span className="cine-card-dur is-rating">★ {Number(it.rating).toFixed(1)}</span>
+          {it.rating && !onRemove ? <span className="cine-card-dur is-rating"><UiIcon name="star" size={11} /> {Number(it.rating).toFixed(1)}</span>
             : it.duration && !onRemove ? <span className="cine-card-dur">{fmtDur(it.duration)}</span> : null}
           {pct > 0 && <span className="cine-card-prog"><i style={{ width: `${pct}%` }} /></span>}
           <span className="cine-card-play"><Ico d={P.play} size={22} fill /></span>

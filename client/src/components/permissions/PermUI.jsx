@@ -2,6 +2,7 @@
 // permissões de canais/categorias (estilo Discord).
 import { PERMISSION_INFO, matchesSearch } from '../../utils/permissionCatalog';
 import '../../styles/permissions.css';
+import UiIcon from '../UiIcon.jsx';
 
 export function Switch({ checked, onChange, disabled, label }) {
   return (
@@ -14,7 +15,7 @@ export function Switch({ checked, onChange, disabled, label }) {
       className={`pm-switch ${checked ? 'on' : ''}`}
       onClick={() => !disabled && onChange(!checked)}
     >
-      <span className="pm-switch-knob">{checked ? '✓' : '✕'}</span>
+      <span className="pm-switch-knob"><UiIcon name={checked ? 'check' : 'x'} size={11} strokeWidth={2.6} /></span>
     </button>
   );
 }
@@ -33,9 +34,9 @@ export function TriState({ value, onChange, disabled }) {
   );
   return (
     <div className="pm-tri" role="group">
-      {opt('deny', 'deny', '✕', 'Negar')}
+      {opt('deny', 'deny', <UiIcon name="x" size={13} strokeWidth={2.4} />, 'Negar')}
       {opt(null, 'neutral', '/', 'Herdar (neutro)')}
-      {opt('allow', 'allow', '✓', 'Permitir')}
+      {opt('allow', 'allow', <UiIcon name="check" size={13} strokeWidth={2.4} />, 'Permitir')}
     </div>
   );
 }
@@ -72,7 +73,7 @@ export function SearchBox({ value, onChange, placeholder = 'Buscar permissões' 
   return (
     <div className="pm-search">
       <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
-      {value ? <button type="button" onClick={() => onChange('')} aria-label="Limpar busca">✕</button> : <span aria-hidden>⌕</span>}
+      {value ? <button type="button" onClick={() => onChange('')} aria-label="Limpar busca"><UiIcon name="x" size={13} /></button> : <span aria-hidden>⌕</span>}
     </div>
   );
 }

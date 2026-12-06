@@ -7,6 +7,7 @@
 // exactly "the oldest members" the group has, matching what a 5+-member
 // group should show instead of trying to cram everyone in.
 import PenguinAvatar, { isPenguinAvatarUrl, penguinColorFromUrl } from './PenguinAvatar.jsx';
+import { avatarBackdrop } from './UserAvatar.jsx';
 
 // BUG CORRIGIDO: mesma causa do resto dos avatares desse app — um membro
 // com avatar de pinguim (avatarUrl = "penguin:<cor>", pseudo-URL, não uma
@@ -31,7 +32,7 @@ export default function ConversationIcon({ conversation, size = 'small' }) {
   return (
     <div className={`avatar ${size} group-mosaic group-mosaic-${cellClass}`}>
       {members.map((m) => (
-        <div key={m.id} className="group-mosaic-cell" style={{ background: m.profileColor || '#5865f2' }}>
+        <div key={m.id} className="group-mosaic-cell" style={{ background: avatarBackdrop(m, '#5865f2') }}>
           {m.avatarUrl ? <MosaicAvatarImg url={m.avatarUrl} /> : (m.displayName?.[0]?.toUpperCase() || '?')}
         </div>
       ))}

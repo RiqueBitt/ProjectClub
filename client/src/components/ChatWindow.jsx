@@ -28,7 +28,7 @@ import ForumChannelView from './ForumChannelView.jsx';
 import GalleryChannelView from './GalleryChannelView.jsx';
 import EmojiPicker from './EmojiPicker.jsx';
 import RichMessageInput from './RichMessageInput.jsx';
-import UserAvatar from './UserAvatar.jsx';
+import UserAvatar, { avatarBackdrop } from './UserAvatar.jsx';
 import ThreadPanel, { ThreadsButton } from './ThreadPanel.jsx';
 import StatusEmoji from './StatusEmoji.jsx';
 import MessageContextModal from './modals/MessageContextModal.jsx';
@@ -1529,7 +1529,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
         {channelHeaderIcon}
         {dmOther && (
           <div className="avatar-wrap small chat-header-avatar">
-            <div className="avatar small" style={{ background: dmOther.profileColor || '#F2894D' }}>
+            <div className="avatar small" style={{ background: avatarBackdrop(dmOther) }}>
               {dmOther.avatarUrl ? <HeaderAvatarImg url={dmOther.avatarUrl} size={34} /> : title[0]?.toUpperCase()}
             </div>
             <PresenceDot status={dmStatus} userId={dmOther?.id} />

@@ -23,7 +23,7 @@ import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import TagBadge from './TagBadge.jsx';
 import PendantIcon from './PendantIcon.jsx';
 import ClanTagBadge from './ClanTagBadge.jsx';
-import UserAvatar from './UserAvatar.jsx';
+import UserAvatar, { avatarBackdrop } from './UserAvatar.jsx';
 import ReactionChip from './ReactionChip.jsx';
 import ReportDialog from './modals/ReportDialog.jsx';
 import pinIcon from '../assets/icons/pin.png';
@@ -49,6 +49,7 @@ import CreateThreadModal from './modals/CreateThreadModal.jsx';
 import { SystemMessageRow, ThreadStarterRow, ThreadCard } from './ChatFeatureBits.jsx';
 import { parseSystemMessage, isThreadRoot } from '../utils/chatFeatures';
 import { roomPath } from '../utils/prettyLinks';
+import UiIcon from './UiIcon.jsx';
 // Fase 4: janela de gorjeta só carrega quando alguém abre.
 const TipDialog = lazy(() => import('./community/TipDialog.jsx'));
 
@@ -476,7 +477,7 @@ function MessageBody({ message, showAuthor, onReply, topics = [], onOpenTopic, i
       {message.replyTo && (
         <button type="button" className="reply-preview" onClick={jumpToReplied} title="Ir para a mensagem original">
           <span className="reply-preview-connector" aria-hidden="true" />
-          <span className="reply-preview-avatar" style={{ background: message.replyTo.author.profileColor }}>
+          <span className="reply-preview-avatar" style={{ background: avatarBackdrop(message.replyTo.author, null) }}>
             {message.replyTo.author.avatarUrl
               ? <ReplyAvatarImg url={message.replyTo.author.avatarUrl} />
               : message.replyTo.author.displayName[0].toUpperCase()}
@@ -545,13 +546,13 @@ function MessageBody({ message, showAuthor, onReply, topics = [], onOpenTopic, i
           </div>
         ) : message.contentFiltered ? (
           <div className="message-content content-filtered-notice dim" style={{ fontStyle: 'italic' }}>
-            🚫 Mensagem oculta pelo seu filtro de conteúdo (nível Alto, ver Configurações → Dados e privacidade)
+            <UiIcon name="eye-off" size={14} /> Mensagem oculta pelo seu filtro de conteúdo (nível Alto, ver Configurações → Dados e privacidade)
           </div>
         ) : (
           <>
             {message.contentFlagged && (
               <div className="content-flagged-notice dim" style={{ fontSize: 12, marginBottom: 2 }}>
-                ⚠️ Esta mensagem pode conter conteúdo sensível (filtro de conteúdo: Moderado)
+                <UiIcon name="alert-triangle" size={14} /> Esta mensagem pode conter conteúdo sensível (filtro de conteúdo: Moderado)
               </div>
             )}
             {message.content && (
@@ -997,7 +998,7 @@ function PinguImageMeta({ message }) {
   if (!images.length) return null;
   return (
     <div className="pingu-img-meta">
-      <span className="pingu-img-badge" title="Imagem gerada por IA a pedido de alguém">✨ Criada pelo Pingu</span>
+      <span className="pingu-img-badge" title="Imagem gerada por IA a pedido de alguém"><UiIcon name="sparkles" size={12} /> Criada pelo Pingu</span>
       {images.map((a) => (
         <a key={a.id || a.url} className="pingu-img-dl" href={a.url} download={downloadName(a)} target="_blank" rel="noopener noreferrer">
           <ChatIcon name="download" size={14} /> Baixar

@@ -228,8 +228,8 @@ export default function RoleManagerModal({ onClose }) {
                     <RoleDot color={isGradientColor(r.color) ? gradientStops(r.color)[0] : r.color} />
                     {r.icon && (r.icon.startsWith('/') ? <img src={r.icon} alt="" className="pm-role-icon" /> : <span className="pm-role-icon">{r.icon}</span>)}
                     <span className="pm-truncate">{r.isDefault ? '@todos' : r.name}</span>
-                    {locked && <span title="Acima do seu cargo mais alto" aria-label="Bloqueado">🔒</span>}
-                    <span className="pm-count" title="Membros">👤 {memberCount(r)}</span>
+                    {locked && <span title="Acima do seu cargo mais alto" aria-label="Bloqueado"><UiIcon name="lock" size={12} /></span>}
+                    <span className="pm-count" title="Membros"><UiIcon name="user" size={12} /> {memberCount(r)}</span>
                   </button>
                 </li>
               );
@@ -262,7 +262,7 @@ export default function RoleManagerModal({ onClose }) {
                     <button type="button" className={`pm-swatch big ${cur.color === DEFAULT_COLOR ? 'active' : ''}`} style={{ background: DEFAULT_COLOR }} onClick={() => edit({ color: DEFAULT_COLOR })} disabled={!editable} title="Padrão" />
                     <label className={`pm-swatch big custom ${!SWATCHES.includes(cur.color) && cur.color !== DEFAULT_COLOR && !gradient ? 'active' : ''}`} style={{ background: gradient ? cur.color : (SWATCHES.includes(cur.color) ? undefined : cur.color) }} title="Cor personalizada">
                       <input type="color" disabled={!editable} value={gradient ? gradientStops(cur.color)[0] : cur.color} onChange={(e) => edit({ color: gradient ? makeGradient(e.target.value, gradientStops(cur.color)[1]) : e.target.value })} />
-                      <span>✎</span>
+                      <span><UiIcon name="pencil" size={13} /></span>
                     </label>
                     <div className="pm-swatch-grid">
                       {SWATCHES.map((c) => <button type="button" key={c} className={`pm-swatch ${cur.color === c ? 'active' : ''}`} style={{ background: c }} onClick={() => edit({ color: c })} disabled={!editable} aria-label={c} />)}
@@ -395,7 +395,7 @@ export default function RoleManagerModal({ onClose }) {
                       <UserAvatar user={m.user} size={28} noDecoration />
                       <span>{nameOf(m)}</span>
                       {m.user.username && <span className="pm-dim">@{m.user.username}</span>}
-                      {editable && <button type="button" className="pm-icon-btn small" title="Remover membro" aria-label={`Remover ${nameOf(m)}`} onClick={() => setMemberRole(m.user.id, false)}>✕</button>}
+                      {editable && <button type="button" className="pm-icon-btn small" title="Remover membro" aria-label={`Remover ${nameOf(m)}`} onClick={() => setMemberRole(m.user.id, false)}><UiIcon name="x" size={13} /></button>}
                     </li>
                   ))}
                 </ul>

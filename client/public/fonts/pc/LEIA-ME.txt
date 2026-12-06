@@ -1,0 +1,29 @@
+Fontes próprias do Project Club (visual Fusão, dez/2026)
+
+PC Sans     — menus, chat e textos (pesos 400, 500, 600, 700, 800 e 900)
+PC Display  — títulos (pesos 700, 800 e 900), mais larga
+
+No CSS as duas são uma família só ("PC Sans"): quem pede font-stretch: 125%
+recebe a Display (ver client/src/styles/fusao.css).
+
+Feitas a partir da Archivo (Omnibus-Type, SIL Open Font License 1.1 — ver OFL.txt):
+  1. largura e peso fixos (a PC Sans tem a mesma largura da Archivo normal: nada
+     muda de tamanho nem quebra linha diferente do visual Minimalista);
+  2. TODOS os cantos arredondados, inclusive as pontas das letras curvas
+     (c, e, s, a…);
+  3. os pontos (i, j, ponto final, dois-pontos, !, ?, trema), que na Archivo são
+     quadrados retos, viram o "quadradinho do clube": o quadrado de cantos
+     redondos do logo PC e dos ícones da barra lateral.
+
+Cada peso vem em dois arquivos, como a Archivo do site:
+  pc-sans-700.woff2      português e o básico
+  pc-sans-ext-700.woff2  letras de outros idiomas (ł, ő, ş, ž…); o navegador só
+                         baixa se uma delas aparecer na tela
+São 18 arquivos de uns 17 KB cada.
+
+Como manda a OFL, a obra derivada tem nome próprio e continua livre (não pode
+ser vendida sozinha).
+
+Gerar de novo, da raiz do repositório: python3 client/scripts/fontes-pc.py
+(precisa de fonttools e brotli; lê a Archivo de
+node_modules/@fontsource-variable/archivo).

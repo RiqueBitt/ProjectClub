@@ -7,6 +7,7 @@ import { useVoice } from '../context/VoiceContext.jsx';
 import UserAvatar from '../components/UserAvatar.jsx';
 import BlackoutMesa from '../components/voice/BlackoutMesa.jsx';
 import '../styles/mesa-page.css';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Mesa do BLACKOUT (/mesa/<id>), aberta pelo site do compêndio.
 // A tela inteira é a Mesa do site; embaixo fica só a barra da chamada
@@ -182,7 +183,7 @@ export function MesaHost() {
         </div>
       )}
       <div className="mesa-top">
-        <span className="mesa-top-n" title={mesa.name}>🎲 {mesa.name}</span>
+        <span className="mesa-top-n" title={mesa.name}><UiIcon name="dice" size={14} /> {mesa.name}</span>
         {!min && (
           <span className="mesa-top-who">
             {mesa.members.slice(0, 8).map((m) => <span key={m.id} title={`${m.displayName || m.username}${m.id === mesa.masterId ? ' · Mestre' : ''}`} className={m.id === mesa.masterId ? 'is-dm' : ''}><UserAvatar user={m} size={22} /></span>)}
@@ -198,7 +199,7 @@ export function MesaHost() {
         {min
           ? <button type="button" className="mesa-bt is-sm" onClick={expand} title="Voltar pra mesa">Abrir</button>
           : <button type="button" className="mesa-bt is-sm" onClick={minimize} title="Ver a comunidade com a mesa pequena">Minimizar</button>}
-        <button type="button" className="mesa-bt is-sm" onClick={close} title="Sair da mesa e da chamada">{min ? '✕' : 'Sair da mesa'}</button>
+        <button type="button" className="mesa-bt is-sm" onClick={close} title="Sair da mesa e da chamada">{min ? <UiIcon name="x" size={14} /> : 'Sair da mesa'}</button>
       </div>
       <BlackoutMesa channelId={id} master={mesa.masterId} nameOf={nameOf} videos={() => camsRef.current} vista={vista} />
       {inviting && mesa.isMaster && !min && <InviteModal mesa={mesa} onClose={closeInvite} onDone={(m) => { setMesa(m); closeInvite(); }} onChanged={setMesa} />}

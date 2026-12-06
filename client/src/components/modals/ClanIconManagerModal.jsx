@@ -4,6 +4,7 @@ import { listClanIcons, createClanIcon, deleteClanIcon } from '../../api/endpoin
 import { proxyImage } from '../../utils/imageProxy';
 import { usePromptDialog } from '../../utils/usePromptDialog.jsx';
 import cancelIcon from '../../assets/icons/cancel.png';
+import UiIcon from '../UiIcon.jsx';
 
 const MAX_MB = 5;
 
@@ -90,7 +91,7 @@ export default function ClanIconManagerModal({ onClose }) {
             <img src={previewUrl} alt="" className="emoji-dropzone-preview" />
           ) : (
             <div className="emoji-dropzone-hint">
-              <span className="emoji-dropzone-icon">⚔️</span>
+              <span className="emoji-dropzone-icon"><UiIcon name="swords" size={30} /></span>
               Arraste uma imagem aqui ou clique para escolher
               <span className="dim">PNG, JPG, GIF ou WEBP · até {MAX_MB}MB</span>
             </div>

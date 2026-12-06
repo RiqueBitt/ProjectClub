@@ -23,12 +23,14 @@ export const DEFAULT_LAYOUT_PREFS = Object.freeze({
   colorblindStrength: 100, // 0–100: o quanto as cores trocam (e o filtro age)
   colorblindFilter: false, // filtro de correção de cor no app inteiro (afeta imagens)
   statusShapes: false, // ícones além de cores nas bolinhas de status
-  // Visual: "classic" é o de sempre (padrão). "novo" liga o visual preto e
-  // branco (styles/club.css), só pra quem escolher em Aparência. O valor
+  // Visual: "classic" é o de sempre (padrão). "novo" liga a Fusão (dez/2026:
+  // styles/club.css + styles/fusao.css por cima), só pra quem escolher em
+  // Aparência. Até dez/2026 "novo" era o Minimalista, que a Fusão substituiu:
+  // quem usava ele passa a ver a Fusão, sem mudar nada salvo na conta. O valor
   // antigo "club" era o padrão automático de nov/2026 e volta pro clássico.
-  visual: 'classic', // classic | novo
-  theme: 'preto', // preto | grafite | meianoite | claro (só no visual novo)
-  accent: 'azul', // cor de destaque: ver CLUB_ACCENTS
+  visual: 'classic', // classic | novo (= Fusão)
+  theme: 'preto', // preto (o padrão da Fusão) | grafite | meianoite | claro
+  accent: 'azul', // azul = cada seção com a sua cor; as outras = uma cor só (ver CLUB_ACCENTS)
   // Como as datas especiais aparecem (Configurações → Aparência → Estilo de eventos).
   eventStyle: 'detalhado', // detalhado | classico | minimalista | desligado
 });
@@ -41,15 +43,17 @@ export const EVENT_STYLES = [
 ];
 const EVENT_STYLE_IDS = EVENT_STYLES.map((e) => e.value);
 
-// Temas e cores de destaque do visual novo (Configurações → Aparência).
+// Temas e cores de destaque da Fusão (Configurações → Aparência). Os ids são os
+// mesmos de antes (a conta já guarda): "preto" virou o tema padrão da Fusão
+// (grafite azulado) e "azul" virou "cada seção com a sua cor".
 export const CLUB_THEMES = [
-  { id: 'preto', label: 'Preto', bg: '#0B0B0C', panel: '#111215', ink: '#ECEDEF' },
+  { id: 'preto', label: 'Padrão', bg: '#0B0C12', panel: '#11141D', ink: '#F3F4F8' },
   { id: 'grafite', label: 'Grafite', bg: '#18191C', panel: '#1F2024', ink: '#ECEDEF' },
   { id: 'meianoite', label: 'Meia-noite', bg: '#0A0F1C', panel: '#0F1626', ink: '#E8ECF5' },
   { id: 'claro', label: 'Claro', bg: '#FFFFFF', panel: '#F4F4F5', ink: '#0B0B0C' },
 ];
 export const CLUB_ACCENTS = [
-  { id: 'azul', label: 'Azul', color: '#4C9FFF' },
+  { id: 'azul', label: 'Por seção', color: '#5B9DFF', bySection: true },
   { id: 'roxo', label: 'Roxo', color: '#A970FF' },
   { id: 'verde', label: 'Verde', color: '#3DD68C' },
   { id: 'laranja', label: 'Laranja', color: '#FF8A3D' },
@@ -275,10 +279,14 @@ export function currentSeason() {
 
 // ---------- Fonte legível ----------
 const LEGIBLE_FONT_HREF = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap';
-// Visual Minimalista: a folha dele (styles/club.css) vem sob demanda.
+// Visual Fusão: as folhas dele vêm sob demanda — a base (styles/club.css) e,
+// depois dela, a Fusão (styles/fusao.css), nessa ordem.
 let clubCssPromise = null;
 export function loadClubCss() {
-  if (!clubCssPromise) clubCssPromise = import('../styles/club.css').catch((err) => { clubCssPromise = null; throw err; });
+  if (!clubCssPromise) {
+    clubCssPromise = import('../styles/club.css').then(() => import('../styles/fusao.css'))
+      .catch((err) => { clubCssPromise = null; throw err; });
+  }
   return clubCssPromise;
 }
 
@@ -326,9 +334,10 @@ export function applyLayoutPrefs(prefs, { reducedMotion = false } = {}) {
   setAttr('data-pc-season', !!season, season || '');
   setAttr('data-pc-event-style', !!season, p.eventStyle);
 
-  // Visual novo + tema + cor de destaque (styles/club.css, baixado sob demanda).
+  // Fusão + tema + cor de destaque (styles/club.css e fusao.css, baixados sob demanda).
   if (p.visual === 'novo') loadClubCss().catch(() => {});
   setAttr('data-visual', p.visual === 'novo', 'club');
+  setAttr('data-fusao', p.visual === 'novo', '1');
   setAttr('data-club-theme', p.visual === 'novo', p.theme);
   setAttr('data-accent', p.visual === 'novo', p.accent);
   html.style.colorScheme = p.visual === 'novo' && p.theme === 'claro' ? 'light' : 'dark';

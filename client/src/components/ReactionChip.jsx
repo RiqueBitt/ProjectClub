@@ -9,6 +9,7 @@ import StyledEmoji from './StyledEmoji.jsx';
 import UserAvatar from './UserAvatar.jsx';
 import '../styles/context-menu.css';
 import '../styles/reaction-users.css';
+import UiIcon from './UiIcon.jsx';
 
 // Chip de reação de uma mensagem + menu "quem reagiu".
 // - clique (esquerdo/toque curto): reage/remove a reação, como sempre;
@@ -391,7 +392,7 @@ export function ReactionUsersMenu({ messageId, emoji, count, mine, rows, trimmed
           <span className="rum-emoji"><ReactionEmoji emoji={emoji} emojiMap={emojiMap} size={28} /></span>
           <span className="rum-count"><b>{total}</b> {total === 1 ? 'reação' : 'reações'}</span>
           {sheet && (
-            <button type="button" className="rum-close" aria-label="Fechar" onClick={() => close(true)}>✕</button>
+            <button type="button" className="rum-close" aria-label="Fechar" onClick={() => close(true)}><UiIcon name="x" size={13} /></button>
           )}
         </div>
         <div className="cm-section" role="group">

@@ -8,6 +8,7 @@ import {
 import { errText } from '../../api/community';
 import '../../styles/shop.css';
 import '../../styles/instances-admin.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Painel da Equipe → Instâncias. Cada instância tem as próprias categorias,
 // canais de texto e calls; a Pública é de todo mundo e as outras só de quem
@@ -70,7 +71,7 @@ export default function InstancesAdmin() {
               className={`inst-card${selected === i.id ? ' active' : ''}`}
               onClick={() => setSelected(i.id)}
             >
-              <span className="inst-card-icon">{i.icon || '🔒'}</span>
+              <span className="inst-card-icon">{i.icon || <UiIcon name="lock" size={16} />}</span>
               <span className="inst-card-text">
                 <strong>{i.name}</strong>
                 <small>{i.members.length} {i.members.length === 1 ? 'pessoa' : 'pessoas'} · {i.categories} categorias · {i.channels} canais</small>

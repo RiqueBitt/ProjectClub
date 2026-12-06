@@ -5,6 +5,7 @@ import RpgTools from './RpgTools.jsx';
 import RpgSide, { CORV } from './RpgSide.jsx';
 import BlackoutMesa from './BlackoutMesa.jsx';
 import '../../styles/rpg-table.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Call modo RPG (canal com rpgMode): a mesa. Mestre no topo, com o escudo
 // de Dungeon Master e a foto em cima da área principal (onde fica a
@@ -130,7 +131,7 @@ function CharName({ c, person, canEdit, onPatch, master = false }) {
       <button
         type="button" className="rpg-char" disabled={!canEdit} onClick={() => { setVal(c?.name || ''); setEditing(true); }}
         title={canEdit ? 'Trocar o nome do personagem' : undefined}
-      >{shown}{canEdit && !c?.name && !master && <small> ✎</small>}</button>
+      >{shown}{canEdit && !c?.name && !master && <small>{' '}<UiIcon name="pencil" size={11} /></small>}</button>
       {(c?.name || master) && <span className="rpg-player">{personName}{c?.classe ? ` · ${c.classe}${c.lv ? ` Nv ${c.lv}` : ''}` : ''}</span>}
     </div>
   );
@@ -140,7 +141,7 @@ function Face({ uid, person, speaking, muted, cameraStream, renderCamera, size }
   return (
     <span className={`rpg-face${speaking ? ' is-speaking' : ''}`} style={{ '--face': `${size}px` }}>
       {cameraStream && renderCamera ? renderCamera(uid, cameraStream) : <UserAvatar user={person || { id: uid }} size={size} />}
-      {muted && <span className="rpg-muted" aria-label="Microfone desligado" title="Microfone desligado">🔇</span>}
+      {muted && <span className="rpg-muted" aria-label="Microfone desligado" title="Microfone desligado"><UiIcon name="microphone-off" size={13} /></span>}
     </span>
   );
 }
@@ -272,7 +273,7 @@ export default function RpgTable({ channelId, me, memberFor, participants, local
             </>
           )}
         />
-        <button type="button" className="btn-primary rpg-roll-btn" onClick={onRollDice}>🎲 Rolar dados</button>
+        <button type="button" className="btn-primary rpg-roll-btn" onClick={onRollDice}><UiIcon name="dice" size={16} /> Rolar dados</button>
       </aside>
     </div>
   );

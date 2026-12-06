@@ -4,6 +4,7 @@ import { useStore } from '../store/useStore';
 import phoneIcon from '../assets/icons/phone.png';
 import callEndIcon from '../assets/icons/nav-hangup-call.png';
 import PenguinAvatar, { isPenguinAvatarUrl, penguinColorFromUrl } from './PenguinAvatar.jsx';
+import { avatarBackdrop } from './UserAvatar.jsx';
 
 // BUG CORRIGIDO: <img src={caller.avatarUrl}> quebrava (bloqueado pela CSP
 // img-src) quando quem está ligando tem avatar de pinguim (pseudo-URL
@@ -54,7 +55,7 @@ export default function IncomingCallBanner() {
   return (
     <div className="incoming-call-banner">
       <div className="incoming-call-info">
-        <span className="incoming-call-avatar" style={{ background: caller?.profileColor || '#F2894D' }}>
+        <span className="incoming-call-avatar" style={{ background: avatarBackdrop(caller) }}>
           {caller?.avatarUrl ? <CallerAvatarImg url={caller.avatarUrl} /> : initial}
         </span>
         <div className="incoming-call-text">

@@ -501,4 +501,6 @@ html[data-pc-status-shapes] .status-dot.status-dot-invisible {
   box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .35); transition: transform .12s ease;
 }
 .club-accent-dot:hover { transform: scale(1.08); }
+/* "Por seção" (Fusão): a bolinha mostra quatro das cores das seções. */
+.club-accent-dot.is-sections { background: conic-gradient(#5B9DFF 0 25%, #FF8F45 0 50%, #34C77B 0 75%, #FFC233 0); }
 .club-accent-dot.is-on { box-shadow: 0 0 0 2px var(--bg-floating, #111), 0 0 0 4px var(--header-primary); }

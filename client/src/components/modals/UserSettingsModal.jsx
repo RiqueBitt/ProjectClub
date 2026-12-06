@@ -50,6 +50,7 @@ import { isGradientColor, gradientStops, makeGradient } from '../../utils/roleCo
 import { NAME_FONTS, NAME_EFFECTS, nameStyleProps, nameStyleClassName, FONT_FAMILY, DEFAULT_MULTI_COLORS, isTextFx } from '../../utils/nameStyle';
 import { EMOJI_STYLE_OPTIONS, emojiImageUrl, loadEmojiAtlas, useEmojiSet } from '../../utils/emojiStyle';
 import { isEyeDropperSupported, pickColorFromScreen } from '../../utils/eyeDropper';
+import UiIcon from '../UiIcon.jsx';
 
 // Item pedido: "sistema... você pode escolher as cores de tudo" —
 // combinações prontas de 2 cores, clicáveis (aplicam profileNameColor
@@ -1309,10 +1310,10 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
           {/* Exclusivos de assinante: quadradinho da call, pingente e placa.
               Quem não assina vê bloqueado (o servidor também confere). */}
           <section className={`pe-group pe-vip${isVip(vipTier) ? '' : ' is-locked'}`} aria-labelledby="pe-g-vip">
-            <h3 className="pe-group-title" id="pe-g-vip"><span className="pe-vip-crown" aria-hidden="true">👑</span> Exclusivo para assinantes</h3>
+            <h3 className="pe-group-title" id="pe-g-vip"><span className="pe-vip-crown" aria-hidden="true"><UiIcon name="crown" size={14} /></span> Exclusivo para assinantes</h3>
             {!isVip(vipTier) && (
               <div className="pe-vip-lock">
-                <span aria-hidden="true">🔒</span>
+                <span aria-hidden="true"><UiIcon name="lock" size={14} /></span>
                 <p><strong>Armário, quadradinho da call, pingente e placa de identificação</strong> são exclusivos de quem assina o Project Club.</p>
                 <button type="button" className="btn-primary" onClick={() => { onClose?.(); navigate('/assinatura'); }}>Ver planos</button>
               </div>

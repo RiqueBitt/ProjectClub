@@ -7,6 +7,7 @@ import { getMyPet, getPetCatalog, careForPet, updateMyPet, buyPetAccessory, equi
 import { useAuth } from '../context/AuthContext.jsx';
 import '../styles/pages-kit.css';
 import '../styles/fase8.css';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Página "Meu pinguim" (Fase 8): cuidar todo dia, trocar nome/cor e
 // comprar/equipar acessórios. Regras no servidor (services/pet.js).
@@ -139,7 +140,7 @@ export default function MeuPinguimPage() {
                         {locked && <small>A partir de {catalog.stages[a.minStage].label}</small>}
                         {!owned ? (
                           <button type="button" className="pet-btn primary" disabled={busy || coins < a.price} onClick={() => run(() => buyPetAccessory(a.id), `${a.name} comprado!`)}>
-                            Comprar · {a.price} 🪙
+                            Comprar · {a.price} <UiIcon name="coin" size={14} />
                           </button>
                         ) : equipped ? (
                           <button type="button" className="pet-btn" disabled={busy} onClick={() => run(() => equipPetAccessory(slot, null))}>Tirar</button>

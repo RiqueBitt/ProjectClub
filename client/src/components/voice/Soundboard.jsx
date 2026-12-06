@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useStore } from '../../store/useStore';
 import { getMyCommunityPermissions, hasPermission } from '../../utils/permissions';
 import '../../styles/soundboard.css';
+import UiIcon from '../UiIcon.jsx';
 
 // Soundboard nas calls: sons curtos que tocam pra todo mundo da sala
 // (server/src/controllers/soundboardController.js + socket 'soundboard:play').
@@ -114,7 +115,7 @@ export function SoundboardPanel({ channelId, className = '' }) {
           {sounds.map((s) => (
             <div key={s.id} className="sb-item">
               <button type="button" className="sb-play" onClick={() => play(s)} title={`Tocar "${s.name}" pra todo mundo`}>
-                <span aria-hidden="true">{s.emoji || '🔉'}</span>
+                <span aria-hidden="true">{s.emoji || <UiIcon name="volume" size={16} />}</span>
                 <span className="sb-name">{s.name}</span>
               </button>
               {managing && <button type="button" className="sb-del" aria-label={`Apagar ${s.name}`} onClick={() => remove(s)}>×</button>}

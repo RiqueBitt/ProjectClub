@@ -184,7 +184,7 @@ export default function OverwriteEditor({ kind, targetId, channelType, category,
       {kind === 'channel' && category && loaded && (
         <div className={`pm-sync ${synced ? 'ok' : ''}`}>
           {synced ? (
-            <span><b>🔗 Permissões sincronizadas</b> com a categoria <b>{category.name}</b>.</span>
+            <span><b><UiIcon name="link" size={14} /> Permissões sincronizadas</b> com a categoria <b>{category.name}</b>.</span>
           ) : (
             <>
               <span><b>As permissões não estão sincronizadas</b> com a categoria <b>{category.name}</b>. As deste canal valem por cima das da categoria.</span>

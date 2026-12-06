@@ -7,6 +7,7 @@ import { cardsAction, cardsMatch, cardsWatch, cardsStopWatch, cardsEmote, cardsA
 import { sfx, startMusic, stopMusic, getSfxPrefs, setSfxPrefs } from './sfx';
 import BotPortrait from './BotPortrait.jsx';
 import { BoardBackdrop, BOARD_THEMES } from './BoardScene.jsx';
+import UiIcon from '../components/UiIcon.jsx';
 
 // Tela de batalha. O servidor manda a visão do jogador (`view`, com as ações
 // legais já calculadas pelo motor) e a lista de eventos da jogada; aqui só
@@ -841,8 +842,8 @@ export default function Battle({ initial, onExit, onRematch, mode = 'play', fram
               </p>
             )}
             {match.result?.tutorial && <p className="tcg-ok">Tutorial concluído! +{match.result.tutorial.coins} moedas. Agora você já sabe jogar 🎉</p>}
-            {match.result?.progress?.[myId]?.daily && <p className="tcg-ok">🔥 Sequência de {match.result.progress[myId].daily.days} dia(s): +{match.result.progress[myId].daily.coins} moedas</p>}
-            {match.result?.progress?.[myId]?.chest?.ready > 0 && <p className="tcg-ok">🎁 Baú de vitórias liberado! Abra no início da Guerra das Cartas.</p>}
+            {match.result?.progress?.[myId]?.daily && <p className="tcg-ok"><UiIcon name="flame" size={15} /> Sequência de {match.result.progress[myId].daily.days} dia(s): +{match.result.progress[myId].daily.coins} moedas</p>}
+            {match.result?.progress?.[myId]?.chest?.ready > 0 && <p className="tcg-ok"><UiIcon name="gift" size={15} /> Baú de vitórias liberado! Abra no início da Guerra das Cartas.</p>}
             {endNote && <p className="tcg-dim">{endNote}</p>}
             {match.reward === 0 && !match.custom && <small>Partidas muito curtas, desistências no começo, partidas com bots no 2 vs 2 ou acima do limite diário não dão moedas.</small>}
             <div className="tcgb-end-actions">

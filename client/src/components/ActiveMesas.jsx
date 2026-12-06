@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useStore } from '../store/useStore';
 import UserAvatar from './UserAvatar.jsx';
 import '../styles/active-mesas.css';
+import UiIcon from './UiIcon.jsx';
 
 // Mesas do BLACKOUT com gente na voz, no topo da lista de canais
 // (server: services/blackoutTables.js announce/activeList). Só o mestre e os
@@ -60,7 +61,7 @@ export default function ActiveMesas() {
               <small>Mesa de BLACKOUT · {m.people.length} na mesa{can ? '' : ' · só convidados'}</small>
             </span>
             <span className="am-who">{m.people.slice(0, 4).map((u) => <UserAvatar key={u} user={memberOf(u)} size={18} />)}</span>
-            {!can && <span className="am-lock" aria-hidden="true">🔒</span>}
+            {!can && <span className="am-lock" aria-hidden="true"><UiIcon name="lock" size={12} /></span>}
           </button>
         );
       })}

@@ -1,6 +1,7 @@
 import { Component } from 'react';
 import { useLocation } from 'react-router-dom';
 import { isChunkLoadError, reloadForNewVersion } from '../utils/lazyWithRetry';
+import UiIcon from './UiIcon.jsx';
 
 // Versão do site no relatório de erro (definida pelo Vite — vite.config.js).
 // eslint-disable-next-line no-undef
@@ -100,7 +101,7 @@ export default class ErrorBoundary extends Component {
       if (this.props.compact) {
         return (
           <div className="error-boundary-inline">
-            <span>⚠️ Essa parte travou de um jeito inesperado.</span>
+            <span><UiIcon name="alert-triangle" size={15} /> Essa parte travou de um jeito inesperado.</span>
             <button className="btn-link" onClick={this.reset}>Tentar de novo</button>
           </div>
         );
@@ -108,7 +109,7 @@ export default class ErrorBoundary extends Component {
       return (
         <div className="error-boundary-screen">
           <div className="error-boundary-card">
-            <div className="error-boundary-icon">⚠️</div>
+            <div className="error-boundary-icon"><UiIcon name="alert-triangle" size={40} /></div>
             <h1>Algo deu errado</h1>
             {/* "Tentar de novo" remonta só a tela, sem recarregar a página
                 (a sessão fica em memória); "Recarregar" é o F5 de sempre. */}

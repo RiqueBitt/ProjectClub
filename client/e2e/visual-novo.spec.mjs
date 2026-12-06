@@ -1,15 +1,16 @@
 import { test, expect } from '@playwright/test';
 import { handler, imageHandler } from './mock-api.mjs';
 
-// Visual novo (nov/2026, styles/club.css): barra de ícones, painel "Agora",
-// tema e cor de destaque em Configurações → Aparência, e o visual clássico.
+// Visual Fusão (dez/2026, styles/club.css + styles/fusao.css; por dentro o valor
+// "novo"): barra de ícones, a cor da seção aberta, painel "Agora", tema e cor de
+// destaque em Configurações → Aparência, e o visual clássico.
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     try {
       localStorage.setItem('layoutStyle', 'normal2');
       sessionStorage.setItem('inicio-redirect-done', '1');
-      // O clássico é o padrão: estes testes ligam o visual preto e branco.
+      // O clássico é o padrão: estes testes ligam a Fusão.
       if (!localStorage.getItem('pc-layout-prefs')) localStorage.setItem('pc-layout-prefs', JSON.stringify({ visual: 'novo' }));
     } catch { /* sem storage */ }
   });
@@ -18,17 +19,25 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/mock-img/**', imageHandler);
 });
 
-test('chat: visual novo ligado, canal aberto em pílula e painel Agora com o evento ao vivo', async ({ page }, info) => {
+test('chat: Fusão ligada, canal aberto na cor da seção e painel Agora com o evento ao vivo', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'colunas laterais só no PC');
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/channels/ch2');
   await expect(page.locator('.chat-header')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('html')).toHaveAttribute('data-visual', 'club');
-  await expect(page.locator('.club-rail-btn[aria-label^="Comunidade"]')).toHaveClass(/is-active/);
-  // Canal aberto: fundo branco (pílula de papel) no tema preto.
-  const bg = await page.locator('.n2-sidebar .channel-item.active').evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toBe('rgb(255, 255, 255)');
+  await expect(page.locator('html')).toHaveAttribute('data-fusao', '1');
+  await expect(page.locator('.club-rail-btn[data-sec="comunidade"]')).toHaveClass(/is-active/);
+  // A barra de ícones marca a seção aberta no <html>, e é ela que pinta o app.
+  await expect(page.locator('html')).toHaveAttribute('data-fz-sec', 'comunidade');
+  const sec = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--fz-sec').trim());
+  expect(sec.toLowerCase()).toBe('#3ec8f4');
+  // Canal aberto: degradê na cor da seção (no Minimalista era uma pílula branca).
+  const bg = await page.locator('.n2-sidebar .channel-item.active').evaluate((el) => getComputedStyle(el).backgroundImage);
+  expect(bg).toContain('linear-gradient');
+  // Fonte própria.
+  const font = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  expect(font).toContain('PC Sans');
   const agora = page.locator('.members-list .agora');
   await expect(agora).toBeVisible();
   await expect(agora.locator('.agora-title')).toHaveText('Agora');
@@ -52,9 +61,15 @@ test('aparência: trocar tema e cor de destaque aplica na hora e salva na conta'
   const brand = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim());
   expect(brand.toLowerCase()).toBe('#a970ff');
   await expect.poll(() => patches.some((p) => p.layoutPrefs?.theme === 'claro' && p.layoutPrefs?.accent === 'roxo'), { timeout: 5000 }).toBe(true);
+  // Voltando pra "Por seção", a cor volta a ser a da seção aberta (Central).
+  await page.getByRole('radio', { name: 'Por seção' }).click();
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim().toLowerCase())).toBe('#3d82f0');
+  // Só existem dois estilos: Clássico e Fusão (o Minimalista saiu).
+  await expect(page.getByRole('radiogroup', { name: 'Estilo', exact: true }).getByRole('radio')).toHaveText(['Clássico', 'Fusão']);
   // Visual clássico: tira o atributo e a barra de ícones.
   await page.getByRole('radiogroup', { name: 'Estilo', exact: true }).getByRole('radio', { name: 'Clássico' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
+  await expect(page.locator('html')).not.toHaveAttribute('data-fusao', '1');
   await expect(page.locator('.club-rail')).toHaveCount(0);
 });
 
