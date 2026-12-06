@@ -57,6 +57,9 @@ async function main() {
     const r = await prisma.avatarDecoration.updateMany({ where: { imageUrl: { startsWith: url } }, data: { imageUrl: `${url}?v=${FRAME_ART}`, scale: frameScale(`apoio/${file}`), offsetX: 0, offsetY: 0 } });
     console.log(`ok apoio/${file}: ${r.count}`);
   }
+  // Quem já usa uma dessas molduras passa pra arte e pro tamanho novos.
+  const sync = await require('./sync-molduras-equipadas').syncEquipped(prisma);
+  console.log(`molduras em uso: ${sync.using} conta(s), ${sync.changed} atualizada(s)`);
 }
 
 main()

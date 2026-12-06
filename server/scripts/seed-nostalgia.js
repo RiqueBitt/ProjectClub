@@ -77,6 +77,9 @@ async function main() {
     ? await prisma.shopItem.update({ where: { id: haveFont.id }, data: fontRow })
     : await prisma.shopItem.create({ data: { ...fontRow, kind: 'FONT' } });
   console.log('fonte', font.name, font.id);
+  // Quem já usa uma dessas molduras passa pra arte e pro tamanho novos.
+  const sync = await require('./sync-molduras-equipadas').syncEquipped(prisma);
+  console.log(`molduras em uso: ${sync.using} conta(s), ${sync.changed} atualizada(s)`);
 }
 
 main()
