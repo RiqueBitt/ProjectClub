@@ -25,6 +25,10 @@ function Svg({ d, size = 18 }) {
 
 const cheapest = PLANS.reduce((m, p) => (!m || Number(p.price.replace(',', '.')) < Number(m.price.replace(',', '.')) ? p : m), null);
 
+// Arte de cada tipo de destaque quando ele não tem imagem própria (e a da Assinatura).
+// Desenhos gerados por client/scripts/banners/gerar.mjs.
+const ART = { sub: '/banners/central/assinatura.webp', event: '/banners/central/evento.webp', news: '/banners/central/novidade.webp' };
+
 export default function CentralCarousel({ events, news, greeting, onOpenNews }) {
   const navigate = useNavigate();
   const [collections, setCollections] = useState([]);
@@ -42,12 +46,12 @@ export default function CentralCarousel({ events, news, greeting, onOpenNews }) 
     const evSlide = (e, isLive) => ({
       key: `e-${e.id}`, kind: 'event', live: isLive, icon: 'calendar',
       kicker: isLive ? 'Evento ao vivo' : `Próximo evento${e.startsAt ? ` · ${new Date(e.startsAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}` : ''}`,
-      title: e.title, sub: shortText(e.description, 140), art: e.bannerUrl,
+      title: e.title, sub: shortText(e.description, 140), art: e.bannerUrl || ART.event,
       cta: isLive ? 'Entrar no evento' : 'Ver evento', go: () => navigate(eventPath(e)),
     });
     if (live) out.push(evSlide(live, true));
     (news || []).filter((a) => a.published !== false).slice(0, 2).forEach((a) => out.push({
-      key: `a-${a.id}`, kind: 'news', icon: 'news', kicker: 'Novidade', title: a.title, sub: shortText(a.body, 140), art: a.bannerUrl,
+      key: `a-${a.id}`, kind: 'news', icon: 'news', kicker: 'Novidade', title: a.title, sub: shortText(a.body, 140), art: a.bannerUrl || ART.news,
       cta: 'Ler novidade', go: () => onOpenNews?.(`a-${a.id}`),
     }));
     if (next) out.push(evSlide(next, false));
@@ -56,7 +60,7 @@ export default function CentralCarousel({ events, news, greeting, onOpenNews }) 
       accent: c.accentColor, cta: 'Ver coleção', go: () => navigate(`/loja/colecao/${encodeURIComponent(c.id)}`),
     }));
     out.push({
-      key: 'assinatura', kind: 'sub', icon: 'crown', kicker: 'Assinatura', title: 'Apoie o Project Club',
+      key: 'assinatura', kind: 'sub', icon: 'crown', kicker: 'Assinatura', title: 'Apoie o Project Club', art: ART.sub,
       sub: `A partir de R$ ${cheapest?.price || '13,50'}/mês: desconto na Loja, bônus de XP, insígnia e loja exclusiva.`,
       cta: 'Conhecer os planos', go: () => navigate('/assinatura'),
     });
@@ -100,7 +104,6 @@ export default function CentralCarousel({ events, news, greeting, onOpenNews }) 
             style={s.accent ? { '--hc-accent': s.accent } : undefined}
           >
             {s.art && <img className="hc-art" src={proxyImage(s.art)} alt="" loading={i === 0 ? 'eager' : 'lazy'} draggable="false" />}
-            {s.kind === 'sub' && <span className="hc-sub-art" aria-hidden="true"><Svg d={ICON.crown} size={150} /></span>}
             <div className="hc-shade" />
             <div className="hc-content">
               <span className="hc-kicker"><Svg d={ICON[s.icon]} size={14} /> {s.kicker}</span>

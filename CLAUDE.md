@@ -84,6 +84,14 @@ Fontes da Loja (coleção **Fonte Mania**, antes "Pixels Galore"): os arquivos v
 o servidor cria os itens no boot (`server/src/services/pixelsGalore.js`). Fonte nova = adicionar
 nas duas listas e conferir a licença (uso comercial).
 
+Banners desenhados por código (dez/2026): os 26 da Loja (`client/public/loja/<slug>/banner.webp`), os 3 do carrossel da
+Central (`client/public/banners/central/`: Assinatura, e os de reserva de Evento e Novidade quando a staff não põe imagem)
+e os 11 dos apps (`client/public/apps/<app>/banner.jpg`) saem de `client/scripts/banners/` (`kit.mjs` são as ferramentas de
+desenho; `loja-a…d.mjs`, `central.mjs` e `apps.mjs` são as cenas). Gerar: `cd client && node scripts/banners/gerar.mjs`
+(`--so <nome>` faz só um; `--prancha arquivo.jpg` monta uma foto com todos pra aprovar). Na Loja o logo da coleção entra
+no meio do banner e na Central o texto entra à esquerda: o desenho principal fica à direita e o meio fica calmo. Nada de
+personagem, marca ou capa conhecida nos desenhos.
+
 Vitrine de aparelhos da página inicial (`client/src/pages/LandingPage.jsx`, `.lc-stage`): o monitor, o
 notebook e o celular são molduras em CSS e as telas são **do app de verdade**
 (`client/public/apps/projectclub/shots/vitrine-*.jpg`): no monitor e no celular, prints que o dono tirou

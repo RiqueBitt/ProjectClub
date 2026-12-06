@@ -34,8 +34,7 @@
 
 /* Assinatura: dourada, arte só em CSS (coroa em traço). */
 .hc-sub { background: radial-gradient(120% 140% at 85% 10%, rgba(255, 214, 102, .55), transparent 55%), linear-gradient(120deg, #2a1a00, #6b4a00 55%, #b8860b); }
-.hc-sub .hc-shade { background: linear-gradient(90deg, rgba(20, 12, 0, .55), transparent 70%); }
-.hc-sub-art { position: absolute; right: 6%; top: 50%; transform: translateY(-50%) rotate(-8deg) scale(.8); color: rgba(255, 231, 166, .9); filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .35)); }
+.hc-sub .hc-shade { background: linear-gradient(90deg, rgba(20, 12, 0, .82) 0%, rgba(20, 12, 0, .5) 42%, transparent 72%); }
 .hc-sub .hc-kicker { background: rgba(245, 197, 66, .25); border-color: rgba(255, 231, 166, .5); color: #ffe7a6; }
 .hc-sub .hc-cta { background: linear-gradient(180deg, #ffe08a, #f5c542); color: #3a2600; }
 
@@ -64,7 +63,7 @@
   .home-hero.home-carousel { height: 220px; border-radius: 16px; }
   .hc-content { max-width: 100%; padding: 18px 18px 40px; }
   .hc-shade { background: linear-gradient(0deg, rgba(6, 8, 12, .9) 0%, rgba(6, 8, 12, .5) 55%, rgba(6, 8, 12, .1) 100%); }
-  .hc-sub-art { right: -20px; top: 30%; opacity: .45; }
+  .hc-sub .hc-shade { background: linear-gradient(0deg, rgba(20, 12, 0, .94) 0%, rgba(20, 12, 0, .62) 55%, rgba(20, 12, 0, .12) 100%); }
   .hc-dots { left: 18px; bottom: 14px; }
   .hc-arrow { display: none; }
   .hc-hello { display: none; }
