@@ -103,6 +103,13 @@ e carrega `client/src/styles/club.css` (a base) e, por cima, `client/src/styles/
   LEIA-ME de lá). Gerar de novo: `python3 client/scripts/fontes-pc.py`.
 - Mexeu numa regra do `club.css`? Confira se o `fusao.css` não tem uma por cima (o seletor dele é mais forte).
 
+Central (`client/src/pages/InicioPage.jsx`, `styles/home.css`): enxuta desde dez/2026. Em cima o carrossel; logo
+abaixo uma faixa de resumo com três azulejos (seu nível, quem está online ou em chamada, próximo evento); depois
+Novidades, o presente da temporada, os Desafios (fechados numa linha; abrem ao clicar) e os vídeos (3, com "Ver mais").
+Na lateral só Eventos (lista dos próximos; o calendário do mês abre no botão) e Atualizações (uma linha cada; o texto
+abre ao clicar). Bloco novo na Central? Prefira uma linha que abre a mais um cartão sempre aberto. Na barra de ícones
+da Fusão a Central vem em primeiro (`components/ClubRail.jsx`).
+
 Ícones da interface: `client/src/components/UiIcon.jsx` + `client/src/utils/uiIcons.js` (desenhos do Tabler Icons,
 MIT). Botão, menu ou aviso novo usa `<UiIcon name="…" />`, não emoji. Emoji fica só onde é conteúdo (status,
 reações, seletor de emoji, textos de festa) e no Pingu (🐧). Os três botões da janela do app do PC (minimizar,

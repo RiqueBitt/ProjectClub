@@ -69,3 +69,18 @@
 .gw-bonus svg { color: #f5c542; flex: 0 0 auto; }
 .gw-bonus b { color: #f5c542; }
 .gw-bonus.is-done { border-style: solid; }
+
+/* Central enxuta (dez/2026): fechado, os Desafios são uma linha só (quantos batidos, quanto
+   falta); o quadro inteiro abre ao clicar. */
+.home-section.gw-board.is-closed { padding: 0; }
+.gw-summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; width: 100%; padding: 12px 16px; border-radius: inherit; text-align: left; color: inherit; }
+.gw-summary:hover { background: var(--bg-modifier-hover); }
+.gw-summary .gw-ribbon { font-size: 14.5px; }
+.gw-summary-dots { display: inline-flex; gap: 4px; }
+.gw-summary-dots i { width: 8px; height: 8px; border-radius: 3px; background: var(--bg-modifier-hover); box-shadow: inset 0 0 0 1px var(--border); }
+.gw-summary-dots i.on { background: #f5c542; box-shadow: none; }
+.gw-summary-text { font-size: 13px; color: var(--text-muted); }
+.gw-summary-text strong { color: var(--header-primary); }
+.gw-summary .gw-timer { margin-left: auto; }
+.gw-summary-open { font-size: 13px; font-weight: 600; color: var(--brand); }
+.gw-close { margin-left: 4px; }

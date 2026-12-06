@@ -474,12 +474,25 @@ html:root[data-visual='club'][data-fusao] .home-hero { border-radius: 20px; box-
 /* "Dezembro De 2026" → "Dezembro de 2026" (só a primeira letra em maiúscula). */
 html:root[data-visual='club'][data-fusao] .evcal-title { text-transform: none; }
 html:root[data-visual='club'][data-fusao] .evcal-title::first-letter { text-transform: uppercase; }
-html:root[data-visual='club'][data-fusao] :is(.home-card, .home-event, .an-feature, .home-update, .pk-card, .fx-card, .anp-card, .jh-empty) {
+html:root[data-visual='club'][data-fusao] :is(.home-card, .home-event, .an-feature, .pk-card, .fx-card, .anp-card, .jh-empty, .hs-tile) {
   border-radius: 18px; border: 1px solid transparent !important;
   background:
     linear-gradient(var(--club-surface), var(--club-surface)) padding-box,
     linear-gradient(155deg, color-mix(in srgb, var(--fz-sec) 44%, transparent) 0, var(--club-line-2) 30%, var(--club-line) 70%) border-box !important;
 }
+
+/* Atualizações da Central em linhas (não em cartõezinhos): só uma linha fina entre elas. */
+html:root[data-visual='club'][data-fusao] .home-updates.is-compact .home-update {
+  background: none !important; border: 0 !important; border-radius: 0; padding: 0; box-shadow: none;
+}
+html:root[data-visual='club'][data-fusao] .home-updates.is-compact .home-update + .home-update { border-top: 1px solid var(--club-line) !important; }
+/* Faixa de resumo da Central: o azulejo que é botão clareia ao passar o mouse. */
+html:root[data-visual='club'][data-fusao] button.hs-tile:hover {
+  background:
+    linear-gradient(var(--club-surface-2, var(--club-surface)), var(--club-surface-2, var(--club-surface))) padding-box,
+    linear-gradient(155deg, color-mix(in srgb, var(--fz-sec) 60%, transparent) 0, var(--club-line-2) 34%, var(--club-line) 70%) border-box !important;
+}
+html:root[data-visual='club'][data-fusao] .hs-ico { color: var(--fz-text); background: var(--fz-soft); border-radius: 11px; }
 
 html:root[data-visual='club'][data-fusao] .hover-tip {
   background: color-mix(in srgb, var(--bg-floating-solid, #151823) 96%, #fff); color: var(--header-primary); border-radius: 8px;

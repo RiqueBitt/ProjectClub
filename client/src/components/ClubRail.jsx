@@ -56,7 +56,8 @@ export default function ClubRail() {
   const featured = FEATURED.filter((f) => (!f.instance || f.instance === instanceId) && isVisible(f.key)
     && !(f.key === 'arena' && disabledSystems.includes('cartas') && user?.platformRole !== 'ADMIN'));
   const byKey = Object.fromEntries(featured.map((f) => [f.key, f]));
-  const main = [COMUNIDADE, byKey.inicio, byKey.amigos, byKey.jogos, MODS].filter(Boolean);
+  // Central em primeiro (dez/2026, pedido do dono); depois a Comunidade e o resto.
+  const main = [byKey.inicio, COMUNIDADE, byKey.amigos, byKey.jogos, MODS].filter(Boolean);
   const more = [byKey.loja, byKey.progresso, byKey.arena].filter(Boolean);
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];

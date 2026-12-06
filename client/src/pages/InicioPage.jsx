@@ -16,11 +16,29 @@ import { bootSection, onBootSection, bootstrapActive } from '../utils/bootstrap'
 import ArenaPromo from '../cards/ArenaPromo.jsx';
 import MinecraftStatusCard from '../components/MinecraftStatusCard.jsx';
 import { isFeatureEnabled } from '../utils/features';
-import { channelPath } from '../utils/prettyLinks';
+import { channelPath, eventPath } from '../utils/prettyLinks';
 import { useCommunityHome, HomeCommunityMain } from '../components/community/HomeCommunity.jsx';
 
-// Item pedido: mostra só os 4 vídeos mais recentes do canal.
-const VIDEOS_SHOWN = 6;
+// Central enxuta (dez/2026, pedido do dono: "muita informação e muito bagunçado, deixe mais
+// minimalista mas ainda bonito"). Nada saiu: o que era um cartão grande virou uma linha na
+// faixa de resumo, e o que é secundário (calendário do mês, lista de quem está online, texto das
+// atualizações, vídeos antigos) abre com um clique.
+const VIDEOS_SHOWN = 3; // uma fileira; "Ver mais" mostra até VIDEOS_MAX
+const VIDEOS_MAX = 6;
+const PEOPLE_SHOWN = 5;
+
+// Liga/desliga lembrado neste aparelho (calendário aberto ou fechado).
+function useRemembered(key, initial) {
+  const [on, setOn] = useState(() => {
+    try { const v = localStorage.getItem(key); return v === null ? initial : v === '1'; } catch { return initial; }
+  });
+  const set = useCallback((next) => setOn((prev) => {
+    const value = typeof next === 'function' ? next(prev) : next;
+    try { localStorage.setItem(key, value ? '1' : '0'); } catch { /* sem armazenamento: vale só agora */ }
+    return value;
+  }), [key]);
+  return [on, set];
+}
 const UPDATE_COLLAPSED_LINES = 6;
 
 
@@ -212,7 +230,19 @@ export default function InicioPage() {
   }, [socket]);
 
 
-  const visibleVideos = useMemo(() => videos?.slice(0, VIDEOS_SHOWN) ?? [], [videos]);
+  const [moreVideos, setMoreVideos] = useState(false);
+  const visibleVideos = useMemo(() => videos?.slice(0, moreVideos ? VIDEOS_MAX : VIDEOS_SHOWN) ?? [], [videos, moreVideos]);
+  const [calOpen, setCalOpen] = useRemembered('pc-central-calendario', false);
+  const [peopleOpen, setPeopleOpen] = useState(false);
+  const [openUpdate, setOpenUpdate] = useState(null);
+
+  // O evento que está acontecendo agora ou, sem nenhum, o próximo da fila.
+  const nextEvent = useMemo(() => {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    return (events || [])
+      .filter((e) => e.status === 'ACTIVE' || (e.startsAt && new Date(e.endsAt || e.startsAt) >= today))
+      .sort((a, b) => (b.status === 'ACTIVE') - (a.status === 'ACTIVE') || new Date(a.startsAt || 0) - new Date(b.startsAt || 0))[0] || null;
+  }, [events]);
 
   const allChannels = useMemo(() => [...channels, ...categories.flatMap((c) => c.channels || [])], [channels, categories]);
 
@@ -239,6 +269,87 @@ export default function InicioPage() {
 
 
 
+      {/* Resumo: o seu nível, quem está por aqui e o próximo evento, numa faixa só. */}
+      <section className="home-strip" aria-label="Resumo">
+        <button type="button" className="hs-tile" onClick={() => navigate('/progresso')} title="Abrir o Progresso">
+          <span className="hs-ico" aria-hidden="true"><HomeIcon name="star" size={18} /></span>
+          <span className="hs-body">
+            <span className="hs-label">Seu nível</span>
+            <strong className="hs-value">Nível {level}</strong>
+            <span className="hs-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Progresso pro próximo nível">
+              <span style={{ width: `${progress}%` }} />
+            </span>
+          </span>
+          <span className="hs-side">{progress}%</span>
+        </button>
+
+        <div className="hs-tile">
+          <span className="hs-ico" aria-hidden="true"><HomeIcon name={liveCalls.length ? 'voice' : 'social'} size={18} /></span>
+          <span className="hs-body">
+            {liveCalls.length > 0 ? (
+              <>
+                <span className="hs-label"><span className="home-live-dot" /> Em chamada agora</span>
+                {liveCalls.slice(0, 2).map(({ channel, people }) => (
+                  <button key={channel.id} type="button" className="hs-call" onClick={() => navigate(channelPath(channel))} title={`Abrir ${channel.name}`}>
+                    <strong className="truncate">{channel.name}</strong>
+                    <span className="home-avatars">
+                      {people.slice(0, 4).map((p) => <UserAvatar key={p.id} user={p} size={22} />)}
+                      {people.length > 4 && <span className="home-avatars-more">+{people.length - 4}</span>}
+                    </span>
+                  </button>
+                ))}
+                {liveCalls.length > 2 && <span className="hs-sub">e mais {liveCalls.length - 2} {liveCalls.length - 2 === 1 ? 'sala' : 'salas'}</span>}
+              </>
+            ) : (
+              <>
+                <span className="hs-label">Online agora</span>
+                <strong className="hs-value">{online.length} {online.length === 1 ? 'pessoa' : 'pessoas'}</strong>
+              </>
+            )}
+            {online.length > 0 && (
+              <button type="button" className="hs-more" onClick={() => setPeopleOpen((v) => !v)} aria-expanded={peopleOpen}>
+                {peopleOpen ? 'Esconder quem está online' : liveCalls.length > 0 ? `${online.length} online · ver quem` : 'Ver quem'}
+              </button>
+            )}
+          </span>
+          {liveCalls.length === 0 && online.length > 0 && (
+            <span className="home-avatars hs-people" aria-hidden="true">
+              {online.slice(0, PEOPLE_SHOWN).map((u) => <UserAvatar key={u.id} user={u} size={28} />)}
+              {online.length > PEOPLE_SHOWN && <span className="home-avatars-more">+{online.length - PEOPLE_SHOWN}</span>}
+            </span>
+          )}
+        </div>
+
+        <button type="button" className="hs-tile" onClick={() => navigate(nextEvent ? eventPath(nextEvent) : '/comunidade/eventos')} title={nextEvent ? 'Abrir o evento' : 'Ver os eventos'}>
+          <span className="hs-ico" aria-hidden="true"><HomeIcon name="calendar" size={18} /></span>
+          <span className="hs-body">
+            <span className="hs-label">{nextEvent?.status === 'ACTIVE' ? <><span className="home-live-dot" /> Acontecendo agora</> : 'Próximo evento'}</span>
+            <strong className="hs-value truncate">{events === null ? 'Carregando…' : nextEvent ? nextEvent.title : 'Nada marcado'}</strong>
+            <span className="hs-sub truncate">
+              {nextEvent?.startsAt && nextEvent.status !== 'ACTIVE'
+                ? new Date(nextEvent.startsAt).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')
+                : nextEvent ? 'Toque pra participar' : 'Veja os eventos da comunidade'}
+            </span>
+          </span>
+        </button>
+      </section>
+      {peopleOpen && online.length > 0 && (
+        <section className="home-card home-people" aria-label="Quem está online">
+          <div className="home-online">
+            {online.slice(0, 24).map((u) => (
+              <button
+                key={u.id} type="button" className="home-online-person" title={u.displayName}
+                onClick={(e) => useStore.getState().openMiniProfile(u.id, e.currentTarget.getBoundingClientRect(), 'left')}
+              >
+                <UserAvatar user={u} size={38} />
+                <span className="truncate">{u.displayName}</span>
+              </button>
+            ))}
+          </div>
+          {online.length > 24 && <p className="home-muted">e mais {online.length - 24}</p>}
+        </section>
+      )}
+
       {isFeatureEnabled('cardsWar') && (!disabledSystems.includes('cartas') || user?.platformRole === 'ADMIN') && <ArenaPromo />}
 
       {isFeatureEnabled('minecraftHome') && <MinecraftStatusCard />}
@@ -252,7 +363,10 @@ export default function InicioPage() {
           <HomeCommunityMain home={communityHome} />
 
           {videos?.length > 0 && (
-            <Section icon="play" title="Vídeos do MrPinguim">
+            <Section
+              icon="play" title="Vídeos do MrPinguim"
+              action={videos.length > VIDEOS_SHOWN ? <button type="button" className="home-link" onClick={() => setMoreVideos((v) => !v)} aria-expanded={moreVideos}>{moreVideos ? 'Ver menos' : 'Ver mais'}</button> : null}
+            >
               <div className="home-videos">
                 {visibleVideos.map((v) => (
                   <a key={v.videoId} className="home-video" href={v.url} target="_blank" rel="noreferrer">
@@ -269,67 +383,42 @@ export default function InicioPage() {
         </div>
 
         <aside className="home-side">
+          {/* Eventos: os próximos em lista; o calendário do mês abre no botão. */}
           <Section
-            icon="calendar" title="Calendário de eventos" className="home-card"
-            action={<button type="button" className="home-link" onClick={() => navigate('/comunidade/eventos')}>Ver todos</button>}
+            icon="calendar" title="Eventos" className="home-card"
+            action={(
+              <span className="home-actions">
+                <button type="button" className="home-link" onClick={() => setCalOpen((v) => !v)} aria-expanded={calOpen}>{calOpen ? 'Fechar calendário' : 'Calendário'}</button>
+                <button type="button" className="home-link" onClick={() => navigate('/comunidade/eventos')}>Ver todos</button>
+              </span>
+            )}
           >
-            <EventsCalendar events={events} />
-          </Section>
-          <Section icon="voice" title="Em chamada agora" className="home-card">
-            {liveCalls.length === 0 && <Empty>Ninguém em chamada. Entre numa sala e chame o pessoal.</Empty>}
-            {liveCalls.map(({ channel, people }) => (
-              <button key={channel.id} type="button" className="home-call" onClick={() => navigate(channelPath(channel))}>
-                <span className="home-call-name"><span className="home-live-dot" /> <span className="truncate">{channel.name}</span></span>
-                <span className="home-avatars">
-                  {people.slice(0, 5).map((p) => <UserAvatar key={p.id} user={p} size={26} />)}
-                  {people.length > 5 && <span className="home-avatars-more">+{people.length - 5}</span>}
-                </span>
-              </button>
-            ))}
-          </Section>
-
-          <Section icon="social" title={`Online agora · ${online.length}`} className="home-card">
-            {online.length === 0 && <Empty>Ninguém online no momento.</Empty>}
-            <div className="home-online">
-              {online.slice(0, 18).map((u) => (
-                <button
-                  key={u.id} type="button" className="home-online-person" title={u.displayName}
-                  onClick={(e) => useStore.getState().openMiniProfile(u.id, e.currentTarget.getBoundingClientRect(), 'left')}
-                >
-                  <UserAvatar user={u} size={38} />
-                  <span className="truncate">{u.displayName}</span>
-                </button>
-              ))}
-            </div>
-            {online.length > 18 && <p className="home-muted">e mais {online.length - 18}</p>}
-          </Section>
-
-          <Section icon="star" title="Seu progresso" className="home-card" action={<button type="button" className="home-link" onClick={() => navigate('/progresso')}>Abrir</button>}>
-            <div className="home-level">
-              <span className="home-level-badge">Nível {level}</span>
-              <span className="home-muted">{progress}% para o próximo</span>
-            </div>
-            <div className="home-level-bar" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100}>
-              <span style={{ width: `${progress}%` }} />
+            <div className={calOpen ? 'evcal-wrap' : 'evcal-wrap evcal-compact'}>
+              <EventsCalendar events={events} />
             </div>
           </Section>
 
-          <Section icon="news" title="Atualizações" className="home-card">
-            {updates === null && <Empty>Carregando…</Empty>}
-            {updates?.length === 0 && <Empty>Nenhuma atualização publicada ainda.</Empty>}
-            <div className="home-updates">
-              {(updates || []).slice(0, 4).map((u) => (
-                <article key={u.id} className="home-update">
-                  <header>
-                    <h3>{u.title}</h3>
-                    {u.version && <span className="home-pill">{u.version}</span>}
-                    <time dateTime={u.createdAt}>{new Date(u.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</time>
-                  </header>
-                  <UpdateEntryBody text={u.description} />
-                </article>
-              ))}
-            </div>
-          </Section>
+          {/* Atualizações: só o título; o texto abre ao clicar. Sem nenhuma, o cartão nem aparece. */}
+          {updates?.length > 0 && (
+            <Section icon="news" title="Atualizações" className="home-card">
+              <div className="home-updates is-compact">
+                {updates.slice(0, 4).map((u) => {
+                  const open = openUpdate === u.id;
+                  return (
+                    <article key={u.id} className={`home-update${open ? ' is-open' : ''}`}>
+                      <button type="button" className="home-update-head" onClick={() => setOpenUpdate(open ? null : u.id)} aria-expanded={open}>
+                        <h3 className="truncate">{u.title}</h3>
+                        {u.version && <span className="home-pill">{u.version}</span>}
+                        <time dateTime={u.createdAt}>{new Date(u.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</time>
+                        <span className="home-update-chev" aria-hidden="true"><HomeIcon name="arrow" size={14} /></span>
+                      </button>
+                      {open && <UpdateEntryBody text={u.description} />}
+                    </article>
+                  );
+                })}
+              </div>
+            </Section>
+          )}
         </aside>
       </div>
     </div>

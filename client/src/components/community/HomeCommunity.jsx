@@ -84,16 +84,36 @@ function GoalRow({ g }) {
 }
 
 function GoalsCard({ goals }) {
+  const [open, setOpen] = useState(() => { try { return localStorage.getItem('pc-central-desafios') === '1'; } catch { return false; } });
+  const toggle = (value) => { setOpen(value); try { localStorage.setItem('pc-central-desafios', value ? '1' : '0'); } catch { /* vale só agora */ } };
   if (!goals?.goals?.length) return null;
   const min = goals.minContribution || 1;
   const mine = Math.min(min, goals.myPoints || 0);
   const participated = (goals.myPoints || 0) >= min;
   const done = goals.goals.filter((g) => g.reached).length;
+  // Central enxuta (dez/2026): fechado mostra só o resumo (quantos batidos, quanto falta e se
+  // você já está dentro); o quadro inteiro abre ao clicar e fica lembrado neste aparelho.
+  if (!open) {
+    return (
+      <section className="home-section gw-board is-closed" aria-label="Desafios da comunidade">
+        <button type="button" className="gw-summary" onClick={() => toggle(true)} aria-expanded="false">
+          <span className="gw-ribbon"><Ico name="trophy" size={18} /> Desafios da comunidade</span>
+          <span className="gw-summary-dots" aria-hidden="true">
+            {goals.goals.map((g) => <i key={g.id} className={g.reached ? 'on' : ''} />)}
+          </span>
+          <span className="gw-summary-text"><strong>{done}/{goals.goals.length}</strong> batidos{participated ? ' · você está dentro' : ''}</span>
+          <span className="gw-timer"><Countdown to={goals.endsAt} prefix="termina em" /></span>
+          <span className="gw-summary-open">Ver desafios</span>
+        </button>
+      </section>
+    );
+  }
   return (
     <section className="home-section gw-board" aria-label="Desafios da comunidade">
       <header className="gw-head">
         <span className="gw-ribbon"><Ico name="trophy" size={20} /> Desafios da comunidade</span>
         <span className="gw-timer"><Countdown to={goals.endsAt} prefix="termina em" /></span>
+        <button type="button" className="home-link gw-close" onClick={() => toggle(false)} aria-expanded="true">Recolher</button>
       </header>
       <p className="gw-intro">Todo mundo junto! Batam as metas da semana e quem participar leva as moedas. <strong>{done}/{goals.goals.length}</strong> batidas.</p>
       <div className="gw-goals">

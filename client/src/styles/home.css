@@ -201,6 +201,56 @@
 .home-update time { font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
 .home-update .update-entry-body { font-size: 13px; }
 
+/* ---------- Central enxuta (dez/2026) ----------
+   Faixa de resumo logo abaixo do topo: o seu nível, quem está por aqui e o próximo evento.
+   Entrou no lugar de três cartões grandes da coluna da direita. */
+.home-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.hs-tile {
+  display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px 14px; text-align: left;
+  border-radius: 14px; background: var(--bg-secondary); border: 1px solid var(--border); color: inherit;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+button.hs-tile { cursor: pointer; }
+button.hs-tile:hover { background: var(--bg-modifier-hover); }
+.hs-ico {
+  flex: none; width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, transparent);
+}
+.hs-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.hs-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.hs-value { font-size: 15.5px; font-weight: 700; line-height: 1.25; color: var(--header-primary); }
+.hs-sub { font-size: 12.5px; color: var(--text-muted); }
+.hs-side { flex: none; font-size: 13px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.hs-bar { display: block; height: 5px; margin-top: 5px; border-radius: 999px; background: var(--bg-primary); overflow: hidden; }
+.hs-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--brand); }
+.hs-call {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 2px 0;
+  font-size: 14px; text-align: left; color: var(--header-primary);
+}
+.hs-call:hover strong { text-decoration: underline; }
+.hs-more { align-self: flex-start; margin-top: 1px; font-size: 12.5px; font-weight: 600; color: var(--brand); }
+.hs-more:hover { text-decoration: underline; }
+.hs-people { flex: none; }
+.home-people { margin-top: 10px; }
+.home-actions { display: inline-flex; align-items: center; gap: 12px; }
+/* Eventos: fechado, só a lista dos próximos; o mês inteiro abre no botão "Calendário". */
+.evcal-compact .evcal-head, .evcal-compact .evcal-grid { display: none; }
+/* Atualizações: uma linha por atualização; o texto abre ao clicar. */
+.home-updates.is-compact { gap: 0; }
+.home-updates.is-compact .home-update + .home-update { padding-top: 0; }
+.home-update-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 0; text-align: left; color: inherit; }
+.home-update-head h3 { font-weight: 600; }
+.home-update-head:hover h3 { text-decoration: underline; }
+.home-update-chev { flex: none; display: inline-flex; color: var(--text-muted); transition: transform .15s ease; }
+.home-update.is-open .home-update-chev { transform: rotate(90deg); }
+.home-update.is-open .update-entry-body { padding-bottom: 10px; }
+@media (max-width: 780px) {
+  .home-strip { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-tile, .home-update-chev { transition: none; }
+}
+
 /* ---------- Telas menores ---------- */
 @media (max-width: 1100px) {
   .home-grid { grid-template-columns: minmax(0, 1fr); }
