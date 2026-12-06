@@ -6,6 +6,7 @@
 const prisma = require('../src/config/prisma');
 const { ensureBuiltinStyles } = require('../src/services/profileStyles');
 const { resolveGoogleFontFile } = require('../src/controllers/shopExtrasController');
+const { FRAME_ART, BANNER_ART, FRAME_SCALE } = require('./colecoes-data');
 
 const BASE = '/loja/nostalgia';
 const TAGS = 'nostalgia,anos 2000,retro';
@@ -13,7 +14,7 @@ const TAGS = 'nostalgia,anos 2000,retro';
 const COLLECTION = {
   name: 'Nostalgia',
   description: 'Uma viagem de volta aos anos 2000: CD-ROM brilhando, janelas de erro, purpurina, protetor de tela e bate-papo com status "Disponível".',
-  bannerUrl: `${BASE}/banner.webp`,
+  bannerUrl: `${BASE}/banner.webp?v=${BANNER_ART}`,
   logoUrl: `${BASE}/logo.webp`,
   accentColor: '#2e9bea',
   active: true,
@@ -46,7 +47,7 @@ async function main() {
   console.log('coleção', col.id);
 
   for (const [i, f] of FRAMES.entries()) {
-    const data = { ...f, tags: TAGS, active: true, sortOrder: i, scale: 1.2, offsetX: 0, offsetY: 0, collectionId: col.id };
+    const data = { ...f, imageUrl: `${f.imageUrl}?v=${FRAME_ART}`, tags: TAGS, active: true, sortOrder: i, scale: FRAME_SCALE, offsetX: 0, offsetY: 0, collectionId: col.id };
     const have = await prisma.avatarDecoration.findFirst({ where: { name: f.name, collectionId: col.id } });
     const row = have ? await prisma.avatarDecoration.update({ where: { id: have.id }, data }) : await prisma.avatarDecoration.create({ data });
     console.log('moldura', row.name, row.id);

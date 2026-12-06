@@ -7,7 +7,7 @@
 const prisma = require('../src/config/prisma');
 const { ensureBuiltinStyles } = require('../src/services/profileStyles');
 const { resolveGoogleFontFile } = require('../src/controllers/shopExtrasController');
-const { COLLECTIONS, PRICES } = require('./colecoes-data');
+const { COLLECTIONS, PRICES, FRAME_ART, BANNER_ART, FRAME_SCALE } = require('./colecoes-data');
 
 async function upsertBy(model, where, data) {
   const have = await prisma[model].findFirst({ where });
@@ -21,15 +21,15 @@ async function main() {
     const tags = c.slug.replace(/-/g, ' ');
     const double = c.styles.length > 1;
     const col = await upsertBy('shopCollection', { name: c.name }, {
-      name: c.name, description: c.description, bannerUrl: `${base}/banner.webp`, logoUrl: `${base}/logo.webp`, accentColor: c.accent,
+      name: c.name, description: c.description, bannerUrl: `${base}/banner.webp?v=${BANNER_ART}`, logoUrl: `${base}/logo.webp`, accentColor: c.accent,
       active: true, showInShop: true, featured: double, sortOrder: ci + 1,
       bundlePriceCoins: double ? PRICES.bundleDouble : PRICES.bundleSingle,
     });
 
     for (const [i, f] of c.frames.entries()) {
       await upsertBy('avatarDecoration', { name: f.name, collectionId: col.id }, {
-        name: f.name, description: f.description, imageUrl: `${base}/moldura-${i + 1}.webp`, priceCoins: PRICES.frame,
-        color: c.accent, tags, active: true, sortOrder: i, scale: 1.2, offsetX: 0, offsetY: 0, collectionId: col.id,
+        name: f.name, description: f.description, imageUrl: `${base}/moldura-${i + 1}.webp?v=${FRAME_ART}`, priceCoins: PRICES.frame,
+        color: c.accent, tags, active: true, sortOrder: i, scale: FRAME_SCALE, offsetX: 0, offsetY: 0, collectionId: col.id,
       });
     }
     for (const [i, e] of c.effects.entries()) {
@@ -49,6 +49,13 @@ async function main() {
       data: JSON.stringify({ family: c.font.family, url, source: 'google' }), collectionId: col.id,
     });
     console.log(`ok ${c.name}: ${c.frames.length} molduras, ${c.effects.length} efeitos, ${c.styles.length} estilo(s), fonte ${c.font.family}`);
+  }
+  // Molduras de quem apoia (Assinante e Super): a staff criou pelo painel; aqui só
+  // passam pra arte nova (mesmo arquivo, endereço com a versão) e pro tamanho novo.
+  for (const file of ['moldura-assinante', 'moldura-super-assinante']) {
+    const url = `/loja/apoio/${file}.webp`;
+    const r = await prisma.avatarDecoration.updateMany({ where: { imageUrl: { startsWith: url } }, data: { imageUrl: `${url}?v=${FRAME_ART}`, scale: FRAME_SCALE, offsetX: 0, offsetY: 0 } });
+    console.log(`ok apoio/${file}: ${r.count}`);
   }
 }
 

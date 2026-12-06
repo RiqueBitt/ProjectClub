@@ -9,6 +9,9 @@
 //   - Loja:    public/loja/<slug>/banner.webp            (1800×600) — cenas em loja*.mjs
 //   - Central: public/banners/central/<nome>.webp        (1800×600) — cenas em central.mjs
 //   - Apps:    public/apps/<app>/banner.jpg              (960×600)  — cenas em apps.mjs
+//   - Molduras de perfil: public/loja/<slug>/moldura-*.webp (768×768, sem fundo) — ../molduras/
+//
+//   node scripts/banners/gerar.mjs --grupo Molduras --prancha /tmp/molduras.jpg   → só uma parte
 //
 // Precisa de um Chrome: `npx playwright install chromium`, ou aponte um já instalado
 // com CHROME=/usr/bin/google-chrome.
@@ -26,10 +29,11 @@ const outRoot = arg('saida');
 const sheet = arg('prancha');
 
 const sets = [];
-for (const file of ['loja.mjs', 'central.mjs', 'apps.mjs']) {
+for (const file of ['loja.mjs', 'central.mjs', 'apps.mjs', '../molduras/index.mjs']) {
   try { sets.push(...(await import(pathToFileURL(join(here, file)).href)).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 }
-const jobs = sets.filter((j) => !only || only.has(j.slug));
+const grupo = arg('grupo');
+const jobs = sets.filter((j) => (!only || only.has(j.slug)) && (!grupo || (j.group || '').startsWith(grupo)));
 if (!jobs.length) { console.error('Nenhum banner com esse nome.'); process.exit(1); }
 
 // As fontes vão embutidas na página (a página em branco não pode abrir arquivo do disco).
@@ -47,15 +51,22 @@ const done = [];
 for (const job of jobs) {
   const { w = 1800, h = 600 } = job;
   await page.setViewportSize({ width: w, height: h });
-  await page.setContent(`<style>${css}html,body{margin:0;background:#000}svg{display:block}</style>${job.svg()}`);
-  await page.evaluate(() => document.fonts.ready);
-  const png = await page.screenshot({ type: 'png' });
+  const shot = async (t) => { await page.setContent(`<style>${css}html,body{margin:0;background:${job.transparent ? 'transparent' : '#000'}}svg{display:block}</style>${job.svg(t)}`); await page.evaluate(() => document.fonts.ready); return page.screenshot({ type: 'png', omitBackground: !!job.transparent }); };
+  const png = await shot(0);
   const dest = join(outRoot || pub, outRoot ? job.out.replace(/\//g, '__') : job.out);
   mkdirSync(dirname(dest), { recursive: true });
-  const img = sharp(png);
-  const info = await (dest.endsWith('.webp') ? img.webp({ quality: 84, effort: 6, smartSubsample: true }) : img.jpeg({ quality: 88, mozjpeg: true })).toFile(dest);
-  done.push({ ...job, w, h, png, kb: Math.round(info.size / 1024) });
-  console.log(`${job.out}: ${w}x${h}, ${Math.round(info.size / 1024)} KB`);
+  let info; let cells = null;
+  if (job.frames) {
+    // Moldura animada: um quadro por passo, em 400px, juntados num WebP que repete.
+    cells = [];
+    for (let k = 0; k < job.frames; k += 1) cells.push(await sharp(k ? await shot(k / job.frames) : png).resize(400, 400).png().toBuffer());
+    info = await sharp(cells, { join: { animated: true } }).webp({ quality: 78, alphaQuality: 88, effort: 5, loop: 0, delay: cells.map(() => Math.round(1000 / job.fps)) }).toFile(dest);
+  } else {
+    const img = sharp(png);
+    info = await (job.transparent ? img.webp({ quality: 90, alphaQuality: 100, effort: 6 }) : dest.endsWith('.webp') ? img.webp({ quality: 84, effort: 6, smartSubsample: true }) : img.jpeg({ quality: 88, mozjpeg: true })).toFile(dest);
+  }
+  done.push({ ...job, w, h, png, cells, kb: Math.round(info.size / 1024) });
+  console.log(`${job.out}: ${w}x${h}${job.frames ? `, ${job.frames} quadros` : ''}, ${Math.round(info.size / 1024)} KB`);
 }
 await browser.close();
 
@@ -68,14 +79,19 @@ if (sheet) {
   const tiles = []; let y = pad;
   for (const g of groups) {
     const list = done.filter((d) => (d.group || 'Banners') === g);
-    const cols = list[0].w / list[0].h > 2 ? 3 : 4; const cw = Math.floor((SW - pad * 2 - (cols - 1) * gap) / cols);
+    const clear = !!list[0].transparent;
+    const cols = clear ? 8 : list[0].w / list[0].h > 2 ? 3 : 4; const cw = Math.floor((SW - pad * 2 - (cols - 1) * gap) / cols);
     tiles.push({ input: text(`${g}  (${list.length})`, SW - pad * 2, head, 30, '#ffffff', 700), left: pad, top: y }); y += head;
+    // Moldura: mostra em cima de uma foto de exemplo, do tamanho que fica no app.
+    const av = Math.round(cw / (list[0].scale || 1.5));
+    const sample = clear ? await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${cw}"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8def"/><stop offset="1" stop-color="#8a5cf6"/></linearGradient><clipPath id="c"><circle cx="${cw / 2}" cy="${cw / 2}" r="${av / 2}"/></clipPath></defs><rect width="${cw}" height="${cw}" rx="14" fill="#1b1e26"/><g clip-path="url(#c)"><rect width="${cw}" height="${cw}" fill="url(#a)"/><circle cx="${cw / 2}" cy="${cw / 2 - av * 0.1}" r="${av * 0.2}" fill="#fff" opacity="0.9"/><ellipse cx="${cw / 2}" cy="${cw / 2 + av * 0.46}" rx="${av * 0.36}" ry="${av * 0.3}" fill="#fff" opacity="0.9"/></g></svg>`)).png().toBuffer() : null;
     let col = 0; let rowH = 0;
     for (const d of list) {
       const th = Math.round(cw * d.h / d.w);
       if (col === cols) { col = 0; y += rowH + label + gap; rowH = 0; }
       const x = pad + col * (cw + gap);
-      tiles.push({ input: await sharp(d.png).resize({ width: cw }).png().toBuffer(), left: x, top: y }, { input: text(d.label || d.slug, cw, label, 17, '#c9cdd6'), left: x, top: y + th + 2 });
+      if (clear) tiles.push({ input: sample, left: x, top: y });
+      tiles.push({ input: await sharp(d.png).resize({ width: cw }).png().toBuffer(), left: x, top: y }, { input: text(d.label || d.slug, cw, label, clear ? 13 : 17, '#c9cdd6'), left: x, top: y + th + 2 });
       rowH = Math.max(rowH, th); col += 1;
     }
     y += rowH + label + pad;

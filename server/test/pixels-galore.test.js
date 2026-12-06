@@ -79,9 +79,13 @@ test('coleção sem banner ganha o da Fonte Mania; banner que a staff pôs fica'
   const db = stubDb();
   db.cols.push({ id: 'a', name: 'Fonte Mania', bannerUrl: null, logoUrl: null });
   await ensurePixelsGalore({ db, roots: [root] });
-  assert.equal(db.cols[0].bannerUrl, '/loja/fonte-mania/banner.webp');
+  assert.equal(db.cols[0].bannerUrl, '/loja/fonte-mania/banner.webp?v=2');
   assert.equal(db.cols[0].logoUrl, '/loja/fonte-mania/logo.webp');
   for (const f of ['banner.webp', 'logo.webp']) assert.ok(fs.existsSync(path.join(__dirname, '../../client/public/loja/fonte-mania', f)), f);
+  // Quem ainda tem o endereço antigo do nosso banner passa pro novo (arte redesenhada).
+  db.cols[0].bannerUrl = '/loja/fonte-mania/banner.webp';
+  await ensurePixelsGalore({ db, roots: [root] });
+  assert.equal(db.cols[0].bannerUrl, '/loja/fonte-mania/banner.webp?v=2');
   db.cols[0].bannerUrl = '/staff.webp';
   await ensurePixelsGalore({ db, roots: [root] });
   assert.equal(db.cols[0].bannerUrl, '/staff.webp');

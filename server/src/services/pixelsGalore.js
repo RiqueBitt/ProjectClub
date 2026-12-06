@@ -16,7 +16,9 @@ const PRICE_COINS = 400;
 const PRICE_GEMS = 5;
 const URL_BASE = '/fonts/pixels-galore/';
 // Banner e logo da coleção (feitos com as próprias fontes da coleção).
-const BANNER_URL = '/loja/fonte-mania/banner.webp';
+// O `?v=` muda quando a arte muda (o navegador guarda /loja por 30 dias).
+const BANNER_FILE = '/loja/fonte-mania/banner.webp';
+const BANNER_URL = `${BANNER_FILE}?v=2`;
 const LOGO_URL = '/loja/fonte-mania/logo.webp';
 const DEFAULT_ROOTS = [
   path.resolve(__dirname, '../../../client/dist'),
@@ -70,10 +72,12 @@ async function ensurePixelsGalore({ db = require('../config/prisma'), roots = DE
   }
 
   // Coleção sem banner/logo ganha os da Fonte Mania; se a staff já pôs outro, fica o dela.
-  if (!collection.bannerUrl || !collection.logoUrl) {
+  // Quem ainda aponta pra versão antiga do nosso banner passa pra nova.
+  const ownOld = (collection.bannerUrl || '').split('?')[0] === BANNER_FILE && collection.bannerUrl !== BANNER_URL;
+  if (!collection.bannerUrl || !collection.logoUrl || ownOld) {
     collection = await db.shopCollection.update({
       where: { id: collection.id },
-      data: { bannerUrl: collection.bannerUrl || BANNER_URL, logoUrl: collection.logoUrl || LOGO_URL },
+      data: { bannerUrl: ownOld ? BANNER_URL : collection.bannerUrl || BANNER_URL, logoUrl: collection.logoUrl || LOGO_URL },
     });
   }
 

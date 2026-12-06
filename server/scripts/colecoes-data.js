@@ -337,4 +337,12 @@ const COLLECTIONS = [
 // Preços padrão (a staff muda no painel).
 const PRICES = { frame: 1500, effect: 3000, font: 1200, style: 2500, bundleDouble: 12000, bundleSingle: 9000 };
 
-module.exports = { COLLECTIONS, PRICES };
+// Versão da arte (vai no fim do endereço, `?v=N`). Os arquivos de /loja ficam 30
+// dias guardados no navegador: trocou a arte de um arquivo que já existia? Suba o
+// número e rode o seed de novo, senão quem já viu continua vendo a antiga.
+const FRAME_ART = 3; // molduras redesenhadas em dez/2026 (client/scripts/molduras)
+const BANNER_ART = 2; // banners redesenhados em dez/2026 (client/scripts/banners)
+// Tamanho da moldura em relação à foto: as molduras novas têm o furo pensado pra 1.5.
+const FRAME_SCALE = 1.5;
+
+module.exports = { COLLECTIONS, PRICES, FRAME_ART, BANNER_ART, FRAME_SCALE };

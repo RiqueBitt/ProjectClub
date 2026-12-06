@@ -92,6 +92,16 @@ desenho; `loja-a…d.mjs`, `central.mjs` e `apps.mjs` são as cenas). Gerar: `cd
 no meio do banner e na Central o texto entra à esquerda: o desenho principal fica à direita e o meio fica calmo. Nada de
 personagem, marca ou capa conhecida nos desenhos.
 
+Molduras de perfil (dez/2026): as 63 (58 das coleções, 3 da Nostalgia e as 2 de quem apoia) são desenhadas por código em
+`client/scripts/molduras/` (`kit.mjs` = ferramentas e peças pequenas, `pecas.mjs` = peças grandes, `a…d.mjs` = as molduras)
+e saem em `client/public/loja/<coleção>/moldura-*.webp` (768×768, sem fundo). Estilo de adesivo: contorno escuro grosso,
+cor em três tons, brilho branco, enfeites grandes nos cantos. Toda coleção tem pelo menos uma **animada** (`anim: true`;
+`draw(s, t)` desenha cada quadro e o gerador monta um WebP animado de 400px, 16 quadros). Gerar:
+`cd client && node scripts/banners/gerar.mjs --grupo Molduras` (`--so <coleção>-moldura-N` faz só uma). O furo é pensado
+pra escala **1.5** (`FRAME_SCALE` em `server/scripts/colecoes-data.js`). Trocou a arte de um arquivo que já existia? Suba
+`FRAME_ART` (ou `BANNER_ART`) lá e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
+guardado no navegador e o `?v=` no endereço é o que faz todo mundo ver a nova.
+
 Vitrine de aparelhos da página inicial (`client/src/pages/LandingPage.jsx`, `.lc-stage`): o monitor, o
 notebook e o celular são molduras em CSS e as telas são **do app de verdade**
 (`client/public/apps/projectclub/shots/vitrine-*.jpg`): no monitor e no celular, prints que o dono tirou
