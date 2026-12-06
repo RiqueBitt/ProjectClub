@@ -1,0 +1,111 @@
+/* Efeitos de texto da Loja (TEXTFX) — o estilo parado vem de FX_STYLES em
+   utils/nameStyle.js; aqui só o movimento. Cada um só anima no mini perfil,
+   perfil completo e prévias (nameStyleClassName com fullEffect); no chat e
+   na lista de membros o nome fica com as cores, parado. */
+.name-fx-flow { background-size: 300% 100%; animation: name-fx-flow 4s linear infinite; }
+.name-fx-flow-fast { background-size: 300% 100%; animation: name-fx-flow 2.2s linear infinite; }
+@keyframes name-fx-flow { from { background-position: 0% 50%; } to { background-position: 150% 50%; } }
+
+.name-fx-rise { background-size: 100% 300%; animation: name-fx-rise 2.6s linear infinite; }
+@keyframes name-fx-rise { from { background-position: 50% 100%; } to { background-position: 50% -50%; } }
+
+.name-fx-stars { background-size: 300% 100%; animation: name-fx-flow 6s linear infinite, name-fx-twinkle 2.4s ease-in-out infinite; }
+@keyframes name-fx-twinkle {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(200, 170, 255, .55)); }
+  50% { filter: drop-shadow(0 0 6px rgba(160, 200, 255, .95)); }
+}
+
+/* Ouro: o reflexo atravessa o nome e descansa um pouco antes de voltar. */
+.name-fx-shine { background-size: 250% 100%; animation: name-fx-shine 3.2s ease-in-out infinite; }
+@keyframes name-fx-shine { 0% { background-position: 120% 50%; } 55%, 100% { background-position: -20% 50%; } }
+
+.name-fx-zap { animation: name-fx-zap 1.6s steps(1) infinite; }
+@keyframes name-fx-zap {
+  0%, 100% { text-shadow: 0 0 4px #4fd8ff, 0 0 10px #1a8cff; }
+  12% { text-shadow: 0 0 2px #4fd8ff; }
+  14% { text-shadow: 0 0 6px #b8f4ff, 0 0 16px #4fd8ff, 0 0 26px #1a8cff; }
+  50% { text-shadow: 0 0 5px #4fd8ff, 0 0 12px #1a8cff; }
+  62% { text-shadow: 0 0 1px #4fd8ff; }
+  64% { text-shadow: 0 0 7px #e6fbff, 0 0 18px #4fd8ff, 0 0 30px #1a8cff; }
+}
+
+.name-fx-stripes { background-size: 28px 28px; animation: name-fx-stripes 1.2s linear infinite; }
+@keyframes name-fx-stripes { from { background-position: 0 0; } to { background-position: 28px 0; } }
+
+.name-fx-vibe { animation: name-fx-vibe 1.2s ease-in-out infinite; }
+@keyframes name-fx-vibe {
+  0%, 100% { text-shadow: 2px 2px 0 #21e6ff, 0 0 10px rgba(255, 60, 200, .55); }
+  50% { text-shadow: -2px 2px 0 #21e6ff, 0 0 16px rgba(255, 60, 200, .85); }
+}
+
+/* Rubi: reflexo correndo e o brilho vermelho pulsando. */
+.name-fx-rubi { background-size: 260% 100%; animation: name-fx-shine 2.8s ease-in-out infinite, name-fx-rubi-glow 1.8s ease-in-out infinite; }
+@keyframes name-fx-rubi-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(255, 30, 70, .55)); }
+  50% { filter: drop-shadow(0 0 9px rgba(255, 40, 80, 1)) drop-shadow(0 0 2px #ffd1da); }
+}
+
+/* Sakura: pétalas desenhadas em CSS caindo pelo nome. */
+.name-fx-sakura { position: relative; background-size: 300% 100%; animation: name-fx-flow 7s linear infinite; }
+.name-fx-sakura::before, .name-fx-sakura::after {
+  content: ''; position: absolute; top: .02em; width: .32em; height: .22em; pointer-events: none;
+  border-radius: 0 100% 0 100%; background: #ffb3cf; -webkit-text-fill-color: initial;
+  box-shadow: .9em .3em 0 -.02em #ffc8dc, 2.1em -.1em 0 0 #ff9fc2, 3.2em .25em 0 -.04em #ffd6e6;
+  animation: name-fx-petal 3.6s linear infinite; opacity: 0;
+}
+.name-fx-sakura::before { left: 4%; }
+.name-fx-sakura::after { left: 30%; animation-delay: 1.8s; transform: scale(.8); }
+@keyframes name-fx-petal {
+  0% { opacity: 0; translate: 0 0; rotate: 0deg; }
+  15% { opacity: .95; }
+  85% { opacity: .9; }
+  100% { opacity: 0; translate: .6em 1.05em; rotate: 220deg; }
+}
+
+/* Taco: o recheio dança devagar e um taco balança do lado. */
+.name-fx-taco { animation: name-fx-taco-fill 5s linear infinite; }
+@keyframes name-fx-taco-fill { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 28px 0, -36px 0, 22px 0, 0 0; } }
+.name-fx-taco::after {
+  content: '🌮'; display: inline-block; margin-left: .25em; font-size: .9em;
+  -webkit-text-fill-color: initial; color: initial; filter: none;
+  animation: name-fx-taco-bob 1.4s ease-in-out infinite; transform-origin: 50% 80%;
+}
+@keyframes name-fx-taco-bob { 0%, 100% { transform: rotate(-10deg) translateY(0); } 50% { transform: rotate(10deg) translateY(-2px); } }
+
+html.pc-idle .name-fx-rubi, html.pc-idle .name-fx-sakura, html.pc-idle .name-fx-sakura::before,
+html.pc-idle .name-fx-sakura::after, html.pc-idle .name-fx-taco, html.pc-idle .name-fx-taco::after { animation-play-state: paused !important; }
+
+html.pc-idle .name-fx-flow, html.pc-idle .name-fx-flow-fast, html.pc-idle .name-fx-rise,
+html.pc-idle .name-fx-stars, html.pc-idle .name-fx-shine, html.pc-idle .name-fx-zap,
+html.pc-idle .name-fx-stripes, html.pc-idle .name-fx-vibe { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .name-fx-flow, .name-fx-flow-fast, .name-fx-rise, .name-fx-stars, .name-fx-shine,
+  .name-fx-zap, .name-fx-stripes, .name-fx-vibe, .name-fx-rubi, .name-fx-sakura, .name-fx-taco,
+  .name-fx-taco::after { animation: none !important; }
+  .name-fx-sakura::before, .name-fx-sakura::after { display: none; }
+}
+
+/* Pisca-Pisca (coleção de Natal): as cores pulam de lugar como luzinhas de
+   árvore, o brilho pisca e cai uma neve de leve por cima do nome. */
+.name-fx-natal { position: relative; animation: name-fx-natal-step 2.4s steps(4) infinite, name-fx-natal-glow 1.2s ease-in-out infinite alternate; }
+@keyframes name-fx-natal-step { to { background-position: 2.4em 0; } }
+@keyframes name-fx-natal-glow {
+  from { filter: drop-shadow(0 0 2px rgba(255, 220, 120, .35)); }
+  to { filter: drop-shadow(0 0 7px rgba(255, 230, 150, .95)) drop-shadow(0 0 2px #fff); }
+}
+.name-fx-natal::before, .name-fx-natal::after {
+  content: ''; position: absolute; top: -.1em; width: .14em; height: .14em; border-radius: 50%; pointer-events: none;
+  background: #fff; -webkit-text-fill-color: initial; opacity: 0;
+  box-shadow: .8em .2em 0 -.02em #fff, 1.9em -.05em 0 .01em #fff, 3em .3em 0 -.03em #fff;
+  animation: name-fx-natal-snow 3.2s linear infinite;
+}
+.name-fx-natal::before { left: 6%; }
+.name-fx-natal::after { left: 34%; animation-delay: 1.6s; }
+@keyframes name-fx-natal-snow {
+  0% { opacity: 0; translate: 0 0; }
+  20% { opacity: .9; }
+  80% { opacity: .8; }
+  100% { opacity: 0; translate: .25em 1.1em; }
+}
+@media (prefers-reduced-motion: reduce) { .name-fx-natal, .name-fx-natal::before, .name-fx-natal::after { animation: none; } }
