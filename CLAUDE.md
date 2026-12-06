@@ -92,15 +92,17 @@ desenho; `loja-a…d.mjs`, `central.mjs` e `apps.mjs` são as cenas). Gerar: `cd
 no meio do banner e na Central o texto entra à esquerda: o desenho principal fica à direita e o meio fica calmo. Nada de
 personagem, marca ou capa conhecida nos desenhos.
 
-Molduras de perfil (dez/2026): as 63 (58 das coleções, 3 da Nostalgia e as 2 de quem apoia) são desenhadas por código em
-`client/scripts/molduras/` (`kit.mjs` = ferramentas e peças pequenas, `pecas.mjs` = peças grandes, `a…d.mjs` = as molduras)
-e saem em `client/public/loja/<coleção>/moldura-*.webp` (768×768, sem fundo). Estilo de adesivo: contorno escuro grosso,
-cor em três tons, brilho branco, enfeites grandes nos cantos. Toda coleção tem pelo menos uma **animada** (`anim: true`;
-`draw(s, t)` desenha cada quadro e o gerador monta um WebP animado de 400px, 16 quadros). Gerar:
-`cd client && node scripts/banners/gerar.mjs --grupo Molduras` (`--so <coleção>-moldura-N` faz só uma). O furo é pensado
-pra escala **1.5**; enfeite que passaria da borda não é cortado: o gerador encolhe a moldura até caber e anota a escala
-dela em `server/scripts/molduras-escala.json` (o seed grava; o teste não deixa passar de 1.8). Trocou a arte de um arquivo que já existia? Suba
-`FRAME_ART` (ou `BANNER_ART`) lá e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
+Molduras de perfil (dez/2026): as 63 (58 das coleções, 3 da Nostalgia e as 2 de quem apoia) usam a **arte do dono**: ele
+refez no ChatGPT, num estilo mais brilhante, os desenhos por código de `client/scripts/molduras/*.mjs` (que ficaram só
+como base) e mandou em 8 pranchas. `client/scripts/molduras/arte/gerar.py` (Python: `pip install numpy scipy pillow`)
+recorta cada moldura da prancha, tira o fundo e a foto de exemplo, conserta pixels soltos e grava em
+`client/public/loja/<coleção>/moldura-*.webp` (paradas: 512 px; uma por coleção é **animada**: 400 px, com estrelinhas
+piscando em volta, e o 1º quadro é a moldura limpa). As pranchas não ficam no repositório (16 MB; o dono tem): entram em
+`arte/fontes/` na hora de gerar. Acerto de uma moldura só: `arte/ajustes.json` (o `arte/LEIA-ME.md` explica).
+Cada moldura tem a sua escala (a foto encaixa por baixo do contorno de dentro): o gerador mede e anota em
+`server/scripts/molduras-escala.json` (o seed grava; o teste aceita de 1.5 a 2). O `banners/gerar.mjs` não mexe mais em
+moldura (`--molduras-base --saida <pasta>` desenha a base antiga, só pra olhar). Trocou a arte de um arquivo que já existia? Suba
+`FRAME_ART` (ou `BANNER_ART`) em `server/scripts/colecoes-data.js` e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
 guardado no navegador e o `?v=` no endereço é o que faz todo mundo ver a nova.
 
 Vitrine de aparelhos da página inicial (`client/src/pages/LandingPage.jsx`, `.lc-stage`): o monitor, o
@@ -196,4 +198,6 @@ código real dos sockets com clientes de verdade e pega "saí e continuo aparece
 ## Regras do dono
 
 - Nada de imagem gerada por IA: só arquivos originais do Club Penguin (CP Archives) ou arte do próprio dono.
+  Exceção que o dono abriu (dez/2026): as molduras de perfil, que ele mesmo fez no ChatGPT. Vale só pra elas e só
+  pra arte que ele manda; o Claude continua sem gerar imagem por IA pro projeto.
 - Coisas grandes ou arriscadas: em branch separado até o dono liberar.

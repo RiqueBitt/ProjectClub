@@ -45,12 +45,12 @@ test('as imagens de cada coleção existem no site', () => {
   }
 });
 
-test('toda moldura tem a sua escala anotada (nenhuma sai cortada nem grande demais)', () => {
+test('toda moldura tem a sua escala anotada (a foto encaixa no furo e a moldura não fica grande demais)', () => {
   const { FRAME_SCALES, frameScale } = require('../scripts/colecoes-data');
   const keys = [...COLLECTIONS.flatMap((c) => c.frames.map((_, i) => `${c.slug}/moldura-${i + 1}`)), 'nostalgia/moldura-cd-rom', 'nostalgia/moldura-glitter-2000', 'nostalgia/moldura-janela-classica', 'apoio/moldura-assinante', 'apoio/moldura-super-assinante'];
   for (const k of keys) {
     assert.ok(FRAME_SCALES[k], `${k} sem escala: rode o gerador das molduras`);
-    assert.ok(frameScale(k) >= 1.5 && frameScale(k) <= 1.8, `${k}: escala ${frameScale(k)} fora de 1.5–1.8`);
+    assert.ok(frameScale(k) >= 1.5 && frameScale(k) <= 2, `${k}: escala ${frameScale(k)} fora de 1.5–2`);
   }
   assert.equal(frameScale('nao-existe/moldura-1'), 1.5);
 });

@@ -340,12 +340,13 @@ const PRICES = { frame: 1500, effect: 3000, font: 1200, style: 2500, bundleDoubl
 // Versão da arte (vai no fim do endereço, `?v=N`). Os arquivos de /loja ficam 30
 // dias guardados no navegador: trocou a arte de um arquivo que já existia? Suba o
 // número e rode o seed de novo, senão quem já viu continua vendo a antiga.
-const FRAME_ART = 3; // molduras redesenhadas em dez/2026 (client/scripts/molduras)
+const FRAME_ART = 4; // molduras com a arte do dono, dez/2026 (client/scripts/molduras/arte)
 const BANNER_ART = 2; // banners redesenhados em dez/2026 (client/scripts/banners)
-// Tamanho da moldura em relação à foto: o furo é pensado pra 1.5. Moldura com enfeite
-// que passaria da borda da imagem é encolhida pelo gerador pra nada sair cortado, e
-// ganha uma escala maior na mesma medida (o anel fica do mesmo tamanho na tela). O
-// gerador anota a escala de cada uma em molduras-escala.json ("<coleção>/moldura-N").
+// Tamanho da moldura em relação à foto. Cada arte tem o furo de um tamanho e enfeites
+// que vão mais ou menos longe, então cada moldura tem a sua escala: o gerador
+// (client/scripts/molduras/arte/gerar.py) mede o furo e anota em molduras-escala.json
+// ("<coleção>/moldura-N") a escala em que a foto encaixa certinho por baixo do contorno
+// de dentro. 1.5 é só o valor de quem não está na lista.
 const FRAME_SCALE = 1.5;
 const FRAME_SCALES = require('./molduras-escala.json');
 const frameScale = (key) => FRAME_SCALES[key] || FRAME_SCALE;

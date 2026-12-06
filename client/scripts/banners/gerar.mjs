@@ -9,13 +9,15 @@
 //   - Loja:    public/loja/<slug>/banner.webp            (1800×600) — cenas em loja*.mjs
 //   - Central: public/banners/central/<nome>.webp        (1800×600) — cenas em central.mjs
 //   - Apps:    public/apps/<app>/banner.jpg              (960×600)  — cenas em apps.mjs
-//   - Molduras de perfil: public/loja/<slug>/moldura-*.webp (768×768, sem fundo) — ../molduras/
 //
-//   node scripts/banners/gerar.mjs --grupo Molduras --prancha /tmp/molduras.jpg   → só uma parte
+// As molduras de perfil que estão no ar NÃO saem daqui: são arte do dono, recortada por
+// scripts/molduras/arte/gerar.py. Os desenhos por código de ../molduras/ ficaram como base
+// (foi em cima deles que o dono fez a arte). Pra desenhar essa base de novo, só pra olhar:
+//   node scripts/banners/gerar.mjs --molduras-base --saida /tmp/base --prancha /tmp/base.jpg
 //
 // Precisa de um Chrome: `npx playwright install chromium`, ou aponte um já instalado
 // com CHROME=/usr/bin/google-chrome.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
@@ -28,8 +30,10 @@ const only = arg('so') ? new Set(arg('so').split(',')) : null;
 const outRoot = arg('saida');
 const sheet = arg('prancha');
 
+const base = process.argv.includes('--molduras-base');
+if (base && !outRoot) { console.error('--molduras-base só desenha a base pra olhar: diga uma pasta com --saida (nunca em client/public).'); process.exit(1); }
 const sets = [];
-for (const file of ['loja.mjs', 'central.mjs', 'apps.mjs', '../molduras/index.mjs']) {
+for (const file of base ? ['../molduras/index.mjs'] : ['loja.mjs', 'central.mjs', 'apps.mjs']) {
   try { sets.push(...(await import(pathToFileURL(join(here, file)).href)).default); } catch (e) { if (e.code !== 'ERR_MODULE_NOT_FOUND') throw e; }
 }
 const grupo = arg('grupo');
@@ -45,9 +49,8 @@ const css = [
   ...['balium.ttf', 'kiwi-soda.ttf', 'matcha-cih.ttf', 'minecraft.ttf', 'cartas-de-abril.otf', 'eastern-rhodopes.otf', 'satyr-sp.otf'].map((f) => font(`FM ${f.split('.')[0]}`, `fonts/pixels-galore/${f}`)),
 ].join('');
 
-// Escala de cada moldura (o seed lê daqui). Fazendo só algumas, as outras ficam como estavam.
-const scalesFile = join(here, '../../../server/scripts/molduras-escala.json');
-const scales = existsSync(scalesFile) ? JSON.parse(readFileSync(scalesFile, 'utf8')) : {};
+// Escala de cada moldura da base (só pra mostrar na prancha; a que vale é a do arte/gerar.py).
+const scales = {};
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const page = await browser.newPage({ deviceScaleFactor: 1 });
@@ -88,7 +91,6 @@ for (const job of jobs) {
   console.log(`${job.out}: ${w}x${h}${job.frames ? `, ${job.frames} quadros` : ''}${big ? `, escala ${scale}` : ''}, ${Math.round(info.size / 1024)} KB`);
 }
 await browser.close();
-if (!outRoot && jobs.some((j) => j.transparent)) writeFileSync(scalesFile, `${JSON.stringify(Object.fromEntries(Object.entries(scales).sort()), null, 2)}\n`);
 
 // Foto única com todos, separados por parte (pra aprovar de uma vez).
 if (sheet) {
