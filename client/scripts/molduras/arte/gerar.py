@@ -29,6 +29,55 @@ RAIZ = os.path.abspath(os.path.join(AQUI, '../../../..'))
 PUB = os.path.join(RAIZ, 'client/public/loja')
 ESCALAS = os.path.join(RAIZ, 'server/scripts/molduras-escala.json')
 FOLGA = 1.5          # a foto passa 1,5 px (na arte) por baixo do contorno de dentro
+# Tamanho na tela. "Escala justa" = a foto enche o furo certinho; fica entre 1,57 e 1,96 e no
+# app isso é grande demais (a moldura passa por cima do nome e do texto do lado). Então a
+# moldura é mostrada menor e o aro cobre a beirada da foto, como nas molduras de outros apps:
+#   escala = escala justa x ENCOLHE, no máximo TETO,
+#   mas nunca tão pequena que a foto apareça por fora do aro (aro fino segura a escala).
+ENCOLHE = 0.80
+TETO = 1.45
+
+
+def aro_de_fora(rgba, r0):
+    """menor raio (em px da arte) até onde o aro é cheio a partir do furo, olhando em volta toda.
+    Buraquinho de 1 px não conta; 3% das direções podem falhar (um vão pequeno do desenho)."""
+    a = rgba[..., 3] / 255.0
+    n = a.shape[0]; c = n / 2
+    fora = []
+    for th in np.linspace(0, 2 * np.pi, 360, endpoint=False):
+        co, si = np.cos(th), np.sin(th)
+        r = r0 + 0.5; vazio = 0
+        while r < n / 2 - 1:
+            if a[int(c + r * si), int(c + r * co)] < 0.5:
+                vazio += 1
+                if vazio >= 3: break
+            else:
+                vazio = 0
+            r += 0.5
+        fora.append(r - 0.5 * vazio)
+    return float(np.percentile(fora, 3))
+
+
+def forrar(rgba, half, furo, escala, tinta=(10, 8, 16)):
+    """Com a moldura menor, a foto passa por baixo do aro. Onde o aro tem um vãozinho (ou brilho
+    transparente) nessa faixa, a foto apareceria por ali: forra com tinta de contorno."""
+    n = rgba.shape[0]; c = n / 2
+    yy, xx = np.mgrid[0:n, 0:n]
+    r = np.hypot(xx - c + 0.5, yy - c + 0.5)
+    faixa = (r > furo + FOLGA + 1.0) & (r <= half / escala + 1.0)
+    a = rgba[..., 3:4] / 255.0
+    cor = rgba[..., :3] * a + np.array(tinta, np.float32) * (1 - a)
+    out = rgba.copy()
+    out[..., :3] = np.where(faixa[..., None], cor, rgba[..., :3])
+    out[..., 3] = np.where(faixa, 255.0, rgba[..., 3])
+    return out, int((faixa & (rgba[..., 3] < 128)).sum())
+
+
+def escala_na_tela(rgba, half, furo):
+    justa = half / (furo + FOLGA)
+    aro = aro_de_fora(rgba, furo + FOLGA)
+    minima = half / max(aro - 1.5, furo + FOLGA)          # menor que isso, a foto escapa do aro
+    return round(min(justa, max(minima, min(justa * ENCOLHE, TETO))), 3), round(justa, 3), round(minima, 3)
 
 
 def titulo_e_letreiros(im, rect, linha):
@@ -67,11 +116,14 @@ def recortar_tudo(fontes, ordem, ajustes, so):
                 o.setdefault('mt', titulo_e_letreiros(im, rect, linha))
                 res = recorte.extract(im, rect, linha, o)
                 res = recorte.limpar(recorte.to_square(recorte.cleanup(res, o)), o)
+                escala, justa, minima = escala_na_tela(res['native'], res['half'], res['Rmax'])
                 dados = dict(nome=nome, animada=tipo == 'animadas', lado=int(2 * res['half']),
-                             furo=round(res['Rmax'], 2), escala=round(res['half'] / (res['Rmax'] + FOLGA), 3),
+                             furo=round(res['Rmax'], 2), escala=escala, justa=justa, minima=minima,
                              consertos=res['stats'])
-                out[chave] = (recorte.bleed(res['native']), dados)
-                print(f"{chave:44s} {nome:24s} escala {dados['escala']:.3f}  {res['stats']}", flush=True)
+                arte, forrados = forrar(res['native'], res['half'], res['Rmax'], escala)
+                if forrados: dados['consertos']['forro'] = forrados
+                out[chave] = (recorte.bleed(arte), dados)
+                print(f"{chave:44s} {nome:24s} escala {escala:.3f} (justa {justa:.3f}, mínima {minima:.3f})  {res['stats']}", flush=True)
         if i != len(ordem[tipo]) and not so:
             sys.exit(f'As pranchas "{tipo}" têm {i} quadros, mas ordem.json lista {len(ordem[tipo])}.')
     return out
@@ -117,7 +169,7 @@ def conferir(recortes, pasta, por_folha=15, colunas=5, lado=200):
             x, y = (i % colunas) * (2 * lado + 6), (i // colunas) * (lado + 24)
             for j, fundo in enumerate(((14, 15, 20), (236, 238, 244))):
                 base = Image.new('RGBA', (n, n), fundo + (255,))
-                base.alpha_composite(foto_exemplo(n, d['furo'] + FOLGA)); base.alpha_composite(fr)
+                base.alpha_composite(foto_exemplo(n, n / 2 / d['escala'])); base.alpha_composite(fr)
                 folha.paste(base.convert('RGB').resize((lado, lado), Image.LANCZOS), (x + j * lado, y + 18))
             ImageDraw.Draw(folha).text((x + 4, y + 3), f"{chave} {d['nome']} x{d['escala']}", fill=(255, 255, 255))
         folha.save(os.path.join(pasta, f'conferir-{s // por_folha + 1:02d}.jpg'), quality=90)

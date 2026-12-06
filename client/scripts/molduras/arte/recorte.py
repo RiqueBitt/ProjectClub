@@ -387,6 +387,16 @@ def extract(im, rect, row, opts=None):
         num = inkc * ringi[..., None] + F * (A * (1 - ringi))[..., None]
         F = np.where(An[..., None] > 1e-3, num / np.maximum(An, 1e-3)[..., None], F)
         A = An.astype(np.float32)
+    # vão fino entre o furo e o corpo da moldura: quando o contorno de dentro da arte tem a cor do
+    # fundo, ele sai junto com o fundo e sobra um risco transparente em volta do furo (a foto
+    # apareceria por ali). Fecha com tinta de contorno, só pertinho do furo.
+    cheio = (A > 0.5) | hole | (hm > 0.5)
+    fechado = ndi.binary_closing(cheio, structure=disk(opts.get('gap_r', 4.0)))
+    vao = fechado & ~cheio & (ndi.distance_transform_edt(~hole) <= opts.get('gap_reach', 10.0))
+    if vao.any():
+        tinta = np.array(opts.get('ink', (10, 8, 16)), np.float32)
+        F = np.where(vao[..., None], tinta, F)
+        A = np.where(vao, 1.0, A).astype(np.float32)
     for (fx0, fy0, fx1, fy1) in opts.get('erase', []):
         ex0, ex1 = int(tx0 + fx0 * (tx1 - tx0)), int(tx0 + fx1 * (tx1 - tx0))
         ey0, ey1 = int(ty0 + fy0 * (ty1 - ty0)), int(ty0 + fy1 * (ty1 - ty0))

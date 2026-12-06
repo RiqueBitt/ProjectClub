@@ -99,8 +99,9 @@ recorta cada moldura da prancha, tira o fundo e a foto de exemplo, conserta pixe
 `client/public/loja/<coleção>/moldura-*.webp` (paradas: 512 px; uma por coleção é **animada**: 400 px, com estrelinhas
 piscando em volta, e o 1º quadro é a moldura limpa). As pranchas não ficam no repositório (16 MB; o dono tem): entram em
 `arte/fontes/` na hora de gerar. Acerto de uma moldura só: `arte/ajustes.json` (o `arte/LEIA-ME.md` explica).
-Cada moldura tem a sua escala (a foto encaixa por baixo do contorno de dentro): o gerador mede e anota em
-`server/scripts/molduras-escala.json` (o seed grava; o teste aceita de 1.5 a 2). O `banners/gerar.mjs` não mexe mais em
+Cada moldura tem a sua escala, que o gerador mede e anota em `server/scripts/molduras-escala.json` (o seed grava; o teste
+aceita de 1.2 a 1.6). Não é a escala "justa" (foto enchendo o furo: dava 1.57 a 1.96 e a moldura ficava gigante no app):
+é 80% dela, no máximo 1.45, e o aro cobre a beirada da foto; aro fino segura a escala pra foto não aparecer por fora. O `banners/gerar.mjs` não mexe mais em
 moldura (`--molduras-base --saida <pasta>` desenha a base antiga, só pra olhar). Trocou a arte de um arquivo que já existia? Suba
 `FRAME_ART` (ou `BANNER_ART`) em `server/scripts/colecoes-data.js` e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
 guardado no navegador e o `?v=` no endereço é o que faz todo mundo ver a nova.
