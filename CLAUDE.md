@@ -98,7 +98,8 @@ e saem em `client/public/loja/<coleção>/moldura-*.webp` (768×768, sem fundo).
 cor em três tons, brilho branco, enfeites grandes nos cantos. Toda coleção tem pelo menos uma **animada** (`anim: true`;
 `draw(s, t)` desenha cada quadro e o gerador monta um WebP animado de 400px, 16 quadros). Gerar:
 `cd client && node scripts/banners/gerar.mjs --grupo Molduras` (`--so <coleção>-moldura-N` faz só uma). O furo é pensado
-pra escala **1.5** (`FRAME_SCALE` em `server/scripts/colecoes-data.js`). Trocou a arte de um arquivo que já existia? Suba
+pra escala **1.5**; enfeite que passaria da borda não é cortado: o gerador encolhe a moldura até caber e anota a escala
+dela em `server/scripts/molduras-escala.json` (o seed grava; o teste não deixa passar de 1.8). Trocou a arte de um arquivo que já existia? Suba
 `FRAME_ART` (ou `BANNER_ART`) lá e rode `node scripts/seed-colecoes.js` e `seed-nostalgia.js`: o `/loja` fica 30 dias
 guardado no navegador e o `?v=` no endereço é o que faz todo mundo ver a nova.
 

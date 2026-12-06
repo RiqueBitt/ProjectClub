@@ -91,14 +91,14 @@ export default [
   } },
 
   { col: 'assombrado', file: 'moldura-1', name: 'Sangue Escorrendo', anim: true, draw: (s, t) => {
-    const drips = [[24, 22, 60], [42, 15, 34], [60, 24, 110], [79, 17, 56], [98, 26, 126], [117, 16, 44], [135, 23, 90], [156, 15, 40]];
+    const drips = [[24, 22, 44], [42, 15, 26], [60, 24, 64], [79, 17, 40], [98, 26, 70], [117, 16, 32], [135, 23, 56], [156, 15, 28]];
     const dp = (a, w, len, up = 0) => { const [x, y] = pol(RO - 16, a); return `M${f(x - w)} ${f(y - up)} V${f(y + len)} a${w} ${w} 0 0 0 ${2 * w} 0 V${f(y - up)}Z`; };
     const len = (i, base) => base * (0.72 + wave(t, i * 0.13) * 0.28);
     s.add(drips.map(([a, w, l], i) => K(dp(a, w, len(i, l)), '#c9142d', 22)).join(''));
     s.fora(xy(150, 140, bat(s, 1.3, '#8a1f3a'), -14), xy(640, 112, bat(s, 0.9, '#8a1f3a'), 12));
     s.ring(s.soft('#f0283f', 0.35, 0.45));
     s.add(drips.map(([a, w, l], i) => P(dp(a, w, len(i, l), 8), s.soft('#d9142f', 0.1, 0.25)) + R(pol(RO - 16, a)[0] - w * 0.55, pol(RO - 16, a)[1] + len(i, l) * 0.25, w * 0.4, len(i, l) * 0.55, '#ff9aa6', w * 0.2, 'opacity="0.75"')).join(''));
-    for (let i = 0; i < 4; i += 1) { const ph = (t + i * 0.25) % 1; const [a, , l] = drips[[2, 4, 6, 0][i]]; const [x, y] = pol(RO - 16, a); const r = 12; s.add(`<g opacity="${f(1 - ph * ph)}">${xy(x, y + l + 30 + ph * 150, K(`M0 ${-r * 1.9} Q${r} ${-r * 0.2} ${r} ${r * 0.3} A${r} ${r} 0 1 1 ${-r} ${r * 0.3} Q${-r} ${-r * 0.2} 0 ${-r * 1.9}Z`, '#e0182f', 14) + C(-4, 0, 3.4, '#ff9aa6'))}</g>`); }
+    for (let i = 0; i < 4; i += 1) { const ph = (t + i * 0.25) % 1; const [a, , l] = drips[[2, 4, 6, 0][i]]; const [x, y] = pol(RO - 16, a); const r = 12; s.add(`<g opacity="${f(1 - ph * ph)}">${xy(x, y + l + 14 + ph * 30, K(`M0 ${-r * 1.9} Q${r} ${-r * 0.2} ${r} ${r * 0.3} A${r} ${r} 0 1 1 ${-r} ${r * 0.3} Q${-r} ${-r * 0.2} 0 ${-r * 1.9}Z`, '#e0182f', 14) + C(-4, 0, 3.4, '#ff9aa6'))}</g>`); }
     s.add(K(`M180 150 q60 -34 110 -8 q-70 4 -90 44Z`, '#ffb3bd', 0, 'opacity="0.0"'), xy(690, 560, sparkle(18, '#ff9aa6')), xy(84, 560, sparkle(16, '#ff9aa6')));
   } },
   { col: 'assombrado', file: 'moldura-2', name: 'Abóboras', draw: (s) => {

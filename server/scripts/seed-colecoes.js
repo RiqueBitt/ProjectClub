@@ -7,7 +7,7 @@
 const prisma = require('../src/config/prisma');
 const { ensureBuiltinStyles } = require('../src/services/profileStyles');
 const { resolveGoogleFontFile } = require('../src/controllers/shopExtrasController');
-const { COLLECTIONS, PRICES, FRAME_ART, BANNER_ART, FRAME_SCALE } = require('./colecoes-data');
+const { COLLECTIONS, PRICES, FRAME_ART, BANNER_ART, frameScale } = require('./colecoes-data');
 
 async function upsertBy(model, where, data) {
   const have = await prisma[model].findFirst({ where });
@@ -29,7 +29,7 @@ async function main() {
     for (const [i, f] of c.frames.entries()) {
       await upsertBy('avatarDecoration', { name: f.name, collectionId: col.id }, {
         name: f.name, description: f.description, imageUrl: `${base}/moldura-${i + 1}.webp?v=${FRAME_ART}`, priceCoins: PRICES.frame,
-        color: c.accent, tags, active: true, sortOrder: i, scale: FRAME_SCALE, offsetX: 0, offsetY: 0, collectionId: col.id,
+        color: c.accent, tags, active: true, sortOrder: i, scale: frameScale(`${c.slug}/moldura-${i + 1}`), offsetX: 0, offsetY: 0, collectionId: col.id,
       });
     }
     for (const [i, e] of c.effects.entries()) {
@@ -54,7 +54,7 @@ async function main() {
   // passam pra arte nova (mesmo arquivo, endereço com a versão) e pro tamanho novo.
   for (const file of ['moldura-assinante', 'moldura-super-assinante']) {
     const url = `/loja/apoio/${file}.webp`;
-    const r = await prisma.avatarDecoration.updateMany({ where: { imageUrl: { startsWith: url } }, data: { imageUrl: `${url}?v=${FRAME_ART}`, scale: FRAME_SCALE, offsetX: 0, offsetY: 0 } });
+    const r = await prisma.avatarDecoration.updateMany({ where: { imageUrl: { startsWith: url } }, data: { imageUrl: `${url}?v=${FRAME_ART}`, scale: frameScale(`apoio/${file}`), offsetX: 0, offsetY: 0 } });
     console.log(`ok apoio/${file}: ${r.count}`);
   }
 }

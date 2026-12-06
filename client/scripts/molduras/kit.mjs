@@ -3,9 +3,11 @@
 // branco e muito detalhe. Algumas são animadas (draw recebe t, de 0 a 1, e o
 // gerador monta o WebP animado).
 //
-// Medidas: a foto fica no meio. O furo da moldura tem raio RI e, com a escala 1.5
-// (a que o seed grava), a borda da foto cai 12px pra dentro do anel. Enfeites podem
-// ir até a borda da imagem; nada entra no furo, a não ser de propósito.
+// Medidas: a foto fica no meio. O furo da moldura tem raio RI e, com a escala 1.5,
+// a borda da foto cai 12px pra dentro do anel. Enfeite que passa da borda de 768
+// não é cortado: o gerador mede o desenho inteiro, encolhe tudo até caber e anota a
+// escala daquela moldura (server/scripts/molduras-escala.json) pro seed gravar, de
+// modo que o anel continua do tamanho da foto. Nada entra no furo, a não ser de propósito.
 import { Scene, f, C, E, R, P, L, G, T, poly } from '../banners/kit.mjs';
 
 export { f, C, E, R, P, L, G, T, poly };
@@ -40,7 +42,7 @@ export const flip = (inner) => `<g transform="scale(-1 1)">${inner}</g>`;
 export const wave = (t, ph = 0) => 0.5 - 0.5 * Math.cos((t + ph) * TAU);
 
 export class Frame extends Scene {
-  constructor(seed) { super(seed); this.tones = new Map(); this.defs.push(`<mask id="fora" maskUnits="userSpaceOnUse" x="0" y="0" width="${S}" height="${S}"><rect width="${S}" height="${S}" fill="#fff"/><circle cx="${CX}" cy="${CY}" r="${RI}" fill="#000"/></mask>`); }
+  constructor(seed) { super(seed); this.tones = new Map(); this.defs.push(`<mask id="fora" maskUnits="userSpaceOnUse" x="-256" y="-256" width="${S + 512}" height="${S + 512}"><rect x="-256" y="-256" width="${S + 512}" height="${S + 512}" fill="#fff"/><circle cx="${CX}" cy="${CY}" r="${RI}" fill="#000"/></mask>`); }
   // Cor em três tons de adesivo: luz em cima à esquerda, sombra embaixo à direita.
   tone(c, o = {}) { const { l = 0.42, d = 0.3, a = 0.24, b = 0.72 } = o; const key = `${c}${l}${d}${a}${b}`; if (!this.tones.has(key)) this.tones.set(key, this.lin([[0, lt(c, l)], [a, lt(c, l)], [a + 0.001, c], [b, c], [b + 0.001, dk(c, d)], [1, dk(c, d)]], [0.1, 0, 0.9, 1])); return this.tones.get(key); }
   // Degradê macio da mesma cor.

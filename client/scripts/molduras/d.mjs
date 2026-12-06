@@ -21,13 +21,13 @@ export default [
     s.add(xy(660, 140, flake(40)), xy(110, 640, flake(34)), xy(700, 440, flake(22)), xy(384, 734, sparkle(18, '#fff')));
   } },
   { col: 'noite-feliz', file: 'moldura-2', name: 'Guirlanda', anim: true, draw: (s, t) => {
-    for (let k = 0; k < 30; k += 1) { const a = k * 12; s.fora(at(a, RO - 2, `<g transform="rotate(-90)">${leaf(k % 2 ? 92 : 112, k % 3 ? '#1f8a3f' : '#2fa84f', 16)}</g>`, { rot: a + (k % 2 ? 40 : 140) })); }
+    for (let k = 0; k < 30; k += 1) { const a = k * 12; s.fora(at(a, RO - 2, `<g transform="rotate(-90)">${leaf(k % 2 ? 78 : 94, k % 3 ? '#1f8a3f' : '#2fa84f', 16)}</g>`, { rot: a + (k % 2 ? 40 : 140) })); }
     s.ring(s.soft('#2f9a4a', 0.35, 0.5));
     for (let k = 0; k < 20; k += 1) s.add(at(k * 18 + 9, M, `<g transform="rotate(${k % 2 ? 30 : -30})">${leaf(54, k % 2 ? '#3fb85a' : '#1f8a3f', 10)}</g>`, { rot: k * 18 + 9 }));
     [[-150, 0], [-100, 1], [-40, 2], [10, 0], [150, 1], [200, 2]].forEach(([a]) => s.add(at(a, RO + 6, KC(-16, 4, 17, s.tone('#ef3340'), 12) + KC(14, 6, 17, s.tone('#ef3340'), 12) + KC(0, -14, 17, s.tone('#ef3340'), 12) + C(-20, 0, 4, '#fff') + C(-4, -18, 4, '#fff'))));
     const bulbs = ['#ffd23f', '#3dd6ff', '#ff5fa8', '#7dff6b'];
     for (let k = 0; k < 12; k += 1) { const on = (k + Math.floor(t * 4)) % 2 === 0; const c = bulbs[k % 4]; s.add(at(k * 30 + 15, RI + 14, (on ? s.glow(0, 0, 44, c, 0.95) : '') + KE(0, 0, 11, 15, on ? lt(c, 0.35) : dk(c, 0.35), 10) + (on ? C(-3, -5, 3.4, '#fff') : ''))); }
-    s.add(xy(384, 706, K('M-20 20 L-70 120 L-30 104 L-16 136 L14 30Z', s.tone('#b3122a'), 22) + K('M20 20 L70 120 L30 104 L16 136 L-14 30Z', s.tone('#c9142d'), 22) + bow(s, 250, '#ef3340', 22), 0, 0.86), xy(384, 44, star(s, 40, '#ffd23f', 18)));
+    s.add(xy(384, 672, bow(s, 176, '#ef3340', 20)), xy(384, 50, star(s, 36, '#ffd23f', 18)));
   } },
 
   { col: 'cromado', file: 'moldura-1', name: 'Cromo Líquido', anim: true, draw: (s, t) => {
@@ -110,7 +110,7 @@ export default [
   { col: 'galeria', file: 'moldura-2', name: 'Louros de Ouro', anim: true, draw: (s, t) => {
     s.ring(gold(s), { r1: RI, r2: RI + 44, line: '#a86a00' });
     for (const sg of [-1, 1]) for (let k = 0; k < 9; k += 1) { const a = 90 + sg * (22 + k * 19); const big = k % 2 === 0; s.add(at(a, RI + 40, `<g transform="rotate(${sg > 0 ? -150 : -30})">${leaf(big ? 124 : 100, big ? '#ffd95e' : '#f2b01e', 18)}</g>`, { rot: a + 90 }), at(a + sg * 9, RI + 30, `<g transform="rotate(${sg > 0 ? -200 : 20})">${leaf(70, '#ffe98a', 14)}</g>`, { rot: a + 90 })); }
-    s.add(xy(384, 700, K('M-24 10 L-80 110 L-36 94 L-20 130 L14 20Z', s.tone('#b3122a'), 22) + K('M24 10 L80 110 L36 94 L20 130 L-14 20Z', s.tone('#c9142d'), 22) + KC(0, 0, 46, s.tone('#ffc93c'), 22) + `<circle r="33" fill="none" stroke="#a86a00" stroke-width="4" opacity="0.6"/>` + P(starD(24), '#fff3b0')), xy(384, 52, star(s, 44, '#ffd95e', 20)));
+    s.add(xy(384, 676, K('M-24 10 L-64 80 L-32 70 L-20 98 L14 20Z', s.tone('#b3122a'), 22) + K('M24 10 L64 80 L32 70 L20 98 L-14 20Z', s.tone('#c9142d'), 22) + KC(0, 0, 46, s.tone('#ffc93c'), 22) + `<circle r="33" fill="none" stroke="#a86a00" stroke-width="4" opacity="0.6"/>` + P(starD(24), '#fff3b0')), xy(384, 52, star(s, 44, '#ffd95e', 20)));
     const sa = -90 + (t * 2 % 1) * 0; [[-150, 0], [-30, 0.33], [150, 0.66]].forEach(([a, ph]) => { const v = wave(t, ph); s.add(at(a, RO + 30, `<g opacity="${f(v)}" transform="scale(${f(0.5 + v * 0.7)})">${sparkle(30, '#fff')}</g>`, { rot: 0 })); });
   } },
 

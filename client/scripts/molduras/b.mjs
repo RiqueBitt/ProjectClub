@@ -30,13 +30,13 @@ export default [
   } },
 
   { col: 'fogo-e-gelo', file: 'moldura-1', name: 'Anel de Fogo', anim: true, draw: (s, t) => {
-    for (let k = 0; k < 16; k += 1) { const h = (k % 2 ? 92 : 132) * (0.82 + wave(t, k * 0.31) * 0.3); s.fora(at(k * 22.5, RO + 2, flame(h), { rot: k * 22.5 + 90 + (k % 2 ? 10 : -8) + Math.sin((t + k * 0.2) * TAU) * 6 })); }
+    for (let k = 0; k < 16; k += 1) { const h = (k % 2 ? 68 : 94) * (0.84 + wave(t, k * 0.31) * 0.26); s.fora(at(k * 22.5, RO + 2, flame(h), { rot: k * 22.5 + 90 + (k % 2 ? 10 : -8) + Math.sin((t + k * 0.2) * TAU) * 6 })); }
     s.ring(s.lin([[0, '#ffe45e'], [0.5, '#ff8a1f'], [1, '#e0241b']]));
     s.add(L(circ(M), '#fff27a', 6, 'opacity="0.9"'), L(circ(M), '#fff', 2.4, 'opacity="0.8"'));
-    for (let i = 0; i < 8; i += 1) { const ph = (t + i / 8) % 1; const [x, y] = pol(360, i * 45 + 20); s.add(`<g opacity="${f(1 - ph)}">${KC(x, y - ph * 60, 9 - ph * 5, '#ffb21f', 8)}</g>`); }
+    for (let i = 0; i < 8; i += 1) { const ph = (t + i / 8) % 1; const [x, y] = pol(346, i * 45 + 20); s.add(`<g opacity="${f(1 - ph)}">${KC(x, y - ph * 30, 9 - ph * 5, '#ffb21f', 8)}</g>`); }
   } },
   { col: 'fogo-e-gelo', file: 'moldura-2', name: 'Cristal de Gelo', draw: (s) => {
-    for (let k = 0; k < 14; k += 1) s.fora(at(k * 25.7 - 90, RO - 8, crystal(k % 2 ? 78 : 118, k % 2 ? 50 : 68), { rot: k * 25.7 + (k % 2 ? 8 : -6) }));
+    for (let k = 0; k < 14; k += 1) s.fora(at(k * 25.7 - 90, RO - 8, crystal(k % 2 ? 70 : 98, k % 2 ? 48 : 62), { rot: k * 25.7 + (k % 2 ? 8 : -6) }));
     s.ring(s.lin([[0, '#f2fdff'], [0.5, '#7fd8ff'], [1, '#2a8fe0']]));
     s.add(L(circ(M), '#fff', 6, 'opacity="0.9"'));
     const flake = (r) => [0, 60, 120].map((a) => `<g transform="rotate(${a})">${KL(`M0 ${-r} V${r} M0 ${-r * 0.55} l${-r * 0.26} ${-r * 0.22} M0 ${-r * 0.55} l${r * 0.26} ${-r * 0.22} M0 ${r * 0.55} l${-r * 0.26} ${r * 0.22} M0 ${r * 0.55} l${r * 0.26} ${r * 0.22}`, '#ffffff', r * 0.14, 5)}</g>`).join('');
@@ -44,8 +44,8 @@ export default [
     for (let k = 0; k < 8; k += 1) s.add(at(k * 45 + 22, M, sparkle(8, '#fff', 0)));
   } },
   { col: 'fogo-e-gelo', file: 'moldura-3', name: 'Brasa e Neve', draw: (s) => {
-    for (let k = 0; k < 8; k += 1) s.fora(at(104 + k * 21.7, RO + 2, flame(k % 2 ? 92 : 128), { rot: 104 + k * 21.7 + 90 + (k % 2 ? 10 : -8) }));
-    for (let k = 0; k < 7; k += 1) s.fora(at(-76 + k * 25.3, RO - 8, crystal(k % 2 ? 78 : 114, k % 2 ? 50 : 66)));
+    for (let k = 0; k < 8; k += 1) s.fora(at(104 + k * 21.7, RO + 2, flame(k % 2 ? 70 : 98), { rot: 104 + k * 21.7 + 90 + (k % 2 ? 10 : -8) }));
+    for (let k = 0; k < 7; k += 1) s.fora(at(-76 + k * 25.3, RO - 8, crystal(k % 2 ? 70 : 96, k % 2 ? 48 : 62)));
     s.ring(s.lin([[0, '#ff7a1a'], [0.46, '#ffc21f'], [0.54, '#bff0ff'], [1, '#2a8fe0']], [0, 0, 1, 0]));
     s.add(L(arc(M, 100, 260), '#fff27a', 6, 'opacity="0.9"'), L(arc(M, -80, 80), '#fff', 6, 'opacity="0.9"'));
     const dia = K('M0 -52 L30 0 L0 52 L-30 0Z', '#fff', 18) + poly([[0, -52], [-30, 0], [0, 52]], '#ffb21f') + poly([[0, -52], [30, 0], [0, 52]], '#5fc8ff') + poly([[0, -52], [-12, 0], [0, 52], [12, 0]], '#fff', 'opacity="0.5"');
