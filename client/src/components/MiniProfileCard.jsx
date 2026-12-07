@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../store/useStore';
 import { useAuth } from '../context/AuthContext';
+import StatusEmoji, { StatusText } from './StatusEmoji.jsx';
 import { peekProfile, fetchProfile } from '../api/profileCache';
 import { useLiveRefresh, sameData } from '../utils/liveRefresh';
 import { roleChipStyle } from '../utils/roleColor';
@@ -439,7 +440,7 @@ export default function MiniProfileCard({ preview = null } = {}) {
                   perfil, não no banner") — movido pra cá, ao lado do
                   avatar, em vez de flutuando sobre o banner. */}
               {user.customStatus && (
-                <span className="mini-profile-status-bubble">{user.customStatusEmoji ? `${user.customStatusEmoji} ` : ''}{user.customStatus}</span>
+                <span className="mini-profile-status-bubble">{user.customStatusEmoji ? <><StatusEmoji emoji={user.customStatusEmoji} />{' '}</> : null}<StatusText text={user.customStatus} /></span>
               )}
             </div>
             <div className="mini-profile-name"><span className={nameStyleClassName(user, { fullEffect: true })} style={nameStyleProps(user, { fullEffect: true })}>{user.displayName}</span> <PendantIcon user={user} /> <TagBadge user={user} /> <ClanTagBadge user={user} /></div>

@@ -1,5 +1,5 @@
 import { useStore } from '../store/useStore';
-import StatusEmoji from './StatusEmoji.jsx';
+import StatusEmoji, { StatusText } from './StatusEmoji.jsx';
 import ActivityGlyph from './ActivityGlyph.jsx';
 
 const TITLE_BY_TYPE = { game: 'Jogando', spotify: 'Ouvindo Spotify', app: 'Usando' };
@@ -41,7 +41,7 @@ export default function ActivityIcon({ userId, customStatusEmoji, customStatus, 
       {activity && hasStatus && <span className="activity-inline-sep">•</span>}
       {hasStatus && (
         <span className="activity-inline-status">
-          {customStatusEmoji && <StatusEmoji emoji={customStatusEmoji} />} {customStatus}
+          {customStatusEmoji && <StatusEmoji emoji={customStatusEmoji} />} <StatusText text={customStatus} />
         </span>
       )}
     </span>

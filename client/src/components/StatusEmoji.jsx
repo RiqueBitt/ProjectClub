@@ -1,6 +1,7 @@
 import { useStore } from '../store/useStore';
 import { proxyImage, sizedMedia } from '../utils/imageProxy';
 import StyledEmoji from './StyledEmoji.jsx';
+import { renderInlineText } from '../utils/richTextRender.jsx';
 
 // user.customStatusEmoji is either a plain unicode emoji character, or a
 // `:name:` shortcode referencing one of the user's usable custom emojis
@@ -26,4 +27,17 @@ export default function StatusEmoji({ emoji, className }) {
   // Item pedido: "adicione [estilo de emoji]... em tudo" — emoji unicode
   // (não shortcode de servidor) respeita o estilo escolhido pela pessoa.
   return <StyledEmoji emoji={emoji} size={18} className={className} />;
+}
+
+/**
+ * Texto do status com os emojis desenhados (dez/2026): `:nome:` vira a imagem
+ * e emoji unicode usa o estilo de emoji (folha de imagens) — no app de Linux,
+ * sem fonte de emoji colorida no sistema, eles apareciam quebrados/vazios.
+ */
+export function StatusText({ text }) {
+  const usableEmojis = useStore((s) => s.usableEmojis);
+  if (!text) return null;
+  const map = {};
+  for (const e of usableEmojis || []) map[e.name] = e.url;
+  return <>{renderInlineText(text, map)}</>;
 }

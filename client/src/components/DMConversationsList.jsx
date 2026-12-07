@@ -13,7 +13,7 @@ import SocialIcon from './SocialIcons.jsx';
 import cancelIcon from '../assets/icons/cancel.png';
 import ListSkeleton from './ListSkeleton.jsx';
 import PinGlyph from './PinGlyph.jsx';
-import StatusEmoji from './StatusEmoji.jsx';
+import StatusEmoji, { StatusText } from './StatusEmoji.jsx';
 import { useContextMenu } from '../context/ContextMenuContext.jsx';
 import { sortConversations, conversationMenuItems } from '../utils/dmPins';
 import { conversationPath } from '../utils/prettyLinks';
@@ -93,7 +93,7 @@ export default function DMConversationsList() {
           <span className="dm-item-name-row"><span className="truncate" data-no-translate>{name}</span>{c.pinnedAt && <PinGlyph />}</span>
           {(customText || customEmoji) && (
             <span className="dm-item-custom-status truncate" title={customText || undefined} data-no-translate>
-              {customEmoji && <StatusEmoji emoji={customEmoji} className="dm-item-status-emoji" />}{customText ? ` ${customText}` : ''}
+              {customEmoji && <StatusEmoji emoji={customEmoji} className="dm-item-status-emoji" />}{customText ? <>{' '}<StatusText text={customText} /></> : null}
             </span>
           )}
           <span className="dm-item-preview" data-no-translate>{lastPreview(c, user.id)}</span>
