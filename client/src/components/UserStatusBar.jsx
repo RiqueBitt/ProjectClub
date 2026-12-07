@@ -9,7 +9,7 @@ import { STATUS_LABEL } from '../utils/status';
 import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import UserAvatar from './UserAvatar.jsx';
 import PresenceDot from './PresenceDot.jsx';
-import StatusEmoji from './StatusEmoji.jsx';
+import StatusEmoji, { StatusText } from './StatusEmoji.jsx';
 import NavIcon from './NavIcons.jsx';
 import CustomStatusModal from './modals/CustomStatusModal.jsx';
 import '../styles/nav.css';
@@ -73,7 +73,7 @@ export default function UserStatusBar() {
   if (activity?.name) {
     subline = <><NavIcon name="gamepad" size={12} className="usb-sub-icon" /><span className="truncate">{ACTIVITY_VERB[activity.type] || 'Jogando'} <b>{activity.name}</b></span></>;
   } else if (customStatus || user.customStatusEmoji) {
-    subline = <><StatusEmoji emoji={user.customStatusEmoji} /><span className="truncate">{customStatus}</span></>;
+    subline = <><StatusEmoji emoji={user.customStatusEmoji} /><span className="truncate"><StatusText text={customStatus} /></span></>;
   } else {
     subline = <span className="truncate">{STATUS_LABEL[status] || 'Online'}</span>;
   }

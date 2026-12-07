@@ -56,8 +56,35 @@ function watchVisible(el, onVisible) {
 // tamanho); até isso, a folha de 48px fica perfeita mesmo em tela 2x.
 const ATLAS_MAX_SIZE = 40;
 
+// Dez/2026 ("emojis bugados no app linux"): muito Linux não tem fonte de
+// emoji colorida — o "Padrão do sistema" virava quadradinho ou sumia.
+// Testa uma vez desenhando um emoji num canvas: sem cor nenhuma, usa o
+// estilo Discord (Twemoji) no lugar.
+let nativeOk = null;
+function systemHasColorEmoji() {
+  if (nativeOk !== null) return nativeOk;
+  nativeOk = true;
+  try {
+    if (typeof document === 'undefined' || !/Linux|CrOS|BSD/.test(navigator.userAgent) || /Android/.test(navigator.userAgent)) return nativeOk;
+    const c = document.createElement('canvas');
+    c.width = 24; c.height = 24;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.textBaseline = 'top';
+    g.font = '20px sans-serif';
+    g.fillText('\u{1F600}', 0, 0);
+    const d = g.getImageData(0, 0, 24, 24).data;
+    let colored = false;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] > 0 && (Math.abs(d[i] - d[i + 1]) > 30 || Math.abs(d[i + 1] - d[i + 2]) > 30)) { colored = true; break; }
+    }
+    nativeOk = colored;
+  } catch { nativeOk = true; }
+  return nativeOk;
+}
+
 export default function StyledEmoji({ emoji, size, className }) {
-  const style = useStore((s) => s.emojiStyle);
+  const chosen = useStore((s) => s.emojiStyle);
+  const style = chosen === 'native' && !systemHasColorEmoji() ? 'twemoji' : chosen;
   useEmojiSet(style); // carrega o índice + a folha do tema e re-renderiza quando chegam
   const sizeStyle = size ? { fontSize: size } : undefined;
   if (style === 'native' || !emoji) return <span className={className} style={sizeStyle}>{emoji}</span>;

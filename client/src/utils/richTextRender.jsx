@@ -52,6 +52,12 @@ const CODE_BLOCK_RE = /```([\s\S]+?)```/g;
 // texto, não só bem no começo.
 const UNICODE_EMOJI_RE = /(?:\p{Regional_Indicator}\p{Regional_Indicator}|\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?(?:‍\p{Extended_Pictographic}(?:️|\p{Emoji_Modifier})?)*)/u;
 
+/** Uma linha curta (status) com emojis próprios e unicode desenhados, sem blocos. */
+export function renderInlineText(text, emojiMap = {}) {
+  if (!text) return null;
+  return renderInline(text, { emojiMap, mentionRegex: /@(everyone|here)/, memberInfoByName: {}, roleInfoByName: {} }, 'st');
+}
+
 export function renderRichContent(content, { emojiMap = {}, memberNames = [], roleNames = [], memberInfoByName = {}, roleInfoByName = {} } = {}) {
   if (!content) return null;
 

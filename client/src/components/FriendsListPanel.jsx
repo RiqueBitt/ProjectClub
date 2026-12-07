@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useStore } from '../store/useStore';
 import { createConversation } from '../api/endpoints';
 import UserAvatar from './UserAvatar.jsx';
-import StatusEmoji from './StatusEmoji.jsx';
+import StatusEmoji, { StatusText } from './StatusEmoji.jsx';
 import TagBadge from './TagBadge.jsx';
 import ClanTagBadge from './ClanTagBadge.jsx';
 import PresenceDot from './PresenceDot.jsx';
@@ -54,7 +54,7 @@ export default function FriendsListPanel({ onToggle }) {
                 <span className="truncate">{u.displayName}</span>
                 {(u.customStatus || u.customStatusEmoji) && (
                   <span className="member-row-status truncate">
-                    <StatusEmoji emoji={u.customStatusEmoji} /> {u.customStatus}
+                    <StatusEmoji emoji={u.customStatusEmoji} /> <StatusText text={u.customStatus} />
                   </span>
                 )}
               </div>
