@@ -1,0 +1,7 @@
+{
+  "catedral/moldura-2": {"pocket_min": 260},
+  "operacao-tatica/moldura-1": {"bgtol": 30, "speck": 140, "min_comp": 160, "glow_reach": 3, "erase_c": [[0.67, 0.03, 0.82, 0.11], [0.9, 0.19, 0.995, 0.31], [0.03, 0.72, 0.13, 0.82], [0.1, 0.84, 0.2, 0.89], [0.8, 0.75, 0.93, 0.89]]},
+  "rede-neon/moldura-2": {"pockets": false},
+  "tarde-tranquila/moldura-2": {"thi": 22, "skip_corner": [1], "erase": [[0.93, -0.06, 1.06, 0.07]]},
+  "velho-oeste/moldura-2": {"open": [[0.78, 0.86]]}
+}

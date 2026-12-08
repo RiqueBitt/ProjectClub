@@ -1,0 +1,145 @@
+/* Área VIP (components/VipHub.jsx): o preto e branco do clube (Archivo larga
+   nos títulos, mono nos números, linhas finas) com o dourado da assinatura.
+   Usa os tokens do visual novo (club.css) e tem plano B pro clássico. */
+.vip {
+  --vip-gold: #E9B949;
+  --vip-gold-2: #F7D98A;
+  --vip-ink: #0B0B0C;
+  --vip-line: var(--club-line, var(--border, rgba(255, 255, 255, .08)));
+  --vip-line-2: var(--club-line-2, rgba(255, 255, 255, .15));
+  --vip-surface: var(--club-surface, var(--bg-secondary));
+  --vip-head: var(--club-font, inherit);
+  --vip-mono: var(--club-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace);
+  max-width: 1080px; margin: 0 auto; padding: 48px 28px 64px; color: var(--text-normal);
+}
+.vip h1, .vip h2 { margin: 0; font-family: var(--vip-head); color: var(--header-primary, #fff); }
+
+/* Topo: saudação + cartão de sócio */
+.vip-top { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 48px; align-items: center; }
+.vip-hello { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.vip-kicker {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+  font-family: var(--vip-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--vip-gold); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vip-gold) 45%, transparent);
+}
+.vip-hello h1 { font-size: clamp(36px, 5.4vw, 64px); font-stretch: 125%; font-weight: 800; letter-spacing: -.045em; line-height: .98; }
+.vip-hello h1 span { color: var(--vip-gold); }
+.vip-hello p { margin: 0; max-width: 460px; font-size: 16.5px; line-height: 1.5; color: var(--text-muted); }
+.vip-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.vip-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 999px; border: 0;
+  font: inherit; font-size: 14.5px; font-weight: 650; text-decoration: none; cursor: pointer; transition: background .15s, transform .15s;
+}
+.vip-btn:hover { text-decoration: none; }
+.vip-btn:focus-visible { outline: 2px solid var(--vip-gold); outline-offset: 3px; }
+.vip-btn-gold { background: var(--vip-gold); color: var(--vip-ink); }
+.vip-btn-gold:hover { background: var(--vip-gold-2); }
+.vip-btn-line { background: transparent; color: var(--header-primary, #fff); box-shadow: inset 0 0 0 1px var(--vip-line-2); }
+.vip-btn-line:hover { background: var(--bg-modifier-hover, rgba(255, 255, 255, .06)); }
+
+/* Cartão de sócio: branco (Assinante) ou preto com dourado (Super) */
+.vip-card {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 22px; aspect-ratio: 1.586; padding: 22px 24px;
+  border-radius: 20px; background: #FFFFFF; color: var(--vip-ink); transform: rotate(-2.5deg);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .45), inset 0 0 0 1px rgba(11, 11, 12, .08);
+}
+.vip.t-super .vip-card {
+  background: radial-gradient(120% 90% at 100% 0%, #2a2210 0%, #0d0d0f 55%); color: #F4F4F5;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .55), inset 0 0 0 1px color-mix(in srgb, var(--vip-gold) 55%, transparent);
+}
+.vip-card-shine {
+  position: absolute; inset: -60% -30%; pointer-events: none; opacity: .5;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .55) 50%, transparent 58%);
+  transform: translateX(-60%); animation: vip-shine 7s ease-in-out infinite;
+}
+.vip.t-super .vip-card-shine { background: linear-gradient(115deg, transparent 42%, rgba(233, 185, 73, .28) 50%, transparent 58%); opacity: 1; }
+@keyframes vip-shine { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+.vip-card-head { position: relative; display: flex; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 650; }
+.vip-card-head img { border-radius: 7px; }
+.vip-card-head em {
+  margin-left: auto; padding: 3px 9px; border-radius: 999px; font-style: normal; font-family: var(--vip-mono); font-size: 10.5px; letter-spacing: .14em;
+  background: var(--vip-ink); color: #fff;
+}
+.vip.t-super .vip-card-head em { background: var(--vip-gold); color: var(--vip-ink); }
+.vip-card-who { position: relative; display: flex; align-items: center; gap: 14px; min-width: 0; }
+.vip-card-who > div { display: flex; flex-direction: column; min-width: 0; }
+.vip-card-who strong { font-family: var(--vip-head); font-stretch: 125%; font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vip-card-who small { font-family: var(--vip-mono); font-size: 12px; opacity: .6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vip-card-foot { position: relative; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 10px; margin-top: auto; }
+.vip-card-foot div { display: flex; flex-direction: column; gap: 2px; }
+.vip-card-foot small { font-family: var(--vip-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; opacity: .55; }
+.vip-card-foot b { font-size: 13.5px; font-weight: 700; }
+.vip.t-super .vip-card-foot b:first-of-type { color: var(--vip-gold); }
+
+/* Números do plano */
+.vip-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 56px; border-top: 1px solid var(--vip-line-2); border-bottom: 1px solid var(--vip-line); }
+.vip-stat { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px 24px; }
+.vip-stat + .vip-stat { border-left: 1px solid var(--vip-line); }
+.vip-stat small { font-family: var(--vip-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.vip-stat b { font-family: var(--vip-head); font-stretch: 125%; font-size: clamp(28px, 3.4vw, 40px); font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--header-primary, #fff); }
+.vip-stat:first-child b { color: var(--vip-gold); }
+.vip-stat span { font-size: 13px; color: var(--text-muted); }
+
+/* Vantagens */
+.vip-section { margin-top: 64px; }
+.vip-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.vip-section-head h2 { font-size: clamp(24px, 3vw, 34px); font-stretch: 125%; font-weight: 800; letter-spacing: -.04em; }
+.vip-section-head span { font-family: var(--vip-mono); font-size: 12px; color: var(--text-muted); }
+.vip-perks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; border-top: 1px solid var(--vip-line-2); }
+.vip-perk {
+  display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 4px; border: 0; border-bottom: 1px solid var(--vip-line);
+  background: none; color: inherit; font: inherit; text-align: left;
+}
+.vip-perk.is-link { cursor: pointer; transition: background .15s; border-radius: 0; }
+.vip-perk.is-link:hover { background: var(--bg-modifier-hover, rgba(255, 255, 255, .04)); }
+.vip-perk.is-link:hover .vip-perk-cta { color: var(--header-primary, #fff); }
+.vip-perk.is-link:hover .vip-perk-cta svg { transform: translateX(3px); }
+.vip-perk:focus-visible { outline: 2px solid var(--vip-gold); outline-offset: -2px; }
+.vip-perk-ico {
+  flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  color: var(--vip-gold); background: color-mix(in srgb, var(--vip-gold) 12%, transparent);
+}
+.vip-perk-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.vip-perk-body strong { font-size: 15px; font-weight: 700; color: var(--header-primary, #fff); }
+.vip-perk-body span { font-size: 13.5px; line-height: 1.4; color: var(--text-muted); }
+.vip-perk-end { flex: none; }
+.vip-perk-cta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 650; color: var(--text-muted); white-space: nowrap; }
+.vip-perk-cta svg { transition: transform .15s; }
+.vip-perk-end em {
+  display: inline-flex; padding: 3px 9px; border-radius: 999px; font-style: normal; font-family: var(--vip-mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+}
+.vip-tag-on { color: #2DBE6C; box-shadow: inset 0 0 0 1px color-mix(in srgb, #2DBE6C 45%, transparent); }
+.vip-tag-soon { color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--vip-line-2); }
+.vip-tag-super { color: var(--vip-ink); background: var(--vip-gold); }
+.vip-perk.is-locked .vip-perk-ico { color: var(--text-muted); background: var(--bg-modifier-hover, rgba(255, 255, 255, .05)); }
+.vip-perk.is-locked .vip-perk-body strong { color: var(--text-muted); }
+
+/* Convite pro Super (só Assinante) */
+.vip-upgrade {
+  display: flex; align-items: center; justify-content: space-between; gap: 28px; margin-top: 56px; padding: 32px 34px; border-radius: 22px;
+  background: radial-gradient(120% 140% at 100% 0%, #2a2210 0%, #0d0d0f 60%); color: #F4F4F5;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vip-gold) 40%, transparent);
+}
+.vip-upgrade > div { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.vip-upgrade h2 { color: #fff; font-size: clamp(24px, 3vw, 34px); font-stretch: 125%; font-weight: 800; letter-spacing: -.04em; }
+.vip-upgrade h2 span { color: var(--vip-gold); }
+.vip-upgrade p { margin: 0; max-width: 520px; font-size: 14.5px; line-height: 1.5; color: rgba(244, 244, 245, .7); }
+.vip-upgrade .vip-btn { flex: none; }
+
+/* Tema claro do visual novo: o Super continua escuro, o resto acompanha. */
+html[data-club-theme='claro'] .vip-card { box-shadow: 0 30px 60px rgba(11, 11, 12, .14), inset 0 0 0 1px rgba(11, 11, 12, .12); }
+html[data-club-theme='claro'] .vip { --vip-gold: #B8860B; }
+html[data-club-theme='claro'] .vip .vip-card, html[data-club-theme='claro'] .vip .vip-upgrade { --vip-gold: #E9B949; }
+
+/* Celular */
+@media (max-width: 900px) {
+  .vip { padding: 28px 16px 48px; }
+  .vip-top { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .vip-card { max-width: 380px; width: 100%; justify-self: center; transform: rotate(-1.5deg); }
+  .vip-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; }
+  .vip-stat:nth-child(3) { border-left: 0; }
+  .vip-stat:nth-child(n+3) { border-top: 1px solid var(--vip-line); }
+  .vip-perks { grid-template-columns: minmax(0, 1fr); }
+  .vip-upgrade { flex-direction: column; align-items: flex-start; padding: 26px 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .vip-card-shine { animation: none; display: none; } }

@@ -1,0 +1,172 @@
+/* ================================================================
+   Natal "Detalhado" (components/ChristmasDecor.jsx, utils/natalArt.js)
+   e o seletor Configurações → Aparência → Estilo de eventos.
+   html.pc-xm2 só existe no Natal com o estilo Detalhado.
+   ================================================================ */
+
+/* Barra de cima: veludo vermelho e verde nos cantos. */
+html.pc-xm2 .app-shell .top-search-bar {
+  background-image:
+    radial-gradient(90% 260% at 0% 0%, rgba(200, 32, 44, .28), transparent 42%),
+    radial-gradient(90% 260% at 100% 0%, rgba(22, 120, 62, .28), transparent 42%);
+}
+html.pc-xm2 .app-shell .top-search-bar::after { display: none; }
+
+/* A barra de cima ganha uma faixa de 22px embaixo pra guirlanda morar
+   (senão ela cobriria os títulos logo abaixo); os botões continuam no
+   mesmo lugar, na parte de cima. html.pc-xm2-faixa = guirlanda/luzes ligados. */
+@media (min-width: 601px) {
+  html.pc-xm2.pc-xm2-faixa.layout-n2-root { --n2-top-height: 66px; }
+  html.pc-xm2.pc-xm2-faixa { --top-search-bar-height: 74px; }
+  html.pc-xm2.pc-xm2-faixa .app-shell .top-search-bar { padding-bottom: 22px; }
+}
+
+/* Guirlanda: a parte parada é uma imagem só; as lâmpadas são elementos. */
+.pc-xm2-garland {
+  position: absolute; left: 0; top: calc(100% - 22px); width: 100%; height: 60px;
+  pointer-events: none; z-index: 30; overflow: hidden;
+}
+/* No celular a barra não cresce: a guirlanda fica logo embaixo dela. */
+@media (max-width: 600px) { .pc-xm2-garland { top: 100%; } }
+.pc-xm2-garland img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+.pc-xm2-bulb {
+  position: absolute; width: 9px; height: 13px; margin-left: -4.5px; transform-origin: 50% 0;
+  --c: #ff3d4a;
+}
+.pc-xm2-bulb::before { /* soquete com rosca */
+  content: ''; position: absolute; top: 0; left: 1.5px; width: 6px; height: 5px; border-radius: 1.2px;
+  background: repeating-linear-gradient(180deg, #56635a 0 1px, #2f3833 1px 2.2px);
+}
+.pc-xm2-bulb::after { /* vidro + brilho */
+  content: ''; position: absolute; top: 4.5px; left: 0; width: 9px; height: 12px;
+  border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, .9) 0 14%, transparent 34%), var(--c);
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--c) 75%, transparent), 0 0 20px 7px color-mix(in srgb, var(--c) 32%, transparent);
+  animation: pc-xm2-chase 1.7s ease-in-out infinite;
+  animation-delay: inherit;
+}
+.pc-xm2-bulb.c0 { --c: #ff3d4a; } .pc-xm2-bulb.c1 { --c: #ffd23f; } .pc-xm2-bulb.c2 { --c: #3ff08c; }
+.pc-xm2-bulb.c3 { --c: #5bc0ff; } .pc-xm2-bulb.c4 { --c: #ffe8c2; } .pc-xm2-bulb.c5 { --c: #ff7ad1; }
+@keyframes pc-xm2-chase {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 1; }
+  60% { opacity: .38; box-shadow: none; filter: saturate(.6); }
+  80% { opacity: .38; box-shadow: none; filter: saturate(.6); }
+}
+.pc-xm2-garland.is-still .pc-xm2-bulb::after { animation: none; }
+html.reduced-motion-pref .pc-xm2-bulb::after { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pc-xm2-bulb::after { animation: none; } }
+
+/* Neve acumulada no chão da tela. */
+.pc-xm2-drift {
+  position: fixed; left: 0; right: 0; bottom: 0; height: 14px; z-index: 899; pointer-events: none;
+  background-repeat: repeat-x; background-size: 240px 14px; opacity: .92;
+}
+html.pc-focus-mode .pc-xm2-drift { display: none; }
+@media (max-width: 760px) { .pc-xm2-drift { display: none; } }
+
+/* Neve em cima do campo de mensagem e um raminho de azevinho no canto. */
+html.pc-xm2:not(.pc-xm2-no-neve) .chat-composer .message-input-row { position: relative; }
+html.pc-xm2:not(.pc-xm2-no-neve) .chat-composer .message-input-row::before {
+  content: ''; position: absolute; left: 12px; right: 30px; top: -6px; height: 8px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='8' viewBox='0 0 34 8'%3E%3Cpath d='M0 8 V4.5 Q4 0.5 9 3 Q13 1 17 3.5 Q22 0 27 3 Q31 1.5 34 4.5 V8Z' fill='%23f6f9ff'/%3E%3C/svg%3E") repeat-x 0 0 / 34px 8px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .35));
+}
+html.pc-xm2 .chat-composer .message-input-row::after {
+  content: ''; position: absolute; right: -8px; top: -14px; width: 40px; height: 30px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M22 20 C14 8 4 16 2 10 C6 18 2 22 10 24 C8 28 16 28 22 20Z' fill='%231f7a43' stroke='%230f4d2b' stroke-width='.8'/%3E%3Cpath d='M22 20 C30 8 40 16 42 10 C38 18 42 22 34 24 C36 28 28 28 22 20Z' fill='%2326904f' stroke='%230f4d2b' stroke-width='.8'/%3E%3Ccircle cx='19' cy='20' r='3.4' fill='%23d4121f'/%3E%3Ccircle cx='25' cy='21' r='3.4' fill='%23d4121f'/%3E%3Ccircle cx='22' cy='16.5' r='3.4' fill='%23e3202c'/%3E%3Ccircle cx='21' cy='15.5' r='1' fill='%23fff' opacity='.8'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Gorrinho de Papai Noel no seu avatar (canto de baixo da barra lateral). */
+html.pc-xm2 .usb-avatar::before {
+  content: ''; position: absolute; z-index: 3; pointer-events: none;
+  top: -11px; left: 3px; width: 28px; height: 20px; transform: rotate(-14deg);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M3 22 Q8 2 26 4 Q34 6 36 14 L33 15 Q30 10 26 10 Q16 12 13 22Z' fill='%23c8202c'/%3E%3Cpath d='M8 12 Q14 6 24 6' stroke='%23e2323f' stroke-width='2' fill='none'/%3E%3Crect x='1' y='19' width='26' height='7' rx='3.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45));
+}
+
+/* Selo: guirlanda redonda no lugar do ícone. */
+.pc-season-badge.pc-xm2-badge { background: radial-gradient(circle, rgba(242, 195, 91, .16), transparent 70%); box-shadow: 0 0 0 1px rgba(242, 195, 91, .45); }
+.pc-season-badge.pc-xm2-badge:hover, .pc-season-badge.pc-xm2-badge.is-open { background: radial-gradient(circle, rgba(242, 195, 91, .3), transparent 72%); }
+.pc-season-badge.pc-xm2-badge svg { display: block; }
+
+/* ---------- Cartão do selo (Natal Detalhado) ---------- */
+.pc-season-pop.pc-xm2-card {
+  width: 360px; padding: 0; gap: 0; overflow: hidden; color: #fff; border-radius: 20px;
+  background: linear-gradient(170deg, #3a0d14 0%, #241119 35%, #10281c 100%);
+  border: 1px solid rgba(242, 195, 91, .55);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .65), 0 0 0 4px rgba(242, 195, 91, .08), inset 0 1px 0 rgba(255, 255, 255, .1);
+}
+.pc-xm2-card::before { content: ''; position: absolute; inset: 6px; border-radius: 15px; border: 1px dashed rgba(242, 195, 91, .25); pointer-events: none; z-index: 3; }
+.pc-xm2-card-hero { height: 190px; position: relative; }
+.pc-xm2-card-hero svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pc-xm2-corner { position: absolute; width: 34px; height: 34px; z-index: 4; pointer-events: none; }
+.pc-xm2-corner.tl { left: 2px; top: 2px; }
+.pc-xm2-corner.tr { right: 2px; top: 2px; transform: scaleX(-1); }
+.pc-xm2-corner.bl { left: 2px; bottom: 2px; transform: scaleY(-1); }
+.pc-xm2-corner.br { right: 2px; bottom: 2px; transform: scale(-1, -1); }
+.pc-xm2-card-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+.pc-xm2-card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pc-xm2-card-title b {
+  font-size: 24px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; letter-spacing: .3px;
+  background: linear-gradient(180deg, #fff3cf, #f2c35b); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 8px rgba(242, 195, 91, .45));
+}
+.pc-xm2-card-title small { font-size: 11px; font-weight: 800; color: #ffe3a3; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(242, 195, 91, .45); white-space: nowrap; }
+.pc-xm2-count { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pc-xm2-count div {
+  position: relative; border-radius: 12px; padding: 9px 0 7px; text-align: center; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(0, 0, 0, .25)); border: 1px solid rgba(242, 195, 91, .35);
+}
+.pc-xm2-count div::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 5px; background: radial-gradient(ellipse 6px 4px at 4px 0, #fff 95%, transparent) 0 0 / 9px 5px repeat-x; }
+.pc-xm2-count b { display: block; font-size: 27px; font-weight: 900; font-variant-numeric: tabular-nums; color: #fff; text-shadow: 0 0 14px rgba(242, 195, 91, .55); line-height: 1.1; }
+.pc-xm2-count span { font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; color: rgba(255, 255, 255, .65); }
+.pc-xm2-progress { height: 8px; border-radius: 99px; background: rgba(0, 0, 0, .35); overflow: hidden; border: 1px solid rgba(255, 255, 255, .08); }
+.pc-xm2-progress i { display: block; height: 100%; background: repeating-linear-gradient(-45deg, #c8202c 0 8px, #fff 8px 12px); box-shadow: 0 0 10px rgba(255, 80, 80, .5); }
+.pc-xm2-progress-l { display: flex; justify-content: space-between; font-size: 11px; color: rgba(255, 255, 255, .6); margin-top: -6px; }
+.pc-xm2-msg { margin: 0; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, .85); }
+.pc-xm2-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.pc-xm2-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+  background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); color: rgba(255, 255, 255, .7);
+}
+.pc-xm2-chip i { width: 14px; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .25); position: relative; transition: background .15s; }
+.pc-xm2-chip i::after { content: ''; position: absolute; left: 1px; top: 1px; width: 6px; height: 6px; border-radius: 50%; background: #fff; transition: left .15s; }
+.pc-xm2-chip.on { background: rgba(242, 195, 91, .16); border-color: rgba(242, 195, 91, .55); color: #ffe3a3; }
+.pc-xm2-chip.on i { background: #f2c35b; }
+.pc-xm2-chip.on i::after { left: 7px; }
+.pc-xm2-foot { margin: 0; font-size: 11px; color: rgba(255, 255, 255, .55); }
+@media (max-width: 600px) { .pc-season-pop.pc-xm2-card { width: calc(100vw - 24px); } }
+
+/* ---------- Configurações → Aparência → Estilo de eventos ---------- */
+.event-style-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .event-style-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.event-style-option {
+  display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 10px; cursor: pointer; text-align: left; font: inherit;
+  border: 2px solid var(--border); background: var(--bg-secondary-alt, var(--bg-secondary)); color: var(--text-muted);
+  transition: border-color .15s, background-color .15s;
+}
+.event-style-option:hover { background: var(--bg-modifier-hover); }
+.event-style-option.active { border-color: var(--brand); color: var(--header-primary); }
+.event-style-option b { font-size: 13px; color: var(--header-primary); display: flex; align-items: center; gap: 6px; }
+.event-style-option small { font-size: 11px; line-height: 1.35; }
+.event-style-option .tag { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: var(--brand); color: #fff; letter-spacing: .4px; }
+.esp { position: relative; height: 62px; border-radius: 8px; overflow: hidden; background: #1e1f22; border: 1px solid rgba(255, 255, 255, .06); }
+.esp-bar { position: absolute; left: 0; right: 0; top: 0; height: 16px; background: #2b2d31; }
+.esp-body { position: absolute; left: 8px; right: 8px; top: 26px; display: flex; flex-direction: column; gap: 5px; }
+.esp-body i { height: 5px; border-radius: 3px; background: #3a3c42; }
+.esp-body i:nth-child(2) { width: 70%; } .esp-body i:nth-child(3) { width: 45%; }
+.esp-line { position: absolute; left: 0; right: 0; top: 15px; height: 2px; background: linear-gradient(90deg, transparent, #e23d3d 20%, #2eaa5c 50%, #e23d3d 80%, transparent); }
+.esp-snowcap { position: absolute; left: 0; right: 0; top: 15px; height: 3px; background: #f4f8ff; border-radius: 0 0 3px 3px; }
+.esp-garland { position: absolute; left: 0; right: 0; top: 16px; height: 6px; background: radial-gradient(ellipse 7px 3px at 7px 1px, #2a8a50 80%, transparent 85%) 0 0 / 12px 6px repeat-x; }
+.esp-dot { position: absolute; border-radius: 50%; }
+.esp-badge { position: absolute; right: 6px; top: 3px; width: 10px; height: 10px; border-radius: 50%; background: rgba(214, 48, 58, .35); border: 1px solid #d6303a; }
+.event-style-seasons { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.event-style-seasons span { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--bg-deepest); color: var(--header-secondary); display: inline-flex; gap: 6px; align-items: center; }
+.event-style-seasons span i { width: 8px; height: 8px; border-radius: 50%; }
+.event-style-seasons span.is-now { color: var(--header-primary); box-shadow: inset 0 0 0 1px var(--brand); }
+
+/* Busca centralizada (Normal 2.0 no PC) acompanha a faixa da guirlanda. */
+@media (min-width: 601px) {
+  html.pc-xm2.pc-xm2-faixa .layout-n2 .top-search-bar-form { top: calc(50% - 11px + env(safe-area-inset-top, 0px) / 2); }
+}

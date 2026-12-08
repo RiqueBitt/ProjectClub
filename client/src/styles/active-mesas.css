@@ -1,0 +1,20 @@
+/* Mesas de BLACKOUT acontecendo (components/ActiveMesas.jsx), no topo dos canais. */
+.am-list { display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 4px; }
+.am-mesa {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; border-radius: 8px; cursor: pointer; text-align: left; font: inherit;
+  color: #f3e6cc; border: 1px solid rgba(255, 180, 84, .35);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(255, 180, 84, .2), transparent 60%), linear-gradient(135deg, #1b140c, #0e0d10);
+}
+.am-mesa:hover:not(:disabled) { border-color: #ffb454; }
+.am-mesa.is-locked { cursor: not-allowed; opacity: .7; }
+.am-ico { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 7px; color: #ffb454; background: rgba(255, 180, 84, .12); animation: am-pulse 2.4s ease-in-out infinite; }
+@keyframes am-pulse { 50% { box-shadow: 0 0 0 4px rgba(255, 180, 84, .12); } }
+.am-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.am-txt strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-txt small { font-size: 11px; color: #b5a88f; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.am-ico { position: relative; overflow: hidden; }
+.am-ico img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.am-who { display: flex; }
+.am-who > * + * { margin-left: -5px; }
+.am-lock { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .am-ico { animation: none; } }

@@ -1,0 +1,1 @@
+import{t}from"./vendor.DtGO0RTN.js";const r=e=>typeof e=="string"&&(/^\//.test(e)||/^https?:\/\//i.test(e));function i({icon:e,className:s="role-icon-inline"}){return e?r(e)?t.jsx("img",{src:e,alt:"",className:s,loading:"lazy",decoding:"async"}):t.jsxs("span",{className:"role-icon-emoji","aria-hidden":"true",children:[e," "]}):null}export{i as R};
