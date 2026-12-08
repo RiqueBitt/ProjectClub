@@ -255,10 +255,6 @@ export const uploadCommunityIcon = (file) => {
   const fd = new FormData(); fd.append('icon', file);
   return api.post('/admin/community/icon', fd).then((r) => r.data);
 };
-export const uploadCommunityBanner = (file) => {
-  const fd = new FormData(); fd.append('banner', file);
-  return api.post('/admin/community/banner', fd).then((r) => r.data);
-};
 
 // --- Economia (adaptado do bot Robbie — moedas + baú diário; loja de
 // cores, empregos e cassino foram removidos por pedido do usuário) ---

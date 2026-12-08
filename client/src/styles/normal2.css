@@ -89,35 +89,9 @@ html.layout-n2-root.is-electron-app .profile-fullscreen-overlay {
   background: transparent; padding-top: 0;
 }
 
-/* Banner da comunidade com o nome por cima (como o topo de servidor) */
-.n2-sidebar .sidebar-banner {
-  /* O banner aparece INTEIRO (contain), sem cortar o nome/logo que
-     costuma estar escrito nele; as sobras dos lados são preenchidas com
-     uma cópia desfocada da própria imagem. */
-  position: relative; isolation: isolate; overflow: hidden;
-  height: auto; aspect-ratio: 2 / 1; max-height: 160px;
-  background-image: none !important;
-}
-.n2-sidebar .sidebar-banner::before {
-  content: ''; position: absolute; inset: -20px; z-index: -1;
-  background: var(--banner) center / cover no-repeat;
-  filter: blur(18px) brightness(.8);
-}
-.n2-sidebar .sidebar-banner::after {
-  content: ''; position: absolute; inset: 0;
-  background:
-    linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0) 70%, var(--bg-secondary) 100%),
-    var(--banner) center / contain no-repeat;
-}
-.n2-sidebar .sidebar-banner + .sidebar-header {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 2;
-  border-bottom: 0; background: transparent;
-  color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
-}
-.n2-sidebar .sidebar-banner + .sidebar-header:hover { background: rgba(0, 0, 0, .18); }
+/* Cabeçalho da barra de canais (o banner da comunidade saiu em dez/2026). */
 .n2-sidebar .sidebar-header { padding: 11px 12px 11px 14px; font-size: 15px; font-weight: 700; }
 .n2-sidebar .sidebar-header .ui-icon { filter: none; }
-.n2-sidebar .sidebar-banner + .sidebar-header .ui-icon { filter: brightness(0) invert(1); }
 
 /* ---------- Menu ---------- */
 .n2-nav {
@@ -256,19 +230,6 @@ html.layout-n2-root.is-electron-app .profile-fullscreen-overlay {
    Item pedido: "banner inteiro, sem barras nas laterais", "barra
    lateral mais pra direita" e "categorias, chats e calls maiores".
    ============================================================ */
-.n2-sidebar .sidebar-banner {
-  aspect-ratio: auto; height: auto; max-height: none; margin: 0; border-radius: 0;
-  background: none !important;
-}
-.n2-sidebar .sidebar-banner::before { display: none; }
-.n2-sidebar .sidebar-banner::after {
-  /* Só o degradê (pra o nome ficar legível e o banner emendar no fundo). */
-  background: linear-gradient(180deg, rgba(0, 0, 0, .5) 0%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0) 72%, var(--bg-secondary) 100%);
-}
-.n2-sidebar .sidebar-banner-img {
-  display: block; width: 100%; height: auto; max-height: 220px; object-fit: cover; object-position: center;
-}
-.sidebar-banner-img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .n2-sidebar .n2-nav { padding-left: 14px; padding-right: 10px; }
 .n2-sidebar .sidebar-list { padding: 8px 10px 16px 14px; gap: 2px; }
@@ -320,7 +281,6 @@ html.layout-n2-root { --n2-sidebar-width: 292px; }
    (Anúncios/Eventos/Fórum/Loja continuam com as caixinhas coloridas.)
    ============================================================ */
 @media (min-width: 601px) {
-  .n2-sidebar .sidebar-banner-img { max-height: 128px; }
 }
 
 /* ---------- Barra do topo enxuta (nov/2026, pedido do dono) ----------

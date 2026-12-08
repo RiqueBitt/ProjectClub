@@ -31,7 +31,6 @@ import cancelIcon from '../assets/icons/cancel.png';
 import selectedIcon from '../assets/icons/selected.png';
 import linkIcon from '../assets/icons/link.png';
 import lockIcon from '../assets/icons/lock.png';
-import { proxyImage } from '../utils/imageProxy';
 import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import ListSkeleton from './ListSkeleton.jsx';
 import { channelPath, absoluteUrl, useRouteRoom } from '../utils/prettyLinks';
@@ -270,12 +269,7 @@ export default function ChannelSidebar({
 
   return (
     <aside className={`sidebar${embedded ? ' sidebar-embedded' : ''}`}>
-      {community.bannerUrl && (
-        <div className="sidebar-banner" style={{ backgroundImage: `url(${community.bannerUrl})`, "--banner": `url(${JSON.stringify(community.bannerUrl)})` }}>
-          {/* Imagem de verdade: no Normal 2.0 o banner aparece inteiro, na proporção dele. */}
-          <img className="sidebar-banner-img" src={proxyImage(community.bannerUrl)} alt="" draggable={false} />
-        </div>
-      )}
+      {/* O banner da comunidade saiu em dez/2026 (pedido do dono): a barra começa direto no nome. */}
       <div className="sidebar-header" onClick={() => setMenuOpen((v) => !v)}>
         <span className="truncate">{community.name || 'Project Club'}</span>
         {/* No Normal 2.0 o seletor fica no topo, ao lado de "Comunidade". */}

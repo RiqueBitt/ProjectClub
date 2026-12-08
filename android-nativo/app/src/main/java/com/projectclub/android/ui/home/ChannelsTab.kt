@@ -114,7 +114,7 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
         ) { open(ch) }
 
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item(key = "banner") { Banner(c.community?.name ?: "Project Club", c.community?.bannerUrl, c.community?.iconUrl) }
+            item(key = "banner") { CommunityHeader(c.community?.name ?: "Project Club", c.community?.iconUrl) }
             item(key = "featured") {
                 Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     // Lista limpa (modelo 1, nov/2026 — igual ao FeaturedChannels.jsx do site):
@@ -146,22 +146,14 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
 }
 
 @Composable
-private fun Banner(name: String, bannerUrl: String?, iconUrl: String?) {
-    Box(Modifier.fillMaxWidth().height(150.dp).background(PC.BannerGradient)) {
-        val banner = Config.media(bannerUrl)
-        if (banner != null) AsyncImage(banner, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        else Text(
-            name.uppercase(), fontFamily = Display, fontSize = 64.sp, color = Color.White, maxLines = 1,
-            modifier = Modifier.align(Alignment.Center).padding(horizontal = 12.dp),
-        )
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x66000000), 0.35f to Color.Transparent, 0.75f to Color.Transparent, 1f to PC.Bg)))
-        Row(Modifier.align(Alignment.TopStart).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Config.media(iconUrl)?.let {
-                AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)))
-                Spacer(Modifier.width(10.dp))
-            }
-            Text(name, color = Color.White, style = MaterialTheme.typography.titleLarge)
+private fun CommunityHeader(name: String, iconUrl: String?) {
+    // O banner da comunidade saiu em dez/2026 (pedido do dono): só ícone e nome.
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Config.media(iconUrl)?.let {
+            AsyncImage(it, null, contentScale = ContentScale.Crop, modifier = Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)))
+            Spacer(Modifier.width(10.dp))
         }
+        Text(name, color = PC.Header, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

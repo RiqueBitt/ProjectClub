@@ -355,7 +355,6 @@ html[data-visual='club'] .n2-sidebar .sidebar-header { font-size: 17px; padding:
 html[data-visual='club'] .n2-sidebar .sidebar-header-name,
 html[data-visual='club'] .n2-sidebar .sidebar-header > span:first-child { font-stretch: 125%; font-weight: 800; letter-spacing: -0.035em; }
 @media (min-width: 601px) {
-  html[data-visual='club'] .n2-sidebar .sidebar-banner-img { max-height: 104px; }
 }
 
 /* Categorias e canais */
@@ -709,9 +708,6 @@ html[data-visual='club'] .layout-n2 .member-row.has-id-card::before { opacity: .
 
 /* Banner da comunidade: um cartão arredondado em vez de faixa de ponta a ponta */
 @media (min-width: 601px) {
-  html[data-visual='club'] .n2-sidebar .sidebar-banner { margin: 10px 10px 0; width: calc(100% - 20px); border-radius: 16px; overflow: hidden; box-sizing: border-box; }
-  html[data-visual='club'] .n2-sidebar .sidebar-banner::after { background: none; }
-  html[data-visual='club'] .n2-sidebar .sidebar-banner-img { max-height: 92px; }
 }
 
 /* Chat: anexos e cartões com cantos do mesmo jeito, sem contorno */

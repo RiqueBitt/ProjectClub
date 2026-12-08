@@ -72,7 +72,6 @@ router.get('/community', ctrl.getCommunitySettings);
 }
 router.patch('/community', ctrl.updateCommunitySettings);
 router.post('/community/icon', uploadImage.single('icon'), ctrl.uploadCommunityIcon);
-router.post('/community/banner', uploadImage.single('banner'), ctrl.uploadCommunityBanner);
 router.get('/system-toggles', ctrl.getSystemToggles);
 router.patch('/system-toggles', ctrl.adminUpdateSystemToggles);
 router.post('/maintenance', ctrl.setMaintenanceMode);

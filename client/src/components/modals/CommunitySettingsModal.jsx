@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Modal from '../Modal.jsx';
 import { useStore } from '../../store/useStore';
-import { getCommunitySettings, updateCommunitySettings, uploadCommunityIcon, uploadCommunityBanner, updateFeaturedChannels } from '../../api/endpoints';
+import { getCommunitySettings, updateCommunitySettings, uploadCommunityIcon, updateFeaturedChannels } from '../../api/endpoints';
 import { HIDEABLE_FEATURED, FeaturedGlyph } from '../FeaturedChannels.jsx';
 import '../../styles/channels.css';
 
@@ -110,7 +110,7 @@ export default function CommunitySettingsModal({ onClose }) {
     setName(s.communityName || '');
     // Mantém o que já estava no store (ex.: featuredChannels) e só troca nome/ícone/banner.
     const current = useStore.getState().community;
-    setCommunityStructure({ community: { ...current, name: s.communityName, iconUrl: s.communityIconUrl, bannerUrl: s.communityBannerUrl } });
+    setCommunityStructure({ community: { ...current, name: s.communityName, iconUrl: s.communityIconUrl } });
   };
   useEffect(() => { refresh().catch(() => setLoadFailed(true)); }, []);
 
@@ -126,12 +126,6 @@ export default function CommunitySettingsModal({ onClose }) {
     await refresh();
   };
 
-  const onBanner = async (e) => {
-    const file = e.target.files[0]; if (!file) return;
-    await uploadCommunityBanner(file);
-    await refresh();
-  };
-
   // Sem acesso às configurações gerais (só staff), ainda dá pra mexer nos
   // canais em destaque se a pessoa gerencia canais.
   if (!settings && !loadFailed) return null;
@@ -141,14 +135,6 @@ export default function CommunitySettingsModal({ onClose }) {
       <div className="settings-grid">
         {settings && (
           <>
-            {settings.communityBannerUrl && (
-              <div className="community-settings-banner-preview" style={{ backgroundImage: `url(${settings.communityBannerUrl})` }} />
-            )}
-            <label className="btn-secondary" style={{ width: 'fit-content' }}>
-              {settings.communityBannerUrl ? 'Trocar banner' : 'Adicionar banner'}
-              <input type="file" accept="image/*" hidden onChange={onBanner} />
-            </label>
-
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {settings.communityIconUrl && <img src={settings.communityIconUrl} alt="" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover' }} />}
               <label className="btn-secondary">

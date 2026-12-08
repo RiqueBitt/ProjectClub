@@ -54,7 +54,8 @@ async function loadCommunityShared() {
     community: {
       name: settings?.communityName || 'Project Club',
       iconUrl: settings?.communityIconUrl || null,
-      bannerUrl: settings?.communityBannerUrl || null,
+      // Banner da comunidade saiu em dez/2026 (o dado fica guardado no banco, só não aparece).
+      bannerUrl: null,
       // Canais em destaque (Eventos/Feed/Galeria): { eventos: true, ... }
       featuredChannels: featuredVisibility(settings?.hiddenFeaturedChannels),
     },
