@@ -32,7 +32,7 @@ async function updateCommunitySettings(req, res, next) {
     // communityTagText/Emoji adicionados à lista de campos editáveis,
     // pra staff poder configurar a tag de verdade em vez dela ficar
     // presa a derivar do nome da comunidade pra sempre.
-    const allowed = ['communityName', 'communityIconUrl', 'communityBannerUrl', 'communityTagText', 'communityTagEmoji'];
+    const allowed = ['communityName', 'communityIconUrl', 'communityTagText', 'communityTagEmoji'];
     const data = {};
     for (const key of allowed) if (req.body[key] !== undefined) data[key] = req.body[key];
     // Canal AFK + tempo (services/voiceAfk.js): validados à parte.
@@ -56,18 +56,6 @@ async function uploadCommunityIcon(req, res, next) {
     const settings = await prisma.platformSettings.upsert({
       where: { id: 'singleton' }, update: { communityIconUrl: req.file.url },
       create: { id: 'singleton', communityIconUrl: req.file.url },
-    });
-    req.app.get('io')?.to('community').emit('community:update', settings);
-    res.json({ settings });
-  } catch (err) { next(err); }
-}
-
-async function uploadCommunityBanner(req, res, next) {
-  try {
-    if (!req.file) return res.status(400).json({ error: 'Envie uma imagem.' });
-    const settings = await prisma.platformSettings.upsert({
-      where: { id: 'singleton' }, update: { communityBannerUrl: req.file.url },
-      create: { id: 'singleton', communityBannerUrl: req.file.url },
     });
     req.app.get('io')?.to('community').emit('community:update', settings);
     res.json({ settings });
@@ -1102,7 +1090,7 @@ async function staffUserDetail(req, res, next) {
 }
 
 module.exports = {
-  getCommunitySettings, updateCommunitySettings, uploadCommunityIcon, uploadCommunityBanner,
+  getCommunitySettings, updateCommunitySettings, uploadCommunityIcon,
   listUsers, updateUserAdmin, banUser, unbanUser, suspendUser, unsuspendUser, setPlatformRole,
   listBadges, grantBadge, revokeBadge, createBadgeType, updateBadgeType, deleteBadgeType, uploadBadgeIcon,
   getStats, getMetrics, listAuditLog, setMaintenanceMode, getUserSecurityInfo,
