@@ -132,6 +132,12 @@ export default function CommunitySettingsModal({ onClose }) {
     await refresh();
   };
 
+  // Tira o banner da comunidade (a barra de canais fica sem a imagem no topo).
+  const onRemoveBanner = async () => {
+    await updateCommunitySettings({ communityBannerUrl: null });
+    await refresh();
+  };
+
   // Sem acesso às configurações gerais (só staff), ainda dá pra mexer nos
   // canais em destaque se a pessoa gerencia canais.
   if (!settings && !loadFailed) return null;
@@ -144,10 +150,15 @@ export default function CommunitySettingsModal({ onClose }) {
             {settings.communityBannerUrl && (
               <div className="community-settings-banner-preview" style={{ backgroundImage: `url(${settings.communityBannerUrl})` }} />
             )}
-            <label className="btn-secondary" style={{ width: 'fit-content' }}>
-              {settings.communityBannerUrl ? 'Trocar banner' : 'Adicionar banner'}
-              <input type="file" accept="image/*" hidden onChange={onBanner} />
-            </label>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <label className="btn-secondary" style={{ width: 'fit-content' }}>
+                {settings.communityBannerUrl ? 'Trocar banner' : 'Adicionar banner'}
+                <input type="file" accept="image/*" hidden onChange={onBanner} />
+              </label>
+              {settings.communityBannerUrl && (
+                <button type="button" className="btn-secondary" onClick={onRemoveBanner}>Remover banner</button>
+              )}
+            </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {settings.communityIconUrl && <img src={settings.communityIconUrl} alt="" style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover' }} />}
