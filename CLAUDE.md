@@ -158,6 +158,14 @@ até ela e ela pede pra não ser indexada. O conteúdo é o de verdade: arquivos
 vêm de `pages/public/landingContent.js` e `DownloadChooser.jsx` (os mesmos da página inicial), os artigos de
 `pages/blog/posts.jsx` e os números de `/api/platform/pulse`. Os ícones são os emoticons do MSN que já estão no projeto.
 
+Analog horror (página secreta, **em construção**, não publicado): computador fictício estilo Windows 2000 em
+`analog-horror/win2000/` (código do Win2000 de Wiesław Šoltés, uso autorizado; ícones da Microsoft trocados por
+desenhos próprios de `analog-horror/tools/icones.py`). `node analog-horror/build.mjs` monta em
+`client/public/ah-computador/` (endereço provisório). **A história nunca entra no repositório** (é público): os
+capítulos ficam no servidor em `server/data/analog-horror/capitulos/<id>/capitulo.json` (ignorado pelo git) e
+chegam pelo `/api/ah/manifesto` (`server/src/services/analogHorror.js`). Formato de exemplo em `analog-horror/exemplo/`.
+Documentação da história: no cofre do dono (nota "Project Club - Analog Horror").
+
 ## Rust na frente do Node
 
 A reescrita em Rust vai entrando aos poucos (plano e o que já foi portado: `rust/PLANO.md`).

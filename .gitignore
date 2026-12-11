@@ -72,6 +72,8 @@ server/reports/
 desktop/vendor/openvpn/*.msi
 # Compêndio BLACKOUT baixado do repo privado (services/blackoutSync.js)
 server/data/blackout-site/
+# Analog horror: a história fica só no servidor (repositório público)
+server/data/analog-horror/
 
 # Despejo do Redis dos testes locais
 dump.rdb
