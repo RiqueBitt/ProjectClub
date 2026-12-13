@@ -662,7 +662,7 @@ function VoiceCallControls({ voice, micLocked, onActivity, screenLimitReached = 
         <div className={`vc-ctrl-split${muted || micMissing ? ' is-danger' : ''}`}>
           <ControlButton
             icon={micLocked ? 'hand' : (muted || micMissing ? 'micOff' : 'mic')}
-            label={micLocked ? 'Plateia' : micMissing ? 'Sem microfone' : muted ? 'Ativar mic' : 'Silenciar'}
+            label={micLocked ? 'Plateia' : micMissing ? 'Sem mic' : muted ? 'Ativar mic' : 'Microfone'}
             title={micLocked ? lockedTitle : micMissing ? 'Microfone não encontrado: clique para tentar de novo' : undefined}
             onClick={voice.toggleMute} disabled={micLocked} danger={muted || micMissing}
           />
@@ -670,17 +670,17 @@ function VoiceCallControls({ voice, micLocked, onActivity, screenLimitReached = 
         </div>
         <ControlButton
           icon={deafened ? 'headphonesOff' : 'headphones'}
-          label={deafened ? 'Voltar a ouvir' : 'Ensurdecer'}
+          label={deafened ? 'Ouvir' : 'Fone'}
           onClick={voice.toggleDeafen} danger={deafened}
         />
         <span className="vc-dock-sep" aria-hidden="true" />
         <ControlButton
-          icon="camera" label={cameraOn ? 'Desligar câmera' : 'Câmera'}
+          icon="camera" label={cameraOn ? 'Parar câmera' : 'Câmera'}
           title={micLocked ? lockedTitle : undefined}
           onClick={voice.toggleCamera} disabled={micLocked} active={cameraOn}
         />
         <ControlButton
-          icon="screen" label={screenOn ? 'Parar tela' : (screenLimitReached ? 'Limite de telas' : 'Transmitir tela')}
+          icon="screen" label={screenOn ? 'Parar tela' : (screenLimitReached ? 'Limite de telas' : 'Tela')}
           title={micLocked ? lockedTitle
             : !screenShareSupported ? (isNativeApp ? 'Transmitir tela ainda não funciona no app Android: use o navegador' : 'Este navegador não permite transmitir a tela')
               : screenLimitReached ? `A chamada já tem ${MAX_SCREEN_SHARES} telas sendo transmitidas` : undefined}

@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom';
+import { useCallbarSlot } from '../utils/callbarSlot.js';
 import { useMsgExtras } from '../utils/messageExtras';
 import { roomKeyFor } from '../store/useStore';
 import { Suspense, useEffect, useRef, useState } from 'react';
@@ -181,9 +183,21 @@ export default function MainApp() {
   // digitando, presença) re-renderizava a casca toda do app. Os dados de
   // abertura agora são aplicados por applyBootData, direto no store.)
   // Personalizar layout: lista de membros aberta ou fechada por padrão.
+  // Barra de voz no rodapé da lista de canais (utils/callbarSlot.js); no
+  // celular a lista vira gaveta, então lá ela continua no lugar de sempre.
+  const callbarSlot = useCallbarSlot();
+  const [isMobileView, setIsMobileView] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 600px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 600px)');
+    const on = () => setIsMobileView(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, []);
   const showMembersPref = useStore((s) => s.layoutPrefs.showMembers);
-  const [membersOpen, setMembersOpen] = useState(showMembersPref);
-  useEffect(() => { setMembersOpen(showMembersPref); }, [showMembersPref]);
+  // No store: o botão Membros do cabeçalho do canal abre e fecha (dez/2026).
+  const membersOpen = useStore((s) => s.membersPanelOpen);
+  const setMembersOpen = useStore((s) => s.setMembersPanelOpen);
+  useEffect(() => { setMembersOpen(showMembersPref); }, [showMembersPref, setMembersOpen]);
   const [dmProfileOpen, setDmProfileOpen] = useState(true);
   const mobileMembersOpen = useStore((s) => s.mobileMembersOpen);
   const mobileSidebarOpen = useStore((s) => s.mobileSidebarOpen);
@@ -630,16 +644,19 @@ export default function MainApp() {
       </PanelSlot>
 
       <Routes>
-        <Route path="/" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
-        <Route path="/canal/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
-        <Route path="/channels/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
+        <Route path="/" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : null} />
+        {/* Nos canais quem reabre a lista é o botão Membros do cabeçalho (sem o "‹" solto na borda). */}
+        <Route path="/canal/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : null} />
+        <Route path="/channels/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : null} />
         <Route path="/dm/:ref" element={dmProfileOpen ? <PanelSlot panelId="membersList"><DMProfilePanel onToggle={() => setDmProfileOpen(false)} /></PanelSlot> : null} />
         <Route path="/conversations/:ref" element={dmProfileOpen ? <PanelSlot panelId="membersList"><DMProfilePanel onToggle={() => setDmProfileOpen(false)} /></PanelSlot> : null} />
         <Route path="/dms" element={membersOpen ? <PanelSlot panelId="membersList"><FriendsListPanel onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
       </Routes>
 
       <IncomingCallBanner />
-      <PanelSlot panelId="callbar"><CallBar /></PanelSlot>
+      {callbarSlot && !isMobileView
+        ? createPortal(<CallBar />, callbarSlot)
+        : <PanelSlot panelId="callbar"><CallBar /></PanelSlot>}
       {/* Mesa do BLACKOUT aberta (tela cheia em /mesa/<id> ou minimizada). */}
       {mesaOn && <Suspense fallback={null}><MesaHost /></Suspense>}
       {/* Música/vídeo da chamada continua tocando fora da tela da call (para só ao sair da call). */}

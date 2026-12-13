@@ -34,3 +34,17 @@ export function formatEmbedTime(iso) {
   const d = new Date(iso);
   return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: hour12Option() });
 }
+
+// Cabeçalho da mensagem (dez/2026, revisão de UI/UX): "Hoje às 19:38",
+// "Ontem às 19:38" ou "23/11/2026 19:38", como no Discord.
+export function formatMessageStamp(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const hora = formatTimeOnly(iso);
+  const hoje = new Date();
+  const inicio = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const dias = Math.round((inicio(hoje) - inicio(d)) / 86400000);
+  if (dias === 0) return `Hoje às ${hora}`;
+  if (dias === 1) return `Ontem às ${hora}`;
+  return `${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })} ${hora}`;
+}
