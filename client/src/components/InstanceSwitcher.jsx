@@ -10,6 +10,16 @@ import UiIcon from './UiIcon.jsx';
 // tem as próprias categorias, canais e calls; o resto do app é igual.
 // Só aparece pra quem tem acesso a mais de uma (a equipe libera em
 // Painel da Equipe → Instâncias).
+// Troca a instância atual e recarrega canais/membros (usado aqui e na barra
+// de servidores, ClubRail.jsx).
+export async function switchInstance(id) {
+  await setCurrentInstance(id);
+  const data = await getCommunity();
+  useStore.getState().setCommunityStructure({
+    categories: data.categories, channels: data.channels, members: data.members, roles: data.roles, community: data.community,
+  });
+}
+
 export default function InstanceSwitcher({ className = '' }) {
   const navigate = useNavigate();
   const community = useStore((s) => s.community);
@@ -37,11 +47,7 @@ export default function InstanceSwitcher({ className = '' }) {
     setBusy(id);
     setError('');
     try {
-      await setCurrentInstance(id);
-      const data = await getCommunity();
-      useStore.getState().setCommunityStructure({
-        categories: data.categories, channels: data.channels, members: data.members, roles: data.roles, community: data.community,
-      });
+      await switchInstance(id);
       setOpen(false);
       // O canal aberto era da outra instância: volta pro início do chat.
       navigate('/');

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore, isChannelUnread, useMyRoleIds } from '../store/useStore';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -7,6 +7,10 @@ import { useCommunityEvents } from '../utils/useCommunityEvents';
 import { useSectionBadges, sectionCount, badgeLabel } from '../utils/sectionBadges';
 import { useBadges } from '../utils/navBadges';
 import { isChannelPath } from '../utils/prettyLinks';
+import { api } from '../api/client';
+import { switchInstance } from './InstanceSwitcher.jsx';
+import StyledEmoji from './StyledEmoji.jsx';
+import '../styles/server-rail.css';
 
 // Barra de ícones do visual novo (nov/2026, styles/club.css): as seções do
 // app numa coluna fina à esquerda, e a coluna do lado fica só com os canais.
@@ -48,6 +52,9 @@ export default function ClubRail() {
   const countFor = useBadges(user);
   const disabledSystems = useStore((s) => s.disabledSystems) || [];
   const instanceId = useStore((s) => s.community?.instance) || 'publica';
+  const instanceList = useStore((s) => s.community?.instances) || [];
+  const instUnread = useInstanceUnread(instanceList.length > 1);
+  const [switching, setSwitching] = useState(null);
   const categories = useStore((s) => s.categories);
   const channels = useStore((s) => s.channels);
   const channelReadAt = useStore((s) => s.channelReadAt);
@@ -57,7 +64,11 @@ export default function ClubRail() {
     && !(f.key === 'arena' && disabledSystems.includes('cartas') && user?.platformRole !== 'ADMIN'));
   const byKey = Object.fromEntries(featured.map((f) => [f.key, f]));
   // Central em primeiro (dez/2026, pedido do dono); depois a Comunidade e o resto.
-  const main = [byKey.inicio, COMUNIDADE, byKey.amigos, byKey.jogos, MODS].filter(Boolean);
+  // Barra de servidores (dez/2026): com mais de uma instância, elas aparecem
+  // como servidores no lugar do botão Comunidade.
+  const servers = instanceList.length > 1;
+  const top = [byKey.inicio].filter(Boolean);
+  const main = [...(servers ? [] : [COMUNIDADE]), byKey.amigos, byKey.jogos, MODS].filter(Boolean);
   const more = [byKey.loja, byKey.progresso, byKey.arena].filter(Boolean);
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];
@@ -70,7 +81,7 @@ export default function ClubRail() {
 
   // Fusão: a seção aberta vai pro <html> (data-fz-sec) — é ela que pinta o app
   // (styles/fusao.css). Sem seção aberta (perfil, configurações…) fica a cor padrão.
-  const activeKey = [...main, ...more, byKey.assinatura].filter(Boolean).find(isActive)?.key || '';
+  const activeKey = [...top, ...(servers ? [COMUNIDADE] : []), ...main, ...more, byKey.assinatura].filter(Boolean).find(isActive)?.key || '';
   useEffect(() => {
     const html = document.documentElement;
     if (activeKey) html.setAttribute('data-fz-sec', activeKey); else html.removeAttribute('data-fz-sec');
@@ -112,8 +123,43 @@ export default function ClubRail() {
     );
   };
 
+  const onChannels = COMUNIDADE.match(path);
+  const serverButton = (inst) => {
+    const current = inst.id === instanceId;
+    const active = current && onChannels;
+    const unread = current ? (!active && unreadChannels) : !!instUnread[inst.id];
+    const initials = inst.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+    const pick = async () => {
+      if (current) { go('/'); return; }
+      setSwitching(inst.id);
+      try { await switchInstance(inst.id); navigate('/'); } catch { /* fica onde estava */ } finally { setSwitching(null); }
+    };
+    return (
+      <button
+        key={`inst-${inst.id}`} type="button" onClick={pick} disabled={!!switching}
+        className={`club-rail-btn server-rail-btn${active ? ' is-active' : ''}${current ? ' is-current' : ''}${switching === inst.id ? ' is-busy' : ''}`}
+        aria-label={`${inst.name}${unread ? ' — mensagens novas' : ''}`} aria-current={active ? 'page' : undefined}
+        data-tip={inst.name} data-tip-side="right" data-sec="comunidade"
+      >
+        <i className="server-rail-pill" aria-hidden="true" />
+        <span className="server-rail-face" aria-hidden="true">
+          {inst.icon ? <StyledEmoji emoji={inst.icon} size={22} /> : initials}
+        </span>
+        {unread && <i className="club-rail-dot" aria-hidden="true" />}
+      </button>
+    );
+  };
+
   return (
     <nav className="club-rail" aria-label="Seções do Project Club">
+      {top.length > 0 && <div className="club-rail-group">{top.map(button)}</div>}
+      {servers && (
+        <>
+          <span className="club-rail-sep" role="separator" />
+          <div className="club-rail-group" aria-label="Servidores">{instanceList.map(serverButton)}</div>
+          <span className="club-rail-sep" role="separator" />
+        </>
+      )}
       <div className="club-rail-group">{main.map(button)}</div>
       {more.length > 0 && <span className="club-rail-sep" role="separator" />}
       <div className="club-rail-group">{more.map(button)}</div>
@@ -129,4 +175,24 @@ export default function ClubRail() {
       </div>
     </nav>
   );
+}
+
+// Bolinha de mensagem nova nas outras instâncias (server/src/controllers/
+// instancesController.js → unreadByInstance). Atualiza a cada 30 s e quando
+// a janela volta pro foco; a instância aberta usa o estado ao vivo dos canais.
+function useInstanceUnread(enabled) {
+  const [unread, setUnread] = useState({});
+  useEffect(() => {
+    if (!enabled) return undefined;
+    let alive = true;
+    const load = () => {
+      if (document.hidden) return;
+      api.get('/community/instances/unread').then((r) => { if (alive) setUnread(r.data?.unread || {}); }).catch(() => {});
+    };
+    load();
+    const t = setInterval(load, 30000);
+    window.addEventListener('focus', load);
+    return () => { alive = false; clearInterval(t); window.removeEventListener('focus', load); };
+  }, [enabled]);
+  return unread;
 }
