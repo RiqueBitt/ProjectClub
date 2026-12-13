@@ -138,13 +138,13 @@ test('barra de ícones (visual novo): Assinatura leva pra página de planos', as
   await expect(page.locator('.chat-header')).toBeVisible({ timeout: 20_000 });
 });
 
-test('visual clássico: canais em destaque com a Assinatura no topo e sem barra de ícones', async ({ page }, info) => {
+test('visual clássico: barra de servidores à esquerda e canais sem os atalhos em cima', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'barra de canais conferida no PC');
   await page.addInitScript(() => { try { localStorage.setItem('pc-layout-prefs', JSON.stringify({ visual: 'classic' })); } catch { /* */ } });
   await page.goto('/inicio');
-  const first = page.locator('.featured-channels .featured-channel').first();
-  await expect(first).toBeVisible({ timeout: 20_000 });
-  await expect(first).toContainText(/Assinatura|Área VIP/); // quem assina vê "Área VIP"
-  await expect(page.locator('.club-rail')).toHaveCount(0);
+  // Dez/2026 (revisão de UI/UX): a barra de ícones vale pra todos os visuais.
+  await expect(page.locator('.club-rail')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.club-rail-btn[data-sec="inicio"]')).toBeVisible();
+  await expect(page.locator('.featured-channels')).toBeHidden();
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
 });

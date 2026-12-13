@@ -66,11 +66,11 @@ test('aparência: trocar tema e cor de destaque aplica na hora e salva na conta'
   await expect.poll(() => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--brand').trim().toLowerCase())).toBe('#3d82f0');
   // Só existem dois estilos: Clássico e Fusão (o Minimalista saiu).
   await expect(page.getByRole('radiogroup', { name: 'Estilo', exact: true }).getByRole('radio')).toHaveText(['Clássico', 'Fusão']);
-  // Visual clássico: tira o atributo e a barra de ícones.
+  // Visual clássico: tira o atributo; a barra de servidores continua (vale pra todos desde dez/2026).
   await page.getByRole('radiogroup', { name: 'Estilo', exact: true }).getByRole('radio', { name: 'Clássico' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
   await expect(page.locator('html')).not.toHaveAttribute('data-fusao', '1');
-  await expect(page.locator('.club-rail')).toHaveCount(0);
+  await expect(page.locator('.club-rail')).toHaveCount(1);
 });
 
 test('celular: sem barra de ícones, destaques continuam na gaveta e sem rolagem lateral', async ({ page }, info) => {

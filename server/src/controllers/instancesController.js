@@ -33,6 +33,50 @@ function refreshUser(io, userId) {
   io?.to(`user:${userId}`).emit('community:update', { instances: true });
 }
 
+// Barra de servidores (dez/2026, revisão de UI/UX): bolinha de "mensagem
+// nova" em cada instância. GET /api/community/instances/unread →
+// { unread: { publica: true, amigos: false, ... } }.
+// Só canais públicos de cada instância (privado depende de permissão por
+// canal, e a bolinha não pode entregar que existe conversa num canal que a
+// pessoa não vê). A última mensagem de cada canal fica guardada 15 s pra
+// todo mundo; por pessoa é uma consulta (as leituras dela).
+let lastCache = { at: 0, map: new Map(), channels: [] };
+async function latestByChannel() {
+  if (Date.now() - lastCache.at < 15000) return lastCache;
+  const channels = await prisma.channel.findMany({ where: { isPrivate: false }, select: { id: true, instanceId: true } });
+  const map = new Map();
+  await Promise.all(channels.map(async (ch) => {
+    const m = await prisma.message.findFirst({
+      where: { channelId: ch.id, threadId: null }, orderBy: { createdAt: 'desc' }, select: { createdAt: true, authorId: true },
+    }).catch(() => null);
+    if (m) map.set(ch.id, m);
+  }));
+  lastCache = { at: Date.now(), map, channels };
+  return lastCache;
+}
+
+async function unreadByInstance(req, res, next) {
+  try {
+    const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, platformRole: true } });
+    const list = await instances.listForUser(me);
+    const { map, channels } = await latestByChannel();
+    const reads = await prisma.channelReadState.findMany({ where: { userId: me.id }, select: { channelId: true, lastReadAt: true } });
+    const readAt = new Map(reads.map((r) => [r.channelId, r.lastReadAt]));
+    const unread = {};
+    for (const inst of list) {
+      const key = instances.normalizeId(inst.id);
+      unread[inst.id] = channels.some((ch) => {
+        if ((ch.instanceId || null) !== key) return false;
+        const last = map.get(ch.id);
+        if (!last || last.authorId === me.id) return false;
+        const r = readAt.get(ch.id);
+        return !r || last.createdAt > r;
+      });
+    }
+    res.json({ unread });
+  } catch (err) { next(err); }
+}
+
 async function setCurrent(req, res, next) {
   try {
     const me = await prisma.user.findUnique({ where: { id: req.user.id }, select: { id: true, platformRole: true } });
@@ -177,4 +221,5 @@ async function channelRoomsOf(instanceId) {
   return chans.map((c) => `channel:${c.id}`);
 }
 
-module.exports = { setCurrent, adminList, adminCreate, adminUpdate, adminDelete, adminAddMember, adminRemoveMember };
+module.exports = {
+  unreadByInstance, setCurrent, adminList, adminCreate, adminUpdate, adminDelete, adminAddMember, adminRemoveMember };

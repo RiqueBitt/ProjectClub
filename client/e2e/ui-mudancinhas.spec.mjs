@@ -57,12 +57,13 @@ test('canal: bolinha vermelha só com menção ou resposta (mensagem comum não 
   await expect(red).toHaveText('@2');
   // ch3 tem 7 mensagens novas, nenhuma pra mim: sem vermelho nenhum.
   await expect(page.locator('.unread-count-badge', { hasText: '7' })).toHaveCount(0);
-  // Novidades entrou na Central (canal em destaque no topo da lista): a
-  // bolinha soma Anúncios + Eventos; abrir a Central marca como visto.
-  const novo = page.locator('.featured-inicio .section-new-badge');
+  // Novidades entrou na Central (no PC, botão do topo da barra de
+  // servidores): a bolinha soma Anúncios + Eventos; abrir marca como visto.
+  const central = page.locator('.club-rail-btn[data-sec="inicio"]');
+  const novo = central.locator('.club-rail-count');
   await expect(novo).toHaveText('3');
-  await expect(page.locator('.featured-inicio')).toContainText('Central');
-  await page.locator('.featured-inicio').click();
+  await expect(central).toHaveAttribute('data-tip', 'Central');
+  await central.click();
   await expect(page).toHaveURL(/\/inicio/);
   await expect.poll(() => seen).toContain('/section-badges/anuncios/seen');
   await expect(novo).toHaveCount(0);

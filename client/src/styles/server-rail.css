@@ -1,0 +1,71 @@
+/* ============================================================
+   Barra de servidores (dez/2026, revisão de UI/UX).
+   A barra de ícones (ClubRail.jsx) deixou de ser só da Fusão: vale pra
+   todos os visuais. A base dela estava no club.css (que só carrega na
+   Fusão); aqui ficam as mesmas regras com cores de reserva pro Clássico,
+   mais os botões de servidor (as instâncias).
+   ============================================================ */
+.n2-sidebar.has-club-rail { flex-direction: row; }
+.n2-sidebar.has-club-rail > .sidebar { flex: 1 1 auto; min-width: 0; }
+.club-rail {
+  flex: 0 0 var(--club-rail-w, 68px); width: var(--club-rail-w, 68px);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 12px 0 14px; background: var(--bg-deepest, var(--bg-tertiary));
+  border-right: 1px solid var(--club-line, var(--border));
+  overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+}
+.club-rail::-webkit-scrollbar { display: none; }
+.club-rail-group { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.club-rail-grow { flex: 1 1 auto; min-height: 8px; }
+.club-rail-sep { width: 24px; height: 1px; background: var(--club-line-2, var(--border)); margin: 4px 0; flex-shrink: 0; }
+.club-rail-btn {
+  position: relative; width: 44px; height: 44px; flex-shrink: 0;
+  display: grid; place-items: center; border-radius: 14px; border: 0;
+  color: var(--text-muted); background: transparent; cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-radius .2s ease;
+}
+.club-rail-btn:hover { background: var(--bg-modifier-hover); color: var(--header-primary); }
+.club-rail-btn.is-active { background: var(--club-sel-bg, color-mix(in srgb, var(--brand) 22%, transparent)); color: var(--club-sel-fg, var(--header-primary)); }
+.club-rail-btn.is-gold { color: #E9B949; }
+.club-rail-dot {
+  position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%;
+  background: var(--header-primary); box-shadow: 0 0 0 2.5px var(--bg-deepest, var(--bg-tertiary));
+}
+.club-rail-dot.is-live { background: var(--red); }
+.club-rail-count {
+  position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px;
+  border-radius: 999px; display: grid; place-items: center;
+  background: var(--red); color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1;
+  box-shadow: 0 0 0 2.5px var(--bg-deepest, var(--bg-tertiary));
+}
+
+/* Servidores (instâncias): rosto redondo que fica quadradinho quando aberto,
+   com a "pílula" branca na borda esquerda, como no Discord. */
+.server-rail-btn { width: 48px; height: 48px; background: none; }
+.server-rail-btn:hover { background: none; }
+.server-rail-face {
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--bg-secondary); color: var(--header-primary); font-weight: 700; font-size: 15px;
+  transition: border-radius .2s ease, background-color .15s ease;
+}
+.server-rail-btn:hover .server-rail-face, .server-rail-btn.is-current .server-rail-face { border-radius: 15px; }
+.server-rail-btn.is-active .server-rail-face { background: var(--brand); color: #fff; }
+.server-rail-btn.is-busy { opacity: .6; cursor: progress; }
+.server-rail-pill {
+  position: absolute; left: -11px; top: 50%; width: 4px; height: 0; border-radius: 0 4px 4px 0;
+  background: var(--header-primary); transform: translateY(-50%); transition: height .15s ease;
+}
+.server-rail-btn:hover .server-rail-pill { height: 18px; }
+.server-rail-btn.is-current .server-rail-pill { height: 36px; }
+.server-rail-btn .club-rail-dot { top: auto; bottom: 4px; right: 2px; width: 10px; height: 10px; }
+
+@media (max-width: 600px) {
+  .club-rail { display: none; }
+}
+/* No PC a barra já mostra as instâncias e os destaques: sai o seletor
+   pequeno ("Pública ▾") e os destaques de cima dos canais. */
+@media (min-width: 601px) {
+  .n2-sidebar.has-club-rail .featured-channels { display: none; }
+  .app-shell:has(.club-rail) .instance-switcher.in-top-title,
+  .app-shell:has(.club-rail) .instance-switcher.in-sidebar-header { display: none; }
+}
