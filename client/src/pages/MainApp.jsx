@@ -107,6 +107,7 @@ const EconomyPage = lazy(() => import('./EconomyPage.jsx'));
 // rota própria aqui — a rota é só /progresso agora.
 const ProgressPage = lazy(() => import('./ProgressPage.jsx'));
 const BlackoutPage = lazy(() => import('./BlackoutPage.jsx'));
+const BlackoutHubPage = lazy(() => import('./BlackoutHubPage.jsx'));
 const MesaPage = lazy(() => import('./MesaPage.jsx'));
 const MesaHost = lazy(() => import('./MesaPage.jsx').then((m) => ({ default: m.MesaHost })));
 const AssinaturaPage = lazy(() => import('./AssinaturaPage.jsx'));
@@ -537,6 +538,7 @@ export default function MainApp() {
                     quem tinha um deles salvo/aberto. */}
                 <Route path="/progresso" element={<ProgressPage />} />
                 <Route path="/compendio-blackout" element={<BlackoutPage />} />
+                <Route path="/rpg-blackout" element={<BlackoutHubPage />} />
                 {/* Mesa do BLACKOUT aberta pelo site (MesaPage.jsx). */}
                 <Route path="/mesa/:id" element={<MesaPage />} />
                 <Route path="/assinatura" element={<AssinaturaPage />} />

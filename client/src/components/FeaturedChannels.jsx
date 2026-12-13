@@ -54,6 +54,7 @@ const PATHS = {
   // BLACKOUT: dado de 6 faces
   // Peça de quebra-cabeça: Mod Manager.
   puzzle: 'M10 4a2 2 0 1 1 4 0v1h3a1 1 0 0 1 1 1v3h1a2 2 0 1 1 0 4h-1v3a1 1 0 0 1-1 1h-3v-1a2 2 0 1 0-4 0v1H7a1 1 0 0 1-1-1v-3h1a2 2 0 1 0 0-4H6V6a1 1 0 0 1 1-1h3z',
+  d20: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v6M4 7.5l8 1.5 8-1.5M12 9l-5 7.5h10zM12 21v-4.5',
   gamepad: 'M6 9h12a4 4 0 0 1 3.9 4.9l-.9 3.6a2 2 0 0 1-3.4.9L15 16H9l-2.6 2.4a2 2 0 0 1-3.4-.9l-.9-3.6A4 4 0 0 1 6 9zM8 11v3M6.5 12.5h3M15 12h.01M17 13.5h.01',
   dice: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 8.5h.01M15.5 8.5h.01M8.5 15.5h.01M15.5 15.5h.01M12 12h.01',
   cards: 'M8 4h9a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM4 7.5 6 7M4 7.5v10.2a2 2 0 0 0 1.6 2L6 20M12.5 9l1.3 2.6 2.7.4-2 1.9.5 2.7-2.5-1.3-2.5 1.3.5-2.7-2-1.9 2.7-.4z',
@@ -115,11 +116,19 @@ export const FEATURED = [
     n2Only: true, fixed: true,
   },
   {
-    // Jogos (nov/2026): BLACKOUT (agora público), Mod Manager, biblioteca e
-    // apps do clube numa página só (pages/JogosPage.jsx).
+    // Jogos (nov/2026): Mod Manager, biblioteca e apps do clube numa página só
+    // (pages/JogosPage.jsx). O BLACKOUT saiu daqui em dez/2026 (aba própria).
     key: 'jogos', label: 'Game Hub', icon: 'gamepad', to: '/jogos',
     hint: 'Promoções, partidas, clipes, builds, Mod Manager e seus jogos',
-    match: (p) => p.startsWith('/jogos') || p.startsWith('/mod/') || p.startsWith('/modpack/') || p.startsWith('/compendio-blackout'),
+    match: (p) => p.startsWith('/jogos') || p.startsWith('/mod/') || p.startsWith('/modpack/'),
+    fixed: true,
+  },
+  {
+    // BLACKOUT (dez/2026): aba própria — mesa, compêndio e as suas mesas. No
+    // PC fica na barra lateral (ClubRail.jsx); aqui só aparece no celular.
+    key: 'blackout', label: 'BLACKOUT', icon: 'd20', to: '/rpg-blackout',
+    hint: 'RPG do clube: mesas, fichas e compêndio',
+    match: (p) => p.startsWith('/rpg-blackout') || p.startsWith('/compendio-blackout') || p.startsWith('/mesa/'),
     fixed: true,
   },
 ].filter((f) => !f.feature || isFeatureEnabled(f.feature));
@@ -133,7 +142,7 @@ const FIXED_KEYS = new Set(FEATURED.filter((f) => f.fixed).map((f) => f.key));
 // Os que a staff pode esconder (Configurações da comunidade).
 export const HIDEABLE_FEATURED = FEATURED.filter((f) => !f.fixed);
 
-const IN_RAIL = new Set(['inicio', 'amigos', 'loja', 'progresso', 'jogos', 'assinatura']);
+const IN_RAIL = new Set(['inicio', 'amigos', 'loja', 'progresso', 'jogos', 'blackout', 'assinatura']);
 function useRailOn() {
   const q = '(min-width: 601px)';
   const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);

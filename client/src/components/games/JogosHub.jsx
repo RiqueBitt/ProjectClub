@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api } from '../../api/client';
 import { useStore } from '../../store/useStore';
 import { getGameLibrary } from '../../api/games';
 import { getDeals, getHotlist, listBuilds, listClips, listParties } from '../../api/gameHub';
@@ -13,7 +12,6 @@ import { PartyCard, CreatePartyModal } from '../../pages/gamehub/PartiesTab.jsx'
 import { ClipCard, ClipPlayer } from '../../pages/gamehub/ClipsTab.jsx';
 import { BuildCard } from '../../pages/gamehub/BuildsTab.jsx';
 import '../../styles/jogos-hub.css';
-import UiIcon from '../UiIcon.jsx';
 
 // Game Hub → Início (nov/2026): vitrine, a Hotlist do mês (os 5 mais
 // jogados no clube), grátis da semana, partidas abertas, clipes e builds,
@@ -44,46 +42,8 @@ function SectionHead({ icon, title, to, linkLabel }) {
   );
 }
 
-// Destaque do BLACKOUT (RPG do clube): abrir mesa, compêndio e as suas mesas.
-function BlackoutFeature({ navigate }) {
-  const [mesas, setMesas] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    api.get('/blackout/mesas').then((r) => { if (alive) setMesas(r.data?.mesas || []); }).catch(() => { if (alive) setMesas([]); });
-    return () => { alive = false; };
-  }, []);
-  return (
-    <section className="jh-bo" aria-labelledby="jh-bo-h">
-      <span className="jh-bo-art" aria-hidden="true"><Ico name="dice" size={230} /></span>
-      <div className="jh-bo-main">
-        <span className="jh-bo-kicker">RPG do Project Club</span>
-        <h2 className="jh-bo-title" id="jh-bo-h">BLACKOUT</h2>
-        <p className="jh-bo-sub">Fantasia urbana no Brasil depois do Apagão. Crie seu personagem, abra uma mesa e jogue com os amigos.</p>
-        <ul className="jh-bo-feats">
-          <li><UiIcon name="map" size={15} /> Mesa em 3D ou 2D, com tokens e neblina</li>
-          <li><UiIcon name="script" size={15} /> Fichas com trilhas, poderes e level up</li>
-          <li><UiIcon name="dice" size={15} /> Dois dados, dificuldade, estresse e a roleta</li>
-          <li><UiIcon name="microphone" size={15} /> Voz e câmera com quem você convidar</li>
-        </ul>
-        <div className="jh-bo-cta">
-          <button type="button" className="jh-bo-btn is-pri" onClick={() => navigate('/compendio-blackout?mesa=1')}>Abrir uma mesa</button>
-          <button type="button" className="jh-bo-btn" onClick={() => navigate('/compendio-blackout')}>Ver o compêndio</button>
-        </div>
-      </div>
-      <div className="jh-bo-side">
-        <h3>Suas mesas</h3>
-        {!mesas && <p className="jh-bo-dim">Carregando…</p>}
-        {mesas && !mesas.length && <p className="jh-bo-dim">Nenhuma mesa ainda. Abra uma e convide a galera, ou espere um convite no privado.</p>}
-        {(mesas || []).slice(0, 4).map((m) => (
-          <button key={m.id} type="button" className="jh-bo-mesa" onClick={() => navigate(`/mesa/${m.id}`)}>
-            <strong>{m.name}</strong>
-            <small>{m.isMaster ? 'Você é o mestre' : 'Convidado'} · {m.members.length} na mesa</small>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
+// O BLACKOUT saiu do Game Hub (dez/2026, pedido do dono): tem aba própria
+// na barra lateral (/rpg-blackout, pages/BlackoutHubPage.jsx).
 
 export default function JogosHub() {
   const navigate = useNavigate();
@@ -120,11 +80,6 @@ export default function JogosHub() {
       key: 'mods', cls: 'mods', icon: 'puzzle', kicker: 'Ferramenta', title: 'Mod Manager',
       text: 'Instale, organize e jogue com mods e modpacks da Steam, Epic, GOG, Minecraft e Hytale.',
       cta: 'Abrir Mod Manager', to: '/jogos/mods',
-    },
-    {
-      key: 'blackout', cls: 'blackout', icon: 'dice', kicker: 'RPG do clube', title: 'BLACKOUT',
-      text: 'O compêndio completo do RPG BLACKOUT: regras, classes, poderes e fichas. Aberto pra todo mundo.',
-      cta: 'Abrir compêndio', to: '/compendio-blackout',
     },
     ...(isFeatureEnabled('cardsWar') && !disabledSystems.includes('cartas') ? [{
       key: 'cartas', cls: 'cartas', icon: 'sparkle', kicker: 'Jogo de cartas', title: 'Guerra das Cartas',
@@ -182,8 +137,6 @@ export default function JogosHub() {
           </div>
         )}
       </section>
-
-      <BlackoutFeature navigate={navigate} />
 
       {/* Hotlist do mês */}
       <section className="jh-block" aria-labelledby="jh-hot-h">
@@ -261,12 +214,6 @@ export default function JogosHub() {
           )}
         </section>
 
-        <section className="jh-promo">
-          <span className="jh-promo-art" aria-hidden="true"><Ico name="dice" size={120} /></span>
-          <h2>Monte sua mesa de RPG</h2>
-          <p>Abra uma mesa no BLACKOUT, você vira o mestre e convida seus amigos pra jogar com voz e câmera.</p>
-          <button type="button" className="jh-promo-btn" onClick={() => navigate('/compendio-blackout')}>Abrir o BLACKOUT</button>
-        </section>
       </div>
 
       {clips && clips.length > 0 && (
@@ -306,7 +253,6 @@ export default function JogosHub() {
         <div className="jh-tools">
           <button type="button" className="jh-tool t-mods" onClick={() => navigate('/jogos/mods')}><Ico name="puzzle" size={22} /><span><strong>Mod Manager</strong><small>Mods e modpacks</small></span></button>
           <button type="button" className="jh-tool t-deals" onClick={() => navigate('/jogos/promocoes')}><Ico name="tag" size={22} /><span><strong>Promoções</strong><small>Steam, Epic e GOG</small></span></button>
-          <button type="button" className="jh-tool t-blackout" onClick={() => navigate('/compendio-blackout')}><Ico name="dice" size={22} /><span><strong>BLACKOUT</strong><small>Compêndio do RPG</small></span></button>
           <button type="button" className="jh-tool t-library" onClick={() => navigate('/jogos/biblioteca')}><Ico name="library" size={22} /><span><strong>Biblioteca</strong><small>Tempo de jogo</small></span></button>
         </div>
       </section>

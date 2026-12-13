@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Language
@@ -111,6 +112,8 @@ fun MoreTab(repo: Repository, actions: HomeActions, nav: com.projectclub.android
         Entry(Icons.Outlined.Bolt, "Atividade", PC.Green, "/atividade"),
         Entry(Icons.Outlined.Search, "Buscar", PC.Brand, "/search"),
         Entry(Icons.Outlined.SportsEsports, "Game Hub", Color(0xFFA970FF), "/jogos"),
+        // BLACKOUT (dez/2026): saiu do Game Hub e tem entrada própria.
+        Entry(Icons.Outlined.Casino, "BLACKOUT", Color(0xFFFF3B4E), "/compendio-blackout"),
         Entry(Icons.Outlined.VideogameAsset, "Meus jogos", Color(0xFFA78BFA), "/jogos/biblioteca"),
         Entry(Icons.Outlined.SupportAgent, "Suporte", Color(0xFF34D399), "/tickets"),
         // Também no site (abrem dentro do app, já logado).

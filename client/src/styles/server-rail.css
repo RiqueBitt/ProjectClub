@@ -107,3 +107,4 @@ html.pc-unfocused .rail-gold-shine { animation-play-state: paused; }
 }
 /* Fusão: as cores vêm do fusao.css (--fz-c); a Loja (nova) ganha a dela. */
 html:root[data-visual='club'][data-fusao] .club-rail.club-rail .club-rail-btn[data-sec='shop'] { --fz-c: #FF5C93; }
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .club-rail-btn[data-sec='blackout'] { --fz-c: #FF3B4E; }

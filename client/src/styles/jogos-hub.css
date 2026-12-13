@@ -169,3 +169,5 @@
   .jh-bo-art { right: -40px; }
   .jh-bo-feats { grid-template-columns: 1fr; }
 }
+/* Sem o cartão do BLACKOUT (dez/2026) o "Jogando agora" ocupa a linha toda. */
+.jh-row:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
