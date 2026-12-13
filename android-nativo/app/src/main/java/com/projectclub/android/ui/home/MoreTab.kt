@@ -43,6 +43,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.EmojiEvents
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Leaderboard
@@ -99,7 +100,11 @@ fun MoreTab(repo: Repository, actions: HomeActions, nav: com.projectclub.android
     val scope = rememberCoroutineScope()
     var confirmLogout by remember { mutableStateOf(false) }
 
+    // Dez/2026 (revisão de UI/UX): Assinatura e Progresso também moram aqui
+    // (saíram de cima da lista de canais).
     val grid = listOf(
+        Entry(Icons.Outlined.WorkspacePremium, "Assinatura", Color(0xFFF5C542), "/assinatura"),
+        Entry(Icons.Outlined.EmojiEvents, "Progresso", Color(0xFFF5C518), "/progresso"),
         Entry(Icons.Outlined.LocalMall, "Loja", PC.Store, "/loja"),
         Entry(PcArt.Coin, "Economia", PC.Purple, "/economia"),
         Entry(Icons.Outlined.TaskAlt, "Missões", PC.Pink, "/missoes"),

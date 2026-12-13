@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Campaign
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
@@ -78,7 +79,7 @@ import kotlinx.coroutines.launch
 
 /** Aba Comunidade: igual à lista de canais do site (banner, destaques, categorias com emoji). */
 @Composable
-fun ChannelsTab(repo: Repository, actions: HomeActions) {
+fun ChannelsTab(repo: Repository, actions: HomeActions, openCentral: () -> Unit = {}) {
     val community by repo.community.collectAsState()
     val states by repo.channelStates.collectAsState()
     val rosters by repo.voiceRosters.collectAsState()
@@ -117,16 +118,11 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
             item(key = "banner") { CommunityHeader(c.community?.name ?: "Project Club", c.community?.iconUrl) }
             item(key = "featured") {
                 Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    // Lista limpa (modelo 1, nov/2026 — igual ao FeaturedChannels.jsx do site):
-                    // Assinatura dourada em cima, uma linha, e o resto em lista com ícone colorido.
-                    FeaturedBanner(Icons.Outlined.WorkspacePremium, "Assinatura", "", gold = true) { actions.openWeb("/assinatura") }
-                    Box(Modifier.padding(horizontal = 6.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(PC.Line))
-                    Featured(Icons.Outlined.Home, "Central", Color(0xFF4F8CFF)) { actions.openWeb("/inicio") }
-                    Featured(Icons.Outlined.People, "Amigos", Color(0xFFFF8A3D)) { actions.openWeb("/dms") }
-                    Featured(Icons.Outlined.MonetizationOn, "Economia", PC.Store) { actions.openWeb("/economia") }
-                    Featured(Icons.Outlined.EmojiEvents, "Progresso", Color(0xFFF5C518)) { actions.openWeb("/progresso") }
-                    // Game Hub (nov/2026): promoções, partidas, clipes, builds e mods — nativo no celular.
-                    Featured(Icons.Outlined.SportsEsports, "Game Hub", Color(0xFFA970FF)) { actions.openWeb("/jogos") }
+                    // Canais só com canais (dez/2026, revisão de UI/UX): Assinatura,
+                    // Amigos, Economia, Progresso e Game Hub foram pra aba Você e
+                    // Mensagens; aqui fica só a Central e os Eventos.
+                    Featured(Icons.Outlined.Home, "Central", Color(0xFF4F8CFF)) { openCentral() }
+                    Featured(Icons.Outlined.CalendarMonth, "Eventos", PC.Events) { actions.openWeb("/comunidade/eventos") }
                 }
                 Box(Modifier.padding(horizontal = 14.dp).fillMaxWidth().height(1.dp).background(PC.Line))
             }
