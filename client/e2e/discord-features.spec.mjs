@@ -125,9 +125,9 @@ test('barra de ícones (visual novo): Assinatura leva pra página de planos', as
   test.skip(info.project.name !== 'pc', 'barra de ícones conferida no PC');
   await page.addInitScript(() => { try { localStorage.setItem('pc-layout-prefs', JSON.stringify({ visual: 'novo' })); } catch { /* */ } });
   await page.goto('/inicio');
-  // Barra estilo Discord à esquerda; os atalhos de cima dos canais continuam.
+  // Barra estilo Discord à esquerda; no PC os atalhos que estão nela saem de cima dos canais.
   await expect(page.locator('.club-rail')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.n2-sidebar .featured-channels')).toBeVisible();
+  await expect(page.locator('.n2-sidebar .featured-inicio, .n2-sidebar .featured-amigos, .n2-sidebar .featured-loja')).toHaveCount(0);
   // Assinatura: coroa dourada brilhando.
   const sub = page.locator('.club-rail-btn.rail-gold-crown');
   await expect(sub).toHaveAttribute('aria-label', /Assinatura|Área VIP/);
@@ -140,15 +140,18 @@ test('barra de ícones (visual novo): Assinatura leva pra página de planos', as
   await expect(page.locator('.chat-header')).toBeVisible({ timeout: 20_000 });
 });
 
-test('visual clássico: barra estilo Discord à esquerda e os atalhos dos canais continuam', async ({ page }, info) => {
+test('visual clássico: barra estilo Discord à esquerda com as seções coloridas', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'barra de canais conferida no PC');
   await page.addInitScript(() => { try { localStorage.setItem('pc-layout-prefs', JSON.stringify({ visual: 'classic' })); } catch { /* */ } });
   await page.goto('/inicio');
   // Dez/2026 (revisão de UI/UX): a barra de ícones vale pra todos os visuais.
   await expect(page.locator('.club-rail')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.club-rail-btn[data-sec="inicio"]')).toBeVisible();
-  for (const sec of ['jogos', 'loja', 'progresso']) await expect(page.locator(`.club-rail-btn[data-sec="${sec}"]`)).toBeVisible();
+  for (const sec of ['amigos', 'loja', 'shop', 'jogos', 'progresso']) await expect(page.locator(`.club-rail-btn[data-sec="${sec}"]`)).toBeVisible();
   await expect(page.locator('.club-rail-btn.rail-gold-crown')).toBeVisible();
-  await expect(page.locator('.featured-channels')).toBeVisible();
+  // Amigos é laranja (cada seção na sua cor).
+  const amigos = await page.locator('.club-rail-btn[data-sec="amigos"]').evaluate((el) => getComputedStyle(el).color);
+  expect(amigos).toBe('rgb(255, 138, 61)');
+  await expect(page.locator('.featured-amigos')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
 });
