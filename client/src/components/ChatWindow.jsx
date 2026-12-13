@@ -82,21 +82,10 @@ function HeaderAvatarImg({ url, size = 28 }) {
 // página de membros" — a seta "❮" antes não dizia nada sobre o que o
 // botão fazia; 👥 já comunica "membros" antes mesmo de tocar.
 // (Agora um ícone SVG de pessoas — emoji vira quadradinho em alguns sistemas.)
-// Dez/2026 (revisão de UI/UX): nos canais o botão vale também no PC — abre e
-// fecha a lista de membros, no lugar do "‹" solto na borda.
-function MembersToggleButton({ title = 'Membros da comunidade', desktop = false }) {
+function MembersToggleButton({ title = 'Membros da comunidade' }) {
   const toggleMobileMembers = useStore((s) => s.toggleMobileMembers);
-  const open = useStore((s) => s.membersPanelOpen);
-  const setOpen = useStore((s) => s.setMembersPanelOpen);
-  const onClick = () => {
-    if (desktop && window.matchMedia('(min-width: 901px)').matches) setOpen((v) => !v);
-    else toggleMobileMembers();
-  };
   return (
-    <button
-      className={`icon-btn mobile-members-toggle chat-header-btn${desktop ? ' is-desktop' : ''}${desktop && open ? ' on' : ''}`}
-      onClick={onClick} title={desktop ? (open ? 'Esconder membros' : 'Mostrar membros') : title} aria-label={title} aria-pressed={desktop ? open : undefined}
-    ><ChatIcon name="users" /></button>
+    <button className="icon-btn mobile-members-toggle chat-header-btn" onClick={toggleMobileMembers} title={title} aria-label={title}><ChatIcon name="users" /></button>
   );
 }
 
@@ -1598,7 +1587,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
               <ChatIcon name="phone" />
             </button>
           )}
-          {channelId && <MembersToggleButton desktop />}
+          {channelId && <MembersToggleButton />}
           {conversationId && <MembersToggleButton title="Perfil" />}
         </div>
       </header>
