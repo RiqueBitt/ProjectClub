@@ -36,6 +36,11 @@ const COMUNIDADE = {
   key: 'comunidade', label: 'Comunidade', icon: 'chat', to: '/',
   match: (p) => p === '/' || isChannelPath(p) || p.startsWith('/comunidade/galeria'),
 };
+// Loja na barra (dez/2026): vai direto pra /loja (o atalho "loja" dos canais é a Economia).
+const LOJA = {
+  key: 'loja', label: 'Loja', icon: 'store', to: '/loja', merges: ['colecoes'],
+  match: (p) => p.startsWith('/loja'),
+};
 const MODS = {
   key: 'mods', label: 'Mod Manager', icon: 'puzzle', to: '/jogos/mods',
   match: (p) => p.startsWith('/jogos/mods') || p.startsWith('/mod/') || p.startsWith('/modpack/'),
@@ -68,8 +73,11 @@ export default function ClubRail() {
   // como servidores no lugar do botão Comunidade.
   const servers = instanceList.length > 1;
   const top = [byKey.inicio].filter(Boolean);
-  const main = [...(servers ? [] : [COMUNIDADE]), byKey.amigos, byKey.jogos, MODS].filter(Boolean);
-  const more = [byKey.loja, byKey.progresso, byKey.arena].filter(Boolean);
+  // Barra estilo Discord (dez/2026, pedido do dono): Central, os servidores
+  // (instâncias), Game Hub, Loja e Progresso; a Assinatura fica embaixo com a
+  // coroa dourada. Amigos e o resto continuam nos atalhos da lista de canais.
+  const main = [...(servers ? [] : [COMUNIDADE])].filter(Boolean);
+  const more = [byKey.jogos, LOJA, byKey.progresso].filter(Boolean);
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];
   const unreadChannels = allChannels.some((ch) => isChannelUnread(ch, channelReadAt, user?.id, myRoleIds));
@@ -81,7 +89,7 @@ export default function ClubRail() {
 
   // Fusão: a seção aberta vai pro <html> (data-fz-sec) — é ela que pinta o app
   // (styles/fusao.css). Sem seção aberta (perfil, configurações…) fica a cor padrão.
-  const activeKey = [...top, ...(servers ? [COMUNIDADE] : []), ...main, ...more, byKey.assinatura].filter(Boolean).find(isActive)?.key || '';
+  const activeKey = [...top, ...(servers ? [COMUNIDADE] : []), ...main, ...more, byKey.assinatura, byKey.amigos, MODS, byKey.arena].filter(Boolean).find(isActive)?.key || '';
   useEffect(() => {
     const html = document.documentElement;
     if (activeKey) html.setAttribute('data-fz-sec', activeKey); else html.removeAttribute('data-fz-sec');
@@ -160,12 +168,12 @@ export default function ClubRail() {
           <span className="club-rail-sep" role="separator" />
         </>
       )}
-      <div className="club-rail-group">{main.map(button)}</div>
-      {more.length > 0 && <span className="club-rail-sep" role="separator" />}
+      {main.length > 0 && <div className="club-rail-group">{main.map(button)}</div>}
+      {main.length > 0 && more.length > 0 && <span className="club-rail-sep" role="separator" />}
       <div className="club-rail-group">{more.map(button)}</div>
       <div className="club-rail-grow" />
       <div className="club-rail-group">
-        {byKey.assinatura && button(byKey.assinatura)}
+        {byKey.assinatura && <GoldCrownButton item={byKey.assinatura} active={isActive(byKey.assinatura)} onClick={() => go(byKey.assinatura.to)} />}
         <button
           type="button" className="club-rail-btn" onClick={() => useStore.getState().openSettings()}
           aria-label="Configurações" data-tip="Configurações" data-tip-side="right" data-sec="config"
@@ -195,4 +203,31 @@ function useInstanceUnread(enabled) {
     return () => { alive = false; clearInterval(t); window.removeEventListener('focus', load); };
   }, [enabled]);
   return unread;
+}
+
+// Assinatura: coroa dourada com brilho passando (dez/2026, pedido do dono).
+function GoldCrownButton({ item, active, onClick }) {
+  return (
+    <button
+      type="button" className={`club-rail-btn rail-gold-crown${active ? ' is-active' : ''}`}
+      onClick={onClick} aria-label={item.label} aria-current={active ? 'page' : undefined}
+      data-tip={item.label} data-tip-side="right" data-sec="assinatura"
+    >
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <linearGradient id="railGold" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#FFF3B0" />
+            <stop offset=".45" stopColor="#F5C542" />
+            <stop offset="1" stopColor="#C98A12" />
+          </linearGradient>
+        </defs>
+        <path d="M3 8.5l4.5 3.6L12 5l4.5 7.1L21 8.5l-1.8 9H4.8z" fill="url(#railGold)" stroke="#8A5A00" strokeWidth=".9" strokeLinejoin="round" />
+        <rect x="4.6" y="18.6" width="14.8" height="2.2" rx="1" fill="url(#railGold)" stroke="#8A5A00" strokeWidth=".7" />
+        <circle cx="12" cy="4.4" r="1.3" fill="#FFF3B0" />
+        <circle cx="3" cy="8" r="1.1" fill="#FFF3B0" />
+        <circle cx="21" cy="8" r="1.1" fill="#FFF3B0" />
+      </svg>
+      <i className="rail-gold-shine" aria-hidden="true" />
+    </button>
+  );
 }
