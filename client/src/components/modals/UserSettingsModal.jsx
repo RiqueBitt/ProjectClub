@@ -43,7 +43,6 @@ import Modal from '../Modal.jsx';
 import { isWebPushSupported, getWebPushState, enableWebPush, disableWebPush } from '../../utils/webPush';
 import { getInstallState, onInstallStateChange, promptInstall } from '../../utils/pwaInstall';
 import EmojiPicker from '../EmojiPicker.jsx';
-import ClanIcon from '../ClanIcon.jsx';
 import UserAvatar from '../UserAvatar.jsx';
 import { usePopoverCoordination } from '../../utils/popoverCoordinator';
 import { isGradientColor, gradientStops, makeGradient } from '../../utils/roleColor';
@@ -92,7 +91,7 @@ import { looksLikeGif, isGifByContent, GIF_AVATAR_MAX_MB } from '../../utils/gif
 import AndroidUpdateInfo from '../AndroidUpdateInfo';
 import {
   updateProfile, updateUsername, uploadAvatar, uploadBanner, uploadMiniProfileBanner, uploadIdCard, removeIdCard,
-  setup2FA, confirm2FA, disable2FA, getRecoveryCodesStatus, regenerateRecoveryCodes, setLayoutStyle, setMyClanTag,
+  setup2FA, confirm2FA, disable2FA, getRecoveryCodesStatus, regenerateRecoveryCodes, setLayoutStyle,
   listBlockedUsers, unblockUser,
   setEmojiStyle as setEmojiStyleApi,
   listSessions, revokeSession, revokeOtherSessions,
@@ -425,7 +424,6 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
   // Item pedido: "centralizar em Configurações" — tag da comunidade
   // (voltou pra cá) e enquetes de perfil (criar/apagar — a exibição +
   // votação continua no próprio perfil, pra quem visita poder votar).
-  const [tagSaving, setTagSaving] = useState(false);
   // Pingente: agora é SEMPRE uma imagem/GIF enviada pela própria pessoa
   // (o catálogo da staff foi removido a pedido).
   const [pendantSaving, setPendantSaving] = useState(false);
@@ -452,21 +450,6 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
       setPendantSaving(false);
     }
   };
-  // Item pedido: "quero que a tag do clã apareça... se não tiver tag
-  // de um clã não apareça nada" — a tag genérica de comunidade foi
-  // removida de vez (não existe mais como opção na tela), então essa
-  // função só cuida da tag do clã em si, sem mais precisar desligar
-  // nenhuma outra coisa junto.
-  const pickClanTag = async (active) => {
-    setTagSaving(true);
-    try {
-      const { clanTagId, clanTag } = await setMyClanTag(active ? myClan.tags[0].id : null);
-      setUser({ ...user, clanTagId, clanTag });
-    } finally {
-      setTagSaving(false);
-    }
-  };
-
   const [myPolls, setMyPolls] = useState([]);
   const [pollQuestion, setPollQuestion] = useState('');
   const [pollOptions, setPollOptions] = useState(['', '']);
@@ -1252,33 +1235,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
             )}
             {shop.msg && <p className={`pe-shop-msg${shop.msg.bad ? ' is-bad' : ''}`} role="status">{shop.msg.text}</p>}
           </section>
-          <section className="pe-group" aria-labelledby="pe-g-detalhes">
-            <h3 className="pe-group-title" id="pe-g-detalhes">Detalhes</h3>
-            {myClan?.tags?.length > 0 && (
-              <div className="settings-block">
-                <h4>Tag do clube</h4>
-                <p className="dim">Exiba a tag do seu clube do lado do seu nome no chat, na lista de membros e no seu perfil.</p>
-                <div className="server-tag-options">
-                  <button
-                    type="button"
-                    className={`server-tag-option ${!user.clanTagId ? 'active' : ''}`}
-                    disabled={tagSaving}
-                    onClick={async () => { setTagSaving(true); try { const { clanTagId, clanTag } = await setMyClanTag(null); setUser({ ...user, clanTagId, clanTag }); } finally { setTagSaving(false); } }}
-                  >
-                    Nenhuma
-                  </button>
-                  <button
-                    type="button"
-                    className={`server-tag-option ${user.clanTagId ? 'active' : ''}`}
-                    disabled={tagSaving}
-                    onClick={() => pickClanTag(true)}
-                  >
-                    <span className="server-tag-badge clan-tag-badge"><ClanIcon icon={myClan.icon} color={myClan.iconColor} size={14} /> {myClan.tags[0].tag}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
+          {/* "Tag do clube" saiu junto com os Clubes (dez/2026). */}
           <section className="pe-group" aria-labelledby="pe-g-conexoes">
             <h3 className="pe-group-title" id="pe-g-conexoes">Conexões</h3>
             <div className="settings-block">

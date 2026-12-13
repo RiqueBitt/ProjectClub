@@ -106,7 +106,6 @@ fun MoreTab(repo: Repository, actions: HomeActions, nav: com.projectclub.android
         Entry(Icons.Outlined.TaskAlt, "Missões", PC.Pink, "/missoes"),
         Entry(PcArt.Achievements, "Conquistas", PC.Yellow, "/progresso?tab=conquistas"),
         Entry(PcArt.Ranks, "Rank", PC.Brand, "/rank"),
-        Entry(Icons.Outlined.Groups, "Clubes", Color(0xFFFB923C), "/clans"),
         Entry(Icons.Outlined.CalendarMonth, "Eventos", PC.Events, "/comunidade/eventos"),
         Entry(Icons.AutoMirrored.Outlined.Article, "Fórum", PC.Forum, "/comunidades"),
         Entry(Icons.Outlined.Bolt, "Atividade", PC.Green, "/atividade"),

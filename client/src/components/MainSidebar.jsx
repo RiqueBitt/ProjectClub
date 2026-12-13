@@ -50,7 +50,7 @@ export const ITEMS = [
   // invertida (Feeds vem antes de Amigos agora).
   // Fórum removido do app (nov/2026, pedido do dono).
   // (removido do menu a pedido do dono — rota continua existindo)
-  { to: '/dms', icon: friendsIcon, isImg: true, labelKey: 'nav.amigos', match: (p) => p === '/dms' || isDmPath(p) || p.startsWith('/clans') },
+  { to: '/dms', icon: friendsIcon, isImg: true, labelKey: 'nav.amigos', match: (p) => p === '/dms' || isDmPath(p) },
   // Item pedido originalmente: "crie uma nova categoria chamada Jogos,
   // posicionada logo abaixo da categoria Amigos" — item único levando
   // pra /jogos (ver JogosPage.jsx), mesmo padrão que o resto desta

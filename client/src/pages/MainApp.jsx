@@ -15,7 +15,6 @@ import TopSearchBar from '../components/TopSearchBar.jsx';
 import MembersList from '../components/MembersList.jsx';
 import PanelSlot from '../components/PanelSlot.jsx';
 import DMProfilePanel from '../components/DMProfilePanel.jsx';
-import FriendsListPanel from '../components/FriendsListPanel.jsx';
 import CallBar from '../components/CallBar.jsx';
 import { CallActivityBackground } from '../components/voice/YouTubeWatch.jsx';
 import { useVoice } from '../context/VoiceContext.jsx';
@@ -114,7 +113,6 @@ const AssinaturaPage = lazy(() => import('./AssinaturaPage.jsx'));
 const HousesPage = lazy(() => import('./HousesPage.jsx'));
 const CardsGamePage = lazy(() => import('./CardsGamePage.jsx'));
 const CardsDisabledPage = lazy(() => import('./CardsDisabledPage.jsx'));
-const ClanPage = lazy(() => import('./ClanPage.jsx'));
 const TicketsPage = lazy(() => import('./TicketsPage.jsx'));
 // Wiki da comunidade (Fase 9 — Pingu).
 const WikiPage = lazy(() => import('./WikiPage.jsx'));
@@ -467,7 +465,7 @@ export default function MainApp() {
     if (!isReady) return undefined;
     return preloadPages([
       InicioPage, LojaPage, ProfilePage, NotificationsPage, AmigosPage, EconomyPage, ProgressPage,
-      CommunityEventsPage, CommunityGalleryPage, ClanPage, TicketsPage,
+      CommunityEventsPage, CommunityGalleryPage, TicketsPage,
       AnunciosPage, AnunciosEventosPage, AtividadePage, SearchPage, UserProfileModal, UserSettingsModal,
     ]);
   }, [isReady]);
@@ -562,7 +560,8 @@ export default function MainApp() {
                     de vez, pra não quebrar quem ainda tem esse link
                     salvo/aberto. */}
                 <Route path="/clans" element={<Navigate to="/dms" replace />} />
-                <Route path="/clans/mine" element={<ClanPage />} />
+                {/* Clubes saíram por completo (dez/2026): link antigo leva pros Amigos. */}
+                <Route path="/clans/*" element={<Navigate to="/dms" replace />} />
                 {/* Fórum removido do app (nov/2026, pedido do dono): os links
                     antigos (/comunidades, /forum/<titulo>, /posts/<id>) levam pra
                     Central. Os posts continuam no banco — nada foi apagado. */}
@@ -637,7 +636,8 @@ export default function MainApp() {
         <Route path="/channels/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
         <Route path="/dm/:ref" element={dmProfileOpen ? <PanelSlot panelId="membersList"><DMProfilePanel onToggle={() => setDmProfileOpen(false)} /></PanelSlot> : null} />
         <Route path="/conversations/:ref" element={dmProfileOpen ? <PanelSlot panelId="membersList"><DMProfilePanel onToggle={() => setDmProfileOpen(false)} /></PanelSlot> : null} />
-        <Route path="/dms" element={membersOpen ? <PanelSlot panelId="membersList"><FriendsListPanel onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
+        {/* /dms: o "Ativo agora" fica dentro da página Amigos (jeito Discord, dez/2026). */}
+        <Route path="/dms" element={null} />
       </Routes>
 
       <IncomingCallBanner />

@@ -31,8 +31,6 @@ interface AppNav {
     fun event(eventId: String)
     fun announcements()
     fun inbox(tab: Int = 0)
-    fun clubs()
-    fun club(clubId: String)
     fun tickets()
     fun ticket(ticketId: String)
     fun gallery()

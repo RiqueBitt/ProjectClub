@@ -16,7 +16,6 @@ import { roleChipStyle } from '../../utils/roleColor';
 import { profileAccentVars } from '../../utils/profileAccent';
 import TagBadge from '../TagBadge.jsx';
 import PendantIcon from '../PendantIcon.jsx';
-import ClanTagBadge from '../ClanTagBadge.jsx';
 import UserAvatar from '../UserAvatar.jsx';
 import ActivityBadge from '../ActivityBadge.jsx';
 import ActivityIcon from '../ActivityIcon.jsx';
@@ -1346,7 +1345,7 @@ export default function UserProfileModal({ embedded = false, previewUser = null 
                       </button>
                     ) : (
                       <span className={nameStyleClassName(user, { fullEffect: true })} style={nameStyleProps(user, { fullEffect: true })}>{user.displayName}</span>
-                    )} <PendantIcon user={user} /> <TagBadge user={user} /> <ClanTagBadge user={user} />
+                    )} <PendantIcon user={user} /> <TagBadge user={user} />
                     {/* Item pedido: "no dia do aniversário, mostrar no
                         perfil a indicação visual" */}
                     {!HIDE_BIRTHDAYS && data.isBirthdayToday && <span className="profile-birthday-badge pf-birthday-badge" title="Aniversário hoje!"><PfIcon name="cake" size={20} /></span>}

@@ -22,7 +22,6 @@ import CustomAudioPlayer from './CustomAudioPlayer.jsx';
 import { usePopoverCoordination } from '../utils/popoverCoordinator';
 import TagBadge from './TagBadge.jsx';
 import PendantIcon from './PendantIcon.jsx';
-import ClanTagBadge from './ClanTagBadge.jsx';
 import UserAvatar, { avatarBackdrop } from './UserAvatar.jsx';
 import ReactionChip from './ReactionChip.jsx';
 import ReportDialog from './modals/ReportDialog.jsx';
@@ -513,7 +512,6 @@ function MessageBody({ message, showAuthor, onReply, topics = [], onOpenTopic, i
             <span className={`message-author ${hasCustomNameStyle(message.author) ? nameStyleClassName(message.author, { fullEffect: true }) : ''}`} style={hasCustomNameStyle(message.author) ? nameStyleProps(message.author, { fullEffect: true }) : roleTextStyle(authorRoleColor)}>{message.author.displayName}</span>
             <PendantIcon user={message.author} size={20} />
             <TagBadge user={message.author} />
-            <ClanTagBadge user={message.author} />
             <span className="message-time" title={formatTime(message.createdAt)}>{formatTimeOnly(message.createdAt)}</span>
             {message.expiresAt && <EphemeralMark expiresAt={message.expiresAt} />}
             {message.pinned && <span className="pin-badge"><img className="ui-icon-sm" src={pinIcon} alt="" /> fixada</span>}

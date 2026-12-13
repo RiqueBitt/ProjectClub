@@ -95,8 +95,8 @@ export const FEATURED = [
   },
   {
     key: 'amigos', label: 'Amigos', icon: 'friends', to: '/dms',
-    hint: 'Amigos, mensagens diretas e clubes',
-    match: (p) => p === '/dms' || isDmPath(p) || p.startsWith('/clans'),
+    hint: 'Amigos e mensagens diretas',
+    match: (p) => p === '/dms' || isDmPath(p),
     count: ['mensagem ou pedido novo', 'mensagens ou pedidos novos'],
     n2Only: true, fixed: true,
   },

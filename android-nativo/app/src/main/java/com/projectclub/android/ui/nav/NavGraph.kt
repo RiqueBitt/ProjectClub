@@ -20,8 +20,6 @@ import com.projectclub.android.Config
 import com.projectclub.android.data.Repository
 import com.projectclub.android.data.Room
 import com.projectclub.android.ui.announcements.AnnouncementsScreen
-import com.projectclub.android.ui.clubs.ClubScreen
-import com.projectclub.android.ui.clubs.ClubsScreen
 import com.projectclub.android.ui.economy.EconomyScreen
 import com.projectclub.android.ui.events.EventScreen
 import com.projectclub.android.ui.events.EventsScreen
@@ -75,8 +73,6 @@ class AppNavigator(
     override fun event(eventId: String) = go("event/${enc(eventId)}")
     override fun announcements() = go("announcements")
     override fun inbox(tab: Int) = go("inbox?tab=$tab")
-    override fun clubs() = go("clubs")
-    override fun club(clubId: String) = go("club/${enc(clubId)}")
     override fun tickets() = go("tickets")
     override fun ticket(ticketId: String) = go("ticket/${enc(ticketId)}")
     override fun gallery() = go("gallery")
@@ -169,7 +165,8 @@ class AppNavigator(
             "evento", "eventos" -> seg.getOrNull(1)?.let { ref -> resolveThen("/evento/" + enc(ref), ref) { event(it) } } ?: events()
             "anuncios" -> announcements()
             "inbox", "caixa-de-entrada" -> inbox(if (tab == "favoritos") 1 else 0)
-            "clans" -> clubs()
+            // Clubes saíram por completo (dez/2026): link antigo leva pros Amigos.
+            "clans" -> onHome(2)
             "admin" -> site(uri.path.orEmpty().ifBlank { "/admin" } + (uri.query?.let { "?$it" } ?: ""))
             "tickets" -> tickets()
             "compendio-blackout", "blackout" -> com.projectclub.android.ui.praca.BlackoutActivity.open(context)
@@ -244,8 +241,6 @@ fun NavGraphBuilder.featureScreens(repo: Repository, nav: AppNav) {
     screen("event/{id}", listOf("id")) { EventScreen(repo, nav, it?.getString("id").orEmpty()) }
     screen("announcements") { AnnouncementsScreen(repo, nav) }
     screen("inbox?tab={tab}", listOf("tab")) { com.projectclub.android.ui.inbox.InboxScreen(repo, nav, it?.getString("tab")?.toIntOrNull() ?: 0) }
-    screen("clubs") { ClubsScreen(repo, nav) }
-    screen("club/{id}", listOf("id")) { ClubScreen(repo, nav, it?.getString("id").orEmpty()) }
     screen("tickets") { TicketsScreen(repo, nav) }
     screen("ticket/{id}", listOf("id")) { TicketScreen(repo, nav, it?.getString("id").orEmpty()) }
     screen("gallery") { GalleryScreen(repo, nav) }

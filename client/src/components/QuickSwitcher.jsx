@@ -33,7 +33,7 @@ const GROUP_LIMIT = 6;
 const PAGES = [
   { path: '/inicio', label: 'Central', keywords: 'início inicio home novidades anúncios avisos staff destaques' },
   { path: '/', label: 'Comunidade', keywords: 'chat canais servidor' },
-  { path: '/dms', label: 'Amigos', keywords: 'amigos mensagens clubes dm' },
+  { path: '/dms', label: 'Amigos', keywords: 'amigos mensagens dm' },
   { path: '/jogos', label: 'Apps', keywords: 'jogos aplicativos' },
   { path: '/jogos/mods', label: 'Mods', keywords: 'modpacks jogos instalar' },
   { path: '/progresso', label: 'Progresso', keywords: 'ranks conquistas recompensas nível xp' },
