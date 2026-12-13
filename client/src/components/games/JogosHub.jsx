@@ -214,12 +214,6 @@ export default function JogosHub() {
           )}
         </section>
 
-        <section className="jh-promo">
-          <span className="jh-promo-art" aria-hidden="true"><Ico name="dice" size={120} /></span>
-          <h2>Monte sua mesa de RPG</h2>
-          <p>Abra uma mesa no BLACKOUT, você vira o mestre e convida seus amigos pra jogar com voz e câmera.</p>
-          <button type="button" className="jh-promo-btn" onClick={() => navigate('/compendio-blackout')}>Abrir o BLACKOUT</button>
-        </section>
       </div>
 
       {clips && clips.length > 0 && (
@@ -259,7 +253,6 @@ export default function JogosHub() {
         <div className="jh-tools">
           <button type="button" className="jh-tool t-mods" onClick={() => navigate('/jogos/mods')}><Ico name="puzzle" size={22} /><span><strong>Mod Manager</strong><small>Mods e modpacks</small></span></button>
           <button type="button" className="jh-tool t-deals" onClick={() => navigate('/jogos/promocoes')}><Ico name="tag" size={22} /><span><strong>Promoções</strong><small>Steam, Epic e GOG</small></span></button>
-          <button type="button" className="jh-tool t-blackout" onClick={() => navigate('/compendio-blackout')}><Ico name="dice" size={22} /><span><strong>BLACKOUT</strong><small>Compêndio do RPG</small></span></button>
           <button type="button" className="jh-tool t-library" onClick={() => navigate('/jogos/biblioteca')}><Ico name="library" size={22} /><span><strong>Biblioteca</strong><small>Tempo de jogo</small></span></button>
         </div>
       </section>
