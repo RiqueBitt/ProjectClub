@@ -37,7 +37,9 @@
 .amg-add.active { background: transparent; color: var(--green, #2dc770); }
 
 /* ---------- Corpo: lista + Ativo agora ---------- */
-.amg-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; }
+.amg-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
+.amg-main > .social-content { margin-top: 0; }
+.amg .friends-panel { overflow: visible; flex: none; }
 .amg-main { min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 20px 40px; box-sizing: border-box; }
 .amg-side { min-width: 0; overflow-y: auto; border-left: 1px solid var(--border); padding: 16px; box-sizing: border-box; }
 @media (max-width: 1180px) { .amg-body { grid-template-columns: minmax(0, 1fr); } .amg-side { display: none; } }

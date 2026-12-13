@@ -75,10 +75,12 @@ export default function AmigosPage() {
       </header>
 
       <div className="amg-body">
-        <main key={view} className={`amg-main social-content social-content-${view === 'mensagens' ? 'mensagens' : 'amigos'}`}>
-          {view === 'mensagens'
-            ? <DMConversationsList />
-            : <FriendsPanel filter={view} onFilter={setView} />}
+        <main className="amg-main">
+          <div key={view} className={`social-content social-content-${view === 'mensagens' ? 'mensagens' : 'amigos'}`}>
+            {view === 'mensagens'
+              ? <DMConversationsList />
+              : <FriendsPanel filter={view} onFilter={setView} />}
+          </div>
         </main>
         <aside className="amg-side" aria-label="Ativo agora"><ActiveNowPanel /></aside>
       </div>
