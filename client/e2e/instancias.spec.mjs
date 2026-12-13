@@ -17,7 +17,8 @@ test.beforeEach(async ({ page }) => {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 });
 
-test('troca de instância pelo seletor do topo e mostra só os canais dela', async ({ page }) => {
+test('troca de instância pela barra de servidores (PC) ou pelo seletor (celular) e mostra só os canais dela', async ({ page }, testInfo) => {
+  const pc = testInfo.project.name === 'pc';
   let current = 'publica';
   const puts = [];
   // Sem pacote de abertura: o app busca /community direto (rota abaixo).
@@ -47,6 +48,17 @@ test('troca de instância pelo seletor do topo e mostra só os canais dela', asy
   });
 
   await page.goto('/');
+  if (pc) {
+    // Barra de servidores (dez/2026): cada instância é um botão à esquerda.
+    const servers = page.locator('.server-rail-btn');
+    await expect(servers).toHaveCount(3, { timeout: 20_000 });
+    await expect(page.locator('.server-rail-btn.is-current')).toHaveAttribute('data-tip', 'Pública');
+    await page.locator('.server-rail-btn[data-tip="Amigos"]').click();
+    await expect(page.locator('.server-rail-btn.is-current')).toHaveAttribute('data-tip', 'Amigos');
+    expect(puts).toEqual(['amigos']);
+    await expect(page.getByText('papo-dos-amigos').first()).toBeVisible();
+    return;
+  }
   const btn = page.locator('.instance-switcher-btn');
   await expect(btn).toBeVisible({ timeout: 20_000 });
   await expect(btn).toContainText('Pública');
@@ -125,18 +137,20 @@ test('barra do topo: só a barra de busca, sem lupa solta e sem "Ctrl K"', async
   }
 });
 
-test('Game Hub: canal em destaque com o BLACKOUT público (sem instância) e o Mod Manager dentro', async ({ page }) => {
+test('Game Hub: na barra (PC) ou nos destaques (celular), com o BLACKOUT público e o Mod Manager dentro', async ({ page }, testInfo) => {
+  const pc = testInfo.project.name === 'pc';
   let sessions = 0;
   await page.route('**/api/blackout/session', (r) => { sessions += 1; return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"url":"/blackout/"}' }); });
   await page.route(/\/blackout\/$/, (r) => r.fulfill({ status: 200, contentType: 'text/html', body: '<!DOCTYPE html><title>BLACKOUT</title><h1 id="bo">Compêndio BLACKOUT</h1>' }));
 
   await page.goto('/');
-  await expect(page.locator('.featured-channels')).toBeVisible({ timeout: 20_000 });
   // BLACKOUT e Mod Manager não são mais itens soltos: ficam dentro de Jogos.
   await expect(page.locator('.featured-blackout')).toHaveCount(0);
   await expect(page.locator('.featured-mods')).toHaveCount(0);
-  const jogos = page.locator('.featured-jogos');
-  await expect(jogos).toBeVisible();
+  // No PC o Game Hub mora na barra de servidores (dez/2026); no celular, nos destaques da gaveta.
+  if (!pc) await expect(page.locator('.featured-channels')).toBeVisible({ timeout: 20_000 });
+  const jogos = pc ? page.locator('.club-rail-btn[data-sec="jogos"]') : page.locator('.featured-jogos');
+  await expect(jogos).toBeVisible({ timeout: 20_000 });
   // No celular o item fica numa gaveta que anima e nunca "para": clique direto.
   await jogos.dispatchEvent('click');
   await expect(page).toHaveURL(/\/jogos$/);

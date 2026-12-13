@@ -69,9 +69,3 @@
   .app-shell:has(.club-rail) .instance-switcher.in-top-title,
   .app-shell:has(.club-rail) .instance-switcher.in-sidebar-header { display: none; }
 }
-/* No Clássico a coluna da esquerda cresce a largura da barra (a Fusão já
-   tem a conta dela no club.css). */
-@media (min-width: 901px) {
-  html.layout-n2-root:not([data-visual='club']) { --club-rail-w: 64px; --n2-sidebar-width: calc(292px + 64px); }
-  html.layout-n2-root[data-pc-sidebar]:not([data-visual='club']) { --n2-sidebar-width: calc(var(--pc-sidebar-w, 272px) + 64px); }
-}
