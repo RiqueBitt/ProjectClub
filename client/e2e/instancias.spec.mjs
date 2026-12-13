@@ -137,7 +137,7 @@ test('barra do topo: só a barra de busca, sem lupa solta e sem "Ctrl K"', async
   }
 });
 
-test('Game Hub: na barra (PC) ou nos destaques (celular), com o BLACKOUT público e o Mod Manager dentro', async ({ page }, testInfo) => {
+test('Game Hub sem o BLACKOUT; BLACKOUT com aba própria (barra no PC, destaque no celular) abre o compêndio', async ({ page }, testInfo) => {
   const pc = testInfo.project.name === 'pc';
   let sessions = 0;
   await page.route('**/api/blackout/session', (r) => { sessions += 1; return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"url":"/blackout/"}' }); });
@@ -157,10 +157,19 @@ test('Game Hub: na barra (PC) ou nos destaques (celular), com o BLACKOUT públic
   await expect(page.locator('.gh-bar')).toBeVisible();
   await expect(page.locator('.gh-tab', { hasText: 'Mods' })).toBeVisible();
   await expect(page.locator('.jh-hero')).toBeVisible();
-  // No celular a barra de baixo cobre o fim da tela: centraliza antes de tocar.
-  const blackout = page.locator('.jh-tool.t-blackout');
-  await blackout.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await blackout.click();
+  // O BLACKOUT saiu do Game Hub (dez/2026): tem aba própria.
+  await expect(page.locator('.jh-tool.t-blackout, .jh-bo')).toHaveCount(0);
+  if (pc) {
+    await page.locator('.club-rail-btn[data-sec="blackout"]').click();
+  } else {
+    await page.goto('/');
+    const item = page.locator('.featured-blackout');
+    await expect(item).toBeAttached({ timeout: 20_000 });
+    await item.dispatchEvent('click');
+  }
+  await expect(page).toHaveURL(/\/rpg-blackout$/);
+  await expect(page.locator('.jh-bo-title')).toHaveText('BLACKOUT');
+  await page.locator('.jh-bo-btn', { hasText: 'Ver o compêndio' }).click();
   await expect(page).toHaveURL(/\/compendio-blackout$/);
   await expect.poll(() => sessions).toBe(1);
   await expect(page.frameLocator('iframe.blackout-frame').locator('#bo')).toHaveText('Compêndio BLACKOUT');

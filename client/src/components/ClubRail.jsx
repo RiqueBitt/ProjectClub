@@ -28,12 +28,14 @@ const RAIL_ICONS = {
   gamepad: 'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM6 12h4M8 10v4M15 11v.01M18 13v.01',
   trophy: 'M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 0 1-10 0V4M3 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
   chat: 'M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z',
+  // Dado de 20 lados (BLACKOUT).
+  d20: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 3v6M4 7.5l8 1.5 8-1.5M12 9l-5 7.5h10zM12 21v-4.5M4 16.5l3 0M20 16.5h-3',
 };
 const RAIL_COLORS = {
-  inicio: '#4F8CFF', comunidade: '#3EC8F4', amigos: '#FF8A3D', loja: '#3BA55D', shop: '#FF5C93', jogos: '#A970FF', progresso: '#F5C518',
+  inicio: '#4F8CFF', comunidade: '#3EC8F4', blackout: '#FF3B4E', amigos: '#FF8A3D', loja: '#3BA55D', shop: '#FF5C93', jogos: '#A970FF', progresso: '#F5C518',
 };
 
-const RAIL_ICON_FOR = { inicio: 'home', comunidade: 'chat', amigos: 'friends', loja: 'coin', shop: 'bag', jogos: 'gamepad', progresso: 'trophy' };
+const RAIL_ICON_FOR = { blackout: 'd20', inicio: 'home', comunidade: 'chat', amigos: 'friends', loja: 'coin', shop: 'bag', jogos: 'gamepad', progresso: 'trophy' };
 
 const EXTRA = {
   chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
@@ -64,6 +66,11 @@ const COMUNIDADE = {
 const LOJA = {
   key: 'shop', label: 'Loja', icon: 'bag', to: '/loja', merges: ['colecoes'],
   match: (p) => p.startsWith('/loja'),
+};
+// BLACKOUT (dez/2026, pedido do dono): saiu do Game Hub e ganhou aba própria.
+const BLACKOUT = {
+  key: 'blackout', label: 'BLACKOUT', icon: 'd20', to: '/rpg-blackout',
+  match: (p) => p.startsWith('/rpg-blackout') || p.startsWith('/compendio-blackout') || p.startsWith('/mesa/'),
 };
 const MODS = {
   key: 'mods', label: 'Mod Manager', icon: 'puzzle', to: '/jogos/mods',
@@ -102,7 +109,7 @@ export default function ClubRail() {
   // coroa dourada. Amigos e o resto continuam nos atalhos da lista de canais.
   const main = [...(servers ? [] : [COMUNIDADE])].filter(Boolean);
   // Amigos e Economia também moram aqui (dez/2026) e saem dos atalhos dos canais no PC.
-  const more = [byKey.amigos, byKey.loja, LOJA, byKey.jogos, byKey.progresso].filter(Boolean);
+  const more = [byKey.amigos, byKey.loja, LOJA, byKey.jogos, BLACKOUT, byKey.progresso].filter(Boolean);
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];
   const unreadChannels = allChannels.some((ch) => isChannelUnread(ch, channelReadAt, user?.id, myRoleIds));
