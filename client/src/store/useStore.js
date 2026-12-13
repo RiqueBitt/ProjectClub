@@ -327,6 +327,9 @@ export const useStore = create((set, get) => ({
   mobileChannelListOpen: false,
   // Mesma ideia, mas pra lista de membros do lado direito.
   mobileMembersOpen: false,
+  // Lista de membros aberta no PC (botão Membros no cabeçalho do canal; MainApp).
+  membersPanelOpen: true,
+  setMembersPanelOpen: (v) => set((s) => ({ membersPanelOpen: typeof v === 'function' ? v(s.membersPanelOpen) : !!v })),
 
   setCommunityStructure: ({ categories, channels, members, roles, community }) => set((s) => {
     if (community?.instance) setCurrentInstanceId(community.instance);

@@ -15,7 +15,7 @@ import { renderRichContent, isEmojiOnlyMessage } from '../utils/richTextRender.j
 import { groupReactions, reactorsByEmoji, MAX_DISTINCT_REACTIONS } from '../utils/reactions';
 import { roleTextStyle, highestColoredRole } from '../utils/roleColor';
 import { nameStyleProps, hasCustomNameStyle, nameStyleClassName } from '../utils/nameStyle';
-import { formatMessageTime, formatEmbedTime, formatTimeOnly } from '../utils/formatTime';
+import { formatEmbedTime, formatTimeOnly, formatMessageStamp } from '../utils/formatTime';
 import ChatIcon from './ChatIcons.jsx';
 import EmojiPicker from './EmojiPicker.jsx';
 import CustomAudioPlayer from './CustomAudioPlayer.jsx';
@@ -514,7 +514,7 @@ function MessageBody({ message, showAuthor, onReply, topics = [], onOpenTopic, i
             <PendantIcon user={message.author} size={20} />
             <TagBadge user={message.author} />
             <ClanTagBadge user={message.author} />
-            <span className="message-time" title={formatTime(message.createdAt)}>{formatTimeOnly(message.createdAt)}</span>
+            <span className="message-time" title={formatEmbedTime(message.createdAt)}>{formatMessageStamp(message.createdAt)}</span>
             {message.expiresAt && <EphemeralMark expiresAt={message.expiresAt} />}
             {message.pinned && <span className="pin-badge"><img className="ui-icon-sm" src={pinIcon} alt="" /> fixada</span>}
             {message.pending && <span className="pending-badge">enviando…</span>}
@@ -919,10 +919,6 @@ function Attachment({ attachment, allImages, imageIndex }) {
       <img className="ui-icon-sm" src={documentIcon} alt="" /> {attachment.filename}
     </a>
   );
-}
-
-function formatTime(iso) {
-  return formatMessageTime(iso);
 }
 
 // Item pedido: otimização/velocidade — o componente mais repetido de

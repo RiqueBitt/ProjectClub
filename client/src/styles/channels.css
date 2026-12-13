@@ -357,3 +357,17 @@
    longos terminam em "...". */
 .sidebar .channel-item { width: 100%; box-sizing: border-box; text-align: left; }
 .sidebar .channel-item > .truncate { flex: 1 1 auto; min-width: 0; }
+
+/* Sala cheia fechada numa linha (dez/2026, revisão de UI/UX). */
+.voice-roster-collapsed {
+  display: flex; align-items: center; gap: 8px; width: calc(100% - 28px); margin: 2px 0 4px 28px; padding: 4px 8px;
+  border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); font-size: 12.5px; cursor: pointer; text-align: left;
+}
+.voice-roster-collapsed:hover { background: var(--bg-modifier-hover); color: var(--header-primary); }
+.voice-roster-faces { display: inline-flex; }
+.voice-roster-face { display: inline-flex; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg-secondary); }
+.voice-roster-face + .voice-roster-face { margin-left: -6px; }
+.voice-roster-face.speaking { box-shadow: 0 0 0 2px var(--green); position: relative; z-index: 1; }
+.voice-roster-count { flex: 1; min-width: 0; }
+.voice-roster-fold { display: block; margin: 0 0 2px 28px; padding: 2px 8px; border: 0; background: none; color: var(--text-muted); font-size: 11.5px; cursor: pointer; }
+.voice-roster-fold:hover { color: var(--header-primary); text-decoration: underline; }

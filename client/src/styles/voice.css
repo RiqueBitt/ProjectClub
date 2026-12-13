@@ -659,3 +659,19 @@ html .vc-tile.vc-frame-glow.is-speaking, html .vc-tile.vc-frame-gold.is-speaking
 html .vc-tile.vc-frame-glow.is-speaking { outline-color: var(--tile-ring, var(--green)); }
 @keyframes vc-frame-fala { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 0 10px var(--tile-ring, var(--green))); } }
 @media (prefers-reduced-motion: reduce) { html .vc-tile[class*='vc-frame-'].is-speaking { animation: none; } }
+
+/* Dez/2026 (revisão de UI/UX): no PC cada botão da call mostra o nome
+   embaixo (antes só aparecia ao passar o mouse). No celular continua só
+   o ícone, por espaço. */
+@media (min-width: 701px) {
+  .vc-dock .vc-ctrl, html[data-visual='club'] .vc-dock .vc-ctrl {
+    flex-direction: column; gap: 3px; width: auto; min-width: 58px; height: 58px; padding: 6px 8px 5px;
+  }
+  .vc-dock .vc-ctrl.vc-leave, html[data-visual='club'] .vc-dock .vc-ctrl.vc-leave { min-width: 68px; }
+  .vc-dock .vc-ctrl .vc-ctrl-label, html[data-visual='club'] .vc-dock .vc-ctrl .vc-ctrl-label {
+    position: static; transform: none; opacity: 1; padding: 0; background: none; box-shadow: none;
+    font-size: 11px; font-weight: 600; line-height: 1.1; color: inherit; border-radius: 0;
+  }
+  html[data-visual='club'] .vc-dock .vc-ctrl { border-radius: 16px; }
+  .vc-ctrl-split .cb-caret { height: 58px; }
+}

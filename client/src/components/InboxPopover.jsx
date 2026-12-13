@@ -1,3 +1,4 @@
+import { listNotices, readNotice, readAllNotices } from '../api/contentx';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
@@ -13,7 +14,9 @@ import { roomPath, conversationPath, channelPath } from '../utils/prettyLinks';
 // Caixa de Entrada (igual ao 📥 do Discord): Não lidas, Menções, Respostas
 // (respostas a mensagens suas), Salvos ("Salvar para depois") e Lembretes,
 // num painel que abre no topo sem sair da tela.
-const TABS = [['unread', 'Não lidas'], ['mentions', 'Menções'], ['replies', 'Respostas'], ['saved', 'Salvos'], ['reminders', 'Lembretes']];
+// Dez/2026 (revisão de UI/UX): um sino só — os Avisos (antes na página
+// Notificações, num botão à parte) viraram a primeira aba daqui.
+const TABS = [['avisos', 'Avisos'], ['unread', 'Não lidas'], ['mentions', 'Menções'], ['replies', 'Respostas'], ['saved', 'Salvos'], ['reminders', 'Lembretes']];
 const when = (iso) => {
   const d = new Date(iso);
   const diff = (Date.now() - d.getTime()) / 60000;
@@ -43,7 +46,7 @@ function MessageRow({ m, onOpen, action, showReplyTo = false }) {
 export default function InboxPopover({ onClose }) {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [tab, setTab] = useState(() => { try { return sessionStorage.getItem('pc-inbox-tab') || 'mentions'; } catch { return 'mentions'; } });
+  const [tab, setTab] = useState(() => { try { return sessionStorage.getItem('pc-inbox-tab') || 'avisos'; } catch { return 'mentions'; } });
   const [data, setData] = useState({});
   const ref = useRef(null);
   const channels = useStore((s) => s.channels);
@@ -61,6 +64,7 @@ export default function InboxPopover({ onClose }) {
   }, [onClose]);
 
   const load = (t) => {
+    if (t === 'avisos') listNotices().then((d) => setData((x) => ({ ...x, avisos: (d.notices || []).slice(0, 30) }))).catch(() => setData((x) => ({ ...x, avisos: [] })));
     if (t === 'mentions') api.get('/messages/mentions').then((r) => setData((d) => ({ ...d, mentions: r.data.messages || [] }))).catch(() => setData((d) => ({ ...d, mentions: [] })));
     if (t === 'replies') listReplies().then((r) => setData((d) => ({ ...d, replies: r.messages || [] }))).catch(() => setData((d) => ({ ...d, replies: [] })));
     if (t === 'saved') api.get('/messages/saved').then((r) => setData((d) => ({ ...d, saved: r.data.messages || [] }))).catch(() => setData((d) => ({ ...d, saved: [] })));
@@ -75,6 +79,19 @@ export default function InboxPopover({ onClose }) {
     onClose();
   };
 
+  const openAviso = (n) => {
+    if (!n.readAt) {
+      readNotice(n.id).catch(() => {});
+      setData((d) => ({ ...d, avisos: d.avisos.map((x) => (x.id === n.id ? { ...x, readAt: new Date().toISOString() } : x)) }));
+    }
+    navigate(n.link || '/notifications');
+    onClose();
+  };
+  const readAllAvisos = () => {
+    readAllNotices().catch(() => {});
+    setData((d) => ({ ...d, avisos: d.avisos.map((x) => ({ ...x, readAt: x.readAt || new Date().toISOString() })) }));
+  };
+
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];
   const unreadCh = allChannels.filter((ch) => isChannelUnread(ch, channelReadAt, user.id));
   const unreadCv = conversations.filter((c) => isConversationUnread(c, user.id));
@@ -84,9 +101,10 @@ export default function InboxPopover({ onClose }) {
   const convName = (c) => (c.isGroup ? c.name || c.members.map((m) => m.displayName).join(', ') : c.members.find((m) => m.id !== user.id)?.displayName || 'Conversa');
 
   return (
-    <div className="ibx" ref={ref} role="dialog" aria-label="Caixa de Entrada">
+    <div className="ibx" ref={ref} role="dialog" aria-label="Notificações">
       <header className="ibx-head">
-        <Ico name="inbox" size={18} /><strong>Caixa de Entrada</strong>
+        <Ico name="bell" size={18} /><strong>Notificações</strong>
+        {tab === 'avisos' && data.avisos?.some((n) => !n.readAt) && <button type="button" className="ibx-readall" onClick={readAllAvisos}><Ico name="checkAll" size={14} /> Marcar tudo como lido</button>}
         {tab === 'unread' && (unreadCh.length + unreadCv.length) > 0 && <button type="button" className="ibx-readall" onClick={readAll}><Ico name="checkAll" size={14} /> Marcar tudo como lido</button>}
       </header>
       <nav className="ibx-tabs" role="tablist">
@@ -97,6 +115,18 @@ export default function InboxPopover({ onClose }) {
         ))}
       </nav>
       <div className="ibx-body">
+        {tab === 'avisos' && (!data.avisos ? <Loading /> : data.avisos.length === 0 ? <Empty icon="bell" text="Nenhum aviso por enquanto." /> : (
+          <ul className="ibx-list">
+            {data.avisos.map((n) => (
+              <li key={n.id} className={`ibx-room ibx-aviso${n.readAt ? '' : ' is-new'}`}>
+                <button type="button" onClick={() => openAviso(n)}>
+                  <Ico name="bell" size={16} /><b>{n.title}</b><span>{n.body || when(n.createdAt)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ))}
+        {tab === 'avisos' && <button type="button" className="ibx-all" onClick={() => { navigate('/notifications'); onClose(); }}>Ver todas as notificações</button>}
         {tab === 'unread' && (
           unreadCh.length + unreadCv.length === 0 ? <Empty icon="checkAll" text="Tudo lido por aqui!" /> : (
             <ul className="ibx-list">
