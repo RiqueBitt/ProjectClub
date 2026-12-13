@@ -345,10 +345,7 @@ html[data-visual='club'] .n2-sidebar.has-club-rail > .sidebar { flex: 1 1 auto; 
 @media (max-width: 600px) {
   .club-rail { display: none; }
 }
-/* Com a barra de ícones, os destaques saem da lista de canais (no PC). */
-@media (min-width: 601px) {
-  html[data-visual='club'] .n2-sidebar.has-club-rail .featured-channels { display: none; }
-}
+/* Os atalhos de cima dos canais continuam com a barra (dez/2026, pedido do dono). */
 
 /* Cabeçalho e banner da comunidade */
 html[data-visual='club'] .n2-sidebar .sidebar-header { font-size: 17px; padding: 14px 14px 12px 18px; }

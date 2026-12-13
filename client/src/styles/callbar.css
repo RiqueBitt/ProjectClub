@@ -388,12 +388,3 @@ button.cb-status:hover, button.cb-status.is-open { background: var(--bg-modifier
 }
 @keyframes cb-reward-in { 0% { opacity: 0; transform: translateY(3px); } 10%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cb-reward { animation: none; } }
-
-/* Dez/2026 (revisão de UI/UX): a barra mora no rodapé da lista de canais,
-   colada no seu perfil (ChannelSidebar → .sidebar-callbar-slot). */
-.sidebar-callbar-slot:empty { display: none; }
-.sidebar-callbar-slot { flex-shrink: 0; padding: 6px 8px 0; }
-.sidebar-callbar-slot .call-bar.cb {
-  grid-column: auto; grid-row: auto;
-  border: 1px solid var(--lit-border-color, var(--border)); border-radius: 12px;
-}

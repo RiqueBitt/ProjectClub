@@ -128,12 +128,12 @@ fun HomeTab(repo: Repository, actions: HomeActions, nav: com.projectclub.android
             // Atalhos 2x2
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 QuickCard(Icons.Outlined.ChatBubbleOutline, "Conversar", firstChat?.let { "# ${it.name}" } ?: "Canais", Modifier.weight(1f)) {
-                    if (firstChat != null) actions.openRoom(Room(channelId = firstChat.id)) else goTab(Tab.Home)
+                    if (firstChat != null) actions.openRoom(Room(channelId = firstChat.id)) else goTab(Tab.Community)
                 }
                 QuickCard(Icons.AutoMirrored.Outlined.Article, "Fórum", "Posts e temas", Modifier.weight(1f)) { nav.forum() }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickCard(Icons.Outlined.People, "Mensagens", "Amigos e mensagens", Modifier.weight(1f)) { goTab(Tab.Messages) }
+                QuickCard(Icons.Outlined.People, "Social", "Amigos e mensagens", Modifier.weight(1f)) { goTab(Tab.Social) }
                 QuickCard(Icons.Outlined.StarOutline, "Progresso", "Ranks e conquistas", Modifier.weight(1f)) { nav.progress(null) }
             }
 

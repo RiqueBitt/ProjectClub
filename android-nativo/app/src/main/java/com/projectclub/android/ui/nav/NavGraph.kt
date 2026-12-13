@@ -141,12 +141,11 @@ class AppNavigator(
         val seg = uri.pathSegments.orEmpty()
         val tab = uri.getQueryParameter("tab")
         when (seg.firstOrNull()) {
-            null -> onHome(0)
-            "inicio" -> { com.projectclub.android.ui.home.HomeCentral.open = true; onHome(0) }
-            "canal", "channels" -> seg.getOrNull(1)?.let { openChannelRef(it) } ?: onHome(0)
-            "dm", "conversations" -> seg.getOrNull(1)?.let { openConversationRef(it) } ?: onHome(1)
-            "dms", "amigos" -> onHome(1)
-            "notifications" -> onHome(2)
+            null, "inicio" -> onHome(0)
+            "canal", "channels" -> seg.getOrNull(1)?.let { openChannelRef(it) } ?: onHome(1)
+            "dm", "conversations" -> seg.getOrNull(1)?.let { openConversationRef(it) } ?: onHome(2)
+            "dms", "amigos" -> onHome(2)
+            "notifications" -> onHome(3)
             "loja" -> when {
                 seg.getOrNull(1) == "criadores" -> go("creator-shop")
                 seg.getOrNull(1) == "colecao" && seg.getOrNull(2) != null -> store("colecao:" + seg[2])
@@ -199,7 +198,7 @@ class AppNavigator(
                 }
                 else -> site(uri.path.orEmpty() + (uri.query?.let { "?$it" } ?: ""))
             }
-            "profile" -> repo.me.value?.id?.let(::fullProfile) ?: onHome(3)
+            "profile" -> repo.me.value?.id?.let(::fullProfile) ?: onHome(4)
             "perfil", "u" -> seg.getOrNull(1)?.let { ref -> openUserRef(ref) { fullProfile(it) } }
             // o resto do site abre dentro do app, já logado
             else -> site(uri.path.orEmpty() + (uri.query?.let { "?$it" } ?: ""))

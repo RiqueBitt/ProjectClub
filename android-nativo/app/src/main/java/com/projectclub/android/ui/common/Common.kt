@@ -170,13 +170,13 @@ private val dayFmt = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale("pt"
 
 fun instantOf(iso: String?): Instant? = iso?.let { runCatching { Instant.parse(it) }.getOrNull() }
 
-/** "Hoje às 14:03", "Ontem às 09:10", "12/10/2026 18:00". */
+/** "hoje às 14:03", "ontem às 09:10", "12/10/2026 18:00". */
 fun formatTime(iso: String?): String {
     val t = instantOf(iso)?.atZone(zone) ?: return ""
     val today = LocalDate.now(zone)
     return when (t.toLocalDate()) {
-        today -> "Hoje às ${t.format(hourFmt)}"
-        today.minusDays(1) -> "Ontem às ${t.format(hourFmt)}"
+        today -> "hoje às ${t.format(hourFmt)}"
+        today.minusDays(1) -> "ontem às ${t.format(hourFmt)}"
         else -> t.format(dayFmt)
     }
 }

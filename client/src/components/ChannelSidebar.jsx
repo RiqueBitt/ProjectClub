@@ -21,7 +21,6 @@ import ChannelIcon, { CustomIcon, hasCustomIcon } from './ChannelIcon.jsx';
 import '../styles/channels.css';
 import UserAvatar from './UserAvatar.jsx';
 import UserStatusBar from './UserStatusBar.jsx';
-import { setCallbarSlot } from '../utils/callbarSlot.js';
 import NavIcon from './NavIcons.jsx';
 import TypingDots from './TypingDots.jsx';
 import { cssZoom } from '../utils/cssZoom';
@@ -456,8 +455,6 @@ export default function ChannelSidebar({
         );
       })()}
 
-      {/* Voz conectada fica aqui, colada no seu perfil (a CallBar entra por portal). */}
-      <div className="sidebar-callbar-slot" ref={setCallbarSlot} />
       <UserStatusBar />
 
       {channelModal.open && (
@@ -472,9 +469,6 @@ export default function ChannelSidebar({
     </aside>
   );
 }
-
-// A partir de quantas pessoas a sala aparece fechada numa linha.
-const ROOM_COLLAPSE_AT = 4;
 
 function ChannelGroup({
   channels, categoryId, members, canManage, myPerms, onEdit, channelReadAt, myUserId,
@@ -492,11 +486,6 @@ function ChannelGroup({
   const voice = useVoice();
   const { openMenu } = useContextMenu();
   const markChannelReadLocal = useStore((s) => s.markChannelReadLocal);
-  // Sala cheia fica fechada numa linha com rostinhos (dez/2026, revisão de
-  // UI/UX): com 4+ pessoas a lista empurrava os outros canais pra fora da
-  // tela. Clicar na linha abre a lista completa (e fecha de novo).
-  const [openRooms, setOpenRooms] = useState(() => new Set());
-  const toggleRoom = (id) => setOpenRooms((prev) => { const n = new Set(prev); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // Item pedido: "só notifica se marcar/responder uma pessoa" —
   // isChannelUnread precisa saber meus cargos pra reconhecer uma
   // menção de CARGO (não só @meu-nome direto) como "isso é pra mim".
@@ -611,27 +600,8 @@ function ChannelGroup({
                 )}
               </button>
             </div>
-            {rosterEntries.length >= ROOM_COLLAPSE_AT && !openRooms.has(ch.id) && (
-              <button
-                type="button" className="voice-roster-collapsed" onClick={() => toggleRoom(ch.id)}
-                title="Ver quem está na sala" aria-expanded="false"
-              >
-                <span className="voice-roster-faces" aria-hidden="true">
-                  {rosterEntries.slice(0, 5).map((p) => {
-                    const person = members.find((m) => m.user.id === p.userId)?.user;
-                    const isSpeaking = !p.muted && (p.userId === myUserId ? !!voice?.localSpeaking : !!voice?.rosterSpeaking?.[ch.id]?.[p.userId]);
-                    return <span key={p.userId} className={`voice-roster-face${isSpeaking ? ' speaking' : ''}`}><UserAvatar user={person} size={20} /></span>;
-                  })}
-                </span>
-                <span className="voice-roster-count">{rosterEntries.length} na sala</span>
-                {rosterEntries.some((p) => p.screenSharing) && <span className="voice-roster-live">AO VIVO</span>}
-              </button>
-            )}
-            {rosterEntries.length > 0 && (rosterEntries.length < ROOM_COLLAPSE_AT || openRooms.has(ch.id)) && (
+            {rosterEntries.length > 0 && (
               <div className="voice-roster">
-                {rosterEntries.length >= ROOM_COLLAPSE_AT && (
-                  <button type="button" className="voice-roster-fold" onClick={() => toggleRoom(ch.id)} aria-expanded="true">Fechar lista</button>
-                )}
                 {rosterEntries.map((p) => {
                   const person = members.find((m) => m.user.id === p.userId)?.user;
                   const isSpeaking = !p.muted && (p.userId === myUserId ? !!voice?.localSpeaking : !!voice?.rosterSpeaking?.[ch.id]?.[p.userId]);

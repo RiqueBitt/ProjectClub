@@ -125,10 +125,12 @@ test('barra de ícones (visual novo): Assinatura leva pra página de planos', as
   test.skip(info.project.name !== 'pc', 'barra de ícones conferida no PC');
   await page.addInitScript(() => { try { localStorage.setItem('pc-layout-prefs', JSON.stringify({ visual: 'novo' })); } catch { /* */ } });
   await page.goto('/inicio');
-  // No PC os destaques saem da lista de canais e viram a barra de ícones.
+  // Barra estilo Discord à esquerda; os atalhos de cima dos canais continuam.
   await expect(page.locator('.club-rail')).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator('.n2-sidebar .featured-channels')).toBeHidden();
-  const sub = page.locator('.club-rail-btn[aria-label^="Assinatura"]');
+  await expect(page.locator('.n2-sidebar .featured-channels')).toBeVisible();
+  // Assinatura: coroa dourada brilhando.
+  const sub = page.locator('.club-rail-btn.rail-gold-crown');
+  await expect(sub).toHaveAttribute('aria-label', /Assinatura|Área VIP/);
   await sub.click();
   await expect(page).toHaveURL(/\/assinatura$/);
   await expect(sub).toHaveClass(/is-active/);
@@ -138,13 +140,15 @@ test('barra de ícones (visual novo): Assinatura leva pra página de planos', as
   await expect(page.locator('.chat-header')).toBeVisible({ timeout: 20_000 });
 });
 
-test('visual clássico: canais em destaque com a Assinatura no topo e sem barra de ícones', async ({ page }, info) => {
+test('visual clássico: barra estilo Discord à esquerda e os atalhos dos canais continuam', async ({ page }, info) => {
   test.skip(info.project.name !== 'pc', 'barra de canais conferida no PC');
   await page.addInitScript(() => { try { localStorage.setItem('pc-layout-prefs', JSON.stringify({ visual: 'classic' })); } catch { /* */ } });
   await page.goto('/inicio');
-  const first = page.locator('.featured-channels .featured-channel').first();
-  await expect(first).toBeVisible({ timeout: 20_000 });
-  await expect(first).toContainText(/Assinatura|Área VIP/); // quem assina vê "Área VIP"
-  await expect(page.locator('.club-rail')).toHaveCount(0);
+  // Dez/2026 (revisão de UI/UX): a barra de ícones vale pra todos os visuais.
+  await expect(page.locator('.club-rail')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.club-rail-btn[data-sec="inicio"]')).toBeVisible();
+  for (const sec of ['jogos', 'loja', 'progresso']) await expect(page.locator(`.club-rail-btn[data-sec="${sec}"]`)).toBeVisible();
+  await expect(page.locator('.club-rail-btn.rail-gold-crown')).toBeVisible();
+  await expect(page.locator('.featured-channels')).toBeVisible();
   await expect(page.locator('html')).not.toHaveAttribute('data-visual', 'club');
 });

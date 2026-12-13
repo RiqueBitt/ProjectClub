@@ -719,17 +719,11 @@ private fun Composer(
             // Emojis, GIFs e figurinhas (o mesmo seletor do PC).
             // Atividades: rolar dados, YouTube, música e mostrar o cartão (igual ao site).
             if (state.editing == null && text.isBlank()) IconButton(onClick = onActivities, modifier = btn) { Icon(Icons.Outlined.Casino, "Atividades", tint = PC.Muted, modifier = ico) }
+            // Mensagem de voz: grava e entra como anexo (igual ao site).
+            if (state.editing == null && text.isBlank() && state.files.isEmpty()) IconButton(onClick = onMic, modifier = btn) { Icon(Icons.Filled.Mic, "Gravar mensagem de voz", tint = PC.Muted, modifier = ico) }
             if (state.editing == null) IconButton(onClick = onPicker, modifier = btn) { Icon(Icons.Outlined.EmojiEmotions, "Emojis, GIFs e figurinhas", tint = PC.Muted, modifier = ico) }
             val canSend = text.isNotBlank() || state.files.isNotEmpty()
-            // Dez/2026 (revisão de UI/UX): sem texto o botão da ponta é o
-            // microfone (mensagem de voz); com texto ele vira o Enviar.
-            if (!canSend && state.editing == null && !state.sending) {
-                Box(
-                    Modifier.padding(start = 4.dp, bottom = 3.dp).size(42.dp).clip(RoundedCornerShape(14.dp))
-                        .background(PC.BrandSoft).clickable(onClick = onMic),
-                    contentAlignment = Alignment.Center,
-                ) { Icon(Icons.Filled.Mic, "Gravar mensagem de voz", tint = PC.Brand, modifier = Modifier.size(22.dp)) }
-            } else Box(
+            Box(
                 Modifier.padding(start = 4.dp, bottom = 3.dp).size(42.dp).clip(RoundedCornerShape(14.dp))
                     .background(if (canSend) PC.Brand else PC.BrandSoft)
                     // Segurar o Enviar = "Enviar depois" (agendar), igual ao clique direito no PC.
