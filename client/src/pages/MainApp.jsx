@@ -644,7 +644,7 @@ export default function MainApp() {
       </PanelSlot>
 
       <Routes>
-        <Route path="/" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : <button type="button" className="members-reopen-btn" title="Mostrar painel lateral" aria-label="Mostrar painel lateral" onClick={() => setMembersOpen(true)}>‹</button>} />
+        <Route path="/" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : null} />
         {/* Nos canais quem reabre a lista é o botão Membros do cabeçalho (sem o "‹" solto na borda). */}
         <Route path="/canal/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : null} />
         <Route path="/channels/:ref" element={membersOpen ? <PanelSlot panelId="membersList"><MembersList onToggle={() => setMembersOpen(false)} /></PanelSlot> : null} />
