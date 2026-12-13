@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../store/useStore';
 import { isFeatureEnabled } from '../utils/features';
@@ -132,6 +133,19 @@ const FIXED_KEYS = new Set(FEATURED.filter((f) => f.fixed).map((f) => f.key));
 // Os que a staff pode esconder (Configurações da comunidade).
 export const HIDEABLE_FEATURED = FEATURED.filter((f) => !f.fixed);
 
+const IN_RAIL = new Set(['inicio', 'amigos', 'loja', 'progresso', 'jogos', 'assinatura']);
+function useRailOn() {
+  const q = '(min-width: 601px)';
+  const [on, setOn] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(q);
+    const f = () => setOn(mq.matches);
+    mq.addEventListener?.('change', f);
+    return () => mq.removeEventListener?.('change', f);
+  }, []);
+  return on;
+}
+
 export default function FeaturedChannels({ canManage }) {
   const location = useLocation();
   const navigate = useNavigate();
@@ -142,6 +156,7 @@ export default function FeaturedChannels({ canManage }) {
   const disabledSystems = useStore((st) => st.disabledSystems) || [];
   const isNormal2 = useStore((st) => st.layoutStyle) === 'normal2';
   const { user } = useAuth();
+  const railOn = useRailOn();
   const vipTier = useVipTier();
   const countFor = useBadges(user);
   const instanceId = useStore((st) => st.community?.instance) || 'publica';
@@ -213,8 +228,12 @@ export default function FeaturedChannels({ canManage }) {
   };
   // Lista limpa (modelo 1, nov/2026): Assinatura em cima, uma linha
   // separando, e o resto (jogos/BLACKOUT primeiro) em lista.
-  const top = itemsShown.filter((i) => i.banner);
-  const rest = [...itemsShown.filter((i) => !i.banner && i.game), ...itemsShown.filter((i) => !i.banner && !i.game)];
+  // No PC (barra de ícones à esquerda, ClubRail.jsx) os atalhos que já estão
+  // na barra saem daqui (dez/2026, pedido do dono). No celular ficam todos.
+  const shownHere = railOn ? itemsShown.filter((i) => !IN_RAIL.has(i.key)) : itemsShown;
+  if (shownHere.length === 0) return null;
+  const top = shownHere.filter((i) => i.banner);
+  const rest = [...shownHere.filter((i) => !i.banner && i.game), ...shownHere.filter((i) => !i.banner && !i.game)];
   return (
     <div className="featured-channels fc-list" role="group" aria-label="Canais em destaque">
       {top.map(renderItem)}
