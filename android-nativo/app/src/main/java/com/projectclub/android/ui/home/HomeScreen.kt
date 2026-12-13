@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Notifications
@@ -64,12 +65,19 @@ data class HomeActions(
     val openCall: () -> Unit,
 )
 
+// Quatro abas (dez/2026, revisão de UI/UX): Início são os canais da
+// comunidade (a Central abre por cima, no botão do topo), Mensagens é o
+// antigo Social, Avisos e Você (com Loja, Economia, Progresso e Game Hub).
 enum class Tab(val label: String, val icon: ImageVector?) {
     Home("Início", Icons.Outlined.Home),
-    Community("Comunidade", Icons.Outlined.ChatBubbleOutline),
-    Social("Social", Icons.Outlined.People),
+    Messages("Mensagens", Icons.Outlined.ChatBubbleOutline),
     Notices("Avisos", Icons.Outlined.Notifications),
     You("Você", null),
+}
+
+/** A Central aberta por cima da aba Início (o link /inicio também abre). */
+object HomeCentral {
+    var open by androidx.compose.runtime.mutableStateOf(false)
 }
 
 /** Tela principal: abas embaixo, igual à navegação do site no celular. */
@@ -91,11 +99,22 @@ fun HomeScreen(
     Column(Modifier.fillMaxSize().background(PC.Bar).statusBarsPadding().background(PC.Bg)) {
         Column(Modifier.background(PC.Bar)) { callBar() }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            AnimatedContent(tab, label = "tab", transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) }) { t ->
+            val safeTab = tab.coerceIn(0, Tab.entries.size - 1)
+            androidx.activity.compose.BackHandler(enabled = HomeCentral.open && safeTab == Tab.Home.ordinal) { HomeCentral.open = false }
+            AnimatedContent(safeTab, label = "tab", transitionSpec = { fadeIn(tween(160)) togetherWith fadeOut(tween(120)) }) { t ->
                 when (Tab.entries[t]) {
-                    Tab.Home -> HomeTab(repo, actions, nav) { onTab(it.ordinal) }
-                    Tab.Community -> ChannelsTab(repo, actions)
-                    Tab.Social -> SocialTab(repo, actions)
+                    Tab.Home -> if (HomeCentral.open) {
+                        Column(Modifier.fillMaxSize()) {
+                            Row(Modifier.fillMaxWidth().height(48.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.IconButton(onClick = { HomeCentral.open = false }) {
+                                    Icon(Icons.AutoMirrored.Outlined.ArrowBack, "Voltar aos canais", tint = PC.Text)
+                                }
+                                Text("Central", color = PC.Header, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                            }
+                            Box(Modifier.weight(1f)) { HomeTab(repo, actions, nav) { HomeCentral.open = false; onTab(it.ordinal) } }
+                        }
+                    } else ChannelsTab(repo, actions) { HomeCentral.open = true }
+                    Tab.Messages -> SocialTab(repo, actions)
                     Tab.Notices -> NoticesTab(repo, actions)
                     Tab.You -> MoreTab(repo, actions, nav)
                 }
@@ -106,9 +125,9 @@ fun HomeScreen(
             HorizontalDivider(color = PC.Line)
             Row(Modifier.fillMaxWidth().height(68.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Tab.entries.forEach { t ->
-                    val badge = when (t) { Tab.Social -> unreadDms + pending; Tab.Notices -> unreadNotices; else -> 0 }
+                    val badge = when (t) { Tab.Messages -> unreadDms + pending; Tab.Notices -> unreadNotices; else -> 0 }
                     TabItem(
-                        t, tab == t.ordinal, badge, Modifier.weight(1f),
+                        t, tab.coerceIn(0, Tab.entries.size - 1) == t.ordinal, badge, Modifier.weight(1f),
                         icon = { tint ->
                             if (t == Tab.You) Avatar(me, 28.dp, presence[me?.id] ?: "ONLINE")
                             else Icon(t.icon!!, t.label, modifier = Modifier.size(24.dp), tint = tint)
