@@ -18,12 +18,36 @@ import '../styles/server-rail.css';
 // mesma visibilidade, mesmas bolinhas — mais Comunidade e Mod Manager.
 // Só no PC: no celular continua a lista de destaques dentro da gaveta.
 
+// Ícones da barra (dez/2026, pedido do dono: "melhore os ícones e coloque
+// com suas cores"): desenhos do Tabler Icons (MIT), cada seção na sua cor.
+const RAIL_ICONS = {
+  home: 'M5 12H3l9-9 9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6',
+  friends: 'M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85',
+  coin: 'M9 14c0 1.657 2.686 3 6 3s6-1.343 6-3-2.686-3-6-3-6 1.343-6 3zM9 14v4c0 1.656 2.686 3 6 3s6-1.344 6-3v-4M3 6c0 1.072 1.144 2.062 3 2.598s4.144.536 6 0 3-1.526 3-2.598c0-1.072-1.144-2.062-3-2.598s-4.144-.536-6 0S3 4.928 3 6zM3 6v10c0 .888.772 1.45 2 2M3 11c0 .888.772 1.45 2 2',
+  bag: 'M6.331 8h11.339a2 2 0 0 1 1.977 2.304l-1.255 8.152A3 3 0 0 1 15.426 21H8.574a3 3 0 0 1-2.965-2.544l-1.255-8.152A2 2 0 0 1 6.331 8zM9 11V6a3 3 0 0 1 6 0v5',
+  gamepad: 'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM6 12h4M8 10v4M15 11v.01M18 13v.01',
+  trophy: 'M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 0 1-10 0V4M3 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0M17 9a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  chat: 'M8 9h8M8 13h6M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-5l-5 3v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z',
+};
+const RAIL_COLORS = {
+  inicio: '#4F8CFF', comunidade: '#3EC8F4', amigos: '#FF8A3D', loja: '#3BA55D', shop: '#FF5C93', jogos: '#A970FF', progresso: '#F5C518',
+};
+
+const RAIL_ICON_FOR = { inicio: 'home', comunidade: 'chat', amigos: 'friends', loja: 'coin', shop: 'bag', jogos: 'gamepad', progresso: 'trophy' };
+
 const EXTRA = {
   chat: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z',
   cog: 'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
 };
 
 function Glyph({ name }) {
+  if (RAIL_ICONS[name]) {
+    return (
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={RAIL_ICONS[name]} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    );
+  }
   if (!EXTRA[name]) return <FeaturedGlyph name={name} size={20} />;
   return (
     <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -38,7 +62,7 @@ const COMUNIDADE = {
 };
 // Loja na barra (dez/2026): vai direto pra /loja (o atalho "loja" dos canais é a Economia).
 const LOJA = {
-  key: 'loja', label: 'Loja', icon: 'store', to: '/loja', merges: ['colecoes'],
+  key: 'shop', label: 'Loja', icon: 'bag', to: '/loja', merges: ['colecoes'],
   match: (p) => p.startsWith('/loja'),
 };
 const MODS = {
@@ -77,7 +101,8 @@ export default function ClubRail() {
   // (instâncias), Game Hub, Loja e Progresso; a Assinatura fica embaixo com a
   // coroa dourada. Amigos e o resto continuam nos atalhos da lista de canais.
   const main = [...(servers ? [] : [COMUNIDADE])].filter(Boolean);
-  const more = [byKey.jogos, LOJA, byKey.progresso].filter(Boolean);
+  // Amigos e Economia também moram aqui (dez/2026) e saem dos atalhos dos canais no PC.
+  const more = [byKey.amigos, byKey.loja, LOJA, byKey.jogos, byKey.progresso].filter(Boolean);
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];
   const unreadChannels = allChannels.some((ch) => isChannelUnread(ch, channelReadAt, user?.id, myRoleIds));
@@ -89,7 +114,7 @@ export default function ClubRail() {
 
   // Fusão: a seção aberta vai pro <html> (data-fz-sec) — é ela que pinta o app
   // (styles/fusao.css). Sem seção aberta (perfil, configurações…) fica a cor padrão.
-  const activeKey = [...top, ...(servers ? [COMUNIDADE] : []), ...main, ...more, byKey.assinatura, byKey.amigos, MODS, byKey.arena].filter(Boolean).find(isActive)?.key || '';
+  const activeKey = [...top, ...(servers ? [COMUNIDADE] : []), ...main, ...more, byKey.assinatura, MODS, byKey.arena].filter(Boolean).find(isActive)?.key || '';
   useEffect(() => {
     const html = document.documentElement;
     if (activeKey) html.setAttribute('data-fz-sec', activeKey); else html.removeAttribute('data-fz-sec');
@@ -119,11 +144,12 @@ export default function ClubRail() {
     return (
       <button
         key={item.key} type="button"
-        className={`club-rail-btn${active ? ' is-active' : ''}${item.key === 'assinatura' ? ' is-gold' : ''}`}
+        className={`club-rail-btn rail-sec${active ? ' is-active' : ''}${item.key === 'assinatura' ? ' is-gold' : ''}`}
+        style={RAIL_COLORS[item.key] ? { '--rail-c': RAIL_COLORS[item.key] } : undefined}
         onClick={() => go(item.to)} aria-label={label} aria-current={active ? 'page' : undefined}
         data-tip={item.label} data-tip-side="right" data-sec={item.key}
       >
-        <Glyph name={item.icon} />
+        <Glyph name={RAIL_ICON_FOR[item.key] || item.icon} />
         {badge?.dot && <i className="club-rail-dot" aria-hidden="true" />}
         {badge?.live && <i className="club-rail-dot is-live" aria-hidden="true" />}
         {badge?.text && <span className="club-rail-count" aria-hidden="true">{badge.text}</span>}

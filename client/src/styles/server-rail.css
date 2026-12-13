@@ -89,3 +89,21 @@
 @keyframes rail-gold-shine { 0%, 55% { transform: translateX(-80%); } 85%, 100% { transform: translateX(80%); } }
 @media (prefers-reduced-motion: reduce) { .rail-gold-shine { animation: none; display: none; } }
 html.pc-unfocused .rail-gold-shine { animation-play-state: paused; }
+
+/* Cada seção na sua cor (dez/2026): ícone colorido num fundinho da mesma
+   cor; aberta = fundo cheio e ícone escuro. */
+.club-rail-btn.rail-sec { color: var(--rail-c, var(--text-muted)); background: color-mix(in srgb, var(--rail-c, transparent) 12%, transparent); border-radius: 50%; }
+.club-rail-btn.rail-sec:hover { color: var(--rail-c, var(--header-primary)); background: color-mix(in srgb, var(--rail-c, var(--text-muted)) 22%, transparent); border-radius: 15px; }
+.club-rail-btn.rail-sec.is-active { color: #0d0e11; background: var(--rail-c, var(--brand)); border-radius: 15px; box-shadow: 0 6px 16px -8px var(--rail-c, transparent); }
+.club-rail-btn.rail-sec svg path { stroke-width: 2.1; }
+
+/* Coluna de canais um pouco maior (dez/2026): a barra de ícones não come
+   mais o espaço dos canais. Quem arrastou a largura (data-pc-sidebar) mantém. */
+@media (min-width: 1101px) {
+  html:root.layout-n2-root[class]:not([data-pc-sidebar]) { --n2-sidebar-width: 348px; }
+}
+@media (max-width: 1100px) and (min-width: 601px) {
+  html:root.layout-n2-root[class]:not([data-pc-sidebar]) { --n2-sidebar-width: 312px; }
+}
+/* Fusão: as cores vêm do fusao.css (--fz-c); a Loja (nova) ganha a dela. */
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .club-rail-btn[data-sec='shop'] { --fz-c: #FF5C93; }
