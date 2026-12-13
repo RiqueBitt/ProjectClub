@@ -6,7 +6,7 @@ import { handler, imageHandler } from './mock-api.mjs';
 // ter rolagem lateral (conteúdo vazando da tela).
 const PAGES = [
   { path: '/inicio', ready: '.home-hero' },
-  { path: '/dms', ready: '.social-hero' },
+  { path: '/dms', ready: '.amg-bar' },
   { path: '/progresso', ready: '.pg-hero' },
   { path: '/progresso?tab=conquistas', ready: '.pg-ach-card' },
   { path: '/tickets', ready: '.sp-item' },
@@ -67,11 +67,11 @@ test('configurações abrem sem erro', async ({ page }) => {
   await expect(page.getByText('Algo deu errado')).toHaveCount(0);
 });
 
-test('clubes: aba Clubes lista convites e clubes abertos', async ({ page }) => {
-  await page.goto('/dms');
-  await expect(page.locator('.social-hero')).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('tab', { name: /Clubes/ }).click();
-  await expect(page.locator('.cb-card').first()).toBeVisible();
+test('clubes saíram: /clans leva pros Amigos, sem aba Clubes', async ({ page }) => {
+  await page.goto('/clans/mine');
+  await expect(page).toHaveURL(/\/dms$/, { timeout: 20_000 });
+  await expect(page.locator('.amg-bar')).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole('tab', { name: /Clubes/ })).toHaveCount(0);
   await expect(page.getByText('Algo deu errado')).toHaveCount(0);
 });
 

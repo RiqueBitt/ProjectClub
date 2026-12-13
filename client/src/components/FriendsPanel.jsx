@@ -14,8 +14,14 @@ import { conversationPath } from '../utils/prettyLinks';
 
 const TABS = ['ONLINE', 'ALL', 'PENDING', 'BLOCKED', 'ADD'];
 
-export default function FriendsPanel() {
-  const [tab, setTab] = useState('ONLINE');
+// `filter`/`onFilter`: a página Amigos (AmigosPage.jsx) controla a aba pela
+// barra de cima, no jeito do Discord; aí a barra própria daqui some.
+export default function FriendsPanel({ filter, onFilter }) {
+  const [ownTab, setOwnTab] = useState('ONLINE');
+  const controlled = filter !== undefined;
+  const tab = controlled ? filter : ownTab;
+  const setTab = controlled ? onFilter : setOwnTab;
+  const [find, setFind] = useState('');
   const filtersRef = useRef(null);
   const navigate = useNavigate();
   const friends = useStore((s) => s.friends);
@@ -84,7 +90,9 @@ export default function FriendsPanel() {
     setFriends(friendships);
   };
 
-  const list = tab === 'ONLINE' ? online : tab === 'ALL' ? accepted : tab === 'PENDING' ? pending : tab === 'BLOCKED' ? blocked : [];
+  const fullList = tab === 'ONLINE' ? online : tab === 'ALL' ? accepted : tab === 'PENDING' ? pending : tab === 'BLOCKED' ? blocked : [];
+  const q = find.trim().toLowerCase();
+  const list = q ? fullList.filter((f) => `${f.user.displayName} ${f.user.username}`.toLowerCase().includes(q)) : fullList;
   const counts = { ONLINE: online.length, ALL: accepted.length, PENDING: pending.length, BLOCKED: blocked.length };
 
   const openDM = async (userId) => {
@@ -97,8 +105,8 @@ export default function FriendsPanel() {
   const filterPill = useSlidingPill(filtersRef, '.fx-filter.active', [tab, counts.ONLINE, counts.ALL, counts.PENDING, counts.BLOCKED]);
 
   return (
-    <div className="friends-panel fx">
-      <div className="fx-bar">
+    <div className={`friends-panel fx${controlled ? ' is-controlled' : ''}`}>
+      {!controlled && <div className="fx-bar">
         <div className="fx-filters" role="tablist" aria-label="Filtrar amigos" ref={filtersRef}>
           <span className="fx-filters-pill" aria-hidden="true" style={filterPill} />
           {TABS.filter((t) => t !== 'ADD').map((t) => (
@@ -114,7 +122,19 @@ export default function FriendsPanel() {
         <button type="button" className={`fx-add${tab === 'ADD' ? ' active' : ''}`} onClick={() => setTab('ADD')}>
           <SocialIcon name="add" size={17} /> Adicionar<span className="fx-add-long"> amigo</span>
         </button>
-      </div>
+      </div>}
+
+      {controlled && tab !== 'ADD' && fullList.length > 0 && (
+        <>
+          <label className="amg-search">
+            <input value={find} onChange={(e) => setFind(e.target.value)} placeholder="Buscar" aria-label="Buscar amigos" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+            {find
+              ? <button type="button" className="amg-search-clear" onClick={() => setFind('')} aria-label="Limpar busca"><SocialIcon name="close" size={16} /></button>
+              : <SocialIcon name="search" size={16} />}
+          </label>
+          <h2 className="amg-count">{labelFor(tab)} — {list.length}</h2>
+        </>
+      )}
 
       {tab === 'ADD' ? (
         <section className="fx-addbox">
@@ -157,8 +177,8 @@ export default function FriendsPanel() {
       ) : list.length === 0 ? (
         <div className="fx-empty">
           <span className="fx-empty-icon"><SocialIcon name={tab === 'ONLINE' ? 'moon' : tab === 'PENDING' ? 'inbox' : tab === 'BLOCKED' ? 'block' : 'wave'} size={30} /></span>
-          <h3>{emptyTitleFor(tab)}</h3>
-          <p>{emptySubFor(tab)}</p>
+          <h3>{q ? 'Ninguém encontrado.' : emptyTitleFor(tab)}</h3>
+          <p>{q ? 'Confira o nome ou procure em outra aba.' : emptySubFor(tab)}</p>
           {(tab === 'ALL' || tab === 'ONLINE') && (
             <button type="button" className="fx-primary" onClick={() => setTab('ADD')}>Adicionar amigo</button>
           )}

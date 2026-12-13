@@ -9,7 +9,6 @@ import PresenceDot from './PresenceDot.jsx';
 import { renderRichContent } from '../utils/richTextRender.jsx';
 import { profileAccentVars } from '../utils/profileAccent';
 import TagBadge from './TagBadge.jsx';
-import ClanTagBadge from './ClanTagBadge.jsx';
 import ActivityBadge from './ActivityBadge.jsx';
 import ActivityIcon from './ActivityIcon.jsx';
 import UserAvatar from './UserAvatar.jsx';
@@ -122,7 +121,7 @@ export default function DMProfilePanel({ onToggle }) {
               <PresenceDot status={status} userId={user.id} large title={STATUS_LABEL[status]} />
             </div>
 
-            <h2 className="profile-display-name"><span className={nameStyleClassName(user, { fullEffect: true })} style={nameStyleProps(user, { fullEffect: true })}>{user.displayName}</span> <TagBadge user={user} /> <ClanTagBadge user={user} /></h2>
+            <h2 className="profile-display-name"><span className={nameStyleClassName(user, { fullEffect: true })} style={nameStyleProps(user, { fullEffect: true })}>{user.displayName}</span> <TagBadge user={user} /></h2>
             <div className="profile-username">@{user.username}{user.pronouns && <span className="profile-pronouns-inline"> · {user.pronouns}</span>}</div>
 
             <div className="profile-custom-status-balloon">

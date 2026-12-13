@@ -629,7 +629,6 @@ private fun ProfileHeader(u: ProfileUser, status: String, birthday: Boolean) {
                     "MODERATOR" -> Chip("Moderador", PC.Purple)
                 }
                 if (!u.tagText.isNullOrBlank()) Chip(listOfNotNull(u.tagEmoji, u.tagText).joinToString(" "), PC.Brand)
-                u.clanTag?.tag?.takeIf { it.isNotBlank() }?.let { Chip("[$it]", PC.Yellow) }
             }
             if (!u.customStatus.isNullOrBlank() || !u.customStatusEmoji.isNullOrBlank()) {
                 Spacer(Modifier.height(10.dp))

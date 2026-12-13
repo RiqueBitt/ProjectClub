@@ -113,9 +113,10 @@ test('Checkout: etapas acompanham o que acontece e a linha some com animação a
   await expect(page.locator('.room-nav-item', { hasText: 'Início' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('Amigos: abas e filtros trocam com transição, linhas limpas e ações funcionando', async ({ page }, testInfo) => {
+test('Amigos: barra no jeito do Discord, abas trocam, linhas limpas e ações funcionando', async ({ page }, testInfo) => {
   await page.goto('/dms?tab=amigos');
-  await expect(page.locator('.social-hero')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.amg-bar')).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.amg-count')).toContainText('Online — 2');
   await expect(page.locator('.fx-card')).toHaveCount(2);
   // no PC as ações secundárias (remover, bloquear) só aparecem ao passar o mouse; a de mensagem fica sempre à vista
   const linha = page.locator('.fx-card').first();
@@ -135,8 +136,10 @@ test('Amigos: abas e filtros trocam com transição, linhas limpas e ações fun
   // abas da página
   await page.getByRole('tab', { name: /Mensagens/ }).click();
   await expect(page.locator('.social-content-mensagens')).toBeVisible();
-  await page.getByRole('tab', { name: /Clubes/ }).click();
-  await expect(page.locator('.social-content-clubes')).toBeVisible();
+  await expect(page.getByRole('tab', { name: /Clubes/ })).toHaveCount(0);
+  // Adicionar amigo (botão verde) abre a busca por nome.
+  await page.locator('.amg-add').click();
+  await expect(page.locator('.fx-addbox')).toBeVisible();
   // nada vaza pros lados
   const sobra = await page.evaluate(() => { const el = document.querySelector('.social'); return el.scrollWidth - el.clientWidth; });
   expect(sobra).toBeLessThanOrEqual(1);
