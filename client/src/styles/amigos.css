@@ -4,6 +4,10 @@
    rola embaixo; no PC largo o "Ativo agora" fica do lado.
    ============================================================ */
 .social.amg { display: flex; flex-direction: column; height: 100%; padding: 0; overflow: hidden; }
+/* O social.css antigo centraliza os filhos de .social com max-width e margem
+   automática; numa coluna flex isso tira o "esticar" e o corpo encolhia até o
+   tamanho do conteúdo (a lista ficava com 0px e só sobrava o "Ativo agora"). */
+.social.amg > * { width: 100%; max-width: none; margin-left: 0; margin-right: 0; }
 
 /* ---------- Barra do topo ---------- */
 .amg-bar {
@@ -38,10 +42,12 @@
 
 /* ---------- Corpo: lista + Ativo agora ---------- */
 .amg-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: minmax(0, 1fr); }
-.amg-main > .social-content { margin-top: 0; }
+.amg .amg-main > .social-content { margin-top: 0; }
 .amg .friends-panel { overflow: visible; flex: none; }
 .amg-main { min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 20px 40px; box-sizing: border-box; }
 .amg-side { min-width: 0; overflow-y: auto; border-left: 1px solid var(--border); padding: 16px; box-sizing: border-box; }
+/* O painel já tem borda e largura próprias (active-now.css): aqui ele só enche a coluna. */
+.amg-side .anp { width: auto; padding: 0; border: 0; overflow: visible; }
 @media (max-width: 1180px) { .amg-body { grid-template-columns: minmax(0, 1fr); } .amg-side { display: none; } }
 
 /* Busca e contagem ("ONLINE — 3") */
