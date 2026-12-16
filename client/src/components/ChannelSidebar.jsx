@@ -214,6 +214,15 @@ export default function ChannelSidebar({
     openMenu(e, [
       { label: 'Criar canal', icon: '#', onClick: () => setChannelModal({ open: true, categoryId: null }) },
       { label: 'Criar categoria', icon: '▾', onClick: addCategory },
+      // A engrenagem do topo saiu no PC (dez/2026): o resto do menu dela vem pra cá.
+      { divider: true },
+      { label: 'Configurações da comunidade', icon: 'flag', onClick: () => setCommunitySettingsOpen(true) },
+      { label: 'Cargos', icon: 'tag', onClick: () => setRoleManagerOpen(true) },
+      { label: 'Emojis', icon: 'heart', onClick: () => setEmojiManagerOpen(true) },
+      { label: 'Figurinhas', icon: 'star', onClick: () => setStickerManagerOpen(true) },
+      { label: 'Moderação', icon: 'hammer', onClick: () => setModerationOpen(true) },
+      { divider: true },
+      { label: 'Painel administrativo', icon: 'gear', onClick: () => navigate('/admin') },
     ]);
   };
 

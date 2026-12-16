@@ -67,6 +67,10 @@
 @media (min-width: 601px) {
   .app-shell:has(.club-rail) .instance-switcher.in-top-title,
   .app-shell:has(.club-rail) .instance-switcher.in-sidebar-header { display: none; }
+  /* Faixa do topo da lista de canais (só a engrenagem sobrava): saiu no PC
+     (dez/2026, pedido do dono). As opções da staff ficam no clique direito
+     num espaço vazio da lista (ChannelSidebar.jsx). */
+  .app-shell:has(.club-rail) .sidebar > .sidebar-header { display: none; }
 }
 
 /* Assinatura: coroa dourada brilhando. */
