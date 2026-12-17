@@ -94,7 +94,7 @@ function Snow() {
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
     let w = 0; let h = 0; let flakes = []; let last = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = 1; // pontinhos brancos não precisam de tela de alta densidade
     const make = (y) => ({
       x: Math.random() * w, y: y ?? Math.random() * h,
       r: 0.7 + Math.random() * 1.8, s: 18 + Math.random() * 38, a: 0.35 + Math.random() * 0.5,
@@ -109,8 +109,8 @@ function Snow() {
       flakes = Array.from({ length: n }, () => make());
     };
     const tick = (t) => {
-      // ~30 quadros por segundo bastam pra neve e gastam metade da CPU/bateria.
-      if (t - last < 32) return;
+      // 24 quadros por segundo bastam pra neve (dez/2026: antes ~30).
+      if (t - last < 41) return;
       const dt = Math.min(0.08, (t - last) / 1000 || 0.033);
       last = t;
       ctx.clearRect(0, 0, w, h);
@@ -148,7 +148,9 @@ function DetailedSnow() {
     const canvas = ref.current;
     if (!canvas) return undefined;
     const ctx = canvas.getContext('2d');
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    // Resolução normal (sem dobrar em tela de alta densidade): floco borrado não
+    // ganha nada com mais pixels, e o quadro de tela inteira custa menos.
+    const dpr = 1;
     const soft = makeSprite(32, (g, s) => {
       const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
       gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
@@ -192,7 +194,9 @@ function DetailedSnow() {
       const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
       last = t;
       acc += dt;
-      if (acc < 1 / 32) return;
+      // 24 quadros por segundo (dez/2026, travamentos no app do PC): a neve cai
+      // devagar e continua lisa, gastando bem menos que 32.
+      if (acc < 1 / 24) return;
       const step = acc; acc = 0;
       ctx.clearRect(0, 0, w, h);
       for (const f of flakes) {

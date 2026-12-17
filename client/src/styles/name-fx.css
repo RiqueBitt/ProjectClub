@@ -109,3 +109,20 @@ html.pc-idle .name-fx-stripes, html.pc-idle .name-fx-vibe { animation-play-state
   100% { opacity: 0; translate: .25em 1.1em; }
 }
 @media (prefers-reduced-motion: reduce) { .name-fx-natal, .name-fx-natal::before, .name-fx-natal::after { animation: none; } }
+
+/* Travamentos no app do PC (dez/2026): no chat cada nome com efeito animava
+   sem parar, e quase todos os efeitos mexem em background-position, filter
+   ou text-shadow, que obrigam o navegador a repintar o nome a cada quadro
+   (40 nomes = ~30% de um núcleo). No chat (nome do autor e da resposta) o
+   efeito fica parado, com as cores, e só se mexe com o mouse em cima da
+   mensagem. Mini perfil, perfil e prévias continuam animando sempre. */
+.message :is(.message-author, .reply-preview-name):is([class*='name-fx-'], [class*='name-style-anim-']),
+.message :is(.message-author, .reply-preview-name):is([class*='name-fx-'], [class*='name-style-anim-'])::before,
+.message :is(.message-author, .reply-preview-name):is([class*='name-fx-'], [class*='name-style-anim-'])::after {
+  animation-play-state: paused;
+}
+.message:hover :is(.message-author, .reply-preview-name):is([class*='name-fx-'], [class*='name-style-anim-']),
+.message:hover :is(.message-author, .reply-preview-name):is([class*='name-fx-'], [class*='name-style-anim-'])::before,
+.message:hover :is(.message-author, .reply-preview-name):is([class*='name-fx-'], [class*='name-style-anim-'])::after {
+  animation-play-state: running;
+}
