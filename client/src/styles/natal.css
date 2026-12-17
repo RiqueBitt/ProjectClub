@@ -44,14 +44,18 @@ html.pc-xm2 .app-shell .top-search-bar::after { display: none; }
   box-shadow: 0 0 7px 2px color-mix(in srgb, var(--c) 75%, transparent), 0 0 20px 7px color-mix(in srgb, var(--c) 32%, transparent);
   animation: pc-xm2-chase 1.7s ease-in-out infinite;
   animation-delay: inherit;
+  will-change: opacity;
 }
 .pc-xm2-bulb.c0 { --c: #ff3d4a; } .pc-xm2-bulb.c1 { --c: #ffd23f; } .pc-xm2-bulb.c2 { --c: #3ff08c; }
 .pc-xm2-bulb.c3 { --c: #5bc0ff; } .pc-xm2-bulb.c4 { --c: #ffe8c2; } .pc-xm2-bulb.c5 { --c: #ff7ad1; }
+/* Pisca só com opacidade (dez/2026, travamentos no app do PC): antes o
+   quadro do meio também trocava box-shadow e filter, e isso obrigava o
+   navegador a repintar as ~64 lâmpadas com brilho borrado a cada quadro
+   (~25% de um núcleo só pra guirlanda). Opacidade a placa de vídeo faz
+   sozinha, sem repintar nada. */
 @keyframes pc-xm2-chase {
-  0%, 100% { opacity: 1; }
-  45% { opacity: 1; }
-  60% { opacity: .38; box-shadow: none; filter: saturate(.6); }
-  80% { opacity: .38; box-shadow: none; filter: saturate(.6); }
+  0%, 45%, 100% { opacity: 1; }
+  60%, 80% { opacity: .32; }
 }
 .pc-xm2-garland.is-still .pc-xm2-bulb::after { animation: none; }
 html.reduced-motion-pref .pc-xm2-bulb::after { animation: none; }

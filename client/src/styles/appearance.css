@@ -219,10 +219,12 @@ button.pc-season-badge:hover, button.pc-season-badge.is-open { transform: scale(
 .pc-xmas-lights i { position: absolute; top: 6px; width: 7px; height: 11px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
   background: var(--bulb); box-shadow: 0 0 6px 2px color-mix(in srgb, var(--bulb) 70%, transparent), 0 0 14px 4px color-mix(in srgb, var(--bulb) 35%, transparent);
   animation: pc-bulb 1.35s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 .pc-xmas-lights i::before { content: ''; position: absolute; top: -3px; left: 1.5px; width: 4px; height: 4px; border-radius: 1px; background: #4b5a4f; }
 .pc-xmas-lights i.b0 { --bulb: #ff4b4b; } .pc-xmas-lights i.b1 { --bulb: #ffd34d; } .pc-xmas-lights i.b2 { --bulb: #3ee07a; } .pc-xmas-lights i.b3 { --bulb: #5ab8ff; }
-@keyframes pc-bulb { from { opacity: .45; filter: saturate(.7); box-shadow: none; } to { opacity: 1; } }
+/* Só opacidade (dez/2026): trocar box-shadow/filter repintava as luzes a cada quadro. */
+@keyframes pc-bulb { from { opacity: .4; } to { opacity: 1; } }
 html.reduced-motion-pref .pc-xmas-lights i { animation: none; }
 @media (prefers-reduced-motion: reduce) { .pc-xmas-lights i { animation: none; } }
 html.pc-focus-mode .pc-xmas-snow { display: none; }
