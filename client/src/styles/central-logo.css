@@ -1,0 +1,70 @@
+/* Logo do Project Club em cima do carrossel da Central (components/home/CentralLogo.jsx).
+   Mais ou menos da altura do banner (o carrossel usa clamp(190px, 19vw, 240px)). */
+.central-logo {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 100%; height: clamp(170px, 17vw, 220px); margin: 0 0 16px; padding: 8px 0;
+  box-sizing: border-box; background: none; border: 0; border-radius: 20px; color: inherit; font: inherit;
+}
+.central-logo .cl-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; user-select: none; }
+
+/* Padrão (sem logo escolhida): o símbolo + "Project Club" grande. */
+.cl-default { display: inline-flex; align-items: center; gap: clamp(14px, 2vw, 26px); max-height: 100%; }
+.cl-mark {
+  width: clamp(110px, 12vw, 168px); aspect-ratio: 1; border-radius: 28%; flex-shrink: 0;
+  display: grid; place-items: center; background: var(--brand);
+  box-shadow: 0 14px 40px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+.cl-mark img { width: 72%; height: 72%; object-fit: contain; }
+.cl-word {
+  font-family: 'PC Display', var(--font-display, inherit); font-weight: 800; text-transform: uppercase;
+  font-size: clamp(40px, 5.4vw, 76px); line-height: .9; letter-spacing: -0.02em; color: var(--header-primary, #fff);
+  text-align: left;
+}
+
+/* Fundador: dá pra clicar. */
+.central-logo.is-editable { cursor: pointer; transition: background .15s ease; }
+.central-logo.is-editable:hover, .central-logo.is-editable:focus-visible { background: color-mix(in srgb, var(--text-normal, #fff) 5%, transparent); outline: none; }
+.cl-edit-chip {
+  position: absolute; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  background: var(--bg-floating, #111); color: var(--text-normal, #fff); border: 1px solid var(--border);
+  opacity: 0; transform: translateY(-3px); transition: opacity .15s ease, transform .15s ease; pointer-events: none;
+}
+.central-logo.is-editable:hover .cl-edit-chip, .central-logo.is-editable:focus-visible .cl-edit-chip { opacity: 1; transform: none; }
+
+/* Editor (Modal). */
+.cl-editor-lead { margin: 0 0 14px; color: var(--text-muted); font-size: 14px; }
+.cl-row { display: flex; gap: 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); }
+.cl-row:first-of-type { border-top: 0; }
+.cl-preview {
+  width: 96px; height: 96px; flex-shrink: 0; border-radius: 16px; overflow: hidden;
+  display: grid; place-items: center; background: var(--bg-tertiary, rgba(255,255,255,.04)); border: 1px solid var(--border);
+}
+.cl-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.cl-preview-logo { width: 150px; padding: 6px; box-sizing: border-box; }
+.cl-preview-logo .cl-default { gap: 6px; }
+.cl-preview-logo .cl-mark { width: 40px; box-shadow: none; }
+.cl-preview-logo .cl-word { font-size: 17px; }
+.cl-preview-android img { width: 100%; height: 100%; object-fit: cover; border-radius: 22%; }
+.cl-row-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.cl-row-text strong { color: var(--header-primary); font-size: 15px; }
+.cl-row-text > span { color: var(--text-muted); font-size: 13px; line-height: 1.35; }
+.cl-row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cl-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: 13.5px; font-weight: 600; color: var(--text-normal);
+  background: var(--bg-modifier-hover, rgba(255,255,255,.06)); border: 1px solid var(--border);
+}
+.cl-btn-primary { background: var(--brand); border-color: transparent; color: #fff; }
+.cl-btn:disabled { opacity: .6; cursor: default; }
+.cl-error { margin: 10px 0 0; color: var(--text-danger, #f87171); font-size: 13.5px; }
+
+@media (max-width: 600px) {
+  .central-logo { height: 130px; margin-bottom: 12px; }
+  .cl-mark { width: 92px; }
+  .cl-word { font-size: 36px; }
+  .cl-edit-chip { opacity: 1; transform: none; }
+  .cl-row { align-items: flex-start; }
+  .cl-preview { width: 72px; height: 72px; }
+  .cl-preview-logo { width: 110px; }
+}

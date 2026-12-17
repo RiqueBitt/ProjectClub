@@ -9,6 +9,8 @@
   "GET /api/auth/oauth/:provider/start",
   "GET /api/auth/oauth/providers",
   "GET /api/auth/oauth/signup",
+  "GET /api/branding",
+  "GET /api/branding/android-icon",
   "GET /api/health",
   "GET /api/mobile/update",
   "GET /api/music/spotify/callback",

@@ -4,6 +4,8 @@ import { useStore } from '../store/useStore';
 import { useSocket } from '../context/SocketContext.jsx';
 import { listUpdates, listEvents, listYoutubeVideos, getUserProfile } from '../api/endpoints';
 import CentralCarousel from '../components/home/CentralCarousel.jsx';
+import CentralLogo from '../components/home/CentralLogo.jsx';
+import '../styles/central-logo.css';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useVoice } from '../context/VoiceContext.jsx';
 import UserAvatar from '../components/UserAvatar.jsx';
@@ -264,6 +266,8 @@ export default function InicioPage() {
 
   return (
     <div className="home">
+      {/* Logo do Project Club (dez/2026): o fundador clica nela pra trocar a logo e os ícones. */}
+      <CentralLogo />
       {/* Topo (nov/2026): carrossel com evento, novidades, coleções da Loja e Assinatura. */}
       <CentralCarousel events={events} news={news} greeting={`${greeting()}, ${user?.displayName || 'membro'}`} onOpenNews={openNews} />
 
