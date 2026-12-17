@@ -2,7 +2,9 @@
    Mais ou menos da altura do banner (o carrossel usa clamp(190px, 19vw, 240px)). */
 .central-logo {
   position: relative; display: flex; align-items: center; justify-content: center;
-  width: 100%; height: clamp(170px, 17vw, 220px); margin: 0 0 16px; padding: 8px 0;
+  /* Margem automática dos lados: a Central limita tudo a 1280px e centraliza
+     (.home > * em home.css); sem ela a logo ficava presa na esquerda. */
+  width: 100%; height: clamp(170px, 17vw, 220px); margin: 0 auto 16px; padding: 8px 0;
   box-sizing: border-box; background: none; border: 0; border-radius: 20px; color: inherit; font: inherit;
 }
 .central-logo .cl-img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; user-select: none; }
@@ -60,7 +62,7 @@
 .cl-error { margin: 10px 0 0; color: var(--text-danger, #f87171); font-size: 13.5px; }
 
 @media (max-width: 600px) {
-  .central-logo { height: 130px; margin-bottom: 12px; }
+  .central-logo { height: 130px; margin: 0 auto 12px; }
   .cl-mark { width: 92px; }
   .cl-word { font-size: 36px; }
   .cl-edit-chip { opacity: 1; transform: none; }
