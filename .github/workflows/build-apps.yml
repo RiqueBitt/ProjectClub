@@ -530,6 +530,19 @@ jobs:
       # quem tem o app antigo recebe o nativo como atualização normal.
       # android-native.json: diz ao app antigo se ele precisa baixar este .apk
       # (impressão digital do projeto nativo; mudou = atualização obrigatória).
+      # Ícone do app escolhido pelo fundador na Central (logo → Trocar marca).
+      # Vem antes da impressão digital: o ícone novo muda os arquivos do
+      # projeto nativo, então o app avisa quem tem a versão antiga.
+      # 404 = ninguém escolheu: fica o ícone padrão do repositório.
+      - name: Ícone do Android escolhido pelo fundador
+        continue-on-error: true
+        run: |
+          if curl -fsSL -m 60 -o "$RUNNER_TEMP/brand-android-icon" https://projectclub.shardweb.app/api/branding/android-icon; then
+            python3 -c "import PIL" 2>/dev/null || pip install --quiet pillow
+            python3 .github/scripts/android_brand_icon.py "$RUNNER_TEMP/brand-android-icon" android-nativo/app/src/main/res
+          else
+            echo "Sem ícone próprio: fica o padrão."
+          fi
       - name: Impressão digital da parte nativa (android-native.json)
         env:
           GH_TOKEN: ${{ github.token }}

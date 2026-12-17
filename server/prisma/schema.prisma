@@ -564,6 +564,16 @@ model PlatformSettings {
   // e fica mudo lá. Nulo = desligado. Ver services/voiceAfk.js.
   afkChannelId       String?
   afkTimeoutSeconds  Int     @default(300)
+  // Marca do Project Club que o FUNDADOR troca pela Central (clicando na
+  // logo em cima do carrossel; services/branding.js). Nulo = o padrão do
+  // repositório. brandLogoUrl: a logo grande da Central; brandIconUrl: o
+  // ícone do site (aba do navegador, atalho, PWA); brandAndroidIconUrl: o
+  // ícone do app Android (entra no próximo APK: o build-apps.yml baixa de
+  // /api/branding/android-icon).
+  brandLogoUrl        String?
+  brandIconUrl        String?
+  brandAndroidIconUrl String?
+  brandUpdatedAt      DateTime?
 }
 
 // Item pedido: "sistema de eventos integrado ao painel da Staff" — só

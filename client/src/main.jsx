@@ -38,6 +38,9 @@ import './styles/presence.css';
 import './styles/auth.css';
 import './i18n/index.js';
 import { isChunkLoadError, reloadForNewVersion } from './utils/lazyWithRetry';
+import { loadBranding } from './utils/branding';
+// Logo e ícone que o fundador escolheu (utils/branding.js): troca o ícone da aba.
+loadBranding();
 import { installProfilePrefetch } from './api/profileCache';
 import { loadClubCss, readLocalLayoutPrefs } from './utils/appearance';
 

@@ -437,6 +437,7 @@ function createApp() {
   app.use('/api/applications', applicationsRoutes);
   app.use('/api/ui-layout', uiEditorRoutes);
   app.use('/api/platform', platformRoutes);
+  app.use('/api/branding', require('./routes/branding'));
   app.use('/api/admin/instances', require('./routes/instancesAdmin'));
   // Compêndio BLACKOUT: público pra quem está logado (ver routes/blackoutSite.js).
   app.use('/api/blackout', require('./routes/blackoutSite').api);
