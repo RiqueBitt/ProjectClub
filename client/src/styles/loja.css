@@ -1,0 +1,341 @@
+/* =====================================================================
+   Loja (dez/2026): a Economia e a Loja numa página só, no desenho que o
+   dono mandou (PC e celular). pages/LojaPage.jsx + components/shop/LojaTop.jsx.
+   Cabeçalho fixo em cima; embaixo rola tudo: cartão + baú diário, o menu de
+   categorias à esquerda e a vitrine. No celular o menu vira uma fileira de
+   pílulas e as prateleiras rolam de lado.
+   As telas internas (catálogo, detalhe, coleção, trocas...) continuam com o
+   shop-room.css; aqui é a casca, o topo, os cards e as prateleiras.
+   ===================================================================== */
+.lj, .shop-drag-layer {
+  --lj-accent: #34c472;
+  --lj-accent-ink: #052512;
+  --lj-panel: color-mix(in srgb, var(--bg-secondary) 92%, var(--bg-deepest, #000));
+  --lj-sunken: color-mix(in srgb, var(--bg-secondary) 55%, var(--bg-deepest, #000));
+  --lj-line: var(--lit-border-color, var(--border));
+  --lj-line-strong: color-mix(in srgb, var(--lj-line) 55%, var(--text-muted));
+  --lj-coin: #f5c542;
+  --lj-gem: #38c6e8;
+  --lj-display: 'PC Display', 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+.lj {
+  display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden;
+  background: var(--room-bg); color: var(--room-text);
+  /* As medidas de celular/PC vão pela largura da página (no PC ela divide a tela com as barras). */
+  container: lj / inline-size;
+}
+.lj button { font-family: inherit; line-height: inherit; }
+.lj :focus-visible { outline: 2px solid var(--lj-accent); outline-offset: 2px; }
+
+/* ---------- Cabeçalho ---------- */
+.lj-head {
+  flex-shrink: 0; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px;
+  padding: 16px 28px; border-bottom: 1px solid var(--lj-line);
+}
+.lj-brand { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; text-align: left; border-radius: 12px; }
+.lj-brand-ico {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center;
+  color: var(--lj-accent); background: color-mix(in srgb, var(--lj-accent) 15%, var(--lj-sunken));
+}
+.lj-brand-text { display: flex; flex-direction: column; min-width: 0; }
+.lj-brand-text strong { font-family: var(--lj-display); font-size: 21px; font-weight: 800; line-height: 1.1; letter-spacing: -.01em; color: var(--header-primary); }
+.lj-brand-text small { font-size: 12.5px; color: var(--text-muted); white-space: nowrap; }
+
+.lj-search {
+  display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; box-sizing: border-box; min-width: 0;
+  border: 1px solid var(--lj-line); border-radius: 11px; background: var(--lj-sunken); color: var(--text-muted);
+}
+.lj-search:focus-within { border-color: color-mix(in srgb, var(--lj-accent) 60%, var(--lj-line)); }
+.lj-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text-normal); font-size: 14.5px; }
+.lj-search input::placeholder { color: var(--text-muted); }
+.lj-search button { border: 0; background: none; color: var(--text-muted); cursor: pointer; padding: 4px; display: grid; place-items: center; border-radius: 6px; }
+.lj-search-body { display: none; }
+
+.lj-balance { display: flex; gap: 8px; }
+.lj-bal {
+  display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; box-sizing: border-box; border-radius: 999px;
+  border: 1px solid var(--lj-line); background: var(--lj-panel); font-weight: 800; font-size: 14.5px; color: var(--header-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Área que rola ---------- */
+.lj-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.lj-page { max-width: 1400px; margin: 0 auto; padding: 24px 48px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px; }
+
+/* ---------- Topo: cartão + baú ---------- */
+.lj-top { display: grid; grid-template-columns: minmax(0, 430px) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+.lj-panel { background: var(--lj-panel); border: 1px solid var(--lj-line); border-radius: 16px; box-sizing: border-box; min-width: 0; }
+.lj-skel { min-height: 300px; animation: lj-skel 1.4s ease-in-out infinite; }
+@keyframes lj-skel { 50% { opacity: .55; } }
+
+.lj-wallet { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 22px 24px 16px; }
+.lj-wallet .wcard-scene { --wcard-w: 360px; }
+.lj-wallet-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; }
+.lj-quiet {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 4px; border: 0; background: none; border-radius: 8px; cursor: pointer;
+  font-size: 13px; font-weight: 600; color: var(--text-muted); text-decoration: none;
+}
+.lj-quiet:hover { color: var(--header-primary); text-decoration: none; }
+.lj-short { display: none; }
+
+.lj-daily { display: flex; flex-direction: column; gap: 14px; padding: 20px 22px; }
+.lj-daily-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lj-daily-head h2 { margin: 0; font-family: var(--lj-display); font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--header-primary); }
+.lj-status {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+  color: var(--text-muted); background: var(--lj-sunken);
+}
+.lj-status.is-ready { color: var(--lj-accent); background: color-mix(in srgb, var(--lj-accent) 14%, transparent); }
+.lj-status.is-ready::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.lj-daily-sub { margin: -6px 0 0; font-size: 14px; color: var(--text-muted); }
+
+.lj-streak { --line: var(--lj-line-strong); position: relative; display: grid; grid-template-columns: repeat(var(--days, 5), minmax(0, 1fr)); margin: 6px 0 2px; padding: 0; list-style: none; }
+.lj-streak::before, .lj-streak::after { content: ''; position: absolute; top: 20px; left: calc(50% / var(--days, 5)); height: 2px; border-radius: 2px; }
+.lj-streak::before { right: calc(50% / var(--days, 5)); background: var(--line); }
+.lj-streak::after { width: calc((100% - 100% / var(--days, 5)) * var(--fill, 0)); background: var(--lj-accent); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.lj-streak li { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.lj-node {
+  width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center;
+  font-family: var(--lj-display); font-size: 15px; font-weight: 800; color: var(--text-muted);
+  background: var(--lj-panel); border: 2px solid var(--line);
+}
+.lj-streak li small { font-size: 12px; font-weight: 600; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.lj-streak li.done .lj-node { color: #fff; background: var(--lj-accent); border-color: var(--lj-accent); }
+.lj-streak li.next .lj-node { color: var(--header-primary); border-color: var(--lj-accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--lj-accent) 22%, transparent); }
+.lj-streak li.next small { color: var(--header-primary); font-weight: 800; }
+.lj-streak li.mega .lj-node { color: var(--lj-gem); border-color: color-mix(in srgb, var(--lj-gem) 55%, var(--line)); background: color-mix(in srgb, var(--lj-gem) 12%, var(--lj-panel)); }
+.lj-streak li.mega.done .lj-node { color: #fff; background: var(--lj-gem); border-color: var(--lj-gem); }
+
+.lj-claim { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
+.lj-claim-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px;
+  background: var(--lj-accent); color: var(--lj-accent-ink); font-weight: 800; font-size: 15px; cursor: pointer; flex-shrink: 0;
+  transition: filter .15s ease, transform .15s ease;
+}
+.lj-claim-btn:hover:not(:disabled) { filter: brightness(1.07); }
+.lj-claim-btn:active:not(:disabled) { transform: translateY(1px); }
+.lj-claim-btn:disabled { cursor: default; background: var(--lj-sunken); color: var(--text-muted); }
+.lj-claim-note { flex: 1 1 220px; margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.lj-claim-note b { color: var(--header-primary); }
+.lj-missions {
+  display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 10px; margin-top: auto;
+  background: var(--lj-sunken); color: var(--text-normal); font-size: 13.5px; text-decoration: none;
+}
+.lj-missions:hover { text-decoration: none; color: var(--header-primary); }
+.lj-missions > svg:first-child { color: var(--lj-coin); flex-shrink: 0; }
+.lj-missions > span { flex: 1; min-width: 0; }
+.lj-missions b { color: var(--header-primary); }
+.lj-missions > svg:last-child { color: var(--text-muted); flex-shrink: 0; }
+
+/* Baú aberto (mesma janela de sempre, com o visual daqui). */
+.lj-reveal-backdrop { backdrop-filter: blur(4px); padding: 16px; }
+.lj-reveal {
+  position: relative; overflow: hidden; width: 100%; max-width: 360px; box-sizing: border-box; gap: 8px; padding: 30px 24px 24px;
+  border-radius: 20px; border: 1px solid color-mix(in srgb, var(--lj-accent) 35%, var(--lj-line)); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .7);
+}
+.lj-reveal > * { position: relative; }
+.lj-reveal > .lj-reveal-glow {
+  position: absolute; inset: -40% -20% auto; height: 300px; pointer-events: none;
+  background: radial-gradient(circle at 50% 60%, color-mix(in srgb, var(--lj-coin) 35%, transparent), transparent 60%);
+}
+.lj-reveal .chest-reveal-img { display: block; width: min(220px, 72%); height: auto; max-height: 200px; object-fit: contain; margin: 4px auto 6px; }
+.lj-reveal-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.lj-reveal h3 { margin: 0 0 4px; font-family: var(--lj-display); font-size: 23px; font-weight: 800; color: var(--header-primary); }
+.lj-reveal-rewards { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px; }
+.lj-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--lj-sunken); color: var(--header-primary); }
+.lj-chip.coin { color: var(--lj-coin); background: color-mix(in srgb, var(--lj-coin) 14%, transparent); }
+.lj-chip.gem { color: var(--lj-gem); background: color-mix(in srgb, var(--lj-gem) 14%, transparent); }
+.lj-chip.ok { color: var(--lj-accent); background: color-mix(in srgb, var(--lj-accent) 14%, transparent); }
+.lj-reveal .lj-claim-btn { min-width: 160px; }
+
+/* ---------- Menu + vitrine ---------- */
+.lj-body { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; align-items: start; }
+.lj-nav { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.lj-nav-scroll { display: flex; flex-direction: column; gap: 22px; }
+.lj-nav-group { display: flex; flex-direction: column; gap: 2px; }
+.lj-nav-label {
+  display: flex; align-items: center; gap: 6px; padding: 0 12px 8px; font-size: 11.5px; font-weight: 800; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.lj-nav-label.with-crown svg { color: #a78bfa; }
+.lj-nav-item {
+  position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; box-sizing: border-box;
+  border: 0; border-radius: 10px; background: none; color: var(--text-normal); font-size: 14.5px; font-weight: 500; text-align: left; cursor: pointer;
+}
+.lj-nav-item > svg { flex-shrink: 0; color: var(--text-muted); }
+.lj-nav-item > span:not(.section-new-dot) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lj-nav-item em { font-style: normal; font-size: 12.5px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.lj-nav-item:hover { background: color-mix(in srgb, var(--text-normal) 6%, transparent); color: var(--header-primary); }
+.lj-nav-item.active { background: color-mix(in srgb, var(--lj-accent) 14%, transparent); color: var(--lj-accent); font-weight: 700; }
+.lj-nav-item.active > svg, .lj-nav-item.active em { color: var(--lj-accent); }
+.lj-nav .room-supporter { cursor: pointer; text-align: left; }
+.lj-nav .room-supporter.is-none, .lj-supporter-m .room-supporter.is-none {
+  background: linear-gradient(140deg, color-mix(in srgb, #8b5cf6 18%, var(--lj-panel)), var(--lj-panel) 75%);
+  border-color: color-mix(in srgb, #8b5cf6 35%, var(--lj-line));
+}
+.lj-nav .room-supporter.is-none .room-supporter-ico, .lj-supporter-m .room-supporter.is-none .room-supporter-ico { background: color-mix(in srgb, #8b5cf6 28%, transparent); color: #c4b5fd; }
+.lj-supporter-m { display: none; }
+
+.lj-main { min-width: 0; }
+.lj-stack { display: flex; flex-direction: column; gap: 30px; }
+.lj-note {
+  display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 10px; font-size: 13.5px; color: var(--text-normal);
+  border: 1px solid color-mix(in srgb, #d9a51a 50%, var(--lj-line)); background: color-mix(in srgb, #d9a51a 9%, transparent);
+}
+.lj-note > svg { flex-shrink: 0; color: #f0c23a; }
+.lj-note strong { color: var(--header-primary); }
+
+.lj-section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.lj-section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.lj-section-head h2 { margin: 0; font-family: var(--lj-display); font-size: 20px; font-weight: 800; letter-spacing: -.01em; color: var(--header-primary); }
+.lj-section-head small { display: block; margin-top: 2px; font-size: 13px; color: var(--text-muted); }
+.lj-more {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 2px; border: 0; background: none; cursor: pointer; flex-shrink: 0;
+  font-size: 13.5px; font-weight: 700; color: var(--lj-accent);
+}
+.lj-more:hover { text-decoration: underline; }
+
+/* ---------- Cards ---------- */
+.lj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.lj-grid.lj-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lj-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  border: 1px solid var(--lj-line); border-radius: 12px; background: var(--lj-panel);
+  transition: border-color .15s ease, transform .15s ease;
+}
+.lj-card:hover { border-color: var(--lj-line-strong); transform: translateY(-2px); }
+.lj-card.is-on { border-color: color-mix(in srgb, var(--lj-accent) 55%, var(--lj-line)); }
+.lj-card.in-basket { border-color: color-mix(in srgb, var(--lj-coin) 55%, var(--lj-line)); }
+/* Arrastando pra cestinha: o card fica apagado e a cópia voa (ShopBasket.jsx). */
+.lj-card.is-lifted { opacity: .35; transform: none; }
+.shop-drag-layer .lj-card.shop-drag-ghost { position: fixed; z-index: 9999; pointer-events: none; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .6); }
+.lj-card-art {
+  position: relative; display: grid; place-items: center; width: 100%; height: 110px; padding: 0; border: 0; overflow: hidden; cursor: pointer;
+  background: var(--lj-sunken); color: inherit;
+}
+.lj-card-art .room-art-font { padding: 8px 10px; gap: 0; }
+.lj-card-art .room-art-font span { font-size: 21px; }
+.lj-card-art .room-art-font small { display: none; }
+.lj-card-art > .shop-mock { transform: scale(.68); }
+.lj-card-art .shop-art-back { transform: scale(.55); }
+.lj-flag {
+  position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 5px;
+  font-size: 10.5px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; line-height: 1.3; pointer-events: none;
+}
+.lj-flag.deal { background: #f5c542; color: #2a1d00; }
+.lj-flag.new { background: var(--lj-accent); color: var(--lj-accent-ink); }
+.lj-flag.limited { background: #f0466c; color: #fff; }
+.lj-flag.excl { background: #8b5cf6; color: #fff; }
+.lj-card-body {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 11px 12px 12px; border: 0; background: none;
+  color: inherit; text-align: left; cursor: pointer; min-width: 0;
+}
+.lj-card-body strong { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; font-weight: 700; color: var(--header-primary); }
+.lj-card-body small { font-size: 12.5px; color: var(--text-muted); }
+.lj-card-body .lj-price, .lj-card-body .lj-card-state { margin-top: 9px; }
+.lj-price { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.lj-price-one { display: inline-flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 800; color: var(--header-primary); font-variant-numeric: tabular-nums; }
+.lj-price-one s { font-weight: 600; font-size: 12.5px; color: var(--text-muted); }
+.lj-card-state { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--text-muted); }
+.lj-card-state.on { color: var(--lj-accent); }
+.lj-card-state.excl { color: #a78bfa; }
+.lj-variants { position: absolute; top: 9px; right: 9px; display: flex; gap: 4px; }
+.lj-variant { width: 13px; height: 13px; padding: 0; border-radius: 50%; border: 2px solid var(--lj-panel); cursor: pointer; box-shadow: 0 0 0 1px var(--lj-line); }
+.lj-variant.on { box-shadow: 0 0 0 2px var(--header-primary); }
+
+/* Prévia de estilo de perfil no card: faixa com as cores do estilo. */
+.lj-strip {
+  display: flex; align-items: center; gap: 10px; width: 80%; height: 48px; padding: 0 12px; box-sizing: border-box; border-radius: 10px;
+  background: linear-gradient(110deg, #22356f, #121a33); box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .6);
+}
+.lj-strip-lines { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.lj-strip-lines i { display: block; height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--ps-head, #fff) 85%, transparent); }
+.lj-strip-lines i + i { width: 60%; opacity: .55; }
+
+/* ---------- Coleções ---------- */
+.lj-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.lj-col {
+  display: flex; flex-direction: column; min-width: 0; padding: 0; overflow: hidden; text-align: left; cursor: pointer; color: inherit;
+  border: 1px solid var(--lj-line); border-radius: 12px; background: var(--lj-panel); transition: border-color .15s ease, transform .15s ease;
+}
+.lj-col:hover { border-color: var(--lj-line-strong); transform: translateY(-2px); }
+.lj-col-art {
+  position: relative; display: block; height: 84px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--col) 70%, #fff 12%), var(--col) 55%, color-mix(in srgb, var(--col) 55%, #000));
+}
+.lj-col-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lj-col-art .lj-col-logo { position: absolute; inset: 12% 20%; width: 60%; height: 76%; object-fit: contain; }
+.lj-col-info { display: flex; flex-direction: column; gap: 2px; padding: 11px 12px 12px; min-width: 0; }
+.lj-col-info strong { font-size: 14.5px; font-weight: 700; color: var(--header-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lj-col-info small { font-size: 12.5px; color: var(--text-muted); }
+.lj-col-info .room-offer { align-self: flex-start; margin-top: 6px; }
+
+/* Telas internas dentro da vitrine: sem o recuo de quando tinham a página só pra elas. */
+.lj-main .room-stack { gap: 24px; }
+
+/* ---------- Telas médias ---------- */
+@container lj (max-width: 1100px) {
+  .lj-page { padding: 20px 24px 56px; }
+  .lj-top { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); }
+  .lj-wallet .wcard-scene { --wcard-w: 310px; }
+  .lj-body { grid-template-columns: 200px minmax(0, 1fr); gap: 20px; }
+  .lj-grid.lj-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lj-grid.lj-shelf > :nth-child(n + 4) { display: none; }
+}
+
+/* ---------- Celular ---------- */
+@container lj (max-width: 760px) {
+  .lj-page { padding: 14px 16px 48px; gap: 18px; }
+  .lj-top { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .lj-wallet { background: none; border: 0; padding: 0; gap: 6px; }
+  .lj-wallet .wcard-scene { --wcard-w: 420px; }
+  .lj-long { display: none; }
+  .lj-short { display: inline; }
+  .lj-daily { padding: 18px 16px 16px; gap: 14px; }
+  .lj-daily-head { justify-content: space-between; }
+  .lj-daily-sub { display: none; }
+  .lj-node { width: 34px; height: 34px; font-size: 14px; }
+  .lj-streak::before, .lj-streak::after { top: 17px; }
+  .lj-claim { flex-direction: column; align-items: stretch; gap: 10px; }
+  .lj-claim-btn { width: 100%; }
+  .lj-claim-note { flex: none; text-align: center; }
+  .lj-search-body { display: flex; }
+
+  .lj-body { display: flex; flex-direction: column; align-items: stretch; gap: 18px; }
+  .lj-nav { position: static; gap: 0; }
+  .lj-nav > .room-supporter { display: none; }
+  .lj-nav-scroll {
+    flex-direction: row; gap: 8px; overflow-x: auto; overflow-y: hidden; margin: 0 -16px; padding: 0 16px 2px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .lj-nav-scroll::-webkit-scrollbar { display: none; }
+  .lj-nav-group { display: contents; }
+  .lj-nav-label { display: none; }
+  .lj-nav-item {
+    width: auto; flex: none; gap: 8px; padding: 9px 15px; border-radius: 999px; border: 1px solid var(--lj-line); font-size: 14px; white-space: nowrap;
+  }
+  .lj-nav-item em { display: none; }
+  .lj-nav-item.active { background: var(--lj-accent); border-color: var(--lj-accent); color: var(--lj-accent-ink); }
+  .lj-nav-item.active > svg { color: var(--lj-accent-ink); }
+  .lj-supporter-m { display: block; margin-top: 30px; }
+
+  .lj-stack { gap: 26px; }
+  .lj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .lj-grid.lj-shelf, .lj-cols {
+    display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 4px; scroll-snap-type: x mandatory; scrollbar-width: none;
+  }
+  .lj-grid.lj-shelf::-webkit-scrollbar, .lj-cols::-webkit-scrollbar { display: none; }
+  .lj-grid.lj-shelf > .lj-card, .lj-cols > .lj-col { flex: 0 0 150px; scroll-snap-align: start; }
+  .lj-grid.lj-shelf > :nth-child(n + 4) { display: flex; }
+  .lj-cols > .lj-col { flex-basis: 200px; }
+  .lj-card-art .room-art-font span { font-size: 18px; }
+  .lj-section-head h2 { font-size: 19px; }
+}
+
+/* Cabeçalho do celular. */
+@container lj (max-width: 760px) {
+  .lj-head { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 12px 16px; }
+  .lj-search-head, .lj-brand-text small { display: none; }
+  .lj-brand-ico { width: 36px; height: 36px; }
+  .lj-bal { height: 32px; padding: 0 11px; font-size: 13.5px; }
+}
