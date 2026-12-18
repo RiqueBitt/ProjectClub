@@ -62,7 +62,7 @@ const COMUNIDADE = {
   key: 'comunidade', label: 'Comunidade', icon: 'chat', to: '/',
   match: (p) => p === '/' || isChannelPath(p) || p.startsWith('/comunidade/galeria'),
 };
-// Loja na barra (dez/2026): vai direto pra /loja (o atalho "loja" dos canais é a Economia).
+// Loja na barra (dez/2026): a Economia mora dentro dela; o ícone da Economia saiu.
 const LOJA = {
   key: 'shop', label: 'Loja', icon: 'bag', to: '/loja', merges: ['colecoes'],
   match: (p) => p.startsWith('/loja'),
@@ -108,8 +108,8 @@ export default function ClubRail() {
   // (instâncias), Game Hub, Loja e Progresso; a Assinatura fica embaixo com a
   // coroa dourada. Amigos e o resto continuam nos atalhos da lista de canais.
   const main = [...(servers ? [] : [COMUNIDADE])].filter(Boolean);
-  // Amigos e Economia também moram aqui (dez/2026) e saem dos atalhos dos canais no PC.
-  const more = [byKey.amigos, byKey.loja, LOJA, byKey.jogos, BLACKOUT, byKey.progresso].filter(Boolean);
+  // Amigos e a Loja (que agora inclui a Economia) moram aqui e saem dos atalhos dos canais no PC.
+  const more = [byKey.amigos, LOJA, byKey.jogos, BLACKOUT, byKey.progresso].filter(Boolean);
   const live = (events || []).filter((e) => e.status === 'ACTIVE').length;
   const allChannels = [...channels, ...categories.flatMap((c) => c.channels || [])];
   const unreadChannels = allChannels.some((ch) => isChannelUnread(ch, channelReadAt, user?.id, myRoleIds));

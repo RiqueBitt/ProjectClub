@@ -68,16 +68,20 @@ Tabler Icons, MIT), cada um já na cor do cargo. O cargo usa o caminho como íco
 Mudou a cor do cargo? O ícone não acompanha sozinho: troque a cor dentro do arquivo. O ícone do cargo aparece só na
 frente do nome do cargo (título do grupo na lista de membros e no perfil), não do lado do nome da pessoa.
 
-Cartões da carteira (Economia, "Mostrar cartão" no chat): são itens da Loja (`ShopItem` kind `CARD`, key
-`card:<ESTILO>`), criados no boot por `server/src/services/walletCard.js`. Preço em moedas/gemas, raridade, estoque e
+Loja (`client/src/pages/LojaPage.jsx`, `styles/loja.css`): desde dez/2026 é também a Economia, numa página só no desenho
+que o dono mandou. Em cima o cartão da carteira e o baú diário (`components/shop/LojaTop.jsx`); embaixo o menu de
+categorias e a vitrine com cards lisos (prévia, selo, nome, tipo, preço). `/economia` leva pra `/loja`; na barra de ícones
+fica só a Loja. Saíram de vez: as raridades da Loja (a coluna `rarity` ficou no banco), o Passe do clube (as rotas de
+temporada ficaram no servidor, sem tela) e a Loja dos criadores (no servidor ficaram só as leituras do que já foi
+comprado: figurinhas e emojis). Coleções com 2 itens ou menos foram desativadas uma vez no boot
+(`services/shopCollectionsPrune.js`); a staff pode ligar de novo.
+
+Cartões da carteira (Loja, "Mostrar cartão" no chat): são itens da Loja (`ShopItem` kind `CARD`, key
+`card:<ESTILO>`), criados no boot por `server/src/services/walletCard.js`. Preço em moedas/gemas, estoque e
 "Dar a alguém" ficam no **Painel da staff → Loja → Cartões**. O Clássico é de todo mundo; Dourado e Arco-íris são
 liberados pela assinatura. A regra de quem pode usar está nos dois: Node (`walletCard.js`) e Rust
 (`rust/pc-server/src/routes/economy.rs`). Cada cartão tem arte e arrumação próprias: `client/src/components/WalletCardArt.jsx`
 (desenhos em SVG) e as seções de cada estilo em `client/src/styles/wallet-card.css`.
-
-Raridades da Loja: Comum, Incomum, Raro, Épico, Mítico, Lendário, Ultra Lendário (`client/src/utils/shopRarity.js`,
-chaves `COMUM … ULTRA`). Aparecem como letreiro em degradê (`components/shop/RarityTag.jsx`, fonte Lilita One) —
-texto de verdade, nítido em qualquer tamanho.
 
 Fontes da Loja (coleção **Fonte Mania**, antes "Pixels Galore"): os arquivos vêm do workflow
 `pixel-fonts.yml` (`.github/scripts/fonte-mania.mjs`) pra `client/public/fonts/pixels-galore/`;

@@ -311,7 +311,7 @@ export default function ArenaHome({ home, me, cards, onStartMatch, onReload, onW
       {/* Missões */}
       {missions?.length > 0 && (
         <>
-          <div className="tcg-h3-row"><h3 className="tcg-h3">Missões da Guerra das Cartas</h3><button type="button" className="tcg-link" onClick={() => navigate('/economia')}>Ver todas as missões</button></div>
+          <div className="tcg-h3-row"><h3 className="tcg-h3">Missões da Guerra das Cartas</h3><button type="button" className="tcg-link" onClick={() => navigate('/progresso?tab=missoes')}>Ver todas as missões</button></div>
           <div className="tcg-missions">
             {missions.map((m) => (
               <div key={m.id} className={`tcg-mission${m.completed ? ' is-done' : ''}${m.claimed ? ' is-claimed' : ''}`}>

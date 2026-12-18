@@ -43,12 +43,8 @@ const PAGES = [
   { path: '/search', label: 'Busca', keywords: 'procurar pesquisar' },
   { path: '/comunidade/eventos', label: 'Eventos', keywords: 'eventos agenda calendário' },
   { path: '/comunidade/galeria', label: 'Galeria', keywords: 'fotos imagens mídia' },
-  { path: '/economia', label: 'Economia e Loja', keywords: 'economia moedas gemas carteira baú diário histórico' },
   { path: '/progresso?tab=missoes', label: 'Progresso › Missões', keywords: 'missões tarefas diárias semanais recompensas' },
-  { path: '/loja', label: 'Economia e Loja › Loja', keywords: 'loja molduras efeitos comprar decorações fontes' },
-  { path: '/economia?aba=temporada', label: 'Economia e Loja › Passe do clube', keywords: 'passe temporada assinante' },
-  // Fase 8.
-  { path: '/loja/criadores', label: 'Economia e Loja › Loja dos criadores', keywords: 'criadores criações vender emoji figurinha moldura comunidade' },
+  { path: '/loja', label: 'Loja', keywords: 'loja economia moedas gemas carteira baú diário efeitos fontes estilos comprar' },
   // Casas/Figurinhas desligadas no código (utils/features.js).
   ...(isFeatureEnabled('houses') ? [{ path: '/casas', label: 'Casas', keywords: 'casa' }] : []),
   ...(isFeatureEnabled('cardsWar') ? [{ path: '/cartas', label: 'Guerra das Cartas', keywords: 'cartas jogo de cartas pacotes baralho duelo figurinhas tcg' }] : []),

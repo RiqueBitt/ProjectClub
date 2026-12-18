@@ -1057,7 +1057,7 @@ async fn creator_emojis(db: &Db, user_id: &str) -> db::DbResult<Vec<Value>> {
             "id": format!("criador-{id}"),
             "name": db::get::<String>(r, "name")?,
             "url": db::get::<Option<String>>(r, "imageUrl")?,
-            "category": "Loja dos criadores",
+            "category": "Criações compradas", // a loja saiu (dez/2026); igual ao Node (services/creatorShop.js)
             "collectionId": null,
             "allowedRoleId": null,
             "creatorShop": true,

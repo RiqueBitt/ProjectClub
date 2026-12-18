@@ -7,7 +7,6 @@ export const PLANS = [
     perks: [
       '10% de desconto em todos os itens da Loja',
       '5% de bônus de XP',
-      ['Acesso ao ', 'passe do clube'],
       ['Acesso à ', 'loja exclusiva'],
       'Pacote de 5 figurinhas personalizadas',
       ['Insígnia exclusiva de ', 'Assinante'],
@@ -40,7 +39,6 @@ export const COMPARE = [
   ['Personalização básica do perfil (cores, fontes, banner, bio)', true, true, true],
   ['Desconto na Loja', false, '10%', '20%'],
   ['Bônus de XP', false, '+5%', '+15%'],
-  ['Passe do clube', false, true, true],
   ['Loja exclusiva', false, true, true],
   ['Figurinhas personalizadas', false, '5', '15'],
   ['Insígnia exclusiva', false, 'Assinante', 'Super Assinante'],

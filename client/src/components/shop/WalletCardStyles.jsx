@@ -2,15 +2,14 @@ import { useEffect, useState } from 'react';
 import { getMyEconomy, setWalletCardStyle } from '../../api/endpoints';
 import { getShop, buyCard } from '../../api/decorations';
 import WalletCard from '../WalletCard.jsx';
-import RarityTag from './RarityTag.jsx';
 import { Ico } from '../PagesKit.jsx';
 
 // Loja → "Cartão da carteira": compra e escolhe o cartão (Economia e
 // "Mostrar cartão" no chat). O Clássico é de todo mundo; os outros são
-// itens da Loja (ShopItem kind CARD — preço, raridade e estoque pelo painel
+// itens da Loja (ShopItem kind CARD — preço e estoque pelo painel
 // da staff). Dourado e Arco-íris são liberados pela assinatura. O servidor
 // confere tudo (services/walletCard.js e a compra do shopController).
-const CLASSIC = { id: 'classic', style: 'DEFAULT', name: 'Cartão Clássico', description: 'O cartão azul do Project Club. É de todo mundo.', rarity: 'COMUM', owned: true, free: true };
+const CLASSIC = { id: 'classic', style: 'DEFAULT', name: 'Cartão Clássico', description: 'O cartão azul do Project Club. É de todo mundo.', owned: true, free: true };
 const TIER_LABEL = { SUBSCRIBER: 'Assinante', SUPER: 'Super Assinante' };
 const fmt = (n) => Number(n || 0).toLocaleString('pt-BR');
 const styleOf = (i) => String(i?.data?.style || (i?.key || '').replace(/^card:/, '')).toUpperCase();
@@ -81,7 +80,6 @@ export default function WalletCardStyles({ user, flash, onPlans, onWallet }) {
                 <div className="wcs-info">
                   <div className="wcs-title">
                     <strong>{c.name}</strong>
-                    <RarityTag rarity={c.rarity || 'COMUM'} size={19} />
                   </div>
                   {c.description && <span>{c.description}</span>}
                   {c.limited && <span className="wcs-limited">Limitado: {fmt(c.remaining)} de {fmt(c.stock)} restantes</span>}

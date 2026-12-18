@@ -76,7 +76,6 @@ import VoiceServerAdmin from '../components/admin/VoiceServerAdmin.jsx';
 import PinguAdmin from '../components/admin/PinguAdmin.jsx';
 import IntegrationsAdmin from '../components/admin/IntegrationsAdmin.jsx';
 import AppealsAdmin from '../components/admin/AppealsAdmin.jsx';
-import CreatorShopAdmin from '../components/admin/CreatorShopAdmin.jsx';
 import PinguAlertsAdmin from '../components/admin/PinguAlertsAdmin.jsx';
 import { CardsAdminCards, CardsAdminPacks, CardsAdminSettings, CardsAdminPlayers, CardsAdminTrades, CardsAdminMatches, CardsAdminStats, CardsAdminCampaign, CardsAdminTournaments, CardsAdminBoards } from '../cards/CardsAdmin.jsx';
 import RoleIcon from '../components/RoleIcon.jsx';
@@ -151,7 +150,6 @@ const TABS = {
   appCatalog: { label: 'Apps', desc: 'Apps e launchers listados na área de Apps.' },
   economia: { label: 'Economia e missões', desc: 'Missões diárias/semanais, baús diários, moedas e recompensas.' },
   decoracoes: { label: 'Loja', desc: 'Molduras de avatar, efeitos de perfil e coleções vendidos na Loja.' },
-  criadores: { label: 'Loja dos criadores', desc: 'Aprove ou recuse emojis, figurinhas e molduras enviados pelos membros, remova itens e veja as denúncias.' },
   metaDoacao: { label: 'Meta de doações', desc: 'A barrinha verde que todos veem no topo da barra lateral: defina a meta e adicione cada doação recebida.' },
   apoio: { label: 'Gerenciamento de Apoio', desc: 'Conceda ou remova Assinante e Super Assinante, com motivo e histórico de quem mudou.' },
   casas: { label: 'Casas e móveis', desc: 'Casas, mapas, grupos e catálogo de móveis.' },
@@ -187,7 +185,6 @@ const TAB_PENDING_KEY = {
   inscricoes: 'pendingApplications', reports: 'pendingReports',
   automodDm: 'pendingAutomodFlags', modReports: 'pendingModReports',
   revisoes: 'pendingAppeals',
-  criadores: 'pendingCreatorItems',
   pinguAlertas: 'pendingPinguAlerts',
 };
 
@@ -204,7 +201,7 @@ const TAB_GROUPS = [
   { label: 'Moderação', icon: 'shield', tabs: ['reports', 'revisoes', 'automodDm', 'pinguAlertas', 'moderacao', 'modReports', 'logs', 'honeypot'] },
   { label: 'Comunidade', icon: 'community', tabs: ['channels', 'instancias', 'pingu', 'emojis', 'stickers', 'achievements', 'metasComunidade', 'gifMove'] },
   { label: 'Conteúdo', icon: 'content', tabs: ['updates', 'events', 'announcements', 'appCatalog'] },
-  { label: 'Economia', icon: 'economy', tabs: ['economia', 'decoracoes', 'cupons', 'criadores', 'apoio', 'metaDoacao', 'casas', 'album'] },
+  { label: 'Economia', icon: 'economy', tabs: ['economia', 'decoracoes', 'cupons', 'apoio', 'metaDoacao', 'casas', 'album'] },
   { label: 'Guerra das Cartas', icon: 'cards', tabs: ['cartasEstatisticas', 'cartasCartas', 'cartasPacotes', 'cartasCampanha', 'cartasTorneios', 'cartasFundos', 'cartasRegras', 'cartasJogadores', 'cartasTrocas', 'cartasPartidas'] },
   { label: 'Mods', icon: 'mods', tabs: ['modGames', 'workshopGames', 'gamebananaGames'] },
   { label: 'Sistema', icon: 'system', tabs: ['numeros', 'painelSaude', 'saude', 'servidorVoz', 'musica', 'integracoes', 'sistema', 'maintenance', 'reload'] },
@@ -458,7 +455,6 @@ export default function AdminPanel() {
           {tab === 'servidorVoz' && <VoiceServerAdmin />}
           {tab === 'pingu' && <PinguAdmin />}
           {tab === 'integracoes' && <IntegrationsAdmin />}
-          {tab === 'criadores' && <CreatorShopAdmin />}
           {tab === 'pinguAlertas' && <PinguAlertsAdmin />}
           {tab === 'busca' && <StaffUserSearchTab />}
           {tab === 'cartasCartas' && <CardsAdminCards />}
@@ -488,7 +484,6 @@ const QUEUES = [
   { tab: 'pinguAlertas', key: 'pendingPinguAlerts', label: 'Alertas do Pingu', hint: 'mensagens suspeitas', weight: 3 },
   { tab: 'inscricoes', key: 'pendingApplications', label: 'Inscrições', hint: 'aguardando aprovação', weight: 2 },
   { tab: 'modReports', key: 'pendingModReports', label: 'Mods denunciados', hint: 'para analisar', weight: 2 },
-  { tab: 'criadores', key: 'pendingCreatorItems', label: 'Loja dos criadores', hint: 'itens para aprovar', weight: 1 },
 ].filter((item) => !HIDDEN_TABS.has(item.tab));
 
 // Texto legível de cada ação registrada no log de auditoria.

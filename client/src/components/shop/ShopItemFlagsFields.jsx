@@ -1,10 +1,8 @@
-import RarityTag from './RarityTag.jsx';
-import { RARITY_LABEL, RARITY_ORDER } from '../../utils/shopRarity';
 // Campos da vitrine no editor da staff (molduras, efeitos, fontes e estilos):
 // descrição, destaque, exclusividade de apoio, desconto de Assinante e
 // estoque de item limitado.
 // O servidor valida tudo de novo (ver shopController.readShopFlags).
-export const FLAGS_EMPTY = { description: '', featured: false, exclusiveTier: '', discountEligible: true, stock: '', tags: '', color: '', variantGroup: '', rarity: '' };
+export const FLAGS_EMPTY = { description: '', featured: false, exclusiveTier: '', discountEligible: true, stock: '', tags: '', color: '', variantGroup: '' };
 // Filtros da Loja (iguais aos do servidor — shopController SHOP_TAGS/SHOP_COLORS).
 export const SHOP_TAGS = [
   ['anime', 'Anime'], ['jogos', 'Jogos'], ['fofo', 'Fofo e aconchegante'], ['scifi', 'Ficção científica'], ['comida', 'Comida e bebidas'],
@@ -19,7 +17,7 @@ export const flagsFrom = (d) => ({
   description: d?.description || '', featured: !!d?.featured,
   exclusiveTier: d?.exclusiveTier || '', discountEligible: d?.discountEligible !== false,
   stock: d?.stock ?? '', sold: d?.sold ?? 0,
-  tags: Array.isArray(d?.tags) ? d.tags.join(',') : d?.tags || '', color: d?.color || '', variantGroup: d?.variantGroup || '', rarity: d?.rarity || '',
+  tags: Array.isArray(d?.tags) ? d.tags.join(',') : d?.tags || '', color: d?.color || '', variantGroup: d?.variantGroup || '',
 });
 
 export default function ShopItemFlagsFields({ form, set }) {
@@ -42,15 +40,6 @@ export default function ShopItemFlagsFields({ form, set }) {
         <label className="deco-check"><input type="checkbox" checked={form.featured} onChange={set('featured')} /> Em destaque na Loja</label>
         <label className="deco-check"><input type="checkbox" checked={form.discountEligible} onChange={set('discountEligible')} disabled={exclusive} /> Desconto de Assinante (15%)</label>
       </div>
-      <label>Raridade (o letreiro que aparece no item da Loja)
-        <span className="flags-rarity">
-          <select value={form.rarity || ''} onChange={set('rarity')}>
-            <option value="">Automática (pelo preço)</option>
-            {RARITY_ORDER.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
-          </select>
-          {form.rarity && <RarityTag rarity={form.rarity} size={20} />}
-        </span>
-      </label>
       <label>Item limitado — estoque total (vazio = ilimitado)
         <input type="number" min="0" value={form.stock} onChange={set('stock')} placeholder="Ex.: 100 cópias" />
       </label>

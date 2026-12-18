@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { slugify } from '../utils/prettyPaths';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -25,15 +25,18 @@ import '../styles/shop.css';
 import '../styles/shop-room.css';
 import '../styles/contentx.css';
 import '../styles/cards.css';
-import HubTabs, { ECONOMY_HUB_TABS } from '../components/HubTabs.jsx';
 import WalletCardStyles from '../components/shop/WalletCardStyles.jsx';
-import RarityTag from '../components/shop/RarityTag.jsx';
-import { RARITY_LABEL } from '../utils/shopRarity';
+import LojaTop from '../components/shop/LojaTop.jsx';
+import { profileStyleClass } from '../utils/profileStyle';
 import { useBasket, useDragToBasket, BasketFab, CheckoutPage } from '../components/shop/ShopBasket.jsx';
 import { previewCoupon } from '../api/community';
 import '../styles/community4.css';
+import '../styles/loja.css';
 
-// Loja do Project Club.
+// Loja do Project Club. Desde dez/2026 é também a Economia (uma página só,
+// no desenho que o dono mandou): em cima o cartão da carteira e o baú diário
+// (components/shop/LojaTop.jsx); embaixo o menu de categorias e a vitrine.
+// Raridades, Passe do clube e Loja dos criadores saíram.
 //
 // Organização inspirada nas lojas de comunidade (menu de categorias à
 // esquerda, vitrine com destaques/novidades/exclusivos, cards grandes e
@@ -67,24 +70,6 @@ const KIND = {
   back: { label: 'Verso de carta', plural: 'Versos de cartas', icon: 'cards', blurb: 'Verso das suas cartas na Guerra das Cartas: aparece no seu baralho, na sua mão para o oponente e nas pilhas da mesa.' },
 };
 const TIER_LABEL = { SUBSCRIBER: 'Assinante', SUPER: 'Super Assinante' };
-// Raridade do item: a que a staff escolheu ou, sem escolha, pelo preço
-// (exclusivo do Super e limitado sobem de nível).
-function rarityOf(item) {
-  if (item.rarity && RARITY_LABEL[item.rarity]) return item.rarity;
-  if (item.exclusiveTier === 'SUPER') return 'ULTRA';
-  const coins = item.pricing?.coins?.base ?? item.priceCoins ?? null;
-  const gems = item.pricing?.gems?.base ?? item.priceGems ?? null;
-  const v = coins ?? (gems != null ? gems * 100 : 0);
-  let r = v >= 6000 ? 'LENDARIA' : v >= 2500 ? 'EPICA' : v >= 1000 ? 'RARA' : v >= 400 ? 'INCOMUM' : 'COMUM';
-  if (item.limited && ['COMUM', 'INCOMUM', 'RARA'].includes(r)) r = 'EPICA';
-  if (item.exclusiveTier === 'SUBSCRIBER' && ['COMUM', 'INCOMUM'].includes(r)) r = 'RARA';
-  return r;
-}
-// Faixa cromada no topo da caixinha, na cor da raridade (a Mítica tem borda arco-íris).
-// Tirada a pedido do dono (nov/2026): a caixinha não mostra mais o texto da raridade.
-function RarityBand() {
-  return null;
-}
 const SORTS = [
   { id: 'foryou', label: 'Para você' },
   { id: 'recent', label: 'Novidades' },
@@ -161,7 +146,7 @@ function allItems(data) {
   const backs = (data?.cosmetics?.items || [])
     .filter((c) => c.kind === 'BACK' && (c.owned || (c.source === 'SHOP' && c.priceGems)))
     .map((c) => ({
-      id: c.id, key: c.key, kind: 'back', name: c.name, rarity: c.rarity, priceCoins: null,
+      id: c.id, key: c.key, kind: 'back', name: c.name, priceCoins: null,
       priceGems: c.source === 'SHOP' ? c.priceGems : null, owned: !!c.owned, createdAt: c.createdAt || 0, popularity: 0,
     }));
   return [
@@ -261,8 +246,12 @@ export default function LojaPage() {
 
   const go = (s) => {
     setSection(s); setQuery('');
-    if (s !== section) { setAvail('all'); setCurrency('all'); setRange('all'); }
-    mainRef.current?.scrollTo?.({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+    if (s !== section) { setAvail('all'); setCurrency('all'); setRange('all'); setSort(s === 'new' ? 'recent' : 'foryou'); }
+    // Rola só até o começo do menu/vitrine (o cartão e o baú ficam em cima);
+    // se a pessoa ainda está acima disso, não mexe.
+    const box = mainRef.current;
+    const body = box?.querySelector('.lj-body');
+    if (box && body && box.scrollTop > body.offsetTop - 12) box.scrollTo?.({ top: Math.max(0, body.offsetTop - 12), behavior: reduceMotion() ? 'auto' : 'smooth' });
   };
 
   // ---- ações ----
@@ -423,31 +412,15 @@ export default function LojaPage() {
   const collection = section.startsWith('col:') ? collections.find((c) => c.id === section.slice(4)) : null;
   const searching = query.trim().length > 0;
 
-  // Pílula da categoria ativa: desliza até o item escolhido (vale pro menu
-  // em pé do PC e pra fileira deitada do celular).
+  // No celular o menu vira uma fileira deitada: a categoria escolhida rola pra ficar à vista.
   const navRef = useRef(null);
-  const [pill, setPill] = useState(null);
-  useLayoutEffect(() => {
+  useEffect(() => {
+    const el = navRef.current?.querySelector('.lj-nav-item.active');
     const box = navRef.current;
-    if (!box) return undefined;
-    const measure = () => {
-      const el = box.querySelector('.room-nav-item.active');
-      if (!el) { setPill(null); return; }
-      const a = el.getBoundingClientRect();
-      const b = box.getBoundingClientRect();
-      const next = { x: Math.round(a.left - b.left + box.scrollLeft), y: Math.round(a.top - b.top + box.scrollTop), w: Math.round(a.width), h: Math.round(a.height) };
-      setPill((cur) => (cur && cur.x === next.x && cur.y === next.y && cur.w === next.w && cur.h === next.h ? cur : next));
-    };
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    ro?.observe(box);
-    // a categoria ativa pode mudar sem a barra mudar de tamanho (e a fonte pode
-    // carregar depois): remede quando muda a classe de algum item e logo depois
-    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(measure) : null;
-    mo?.observe(box, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
-    const t = setTimeout(measure, 400);
-    return () => { ro?.disconnect(); mo?.disconnect(); clearTimeout(t); };
-  }, [section, searching, nav.length, data]);
+    if (!el || !box || box.scrollWidth <= box.clientWidth) return;
+    const left = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
+    box.scrollTo?.({ left: Math.max(0, left), behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }, [section]);
 
   let content;
   if (!data) content = loadError ? <LoadFailed text={loadError} retry={() => load()} /> : <Skeleton />;
@@ -456,6 +429,9 @@ export default function LojaPage() {
   else if (section === 'home') content = <Home items={items} collections={collections} go={go} ctx={ctx} />;
   else if (section === 'collections') content = <CollectionsPage collections={collections} items={items} go={go} now={now} />;
   else if (section === 'limited') content = <Catalog title="Itens limitados" subtitle="Estoque contado: quando acaba, só dá pra conseguir trocando com quem tem. Cada cópia tem um número de série (#1, #2…)." list={limiteds} {...{ query, sort, setSort, avail, setAvail, currency, setCurrency, range, setRange }} ctx={ctx} />;
+  else if (section === 'deals') content = <Catalog title="Oferta da semana" subtitle="Itens com desconto em moedas nesta semana. A lista troca toda segunda." list={items.filter((i) => i.deal)} {...{ query, sort, setSort, avail, setAvail, currency, setCurrency, range, setRange }} ctx={ctx} />;
+  else if (section === 'featured') content = <Catalog title="Em destaque" subtitle="O que a equipe escolheu pra vitrine." list={items.some((i) => i.featured) ? items.filter((i) => i.featured) : items.filter((i) => !i.exclusiveTier)} {...{ query, sort, setSort, avail, setAvail, currency, setCurrency, range, setRange }} ctx={ctx} />;
+  else if (section === 'new') content = <Catalog title="Catálogo" subtitle="Tudo que está na Loja, do mais novo pro mais antigo." list={items.filter((i) => !i.exclusiveTier)} {...{ query, sort, setSort, avail, setAvail, currency, setCurrency, range, setRange }} ctx={ctx} />;
   else if (section === 'trades') content = <ShopTrades flash={flash} onWallet={(w) => setData((d) => (d ? { ...d, coins: w.coins ?? d.coins, gems: w.gems ?? d.gems } : d))} reload={load} />;
   else if (KIND[section]) content = <Catalog title={KIND[section].plural} subtitle={KIND[section].blurb} list={items.filter((i) => i.kind === section)} {...{ query, sort, setSort, avail, setAvail, currency, setCurrency, range, setRange }} ctx={ctx} />;
   else if (section === 'exclusive') content = <ExclusivePage list={exclusives} ctx={ctx} />;
@@ -485,51 +461,61 @@ export default function LojaPage() {
   else if (section === 'cards') content = <ShopCardsTab onWallet={(w) => setData((d) => (d ? { ...d, coins: w.coins, gems: w.gems } : d))} />;
   else content = <ShopHistory />;
 
-  return (
-    <div className="shop-scroll shop-room has-hub">
-      {/* Economia + Loja: mesma área, mesma barra de abas (a Loja fica à
-          esquerda do Passe). Moedas/gemas/inventário/compras seguem nas
-          rotas de sempre e são validados no servidor. */}
-      <HubTabs tabs={ECONOMY_HUB_TABS} value="loja" label="Economia e Loja" />
-      <div className="room-layout">
-        <aside className="room-nav" aria-label="Categorias da loja">
-          <ShopLogo onHome={() => { setQuery(''); go('home'); }} />
-          <nav className="room-nav-scroll" ref={navRef}>
-            <span className="room-nav-pill" aria-hidden="true" style={pill ? { transform: `translate(${pill.x}px, ${pill.y}px)`, width: pill.w, height: pill.h, opacity: 1 } : undefined} />
-            {nav.map((g) => (
-              <div key={g.group} className="room-nav-group">
-                <span className={`room-nav-label${g.crown ? ' with-crown' : ''}`}>{g.group}{g.crown && <Ico name="crown" size={12} strokeWidth={2.2} />}</span>
-                {g.items.map((n) => {
-                  const active = !searching && (section === n.id || (n.id === 'collections' && !!collection));
-                  return (
-                    <button key={n.id} type="button" className={`room-nav-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => go(n.id)}>
-                      <Ico name={n.icon} size={17} />
-                      <span>{n.label}</span>
-                      {n.id === 'collections' && newCollections > 0 && !active && <span className="section-new-dot" title="Coleções novas" aria-label="Coleções novas" />}
-                      {n.n > 0 && <em>{n.n}</em>}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </nav>
-          <SupporterCard supporter={supporter} compact onPlans={() => navigate('/assinatura')} />
-        </aside>
+  const search = (cls) => (
+    <label className={`lj-search ${cls}`}>
+      <Ico name="search" size={17} />
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar efeitos, fontes, estilos..." aria-label="Buscar na loja" />
+      {query && <button type="button" aria-label="Limpar busca" onClick={() => setQuery('')}><Ico name="close" size={14} /></button>}
+    </label>
+  );
+  const balance = (w) => setData((d) => (d ? { ...d, coins: w.coins ?? d.coins, gems: w.gems ?? d.gems } : d));
 
-        <main className="room-main" ref={mainRef}>
-          <header className="room-top">
-            <label className="room-search">
-              <Ico name="search" size={17} />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar molduras, efeitos, fontes, estilos…" aria-label="Buscar na loja" />
-              {query && <button type="button" aria-label="Limpar busca" onClick={() => setQuery('')}><Ico name="close" size={14} /></button>}
-            </label>
-            <div className="room-wallet" aria-label="Seu saldo">
-              <span className="room-bal coins" title="Moedas"><Ico name="coin" size={18} /> {fmt(data?.coins)}</span>
-              <span className="room-bal gems" title="Gemas"><Ico name="gem" size={18} /> {fmt(data?.gems)}</span>
-            </div>
-          </header>
-          <div className="room-content">{content}</div>
-        </main>
+  return (
+    <div className="shop-room lj">
+      <header className="lj-head">
+        <button type="button" className="lj-brand" onClick={() => { setQuery(''); go('home'); }} aria-label="Loja — voltar ao início">
+          <span className="lj-brand-ico"><Ico name="bag" size={20} /></span>
+          <span className="lj-brand-text"><strong>Loja</strong><small>Moedas, gemas e itens do Project Club</small></span>
+        </button>
+        {search('lj-search-head')}
+        <div className="lj-balance" aria-label="Seu saldo">
+          <span className="lj-bal coins" title="Moedas"><Ico name="coin" size={17} /> {fmt(data?.coins)}</span>
+          <span className="lj-bal gems" title="Gemas"><Ico name="gem" size={17} /> {fmt(data?.gems)}</span>
+        </div>
+      </header>
+
+      <div className="lj-scroll" ref={mainRef}>
+        <div className="lj-page">
+          <LojaTop user={user} flash={flash} onBalance={balance} onCardStyle={() => go('cartao')} />
+          {search('lj-search-body')}
+          <div className="lj-body">
+            <aside className="lj-nav" aria-label="Categorias da loja">
+              <nav className="lj-nav-scroll" ref={navRef}>
+                {nav.map((g) => (
+                  <div key={g.group} className="lj-nav-group">
+                    <span className={`lj-nav-label${g.crown ? ' with-crown' : ''}`}>{g.group}{g.crown && <Ico name="crown" size={12} strokeWidth={2.2} />}</span>
+                    {g.items.map((n) => {
+                      const active = !searching && (section === n.id || (n.id === 'collections' && !!collection));
+                      return (
+                        <button key={n.id} type="button" className={`lj-nav-item${active ? ' active' : ''}`} aria-current={active ? 'page' : undefined} onClick={() => go(n.id)}>
+                          <Ico name={n.icon} size={17} />
+                          <span>{n.label}</span>
+                          {n.id === 'collections' && newCollections > 0 && !active && <span className="section-new-dot" title="Coleções novas" aria-label="Coleções novas" />}
+                          {n.n > 0 && <em>{n.n}</em>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
+              </nav>
+              <SupporterCard supporter={supporter} compact onPlans={() => navigate('/assinatura')} />
+            </aside>
+            <main className="lj-main">
+              {content}
+              <div className="lj-supporter-m"><SupporterCard supporter={supporter} compact onPlans={() => navigate('/assinatura')} /></div>
+            </main>
+          </div>
+        </div>
       </div>
 
       {data && section !== 'checkout' && <BasketFab count={basket.lines.length} bump={bump} onOpen={() => go('checkout')} />}
@@ -544,44 +530,10 @@ export default function LojaPage() {
       {giftFor && (
         <GiftModal
           item={giftFor} data={data} onClose={() => setGiftFor(null)}
-          onDone={(r, name) => { setGiftFor(null); setData((d) => (d ? { ...d, coins: r.coins ?? d.coins, gems: r.gems ?? d.gems } : d)); flash(`Presente enviado para ${name}!`); }}
+          onDone={(r, name) => { setGiftFor(null); balance(r); flash(`Presente enviado para ${name}!`); }}
         />
       )}
     </div>
-  );
-}
-
-// ---------- Logo da Loja ----------
-// Uma etiqueta pendurada num gancho (a Loja é uma parede de expositor) que
-// balança de leve e ganha um brilho de vez em quando. É um botão de verdade:
-// leva pro Início da Loja.
-function ShopLogo({ onHome }) {
-  // "poked": a etiqueta balança mais forte uma vez (a classe sai quando a
-  // animação termina; não dá pra recriar o SVG aqui, senão o clique se perde).
-  const [poked, setPoked] = useState(false);
-  return (
-    <button type="button" className="room-brand" onClick={onHome} onPointerDown={() => setPoked(true)} aria-label="Loja — voltar ao início da Loja">
-      <span className="room-logo" aria-hidden="true">
-        <svg viewBox="0 0 48 56" width="44" height="51" className={poked ? 'poked' : undefined}>
-          <defs>
-            <linearGradient id="room-logo-g" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="var(--room-logo-a, #6aa8ff)" />
-              <stop offset="1" stopColor="var(--room-logo-b, #3b6cff)" />
-            </linearGradient>
-            <clipPath id="room-logo-clip"><path d="M10 18h28a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5Z" /></clipPath>
-          </defs>
-          <circle cx="24" cy="5" r="3.2" className="room-logo-peg" />
-          <g className="room-logo-tag" onAnimationEnd={(e) => { if (e.animationName === 'room-logo-swing') setPoked(false); }}>
-            <path d="M24 6v9" className="room-logo-wire" />
-            <path d="M10 18h28a5 5 0 0 1 5 5v24a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5V23a5 5 0 0 1 5-5Z" fill="url(#room-logo-g)" />
-            <g clipPath="url(#room-logo-clip)"><rect x="-30" y="10" width="14" height="52" className="room-logo-shine" /></g>
-            <rect x="19" y="21.5" width="10" height="3.6" rx="1.8" className="room-logo-hole" />
-            <path d="M16 34.5h16l-1.4 10.2a2 2 0 0 1-2 1.8h-9.2a2 2 0 0 1-2-1.8L16 34.5ZM20 34.5v-1.8a4 4 0 0 1 8 0v1.8" className="room-logo-bag" />
-          </g>
-        </svg>
-      </span>
-      <span className="room-brand-text"><strong>Loja</strong><small>Project Club</small></span>
-    </button>
   );
 }
 
@@ -594,7 +546,7 @@ function SupporterCard({ supporter, compact, onPlans }) {
         <span className="room-supporter-ico"><Ico name="crown" size={16} /></span>
         <div>
           <strong>Seja Assinante</strong>
-          <small>Desconto na Loja, bônus de XP, passe do clube e a loja exclusiva. A partir de R$ 13,50/mês.</small>
+          <small>Desconto na Loja, bônus de XP e a loja exclusiva. A partir de R$ 13,50/mês.</small>
         </div>
       </button>
     );
@@ -612,25 +564,19 @@ function SupporterCard({ supporter, compact, onPlans }) {
 
 // ---------- Início ----------
 function Home({ items, collections, go, ctx }) {
-  const featuredCols = collections.filter((c) => c.featured);
   const forSale = items.filter((i) => !i.exclusiveTier);
   const featured = items.filter((i) => i.featured);
-  const spotlight = (featured.length ? featured : [...forSale].sort((a, b) => b.popularity - a.popularity)).slice(0, 8);
-  const newest = [...forSale].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
-  const popular = [...forSale].filter((i) => i.popularity > 0).sort((a, b) => b.popularity - a.popularity).slice(0, 8);
-  const exclusives = items.filter((i) => i.exclusiveTier).slice(0, 8);
-  const limited = items.filter((i) => i.limited && i.remaining > 0).sort((a, b) => a.remaining - b.remaining).slice(0, 8);
+  const spotlight = (featured.length ? featured : [...forSale].sort((a, b) => b.popularity - a.popularity)).slice(0, 4);
+  const newest = [...forSale].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
   const deals = ctx.data?.deals;
   const weekly = items.filter((i) => i.deal);
   return (
-    <div className="room-stack">
-      {featuredCols.length > 0 ? <HeroCarousel list={featuredCols} items={items} go={go} now={ctx.now} /> : (
-        <section className="room-hero-plain">
-          <span className="room-kicker"><Ico name="sparkles" size={14} /> Loja do Project Club</span>
-          <h1>Deixe seu perfil com a sua cara</h1>
-          <p>Efeitos no nome, fontes, estilos de perfil e coleções completas. Veja como fica antes de comprar.</p>
-          <button type="button" className="room-btn primary" onClick={() => go('textfx')}>Explorar a loja</button>
-        </section>
+    <div className="lj-stack">
+      {deals?.firstPurchase && (
+        <div className="lj-note" role="note">
+          <Ico name="sparkles" size={16} />
+          <span><strong>Sua primeira compra sai pela metade.</strong> Vale pra tudo que você levar em moedas.</span>
+        </div>
       )}
       {(ctx.data?.banners || []).length > 0 && (
         <div className="room-banners">
@@ -645,56 +591,30 @@ function Home({ items, collections, go, ctx }) {
           ))}
         </div>
       )}
-      {deals?.firstPurchase && (
-        <div className="room-first-buy" role="note">
-          <Ico name="sparkles" size={16} />
-          <span><strong>Sua primeira compra sai pela metade.</strong> Vale pra tudo que você levar em moedas na primeira compra.</span>
-        </div>
-      )}
       {weekly.length > 0 && (
         <Shelf
           title="Oferta da semana"
           hint={`-${deals?.pct || 50}% em moedas · troca ${deals?.endsAt ? `em ${Math.max(1, Math.ceil((new Date(deals.endsAt) - ctx.now) / 86400000))} dia(s)` : 'toda segunda'}`}
-          list={weekly} ctx={ctx}
+          list={weekly.slice(0, 4)} onMore={weekly.length > 4 ? () => go('deals') : undefined} ctx={ctx}
         />
       )}
-      {ctx.supporter.tier !== 'NONE' && <SupporterCard supporter={ctx.supporter} />}
-      <Shelf title={featured.length ? 'Em destaque' : 'Os favoritos da comunidade'} list={spotlight} ctx={ctx} />
-      {limited.length > 0 && <Shelf title="Limitados — enquanto durar o estoque" hint="Acabou, só por troca" list={limited} onMore={() => go('limited')} ctx={ctx} />}
-      <Shelf title="Novidades" list={newest} onMore={() => go('textfx')} moreLabel="Ver catálogo" ctx={ctx} />
-      {collections.filter((c) => c.featured).slice(0, 4).map((c) => {
-        const colItems = items.filter((i) => i.collectionId === c.id).slice(0, 8);
-        return colItems.length > 0 && <Shelf key={c.id} title={c.name} list={colItems} onMore={() => go(`col:${c.id}`)} moreLabel={`Página da loja – ${c.name}`} ctx={ctx} />;
-      })}
-      {exclusives.length > 0 && <Shelf title="Loja exclusiva" hint="Liberados para Assinantes e Super Assinantes" list={exclusives} onMore={() => go('exclusive')} ctx={ctx} />}
+      <Shelf title={featured.length ? 'Em destaque' : 'Os favoritos da comunidade'} list={spotlight} onMore={() => go('featured')} ctx={ctx} />
+      <Shelf title="Novidades" list={newest} onMore={() => go('new')} moreLabel="Ver catálogo" ctx={ctx} />
       {collections.length > 0 && (
-        <section className="room-section">
+        <section className="lj-section">
           <SectionHead title="Coleções" onMore={() => go('collections')} />
-          <CollectionTiles collections={collections.slice(0, 6)} items={items} go={go} now={ctx.now} />
+          <CollectionTiles collections={collections.slice(0, 3)} items={items} go={go} now={ctx.now} />
         </section>
       )}
-      {popular.length > 0 && featured.length > 0 && <Shelf title="Mais populares" list={popular} ctx={ctx} />}
-      <section className="room-section">
-        <SectionHead title="Categorias" />
-        <div className="room-cats">
-          {['textfx', ...['font', 'style'].filter((k) => items.some((i) => i.kind === k)), ...(CARDS_WAR_ON && items.some((i) => i.kind === 'back') ? ['back'] : [])].map((k) => (
-            <button key={k} type="button" className={`room-cat k-${k}`} onClick={() => go(k)}>
-              <span className="room-cat-ico"><Ico name={KIND[k].icon} size={22} /></span>
-              <strong>{KIND[k].plural}</strong>
-              <small>{items.filter((i) => i.kind === k).length} itens</small>
-            </button>
-          ))}
-        </div>
-      </section>
     </div>
   );
 }
 
 function SectionHead({ title, hint, onMore, moreLabel = 'Ver tudo' }) {
   return (
-    <div className="room-section-head">
+    <div className="lj-section-head">
       <div><h2>{title}</h2>{hint && <small>{hint}</small>}</div>
-      {onMore && <button type="button" className="room-link" onClick={onMore}>{moreLabel} <Ico name="arrowRight" size={14} /></button>}
+      {onMore && <button type="button" className="lj-more" onClick={onMore}>{moreLabel} <Ico name="right" size={14} /></button>}
     </div>
   );
 }
@@ -702,9 +622,9 @@ function SectionHead({ title, hint, onMore, moreLabel = 'Ver tudo' }) {
 function Shelf({ title, hint, list, onMore, moreLabel, ctx }) {
   if (!list.length) return null;
   return (
-    <section className="room-section">
+    <section className="lj-section">
       <SectionHead title={title} hint={hint} onMore={onMore} moreLabel={moreLabel} />
-      <div className="room-grid">{list.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>
+      <div className="lj-grid lj-shelf">{list.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>
     </section>
   );
 }
@@ -715,43 +635,6 @@ function OfferBadge({ offer, now }) {
   const label = active ? countdown(offer.endsAt, now) : offer.startsAt ? countdown(offer.startsAt, now) : null;
   if (!label) return null;
   return <span className={`room-offer${active ? '' : ' soon'}`}><Ico name="bolt" size={12} strokeWidth={2.2} /> -{offer.discount}% · {active ? `termina em ${label}` : `começa em ${label}`}</span>;
-}
-
-function HeroCarousel({ list, items, go, now }) {
-  const [idx, setIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const n = list.length;
-  useEffect(() => {
-    if (n < 2 || paused || reduceMotion()) return undefined;
-    const t = setInterval(() => { if (!document.hidden) setIdx((i) => (i + 1) % n); }, 7000);
-    return () => clearInterval(t);
-  }, [n, paused]);
-  const c = list[Math.min(idx, n - 1)];
-  const total = items.filter((i) => i.collectionId === c.id).length;
-  return (
-    <section className="room-hero" style={{ '--col-accent': c.accentColor || 'var(--room-accent)' }}
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} aria-roledescription="carrossel" aria-label="Coleções em destaque">
-      <div key={c.id} className="room-hero-slide">
-        {c.bannerUrl && <img className="room-hero-art" src={proxyImage(c.bannerUrl)} alt="" />}
-        <div className="room-hero-shade" />
-        <div className="room-hero-text">
-          <span className="room-hero-kicker">Coleção em destaque</span>
-          <OfferBadge offer={c.offer} now={now} />
-          {c.logoUrl ? <img className="room-hero-logo" src={proxyImage(c.logoUrl)} alt={c.name} /> : <h1>{c.name}</h1>}
-          {c.description && <p>{c.description}</p>}
-          <div className="room-hero-actions">
-            <button type="button" className="room-btn light" onClick={() => go(`col:${c.id}`)}>Ver coleção</button>
-            <span>{total} {total === 1 ? 'item' : 'itens'}</span>
-          </div>
-        </div>
-      </div>
-      {n > 1 && (
-        <div className="room-hero-dots">
-          {list.map((x, i) => <button key={x.id} type="button" aria-label={`Coleção ${i + 1}: ${x.name}`} className={i === idx ? 'on' : ''} onClick={() => setIdx(i)} />)}
-        </div>
-      )}
-    </section>
-  );
 }
 
 // ---------- Catálogo com busca, filtros e ordenação ----------
@@ -841,7 +724,7 @@ function Catalog({ title, subtitle, list, query = '', sort, setSort, avail, setA
       <p className="room-count">{shown.length} {shown.length === 1 ? 'item' : 'itens'}</p>
       {shown.length === 0
         ? <Empty title="Nada encontrado" text={activeFilters ? 'Nenhum item com esses filtros.' : 'Ainda não há itens aqui. Volte em breve!'} action={activeFilters ? { label: 'Limpar filtros', onClick: clear } : null} />
-        : <div className="room-grid">{shown.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
+        : <div className="lj-grid">{shown.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
     </div>
   );
 }
@@ -849,15 +732,19 @@ function Catalog({ title, subtitle, list, query = '', sort, setSort, avail, setA
 // ---------- Coleções ----------
 function CollectionTiles({ collections, items, go, now }) {
   return (
-    <div className="room-cols">
+    <div className="lj-cols">
       {collections.map((c) => {
         const n = items.filter((i) => i.collectionId === c.id).length;
+        const bundle = c.bundlePriceCoins != null || c.bundlePriceGems != null;
         return (
-          <button key={c.id} type="button" className="room-col" style={{ '--col-accent': c.accentColor || 'var(--room-accent)' }} onClick={() => go(`col:${c.id}`)}>
-            <span className="room-col-art">{c.bannerUrl ? <img src={proxyImage(c.bannerUrl)} alt="" decoding="async" /> : <Ico name="grid" size={28} />}{c.bannerUrl && c.logoUrl && <><span className="room-col-shade" /><img className="room-col-logo" src={proxyImage(c.logoUrl)} alt="" decoding="async" /></>}</span>
-            <span className="room-col-info">
+          <button key={c.id} type="button" className="lj-col" style={{ '--col': c.accentColor || 'var(--lj-accent)' }} onClick={() => go(`col:${c.id}`)}>
+            <span className="lj-col-art">
+              {c.bannerUrl && <img src={proxyImage(c.bannerUrl)} alt="" decoding="async" loading="lazy" />}
+              {c.bannerUrl && c.logoUrl && <img className="lj-col-logo" src={proxyImage(c.logoUrl)} alt="" decoding="async" loading="lazy" />}
+            </span>
+            <span className="lj-col-info">
               <strong>{c.name}</strong>
-              <small>{n} {n === 1 ? 'item' : 'itens'}</small>
+              <small>{bundle ? 'Pacote com desconto' : `${n} ${n === 1 ? 'item' : 'itens'}`}</small>
               <OfferBadge offer={c.offer} now={now} />
             </span>
           </button>
@@ -914,7 +801,7 @@ function CollectionPage({ c, items, onBack, onBuy, ctx }) {
           )}
         </div>
       </section>
-      {items.length === 0 ? <Empty title="Coleção vazia" text="Essa coleção ainda não tem itens." /> : <div className="room-grid">{items.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
+      {items.length === 0 ? <Empty title="Coleção vazia" text="Essa coleção ainda não tem itens." /> : <div className="lj-grid">{items.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
     </div>
   );
 }
@@ -937,7 +824,7 @@ function ExclusivePage({ list, ctx }) {
             return (
               <section key={t} className="room-section">
                 <SectionHead title={`Exclusivos de ${TIER_LABEL[t]}`} hint={tier !== 'NONE' && of.every((i) => !i.locked) ? 'Liberados para você' : null} />
-                <div className="room-grid">{of.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>
+                <div className="lj-grid">{of.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>
               </section>
             );
           })}
@@ -1018,11 +905,20 @@ function Preview({ item, user, mode = 'card' }) {
     const key = styleKey(item);
     if (mode === 'full') return <MockProfile user={user} style={key} size="big" wide />;
     if (mode === 'phone') return <div className="room-phone"><MockProfile user={user} style={key} size="phone" mobile /></div>;
-    return <MockProfile user={user} style={key} size={mode === 'card' ? 'card' : 'mini'} />;
+    // No card da vitrine: uma faixa com as cores do estilo, a foto e duas linhas.
+    if (mode === 'card') {
+      return (
+        <div className={`lj-strip${profileStyleClass(key)}`} aria-hidden="true">
+          <UserAvatar user={user} size={34} />
+          <span className="lj-strip-lines"><i /><i /></span>
+        </div>
+      );
+    }
+    return <MockProfile user={user} style={key} size="mini" />;
   }
   if (item.kind === 'back') {
     return (
-      <div className={`shop-art-back r-${item.rarity}${mode !== 'card' ? ' is-big' : ''}`}>
+      <div className={`shop-art-back${mode !== 'card' ? ' is-big' : ''}`}>
         <span className="shop-back-fan" aria-hidden="true">
           <CardBack variant={item.key} className="shop-back-shadow" />
           <CardBack variant={item.key} className="shop-back-main" />
@@ -1056,25 +952,6 @@ function ChatPreview({ user, lines = ['testando minha moldura nova 👀', 'ficou
   );
 }
 
-function PriceTag({ item }) {
-  const list = sellsIn(item);
-  if (!list.length) return <span className="room-muted">Indisponível</span>;
-  return (
-    <span className="room-price">
-      {list.map((cur) => {
-        const p = priceOf(item, cur);
-        return (
-          <span key={cur} className={`room-price-one ${cur}`}>
-            <Ico name={cur === 'gems' ? 'gem' : 'coin'} size={15} />
-            {p.final !== p.base && <s>{fmt(p.base)}</s>}
-            <b>{p.final === 0 ? 'Grátis' : fmt(p.final)}</b>
-          </span>
-        );
-      })}
-    </span>
-  );
-}
-
 // Selo de item limitado: estoque restante, esgotado ou o número da sua cópia.
 function LimitedFlag({ item, big }) {
   if (!item.limited) return null;
@@ -1095,162 +972,74 @@ function StateBadge({ item, on, inCard = false }) {
   return null;
 }
 
-// Cor do plástico da caixinha de cada item na parede da Loja: a cor
-// cadastrada no item (quando tem) ou uma das cores da casa, sempre a mesma
-// pro mesmo item.
-// Cor do plástico da caixinha: a cor cadastrada no item (quando é uma cor viva)
-// ou uma cor fixa tirada do id, pra parede não ficar toda igual.
-const PACK_TINTS = ['#35d05a', '#ff5fa8', '#7d6bff', '#ffb02e', '#31c7ee', '#ff6a55'];
-function hueOf(hex) {
-  const n = parseInt(hex.slice(1), 16);
-  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
-  const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
-  if (!d) return 0;
-  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return (h * 60 + 360) % 360;
-}
-function packColors(item) {
-  let h = 0;
-  for (const ch of `${item.kind}:${item.id}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const named = SHOP_COLORS.find(([k]) => k === item.color);
-  const tint = named && !['branco', 'preto', 'marrom'].includes(named[0]) ? named[1] : PACK_TINTS[h % PACK_TINTS.length];
-  // Faixa do nome: rosa-choque nas caixas frias, vermelha nas quentes e um tom
-  // mais fundo da própria cor nas rosas, vermelhas e roxas.
-  const hue = hueOf(tint);
-  const tag = hue >= 240 || hue < 20 ? `hsl(${Math.round(hue)} 74% 45%)` : hue < 70 ? '#e23a2e' : '#e3207f';
-  // Cada caixinha pende um tiquinho diferente no gancho.
-  const tilt = (((h >>> 3) % 5) - 2) * 0.6;
-  return { '--pack': tint, '--pack-tag': tag, '--pack-tilt': `${tilt}deg`, tint, tilt };
+// Card da vitrine (dez/2026, desenho do dono): a prévia em cima, com o selo
+// (Oferta, Novo, Limitado, Exclusivo) no canto, e embaixo nome, tipo e preço.
+// Clicar abre o detalhe, onde ficam comprar, presentear e a lista de desejos.
+// Dá pra arrastar o card pra cestinha (components/shop/ShopBasket.jsx).
+function CardFlag({ item, now, discount }) {
+  if (item.owned) return null;
+  if (item.exclusiveTier) return <span className="lj-flag excl"><Ico name="crown" size={11} strokeWidth={2.2} /> {TIER_LABEL[item.exclusiveTier]}</span>;
+  if (item.limited) return <span className="lj-flag limited">{item.remaining <= 0 ? 'Esgotado' : 'Limitado'}</span>;
+  if (item.deal || discount > 0) return <span className="lj-flag deal">{item.deal ? 'Oferta' : `-${discount}%`}</span>;
+  if (isNew(item, now)) return <span className="lj-flag new">Novo</span>;
+  return null;
 }
 
-// Liga a caixinha 3D da cartela (components/shop/pack3d.js: o modelo do
-// Blender desenhado ao vivo). O motor só carrega quando a primeira cartela
-// aparece; sem WebGL fica a imagem parada (classe .p3d-off).
-function usePack3D(cardRef, tint, tilt, rarity = null, enabled = true) {
-  const ctrl = useRef(null);
-  useEffect(() => {
-    const el = enabled ? cardRef.current?.querySelector('.room-pack') : null;
-    if (!el) return undefined;
-    let gone = false;
-    import('../components/shop/pack3d.js').then((m) => {
-      if (gone) return;
-      ctrl.current = m.mountPack(el, { color: tint, tilt, rarity });
-    }).catch(() => el.classList.add('p3d-off'));
-    return () => { gone = true; ctrl.current?.destroy(); ctrl.current = null; };
-  }, [enabled]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { ctrl.current?.update({ color: tint, tilt, rarity }); }, [tint, tilt, rarity]);
-  return ctrl;
+function CardPrice({ item, on }) {
+  if (on) return <span className="lj-card-state on"><Ico name="check" size={13} strokeWidth={2.6} /> Em uso</span>;
+  if (item.owned) return <span className="lj-card-state">{item.ownedVia === 'SUPPORTER' ? 'Liberado' : 'Adquirido'}</span>;
+  if (item.locked) return <span className="lj-card-state excl"><Ico name="crown" size={13} strokeWidth={2.2} /> Exclusivo</span>;
+  if (item.limited && item.remaining <= 0) return <span className="lj-card-state">Só por troca</span>;
+  const list = sellsIn(item);
+  if (!list.length) return <span className="lj-card-state">Indisponível</span>;
+  return (
+    <span className="lj-price">
+      {list.map((cur) => {
+        const p = priceOf(item, cur);
+        return (
+          <span key={cur} className={`lj-price-one ${cur}`}>
+            <Ico name={cur === 'gems' ? 'gem' : 'coin'} size={15} />
+            {p.final !== p.base && <s>{fmt(p.base)}</s>}
+            <b>{p.final === 0 ? 'Grátis' : fmt(p.final)}</b>
+          </span>
+        );
+      })}
+    </span>
+  );
 }
 
 function ItemCard({ item: base, ctx }) {
-  const { user, busy, isEquipped, open, equip, askBuy, now } = ctx;
+  const { user, isEquipped, open, now } = ctx;
   const bk = ctx.basket;
   const variants = ctx.variantsOf ? ctx.variantsOf(base) : [];
   const [shownId, setShown] = useState(base.id);
   const item = variants.find((v) => v.id === shownId) || base;
   const on = isEquipped(item);
   const discount = Math.max(...sellsIn(item).map((c) => (priceOf(item, c).base - priceOf(item, c).final > 0 ? priceOf(item, c).discount || 0 : 0)), 0);
-  const cur = sellsIn(item);
-  // Quando a cartela aparece na tela, a caixinha dá uma balançadinha no gancho.
-  const cardRef = useRef(null);
-  const colors = packColors(item);
-  const pack = usePack3D(cardRef, colors.tint, colors.tilt, rarityOf(item));
-  useEffect(() => {
-    const el = cardRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
-    const io = new IntersectionObserver((entries) => {
-      if (entries.some((x) => x.isIntersecting)) { setTimeout(() => pack.current?.nudge(0.25 + Math.random() * 0.4), 350); io.disconnect(); }
-    }, { threshold: 0.55 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <article
-      ref={cardRef}
-      className={`room-card k-${item.kind}${item.owned ? ' is-owned' : ''}${on ? ' is-on' : ''}${item.locked ? ' is-locked' : ''}${bk?.canAdd(item) ? ' is-grabbable' : ''}${bk?.has(item) ? ' in-basket' : ''}`}
-      onPointerDown={(e) => {
-        // no celular não existe "passar o mouse": encostar o dedo já vira e balança a caixinha
-        if (e.pointerType !== 'mouse') { pack.current?.pointer(e); pack.current?.nudge(0.5); }
-        if (bk?.canAdd(item)) bk.dragDown(e, item);
-      }}
-      onPointerMove={(e) => pack.current?.pointer(e)} onPointerLeave={() => pack.current?.release()}
-      onPointerUp={(e) => { if (e.pointerType !== 'mouse') pack.current?.release(); }} onPointerCancel={() => pack.current?.release()}
-      style={{ '--pack': colors['--pack'], '--pack-tag': colors['--pack-tag'], '--pack-tilt': colors['--pack-tilt'] }}
+      className={`lj-card k-${item.kind}${item.owned ? ' is-owned' : ''}${on ? ' is-on' : ''}${item.locked ? ' is-locked' : ''}${bk?.has(item) ? ' in-basket' : ''}`}
+      onPointerDown={(e) => { if (bk?.canAdd(item)) bk.dragDown(e, item); }}
     >
-      {/* Parede da loja: o gancho cromado segura a caixinha de plástico pela aba,
-          na frente da cartela. Gancho e caixinha são o modelo 3D do Blender
-          (tools/loja-3d) desenhado ao vivo (components/shop/pack3d.js): gira e
-          balança de verdade. O item e a etiqueta ficam no FUNDO da caixinha e
-          os selos na FRENTE — cada plano recebe a matriz da pose do modelo. */}
-      <span className="room-hook" aria-hidden="true" />
-      <button type="button" className="room-card-art" onClick={() => open(item)} aria-label={`Ver detalhes de ${item.name}`}>
-        <span className="room-pack">
-          <span className="room-pack-back">
-            <span className="room-pack-window"><Preview item={item} user={user} /></span>
-          </span>
-          <span className="room-pack-plastic" aria-hidden="true" />
-          <span className="room-pack-front">
-          <RarityBand item={item} />
-          <span className="room-card-flags">
-            {item.exclusiveTier && <span className={`room-flag excl t-${item.exclusiveTier.toLowerCase()}`}><Ico name="crown" size={11} strokeWidth={2.2} /> {TIER_LABEL[item.exclusiveTier]}</span>}
-            {!item.exclusiveTier && !item.owned && isNew(item, now) && <span className="room-flag new">Novo</span>}
-            {discount > 0 && !item.owned && <span className="room-flag off">{item.deal ? 'Oferta ' : ''}-{discount}%</span>}
-            {item.limited && <LimitedFlag item={item} />}
-          </span>
-          {/* Já é seu: a caixinha continua no gancho, com o carimbo colado no plástico da frente. */}
-          {item.owned && <span className="room-stamp room-pack-stamp" aria-hidden="true">{item.ownedVia === 'SUPPORTER' ? 'Liberado' : 'Comprado'}</span>}
-          </span>
-        </span>
-        <span className="room-card-state"><StateBadge item={item} on={on} inCard /></span>
-        <span className="room-card-peek"><Ico name="eye" size={14} /> Pré-visualizar</span>
+      <button type="button" className="lj-card-art" onClick={() => open(item)} aria-label={`Ver ${item.name}`}>
+        <Preview item={item} user={user} />
       </button>
-      {item.kind !== 'back' && !item.owned && !item.exclusiveTier && (
-        <button
-          type="button" className={`room-wish${ctx.inWish(item) ? ' on' : ''}`} onClick={() => ctx.toggleWish(item)}
-          aria-pressed={ctx.inWish(item)} aria-label={ctx.inWish(item) ? 'Tirar da lista de desejos' : 'Pôr na lista de desejos'}
-          title={ctx.inWish(item) ? 'Na sua lista de desejos' : 'Adicionar à lista de desejos'}
-        ><Ico name="heart" size={15} strokeWidth={2.2} /></button>
+      <CardFlag item={item} now={now} discount={discount} />
+      <button type="button" className="lj-card-body" onClick={() => open(item)} tabIndex={-1}>
+        <strong title={item.name}>{item.name}</strong>
+        <small>{KIND[item.kind].label}</small>
+        <CardPrice item={item} on={on} />
+      </button>
+      {variants.length > 1 && (
+        <span className="lj-variants" aria-label="Outras cores">
+          {variants.map((v) => (
+            <button key={v.id} type="button" className={`lj-variant${v.id === item.id ? ' on' : ''}`} title={v.name} aria-label={`Ver ${v.name}`}
+              style={{ background: (SHOP_COLORS.find(([k]) => k === v.color) || [null, '#888'])[1] }}
+              onClick={() => setShown(v.id)}
+            />
+          ))}
+        </span>
       )}
-      <div className="room-card-body">
-        <small className="room-card-kicker"><span>{KIND[item.kind].label}</span><RarityTag rarity={rarityOf(item)} size={17} /></small>
-        <h3 title={item.name}>{item.name}</h3>
-        {variants.length > 1 && (
-          <span className="room-variants" aria-label="Outras cores">
-            {variants.map((v) => (
-              <button key={v.id} type="button" className={`room-variant${v.id === item.id ? ' on' : ''}`} title={v.name} aria-label={`Ver ${v.name}`}
-                style={{ background: (SHOP_COLORS.find(([k]) => k === v.color) || [null, '#888'])[1] }}
-                onClick={() => setShown(v.id)}
-              />
-            ))}
-          </span>
-        )}
-        {item.expiresAt && <ExpiryNote at={item.expiresAt} />}
-        {item.description && <p className="room-card-desc">{item.description}</p>}
-        <div className="room-card-foot">
-          {item.owned ? (
-            on && item.key === DEFAULT_BACK ? <span className="room-muted">Verso padrão</span> : (
-              <button type="button" className={`room-btn sm ${on ? 'ghost' : 'primary'}`} disabled={busy !== ''} onClick={() => equip(item, !on)}>{on ? 'Tirar' : 'Usar'}</button>
-            )
-          ) : item.locked ? (
-            <button type="button" className="room-btn sm excl-btn" onClick={() => ctx.goPlans()} title={`Exclusivo para ${TIER_LABEL[item.exclusiveTier]} — ver Assinatura`}>
-              <Ico name="crown" size={13} strokeWidth={2.2} /> Exclusivo
-            </button>
-          ) : item.limited && item.remaining <= 0 ? (
-            <span className="room-muted"><Ico name="swap" size={13} /> Esgotado — só por troca</span>
-          ) : (
-            <>
-              <PriceTag item={item} />
-              {cur.length > 0 && (bk?.canAdd(item) ? (
-                <button type="button" className={`room-btn sm ${bk.has(item) ? 'ghost' : 'primary'} room-basket-btn`} onClick={() => bk.add(item)} aria-label={bk.has(item) ? `${item.name} já está na cestinha` : `Pôr ${item.name} na cestinha`}>
-                  <Ico name={bk.has(item) ? 'check' : 'bag'} size={14} /> {bk.has(item) ? 'Na cesta' : 'Pôr na cesta'}
-                </button>
-              ) : (
-                <button type="button" className="room-btn sm primary room-buy-btn" disabled={busy !== ''} onClick={() => (cur.length === 1 ? askBuy(item, cur[0]) : open(item))}>Comprar</button>
-              ))}
-            </>
-          )}
-        </div>
-      </div>
     </article>
   );
 }
@@ -1265,53 +1054,11 @@ const PREVIEW_MODES = {
   back: [['big', 'Verso', 'cards']],
 };
 
-// Visualizador 360° da caixinha: o mesmo modelo 3D das cartelas, solto no
-// ar — gira sozinho devagar e dá pra arrastar pra ver de qualquer lado
-// (frente, laterais, de costas, de cima). Com o 3D desligado mostra o item.
-function Pack360({ item, user }) {
-  const ref = useRef(null);
-  const ctrl = useRef(null);
-  const { tint } = packColors(item);
-  const [off, setOff] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    let gone = false;
-    import('../components/shop/pack3d.js').then((m) => {
-      if (gone) return;
-      ctrl.current = m.mountPack(el, { color: tint, orbit: true, hideHook: true, rarity: rarityOf(item) });
-    }).catch(() => setOff(true));
-    const watch = new MutationObserver(() => { if (el.classList.contains('p3d-off')) setOff(true); });
-    watch.observe(el, { attributes: true, attributeFilter: ['class'] });
-    return () => { gone = true; watch.disconnect(); ctrl.current?.destroy(); ctrl.current = null; };
-  }, [item.kind, item.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (off) return <Preview item={item} user={user} mode="big" />;
-  return (
-    <div className="room-360" style={{ '--pack': tint }}>
-      <span className="room-360-floor" aria-hidden="true" />
-      <span
-        className="room-pack room-pack-orbit" ref={ref}
-        style={{ '--pack': tint, '--pack-tag': packColors(item)['--pack-tag'] }}
-        onPointerDown={(e) => { try { e.currentTarget.setPointerCapture?.(e.pointerId); } catch { /* ok */ } ctrl.current?.grab(e); }}
-        onPointerMove={(e) => ctrl.current?.pointer(e)}
-        onPointerUp={() => ctrl.current?.drop()} onPointerCancel={() => ctrl.current?.drop()}
-        role="img" aria-label={`Caixinha de ${item.name} em 3D — arraste para girar`}
-      >
-        <span className="room-pack-back">
-          <span className="room-pack-window"><Preview item={item} user={user} /></span>
-        </span>
-        <span className="room-pack-front"><RarityBand item={item} /></span>
-      </span>
-      <small className="room-360-hint"><Ico name="swap" size={13} /> Arraste pra girar</small>
-    </div>
-  );
-}
-
 function ItemDetail({ initial, items, collections, onClose, openCollection, ctx }) {
   const item = items.find((i) => i.kind === initial.kind && i.id === initial.id) || initial;
   const { user, busy, isEquipped, equip, askBuy, gift, supporter } = ctx;
   const on = isEquipped(item);
-  const modes = [...PREVIEW_MODES[item.kind], ['box', 'Caixinha 3D', 'bag']];
+  const modes = PREVIEW_MODES[item.kind];
   const [mode, setMode] = useState(modes[0][0]);
   const collection = collections.find((c) => c.id === item.collectionId);
   useEscape(onClose);
@@ -1325,7 +1072,7 @@ function ItemDetail({ initial, items, collections, onClose, openCollection, ctx 
         <div className="room-detail-preview">
           <div className={`room-detail-stage m-${mode}${collection?.bannerUrl ? ' has-art' : ''}`} style={collection?.bannerUrl ? { backgroundImage: `linear-gradient(rgba(0,0,0,.35), rgba(0,0,0,.55)), url(${proxyImage(collection.bannerUrl)})` } : undefined}>
             {collection && <span className="room-stage-col"><Ico name="grid" size={12} /> {collection.name}</span>}
-            {mode === 'box' ? <Pack360 item={item} user={user} /> : <Preview item={item} user={user} mode={mode} />}
+            <Preview item={item} user={user} mode={mode} />
           </div>
           {modes.length > 1 && (
             <div className="room-seg" role="tablist" aria-label="Modo de pré-visualização">
@@ -1337,7 +1084,7 @@ function ItemDetail({ initial, items, collections, onClose, openCollection, ctx 
           {!item.owned && <small className="room-muted center">Só uma prévia — nada muda no seu perfil até você comprar e usar.</small>}
         </div>
         <div className="room-detail-info">
-          <span className="room-kicker room-kicker-rarity"><span>{KIND[item.kind].label}</span><RarityTag rarity={rarityOf(item)} size={22} /></span>
+          <span className="room-kicker">{KIND[item.kind].label}</span>
           <h2>{item.name}</h2>
           <div className="room-detail-badges">
             <StateBadge item={item} on={on} />
@@ -1385,6 +1132,11 @@ function ItemDetail({ initial, items, collections, onClose, openCollection, ctx 
           <div className="room-detail-actions">
             {item.owned && !(on && item.key === DEFAULT_BACK) && (
               <button type="button" className={`room-btn lg ${on ? 'ghost' : 'primary'}`} disabled={busy !== ''} onClick={() => equip(item, !on)}>{on ? 'Tirar do perfil' : 'Usar agora'}</button>
+            )}
+            {ctx.basket?.canAdd(item) && (
+              <button type="button" className={`room-btn ${ctx.basket.has(item) ? 'ghost' : 'primary'} lg`} onClick={() => ctx.basket.add(item)} disabled={ctx.basket.has(item)}>
+                <Ico name={ctx.basket.has(item) ? 'check' : 'bag'} size={16} /> {ctx.basket.has(item) ? 'Na cestinha' : 'Pôr na cestinha'}
+              </button>
             )}
             {item.kind !== 'back' && !item.exclusiveTier && currencies.length > 0 && !(item.limited && item.remaining <= 0) && (
               <button type="button" className="room-btn ghost lg" onClick={() => { onClose(); gift(item); }}><Ico name="gift" size={16} /> Presentear</button>
@@ -1652,8 +1404,7 @@ function Empty({ title, text, action }) {
 function Skeleton() {
   return (
     <div className="room-stack" aria-busy="true" aria-label="Carregando a loja">
-      <div className="room-skel" style={{ height: 280, borderRadius: 20 }} />
-      <div className="room-grid">{[0, 1, 2, 3].map((i) => <div key={i} className="room-skel" style={{ height: 460 }} />)}</div>
+      <div className="lj-grid">{[0, 1, 2, 3].map((i) => <div key={i} className="room-skel" style={{ height: 200, borderRadius: 12 }} />)}</div>
     </div>
   );
 }
@@ -1683,7 +1434,7 @@ function WishlistPage({ list, go, ctx }) {
       </div>
       {list.length === 0
         ? <Empty title="Sua lista está vazia" text="Toque no coração de qualquer item da Loja pra guardar aqui." action={{ label: 'Explorar a loja', onClick: () => go('home') }} />
-        : <div className="room-grid">{list.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
+        : <div className="lj-grid">{list.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
     </div>
   );
 }
@@ -1787,7 +1538,7 @@ function LookPage({ look, from, items, ctx }) {
   return (
     <div className="room-stack">
       <div className="room-page-head"><h1>Visual de {from || 'alguém'}</h1><p>Os itens da Loja que essa pessoa está usando agora.</p></div>
-      {list.length === 0 ? <Empty title="Nenhum item da Loja" text="Esse visual usa itens que não estão mais à venda (ou exclusivos)." /> : <div className="room-grid">{list.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
+      {list.length === 0 ? <Empty title="Nenhum item da Loja" text="Esse visual usa itens que não estão mais à venda (ou exclusivos)." /> : <div className="lj-grid">{list.map((i) => <ItemCard key={`${i.kind}:${i.id}`} item={i} ctx={ctx} />)}</div>}
     </div>
   );
 }

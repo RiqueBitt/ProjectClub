@@ -13,19 +13,19 @@ const prisma = require('../config/prisma');
 // Criados ATIVOS e com preço (pedido do dono: "criar alguns para vender").
 // Depois de criados, a staff edita à vontade — o boot nunca sobrescreve.
 const BUILTIN_TEXT_EFFECTS = [
-  { key: 'aurora', name: 'Aurora', description: 'Verde, azul e roxo correndo pelo nome como a aurora boreal, com brilho suave.', priceCoins: 2500, rarity: 'RARA' },
-  { key: 'lava', name: 'Lava', description: 'Vermelho e laranja subindo pelas letras como lava quente, com brasa em volta.', priceCoins: 2500, rarity: 'RARA' },
-  { key: 'galaxia', name: 'Galáxia', description: 'Roxo e azul de nebulosa passando pelo nome, com estrelinhas piscando.', priceCoins: 3500, rarity: 'EPICA' },
-  { key: 'holografico', name: 'Holográfico', description: 'Reflexo iridescente rosa, ciano e lilás deslizando pelas letras.', priceCoins: 3500, rarity: 'EPICA' },
-  { key: 'ouro', name: 'Ouro Real', description: 'Letras de ouro com um reflexo de luz passando de tempos em tempos.', priceCoins: 5000, rarity: 'LENDARIA' },
-  { key: 'eletrico', name: 'Elétrico', description: 'Azul elétrico com o brilho piscando como uma descarga de energia.', priceCoins: 3000, rarity: 'EPICA' },
-  { key: 'doce', name: 'Bala Listrada', description: 'Listras rosa e brancas andando pelo nome, como bala de festa.', priceCoins: 2000, rarity: 'INCOMUM' },
-  { key: 'rubi', name: 'Rubi', description: 'Vermelho rubi lapidado que brilha e pulsa como pedra preciosa.', priceCoins: 4000, rarity: 'EPICA' },
-  { key: 'sakura', name: 'Sakura', description: 'Rosa de cerejeira com pétalas caindo devagar pelo nome, estilo japonês.', priceCoins: 4000, rarity: 'EPICA' },
-  { key: 'taco', name: 'Taco', description: 'Nome de tortilha crocante com alface e tomate, e um taco balançando do lado.', priceCoins: 2500, rarity: 'RARA' },
-  { key: 'synthwave', name: 'Synthwave', description: 'Rosa neon com uma sombra ciano que vibra no ritmo dos anos 80.', priceCoins: 3000, rarity: 'EPICA' },
+  { key: 'aurora', name: 'Aurora', description: 'Verde, azul e roxo correndo pelo nome como a aurora boreal, com brilho suave.', priceCoins: 2500 },
+  { key: 'lava', name: 'Lava', description: 'Vermelho e laranja subindo pelas letras como lava quente, com brasa em volta.', priceCoins: 2500 },
+  { key: 'galaxia', name: 'Galáxia', description: 'Roxo e azul de nebulosa passando pelo nome, com estrelinhas piscando.', priceCoins: 3500 },
+  { key: 'holografico', name: 'Holográfico', description: 'Reflexo iridescente rosa, ciano e lilás deslizando pelas letras.', priceCoins: 3500 },
+  { key: 'ouro', name: 'Ouro Real', description: 'Letras de ouro com um reflexo de luz passando de tempos em tempos.', priceCoins: 5000 },
+  { key: 'eletrico', name: 'Elétrico', description: 'Azul elétrico com o brilho piscando como uma descarga de energia.', priceCoins: 3000 },
+  { key: 'doce', name: 'Bala Listrada', description: 'Listras rosa e brancas andando pelo nome, como bala de festa.', priceCoins: 2000 },
+  { key: 'rubi', name: 'Rubi', description: 'Vermelho rubi lapidado que brilha e pulsa como pedra preciosa.', priceCoins: 4000 },
+  { key: 'sakura', name: 'Sakura', description: 'Rosa de cerejeira com pétalas caindo devagar pelo nome, estilo japonês.', priceCoins: 4000 },
+  { key: 'taco', name: 'Taco', description: 'Nome de tortilha crocante com alface e tomate, e um taco balançando do lado.', priceCoins: 2500 },
+  { key: 'synthwave', name: 'Synthwave', description: 'Rosa neon com uma sombra ciano que vibra no ritmo dos anos 80.', priceCoins: 3000 },
   // Coleção de Natal "Noite Feliz" (services/natalCollection.js).
-  { key: 'natal', name: 'Pisca-Pisca', description: 'O nome acende em vermelho, dourado, verde e azul como luzinhas de árvore de Natal, com neve caindo.', priceCoins: 450, rarity: 'RARA' },
+  { key: 'natal', name: 'Pisca-Pisca', description: 'O nome acende em vermelho, dourado, verde e azul como luzinhas de árvore de Natal, com neve caindo.', priceCoins: 450 },
 ];
 const TEXT_EFFECT_KEYS = BUILTIN_TEXT_EFFECTS.map((e) => e.key);
 const itemKeyOf = (key) => `textfx:${key}`;
@@ -45,7 +45,7 @@ async function ensureBuiltinTextEffects() {
     await prisma.shopItem.create({
       data: {
         kind: 'TEXTFX', key: itemKeyOf(fx.key), name: fx.name, description: fx.description,
-        priceCoins: fx.priceCoins, rarity: fx.rarity, active: true, sortOrder: order,
+        priceCoins: fx.priceCoins, active: true, sortOrder: order,
         data: JSON.stringify({ fx: fx.key }),
       },
     }).catch(() => { /* corrida entre dois boots: a chave é única */ });

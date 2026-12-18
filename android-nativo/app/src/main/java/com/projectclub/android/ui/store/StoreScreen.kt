@@ -112,9 +112,8 @@ internal data class ShopItem(
     val styleKey: String? = null,
     /** Efeito de texto: "FX_AURORA"… (ui/common/NameFx.kt). */
     val fx: String? = null,
-    /** Cor (filtro da Loja) e raridade escolhida pela staff — a caixinha usa as duas. */
+    /** Cor (filtro da Loja) — a caixinha usa. */
     val color: String? = null,
-    val rarity: String? = null,
     val exclusiveTier: String? = null,
 ) {
     val soldOut: Boolean get() = limited && (remaining ?: 0) <= 0
@@ -221,23 +220,23 @@ fun StoreScreen(repo: Repository, nav: AppNav, initialTab: String?) {
                 val frames = s.decorations.take(0).map {
                     ShopItem(it.id, Kind.Frame, it.name, it.imageUrl, it.priceCoins, it.priceGems, it.owned, it.id == s.equippedId, isNew(it.createdAt), it.collectionId,
                         it.limited, it.stock, it.sold, it.remaining, it.serial, it.locked, it.description,
-                        color = it.color, rarity = it.rarity, exclusiveTier = it.exclusiveTier)
+                        color = it.color, exclusiveTier = it.exclusiveTier)
                 }
                 // Efeitos de perfil saíram da Loja: no lugar, efeitos de texto do nome.
                 val effects = s.textEffects.sortedBy { it.sortOrder }.map {
                     ShopItem(it.id, Kind.TextFx, it.name, it.previewUrl, it.priceCoins, it.priceGems, it.owned, it.fx != null && it.fx == s.equippedTextEffect, isNew(it.createdAt), it.collectionId,
                         it.limited, it.stock, it.sold, it.remaining, it.serial, it.locked, it.description, fx = it.fx,
-                        color = it.color, rarity = it.rarity, exclusiveTier = it.exclusiveTier)
+                        color = it.color, exclusiveTier = it.exclusiveTier)
                 }
                 val fonts = s.fonts.sortedBy { it.sortOrder }.map {
                     ShopItem(it.id, Kind.Font, it.name, it.previewUrl, it.priceCoins, it.priceGems, it.owned, it.id == s.equippedFontId, isNew(it.createdAt), it.collectionId,
                         it.limited, it.stock, it.sold, it.remaining, it.serial, it.locked, it.description, fontJson = it.fontJson,
-                        color = it.color, rarity = it.rarity, exclusiveTier = it.exclusiveTier)
+                        color = it.color, exclusiveTier = it.exclusiveTier)
                 }
                 val styles = s.styles.sortedBy { it.sortOrder }.map {
                     ShopItem(it.id, Kind.Style, it.name, it.previewUrl, it.priceCoins, it.priceGems, it.owned, s.equippedStyle != null && it.styleKey == s.equippedStyle, isNew(it.createdAt), it.collectionId,
                         it.limited, it.stock, it.sold, it.remaining, it.serial, it.locked, it.description, styleKey = it.styleKey,
-                        color = it.color, rarity = it.rarity, exclusiveTier = it.exclusiveTier)
+                        color = it.color, exclusiveTier = it.exclusiveTier)
                 }
                 val everything = frames + effects + fonts + styles
                 val q = query.trim()

@@ -88,7 +88,8 @@ test('cartões no boot: cria os itens uma vez e dá o item a quem já usava o ca
   assert.deepEqual(owns, [{ userId: 'a', itemId: items.find((i) => i.key === 'card:SAKURA').id }]);
   const gold = items.find((i) => i.key === 'card:GOLD');
   assert.equal(gold.exclusiveTier, 'SUBSCRIBER');
-  assert.equal(items.find((i) => i.key === 'card:RAINBOW').rarity, 'ULTRA');
+  // Raridade saiu da Loja (dez/2026): o boot não grava mais.
+  assert.ok(items.every((i) => i.rarity === undefined));
   assert.ok(items.every((i) => i.kind === 'CARD' && JSON.parse(i.data).style === i.key.slice(5)));
   assert.deepEqual(await card.ensureCardItems(db), { created: 0, granted: 0 });
 });

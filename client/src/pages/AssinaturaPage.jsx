@@ -14,7 +14,6 @@ import '../styles/assinatura.css';
 const HIGHLIGHTS = [
   { icon: 'tag', title: 'Desconto em toda a Loja', text: '10% ou 20% de desconto em todos os itens, aplicado sozinho na hora de comprar.' },
   { icon: 'bolt', title: 'Suba de nível mais rápido', text: 'Bônus de XP em tudo que dá XP: mensagens, calls, missões e eventos.' },
-  { icon: 'trophy', title: 'Passe do clube', text: 'A temporada do passe com recompensas a cada nível, só para quem assina.' },
   { icon: 'store', title: 'Loja exclusiva', text: 'Itens que não são vendidos: ficam liberados enquanto você assina.' },
   { icon: 'sticker', title: 'Figurinhas personalizadas', text: 'Suas próprias figurinhas para usar no chat: 5 ou 15, conforme o plano.' },
   { icon: 'palette', title: 'Customização de chamada', text: 'O seu quadradinho na call com banner ou imagem sua, moldura, cor ao falar e mais.' },
@@ -63,12 +62,12 @@ export default function AssinaturaPage() {
             <>
               <span className="sub-vip-kicker">Área VIP</span>
               <h1>Bem-vindo à <span>Área VIP</span></h1>
-              <p>Suas vantagens estão ativas: desconto na Loja, mais XP, o passe do clube, a loja exclusiva e tudo do seu plano.</p>
+              <p>Suas vantagens estão ativas: desconto na Loja, mais XP, a loja exclusiva e tudo do seu plano.</p>
             </>
           ) : (
             <>
               <h1>Desbloqueie mais com a <span>Assinatura</span></h1>
-              <p>Apoie o Project Club e ganhe desconto na Loja, mais XP, o passe do clube, a loja exclusiva e um visual que ninguém mais tem.</p>
+              <p>Apoie o Project Club e ganhe desconto na Loja, mais XP, a loja exclusiva e um visual que ninguém mais tem.</p>
             </>
           )}
           {subscribed ? (

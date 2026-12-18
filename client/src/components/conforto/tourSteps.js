@@ -36,7 +36,7 @@ export const TOUR_STEPS = [
     id: 'shop',
     title: 'Moedas, Loja e missões',
     body: 'Ganhe moedas com missões e com os Primeiros passos, e troque na Loja por molduras, efeitos e temas de perfil.',
-    target: ['a[href="/economia"]', 'a[href="/loja"]'],
+    target: ['a[href="/loja"]'],
   },
   {
     id: 'settings',

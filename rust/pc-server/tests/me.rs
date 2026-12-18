@@ -303,7 +303,7 @@ async fn emojis_que_posso_usar() {
     // sem o cargo VIP; o "livre" da loja não repete o do servidor
     assert_eq!(names, ["livre", "zebra"], "{b}");
     assert_eq!(b["emojis"][1]["id"], "criador-c1");
-    assert_eq!(b["emojis"][1]["category"], "Loja dos criadores");
+    assert_eq!(b["emojis"][1]["category"], "Criações compradas");
 
     env.db
         .execute(

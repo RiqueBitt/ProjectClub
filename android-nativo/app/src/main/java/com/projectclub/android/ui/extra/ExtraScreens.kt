@@ -86,7 +86,7 @@ import kotlinx.serialization.json.put
 
 /*
  * Telas próprias para páginas que antes abriam o site dentro do app:
- * Wiki, Status, Figurinhas, Loja dos criadores e Carteira compartilhada.
+ * Wiki, Status, Figurinhas e Carteira compartilhada.
  * Mesmas APIs do site.
  */
 
@@ -430,99 +430,6 @@ fun StickersScreen(repo: Repository, nav: AppNav) {
             confirmButton = { TextButton(onClick = { opened = null }) { Text("Legal!") } },
             containerColor = PC.Surface,
         )
-    }
-}
-
-/* ======================= Loja dos criadores ======================= */
-
-@Serializable data class CreatorItem(
-    val id: String = "", val kind: String = "", val name: String = "", val description: String? = null,
-    val imageUrl: String? = null, val priceCoins: Int = 0, val sales: Int = 0, val creator: User? = null,
-    val owned: Boolean = false, val mine: Boolean = false,
-)
-@Serializable data class CreatorList(val items: List<CreatorItem> = emptyList(), val coins: Int = 0, val feePercent: Int? = null)
-
-@Composable
-fun CreatorShopScreen(repo: Repository, nav: AppNav) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var kind by remember { mutableStateOf("") }
-    var sort by remember { mutableStateOf("") }
-    var data by remember { mutableStateOf<CreatorList?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var confirm by remember { mutableStateOf<CreatorItem?>(null) }
-    var busy by remember { mutableStateOf(false) }
-    suspend fun load() {
-        val qs = listOfNotNull(kind.ifBlank { null }?.let { "kind=$it" }, sort.ifBlank { null }?.let { "sort=$it" }).joinToString("&")
-        runCatching { repo.api.get<CreatorList>("/api/creator-shop" + if (qs.isEmpty()) "" else "?$qs") }
-            .onSuccess { data = it; error = null }.onFailure { error = errOf(it, "Não deu pra abrir a loja dos criadores.") }
-    }
-    LaunchedEffect(kind, sort) { data = null; load() }
-    Column(Modifier.fillMaxSize().background(PC.Bg)) {
-        BackBar("Loja dos criadores", Icons.Outlined.Palette, nav)
-        Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("" to "Tudo", "EMOJI" to "Emojis", "STICKER" to "Figurinhas", "FRAME" to "Molduras").forEach { (k, l) -> Pill(l, kind == k) { kind = k } }
-            Spacer(Modifier.width(8.dp))
-            listOf("" to "Novos", "populares" to "Populares", "preco" to "Mais baratos").forEach { (k, l) -> Pill(l, sort == k) { sort = k } }
-        }
-        val d = data
-        when {
-            d == null && error != null -> EmptyState(Icons.Outlined.CloudOff, "Não deu pra abrir", error.orEmpty(), Modifier.padding(top = 40.dp))
-            d == null -> ListSkeleton(avatar = 0.dp)
-            d.items.isEmpty() -> EmptyState(Icons.Outlined.Palette, "Nada aqui ainda", "Quando a equipe aprovar criações dos membros, elas aparecem aqui.", Modifier.padding(top = 40.dp))
-            else -> LazyVerticalGrid(GridCells.Adaptive(150.dp), contentPadding = PaddingValues(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    Text(
-                        "Você tem ${d.coins} moedas. Quem criou recebe as moedas da venda" + (d.feePercent?.let { " (menos $it% de taxa)" } ?: "") + ". Pra enviar a sua criação, use o site.",
-                        color = PC.Muted, style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-                items(d.items.size, key = { d.items[it].id }) { i ->
-                    val ci = d.items[i]
-                    PcCard(onClick = { if (!ci.owned && !ci.mine) confirm = ci }, padding = PaddingValues(10.dp)) {
-                        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)).background(PC.Surface2), contentAlignment = Alignment.Center) {
-                            AsyncImage(ci.imageUrl?.let(Config::media), ci.name, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(10.dp))
-                        }
-                        Text(ci.name, color = PC.Header, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            ci.creator?.let { u -> Avatar(u, 16.dp); Spacer(Modifier.width(4.dp)) }
-                            Text(ci.creator?.displayName ?: "Alguém", color = PC.Muted, style = MaterialTheme.typography.labelSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        Text(
-                            when { ci.mine -> "Sua criação"; ci.owned -> "Você já tem"; else -> "${ci.priceCoins} moedas" },
-                            color = if (ci.owned || ci.mine) PC.Green else PC.Text, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-    confirm?.let { item ->
-        AlertDialog(
-            onDismissRequest = { if (!busy) confirm = null },
-            title = { Text("Comprar ${item.name}?") },
-            text = { Text("Custa ${item.priceCoins} moedas. ${when (item.kind) { "EMOJI" -> "O emoji entra na sua lista de emojis."; "STICKER" -> "A figurinha aparece no seletor de figurinhas."; else -> "A moldura vai pros seus itens da Loja." }}") },
-            confirmButton = {
-                TextButton(enabled = !busy, onClick = {
-                    busy = true
-                    scope.launch {
-                        runCatching { repo.api.postIgnore("/api/creator-shop/${item.id}/buy") }
-                            .onSuccess { Toast.makeText(ctx, "Comprado!", Toast.LENGTH_SHORT).show(); confirm = null; load() }
-                            .onFailure { Toast.makeText(ctx, errOf(it, "Não deu pra comprar."), Toast.LENGTH_SHORT).show() }
-                        busy = false
-                    }
-                }) { Text(if (busy) "Comprando…" else "Comprar", fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancelar") } },
-            containerColor = PC.Surface,
-        )
-    }
-}
-
-@Composable
-private fun Pill(label: String, on: Boolean, onClick: () -> Unit) {
-    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (on) PC.Brand else PC.Surface2).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp)) {
-        Text(label, color = if (on) PC.OnBrand else PC.Text, style = MaterialTheme.typography.labelMedium)
     }
 }
 
