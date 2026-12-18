@@ -25,7 +25,7 @@ async function ensureNatalCollection({ db = prisma } = {}) {
       accentColor: '#e53935', active: true, featured: true, showInShop: true,
     },
   });
-  const price = { priceCoins: PRICE_COINS, priceGems: PRICE_GEMS, active: true, collectionId: collection.id, rarity: 'RARA' };
+  const price = { priceCoins: PRICE_COINS, priceGems: PRICE_GEMS, active: true, collectionId: collection.id };
 
   if (!(await db.shopItem.findUnique({ where: { key: FONT_KEY } }))) {
     await db.shopItem.create({

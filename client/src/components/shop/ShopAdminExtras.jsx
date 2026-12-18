@@ -5,9 +5,7 @@ import { Ico } from '../PagesKit.jsx';
 import { MockProfile, decoValue } from './ShopPreviews.jsx';
 import ShopItemFlagsFields, { FLAGS_EMPTY, flagsFrom } from './ShopItemFlagsFields.jsx';
 import UserPicker from './UserPicker.jsx';
-import RarityTag from './RarityTag.jsx';
 import WalletCard from '../WalletCard.jsx';
-import { RARITY_LABEL, RARITY_ORDER } from '../../utils/shopRarity';
 import {
   adminListShopItems, adminSaveShopItem, adminDeleteShopItem,
   adminShopCatalog, adminGrantItem, adminRevokeItem,
@@ -250,8 +248,8 @@ export function StylesAdmin({ collections }) {
 }
 
 // Edição rápida no próprio cartão: preço, coleção e estoque.
-function QuickStyleEdit({ item, collections, onSaved, onError, withRarity = false }) {
-  const fromItem = () => ({ priceCoins: item.priceCoins ?? '', priceGems: item.priceGems ?? '', collectionId: item.collectionId || '', stock: item.stock ?? '', ...(withRarity ? { rarity: item.rarity || '' } : {}) });
+function QuickStyleEdit({ item, collections, onSaved, onError }) {
+  const fromItem = () => ({ priceCoins: item.priceCoins ?? '', priceGems: item.priceGems ?? '', collectionId: item.collectionId || '', stock: item.stock ?? '' });
   const [f, setF] = useState(fromItem);
   const [busy, setBusy] = useState(false);
   // Só atualiza do servidor quando a pessoa não está no meio de uma edição.
@@ -259,8 +257,7 @@ function QuickStyleEdit({ item, collections, onSaved, onError, withRarity = fals
   useEffect(() => { if (!dirtyRef.current) setF(fromItem()); }, [item]); // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k) => (e) => { dirtyRef.current = true; setF((s) => ({ ...s, [k]: e.target.value })); };
   const dirty = String(f.priceCoins) !== String(item.priceCoins ?? '') || String(f.priceGems) !== String(item.priceGems ?? '')
-    || f.collectionId !== (item.collectionId || '') || String(f.stock) !== String(item.stock ?? '')
-    || (withRarity && f.rarity !== (item.rarity || ''));
+    || f.collectionId !== (item.collectionId || '') || String(f.stock) !== String(item.stock ?? '');
   const save = async () => {
     setBusy(true);
     try { await adminSaveShopItem(item.id, f); dirtyRef.current = false; onSaved(`"${item.name}" salvo.`); } catch (e) { onError(errMsg(e)); }
@@ -277,14 +274,6 @@ function QuickStyleEdit({ item, collections, onSaved, onError, withRarity = fals
         </select>
       </label>
       <label><span>Estoque</span><input type="number" min="0" inputMode="numeric" value={f.stock} onChange={set('stock')} placeholder="ilimitado" /></label>
-      {withRarity && (
-        <label className="wide"><span>Raridade</span>
-          <select value={f.rarity} onChange={set('rarity')}>
-            <option value="">Automática (pelo preço)</option>
-            {RARITY_ORDER.map((r) => <option key={r} value={r}>{RARITY_LABEL[r]}</option>)}
-          </select>
-        </label>
-      )}
       <button type="button" className="shop-btn primary" disabled={!dirty || busy} onClick={save}>{busy ? 'Salvando…' : dirty ? 'Salvar' : 'Salvo'}</button>
     </div>
   );
@@ -292,7 +281,7 @@ function QuickStyleEdit({ item, collections, onSaved, onError, withRarity = fals
 
 // ---------- Cartões da carteira ----------
 // Os cartões (services/walletCard.js) já vêm prontos: aqui a staff escolhe
-// preço em moedas/gemas, raridade, estoque, se está à venda e dá pra alguém.
+// preço em moedas/gemas, estoque, se está à venda e dá pra alguém.
 // O Clássico é de todo mundo e não aparece aqui. Dourado e Arco-íris são
 // liberados pela assinatura (Exclusivo); a staff também pode dar.
 const cardStyleOf = (i) => (i?.data?.style || (i?.key || '').replace(/^card:/, '')).toUpperCase();
@@ -350,7 +339,7 @@ export function CardsAdmin({ collections, onGive }) {
     <>
       {error && <div className="shop-notice bad">{error}</div>}
       {msg && <div className="shop-notice">{msg}</div>}
-      <p className="shop-muted">Cartões da carteira (Economia e "Mostrar cartão" no chat). O Clássico é de todo mundo. Mude preço, raridade e estoque direto no cartão; "Dar a alguém" entrega de graça.</p>
+      <p className="shop-muted">Cartões da carteira (Economia e "Mostrar cartão" no chat). O Clássico é de todo mundo. Mude preço e estoque direto no cartão; "Dar a alguém" entrega de graça.</p>
       {!items ? <p className="shop-muted">Carregando…</p> : items.length === 0 ? (
         <p className="shop-muted">Os cartões aparecem aqui depois que o servidor reinicia com a versão nova.</p>
       ) : (
@@ -358,11 +347,11 @@ export function CardsAdmin({ collections, onGive }) {
           {items.map((d) => (
             <article key={d.id} className={`shop-card${d.active ? '' : ' off'}`}>
               <div className="shop-card-art shopadm-card-art">{art(d)}</div>
-              <div className="shopadm-card-title"><h3>{d.name}</h3>{d.rarity && <RarityTag rarity={d.rarity} size={17} />}</div>
+              <div className="shopadm-card-title"><h3>{d.name}</h3></div>
               <small className="shop-muted">
                 {d.exclusiveTier ? `Exclusivo de ${d.exclusiveTier === 'SUPER' ? 'Super Assinante' : 'Assinante'}` : priceText(d)} · {d._count?.owners || 0} donos{stockText(d)} · {d.active ? 'na Loja' : 'fora da Loja'}
               </small>
-              <QuickStyleEdit item={d} collections={collections} withRarity onSaved={(m) => { setMsg(m); load(); }} onError={setError} />
+              <QuickStyleEdit item={d} collections={collections} onSaved={(m) => { setMsg(m); load(); }} onError={setError} />
               <div className="shop-prices">
                 <button type="button" className="shop-btn ghost" onClick={() => start(d)}>Mais opções</button>
                 {onGive && <button type="button" className="shop-btn ghost" onClick={() => onGive(d)}><Ico name="gift" size={14} /> Dar a alguém</button>}

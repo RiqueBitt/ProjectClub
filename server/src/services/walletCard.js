@@ -28,15 +28,15 @@ const SHARE_COOLDOWN_MS = 10 * 1000;
 
 // Itens criados no boot (só se ainda não existem; depois quem manda é a staff).
 const CARD_ITEMS = [
-  { style: 'EMERALD', name: 'Cartão Esmeralda', description: 'Verde profundo lapidado, com veios de pedra preciosa e detalhes em ouro.', rarity: 'RARA', priceCoins: 1500, priceGems: 15, sortOrder: 1 },
-  { style: 'SAKURA', name: 'Cartão Sakura', description: 'Rosa de cerejeira com flores em relevo e brilho perolado.', rarity: 'RARA', priceCoins: 1500, priceGems: 15, sortOrder: 2 },
-  { style: 'CARBON', name: 'Cartão Carbono', description: 'Fibra de carbono trançada com filete vermelho de pista.', rarity: 'EPICA', priceCoins: 3000, priceGems: 30, sortOrder: 3 },
+  { style: 'EMERALD', name: 'Cartão Esmeralda', description: 'Verde profundo lapidado, com veios de pedra preciosa e detalhes em ouro.', priceCoins: 1500, priceGems: 15, sortOrder: 1 },
+  { style: 'SAKURA', name: 'Cartão Sakura', description: 'Rosa de cerejeira com flores em relevo e brilho perolado.', priceCoins: 1500, priceGems: 15, sortOrder: 2 },
+  { style: 'CARBON', name: 'Cartão Carbono', description: 'Fibra de carbono trançada com filete vermelho de pista.', priceCoins: 3000, priceGems: 30, sortOrder: 3 },
   // Mais 3 (pedido do dono, nov/2026: "mais 3 cartões de outras cores e estilo").
-  { style: 'OCEAN', name: 'Cartão Oceano', description: 'Fundo do mar turquesa, com ondas, bolhas e a foto numa escotilha.', rarity: 'RARA', priceCoins: 2000, priceGems: 20, sortOrder: 4 },
-  { style: 'SYNTHWAVE', name: 'Cartão Neon 80', description: 'Pôr do sol de fliperama: sol listrado, grade neon e letreiro brilhando.', rarity: 'EPICA', priceCoins: 3500, priceGems: 35, sortOrder: 5 },
-  { style: 'MAGMA', name: 'Cartão Magma', description: 'Rocha vulcânica rachada com lava acesa por baixo.', rarity: 'MITICA', priceCoins: 5000, priceGems: 50, sortOrder: 6 },
-  { style: 'GOLD', name: 'Cartão Preto e Dourado', description: 'Metal escovado e folha de ouro. Exclusivo de Assinante.', rarity: 'LENDARIA', exclusiveTier: 'SUBSCRIBER', sortOrder: 7 },
-  { style: 'RAINBOW', name: 'Cartão Preto e Arco-íris', description: 'Vidro escuro com película holográfica. Exclusivo de Super Assinante.', rarity: 'ULTRA', exclusiveTier: 'SUPER', sortOrder: 8 },
+  { style: 'OCEAN', name: 'Cartão Oceano', description: 'Fundo do mar turquesa, com ondas, bolhas e a foto numa escotilha.', priceCoins: 2000, priceGems: 20, sortOrder: 4 },
+  { style: 'SYNTHWAVE', name: 'Cartão Neon 80', description: 'Pôr do sol de fliperama: sol listrado, grade neon e letreiro brilhando.', priceCoins: 3500, priceGems: 35, sortOrder: 5 },
+  { style: 'MAGMA', name: 'Cartão Magma', description: 'Rocha vulcânica rachada com lava acesa por baixo.', priceCoins: 5000, priceGems: 50, sortOrder: 6 },
+  { style: 'GOLD', name: 'Cartão Preto e Dourado', description: 'Metal escovado e folha de ouro. Exclusivo de Assinante.', exclusiveTier: 'SUBSCRIBER', sortOrder: 7 },
+  { style: 'RAINBOW', name: 'Cartão Preto e Arco-íris', description: 'Vidro escuro com película holográfica. Exclusivo de Super Assinante.', exclusiveTier: 'SUPER', sortOrder: 8 },
 ];
 const keyOf = (style) => `card:${style}`;
 // Estilo do item (data.style ou a key).
@@ -135,7 +135,7 @@ async function ensureCardItems(db = require('../config/prisma')) {
       item = await db.shopItem.create({
         data: {
           kind: KIND, key, name: c.name, description: c.description, data: JSON.stringify({ style: c.style }),
-          rarity: c.rarity, priceCoins: c.priceCoins ?? null, priceGems: c.priceGems ?? null,
+          priceCoins: c.priceCoins ?? null, priceGems: c.priceGems ?? null,
           exclusiveTier: c.exclusiveTier || null, active: true, sortOrder: c.sortOrder,
         },
       });

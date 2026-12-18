@@ -1,10 +1,8 @@
 package com.projectclub.android.ui.store
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -41,12 +39,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -56,7 +50,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -71,7 +64,7 @@ import kotlin.math.roundToInt
 /*
  * A parede da Loja, igual à do site (LojaPage.jsx + shop-store.css):
  * painel perfurado de madeira, cartelas verdes e cada item numa caixinha de
- * plástico pendurada num gancho cromado, com a faixa da raridade no topo.
+ * plástico pendurada num gancho cromado.
  *
  * As imagens são os mesmos renders do Blender que o site usa quando não tem
  * WebGL (client/public/loja/parede → res/drawable-nodpi/loja_*): painel,
@@ -80,7 +73,7 @@ import kotlin.math.roundToInt
  * fica certa em qualquer largura de tela.
  */
 
-// ---------- cores e raridade (as mesmas regras do site) ----------
+// ---------- cores (as mesmas regras do site) ----------
 
 private val PACK_TINTS = listOf(0xFF35D05A, 0xFFFF5FA8, 0xFF7D6BFF, 0xFFFFB02E, 0xFF31C7EE, 0xFFFF6A55).map { Color(it) }
 private val SHOP_COLORS = mapOf(
@@ -99,101 +92,8 @@ internal fun packLook(item: ShopItem): PackLook {
     return PackLook(tint, tilt)
 }
 
-internal val RARITY_LABEL = mapOf(
-    "COMUM" to "Comum", "INCOMUM" to "Incomum", "RARA" to "Rara", "EPICA" to "Épica", "LENDARIA" to "Lendária", "MITICA" to "Mítica",
-)
-
-/** A raridade escolhida pela staff ou, sem escolha, pelo preço (igual ao rarityOf do site). */
-internal fun rarityOf(item: ShopItem): String {
-    item.rarity?.takeIf { it in RARITY_LABEL }?.let { return it }
-    if (item.exclusiveTier == "SUPER") return "MITICA"
-    val v = item.coins ?: item.gems?.let { it * 100 } ?: 0
-    var r = when { v >= 6000 -> "LENDARIA"; v >= 2500 -> "EPICA"; v >= 1000 -> "RARA"; v >= 400 -> "INCOMUM"; else -> "COMUM" }
-    if (item.limited && r in setOf("COMUM", "INCOMUM", "RARA")) r = "EPICA"
-    if (item.exclusiveTier == "SUBSCRIBER" && r in setOf("COMUM", "INCOMUM")) r = "RARA"
-    return r
-}
-
-private class BandLook(val top: Color, val base: Color, val line: Color, val rainbow: Boolean = false)
-
-private fun bandLook(r: String) = when (r) {
-    "INCOMUM" -> BandLook(Color(0xFF9DFFB4), Color(0xFF33CC63), Color(0xFF0D4A22))
-    "RARA" -> BandLook(Color(0xFFA9DCFF), Color(0xFF3A8DFF), Color(0xFF0F2F6E))
-    "EPICA" -> BandLook(Color(0xFFF0C4FF), Color(0xFFA64DFF), Color(0xFF3B0D6B))
-    "LENDARIA" -> BandLook(Color(0xFFFFE98A), Color(0xFFFFAD1F), Color(0xFF6B3A00))
-    "MITICA" -> BandLook(Color.White, Color(0xFFFF7AD9), Color(0xFF3A1260), rainbow = true)
-    else -> BandLook(Color(0xFFF4F6F9), Color(0xFFC3CAD4), Color(0xFF3D4552))
-}
-
-private val RAINBOW = listOf(Color(0xFFFF4D6D), Color(0xFFFF9F1C), Color(0xFFFFE347), Color(0xFF3EE07A), Color(0xFF33C3FF), Color(0xFF8A5CFF))
-
-/** Fonte de desenho animado da faixa (Lilita One, OFL — a mesma do site). */
+/** Fonte de desenho animado do carimbo (Lilita One, OFL). */
 private val LilitaOne = FontFamily(Font(R.font.lilita_one))
-
-/**
- * Faixa da raridade, estilo desenho animado (igual à do site): cor chapada em
- * dois tons, contorno grosso, brilho branco, estrelinhas nas pontas e o nome
- * em branco com contorno e sombra dura. A Mítica é em listras de arco-íris.
- */
-@Composable
-internal fun RarityBand(rarity: String, modifier: Modifier = Modifier) {
-    val b = bandLook(rarity)
-    BoxWithConstraints(modifier) {
-        val h = maxHeight
-        val density = LocalDensity.current
-        Canvas(Modifier.fillMaxSize()) {
-            val ol = size.height * 0.1f
-            val r = size.height * 0.36f
-            drawRoundRect(b.line, cornerRadius = CornerRadius(r + ol))
-            val ix = ol; val iy = ol; val iw = size.width - ol * 2; val ih = size.height - ol * 2
-            val inner = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(ix, iy, ix + iw, iy + ih, CornerRadius(r))) }
-            clipPath(inner) {
-                if (b.rainbow) {
-                    val sw = iw / RAINBOW.size
-                    RAINBOW.forEachIndexed { i, c ->
-                        val p = Path().apply {
-                            moveTo(ix + i * sw - ih * 0.5f, iy + ih); lineTo(ix + i * sw + ih * 0.5f, iy)
-                            lineTo(ix + (i + 1) * sw + ih * 0.5f + 2f, iy); lineTo(ix + (i + 1) * sw - ih * 0.5f + 2f, iy + ih); close()
-                        }
-                        drawPath(p, c)
-                    }
-                    drawRect(RAINBOW.first(), Offset(ix - ih, iy), Size(ih * 0.6f, ih))
-                    drawRect(RAINBOW.last(), Offset(ix + iw - ih * 0.1f, iy), Size(ih, ih))
-                } else {
-                    drawRect(b.base, Offset(ix, iy), Size(iw, ih))
-                    drawRect(b.top, Offset(ix, iy), Size(iw, ih * 0.5f))
-                }
-                drawRect(Color.Black.copy(alpha = 0.16f), Offset(ix, iy + ih * 0.78f), Size(iw, ih * 0.22f))
-                drawRoundRect(Color.White.copy(alpha = 0.75f), Offset(ix + ih * 0.55f, iy + ih * 0.1f), Size(iw - ih * 1.1f, ih * 0.16f), CornerRadius(ih * 0.08f))
-            }
-            // estrelinhas nas pontas
-            for (x in listOf(ix + ih * 0.52f, ix + iw - ih * 0.52f)) {
-                val star = Path()
-                val big = ih * 0.3f
-                for (i in 0 until 10) {
-                    val rr = if (i % 2 == 1) big * 0.45f else big
-                    val a = -Math.PI / 2 + i * Math.PI / 5
-                    val px = x + (Math.cos(a) * rr).toFloat(); val py = size.height / 2 + (Math.sin(a) * rr).toFloat()
-                    if (i == 0) star.moveTo(px, py) else star.lineTo(px, py)
-                }
-                star.close()
-                drawPath(star, b.line, style = Stroke(ol * 0.55f, join = StrokeJoin.Round))
-                drawPath(star, Color(0xFFFFF36B))
-            }
-        }
-        // o nome: branco, com contorno (sombra em volta) e sombra dura embaixo
-        val fs = with(density) { (h * 0.5f).toSp() }
-        val label = (RARITY_LABEL[rarity] ?: rarity).uppercase()
-        val style = TextStyle(fontFamily = LilitaOne, fontSize = fs, letterSpacing = 0.04.em, textAlign = TextAlign.Center)
-        Box(Modifier.fillMaxSize().padding(horizontal = h * 0.9f), contentAlignment = Alignment.Center) {
-            Text(label, style = style.copy(color = b.line), maxLines = 1, modifier = Modifier.offset(x = h * 0.03f, y = h * 0.08f))
-            for ((dx, dy) in listOf(-1 to 0, 1 to 0, 0 to -1, 0 to 1, -1 to -1, 1 to 1, -1 to 1, 1 to -1)) {
-                Text(label, style = style.copy(color = b.line), maxLines = 1, modifier = Modifier.offset(x = h * 0.05f * dx, y = h * 0.05f * dy))
-            }
-            Text(label, style = style.copy(color = Color.White), maxLines = 1)
-        }
-    }
-}
 
 // ---------- a caixinha ----------
 
@@ -259,9 +159,8 @@ internal fun PackArt(
             }
             // o plástico
             Image(painterResource(R.drawable.loja_caixinha), null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds, colorFilter = plasticFilter(look.tint))
-            // FRENTE: faixa da raridade e selos colados no filme
+            // FRENTE: selos colados no filme
             Box(Modifier.offset(x = sw * 0.05025f, y = sh * 0.33296f).size(sw * 0.70848f, sh * 0.6028f)) {
-                RarityBand(rarityOf(item), Modifier.padding(horizontal = sw * 0.02f).padding(top = sw * 0.012f).fillMaxWidth().height(sw * 0.085f))
                 val flag = when {
                     item.soldOut -> "Esgotado" to Color(0xFF6B7280)
                     item.limited && !item.owned -> "Limitado" to Color(0xFFF5B400)
@@ -405,7 +304,7 @@ internal fun PackCard(item: ShopItem, me: User?, m: WallMetrics, onClick: () -> 
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x14FFFFFF)))
             Column(Modifier.padding(horizontal = 10.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    "${item.kind.label.uppercase()} · ${RARITY_LABEL[rarityOf(item)]?.uppercase()}",
+                    item.kind.label.uppercase(),
                     color = Color(0xFFA8C8B3), fontSize = 9.5.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.04.em, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(item.name, color = Color.White, fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
