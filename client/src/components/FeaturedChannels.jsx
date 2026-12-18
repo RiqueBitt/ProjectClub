@@ -100,12 +100,12 @@ export const FEATURED = [
     count: ['mensagem ou pedido novo', 'mensagens ou pedidos novos'],
     n2Only: true, fixed: true,
   },
-  // Economia: mesma área da Loja (abas Visão geral · Missões · Loja · Passe
-  // — ver components/HubTabs.jsx). Chave 'loja' mantida: é a
-  // que a visibilidade salva por comunidade e o CSS (.featured-loja) usam.
+  // Loja (dez/2026): Economia e Loja numa página só (pages/LojaPage.jsx).
+  // Chave 'loja' mantida: é a que a visibilidade salva por comunidade e o
+  // CSS (.featured-loja) usam.
   {
-    key: 'loja', label: 'Economia', icon: 'coin', to: '/economia',
-    hint: 'Moedas, gemas, Loja e Passe do clube',
+    key: 'loja', label: 'Loja', icon: 'bag', to: '/loja',
+    hint: 'Moedas, gemas, baú diário e itens',
     match: (p) => p.startsWith('/economia') || p.startsWith('/loja'),
   },
   {

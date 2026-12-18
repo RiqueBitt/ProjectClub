@@ -210,13 +210,13 @@ test('perfil completo organizado: números e ações numa faixa, menu Mais e o r
   expect(overflow).toBeLessThanOrEqual(1);
 });
 
-test('Economia: cartão da carteira com moedas e gemas vira ao clicar e no teclado', async ({ page }) => {
+test('Loja (Economia junto): cartão da carteira com moedas e gemas vira ao clicar e no teclado', async ({ page }) => {
   await page.route('**/api/**', handler);
   await page.route('**/api/economy', (r) => json(r, { coins: 1861, gems: 19, dailyStreak: 1, streakRequired: 5, lastDailyAt: null, nextDailyAt: null, accountLevel: 7 }));
   await page.route('**/api/economy/chests', (r) => json(r, { chests: [] }));
   await page.route('**/api/missions', (r) => json(r, { missions: [], resets: {} }));
-  await page.goto('/economia');
-  const card = page.locator('.wcard');
+  await page.goto('/economia'); // link antigo: abre a Loja, que agora tem o cartão
+  const card = page.locator('.lj-wallet .wcard');
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(card).toContainText('1.861');
   await expect(card).toContainText('19');
@@ -233,12 +233,12 @@ test('Economia: cartão da carteira com moedas e gemas vira ao clicar e no tecla
   await card.focus();
   await page.keyboard.press('Enter');
   await expect(card).toHaveAttribute('aria-label', /Mostrando a frente/);
-  // Histórico e Sorteio saíram das abas.
-  await expect(page.getByRole('tab', { name: /Histórico/ })).toHaveCount(0);
-  await expect(page.getByRole('tab', { name: /Sorteio/ })).toHaveCount(0);
+  // As abas da Economia (e o Passe do clube) saíram: é tudo uma página só.
+  await expect(page.locator('.hub-tabs-bar')).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: /Passe/ })).toHaveCount(0);
 });
 
-test('Economia nova: abas no topo, cartão com espessura, baú e missões em linha, sem vazar pros lados', async ({ page }) => {
+test('Loja com a Economia: cartão com espessura, baú e atalho das missões, sem vazar pros lados', async ({ page }) => {
   await page.route('**/api/**', handler);
   await page.route('**/api/economy', (r) => json(r, { coins: 12480, gems: 37, dailyStreak: 3, streakRequired: 5, lastDailyAt: null, nextDailyAt: null, accountLevel: 7, cardStyle: 'DEFAULT', cardStyles: ['DEFAULT', 'GOLD'] }));
   await page.route('**/api/economy/chests', (r) => json(r, { chests: [] }));
@@ -246,13 +246,12 @@ test('Economia nova: abas no topo, cartão com espessura, baú e missões em lin
     { id: 'm1', period: 'DAILY', type: 'MESSAGES', title: 'Mande 20 mensagens', target: 20, progress: 20, completed: true, claimed: false, rewardCoins: 60, finalCoins: 60, rewardGems: 0, rewardXp: 30, unit: 'mensagens' },
     { id: 'm2', period: 'DAILY', type: 'REACTIONS', title: 'Reaja a 5 mensagens', target: 5, progress: 3, completed: false, claimed: false, rewardCoins: 30, finalCoins: 30, rewardGems: 0, rewardXp: 0, unit: 'reações' },
   ] }));
-  await page.goto('/economia');
-  const card = page.locator('.wcard');
+  await page.goto('/loja');
+  const card = page.locator('.lj-wallet .wcard');
   await expect(card).toBeVisible({ timeout: 20_000 });
-  // A barra de abas fica no topo (igual à Loja) e a visão geral tem o cartão e o baú.
-  await expect(page.locator('.hub-tabs-bar [role="tab"]')).toHaveCount(4);
-  await expect(page.locator('.eco-top .eco-daily')).toBeVisible();
-  await expect(page.locator('.eco-streak li.done')).toHaveCount(3);
+  // Em cima da Loja: o cartão e o baú diário.
+  await expect(page.locator('.lj-top .lj-daily')).toBeVisible();
+  await expect(page.locator('.lj-streak li.done')).toHaveCount(3);
   await expect(page.getByRole('button', { name: /Resgatar baú diário/ })).toBeEnabled();
   // O cartão tem frente, verso e as fatias da espessura.
   await expect(card.locator('.wcard-slab')).toHaveCount(5);
@@ -266,11 +265,11 @@ test('Economia nova: abas no topo, cartão com espessura, baú e missões em lin
   expect(ry).toBeGreaterThan(20);
   await page.mouse.up();
   // Nada vaza pros lados (PC e celular).
-  const overflow = await page.locator('.pk-page.eco').evaluate((el) => el.scrollWidth - el.clientWidth);
+  const overflow = await page.locator('.lj-scroll').evaluate((el) => el.scrollWidth - el.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
   // Missões saíram da Economia (nov/2026): o atalho leva pro Progresso, e o
   // endereço antigo também.
-  await page.locator('.eco-missions-moved').click();
+  await page.locator('.lj-missions').click();
   await expect(page).toHaveURL(/\/progresso\?tab=missoes/);
   await expect(page.locator('.eco-mission')).toHaveCount(2, { timeout: 20_000 });
   await expect(page.locator('.eco-mission.ready .eco-mission-claim')).toBeVisible();
@@ -278,7 +277,7 @@ test('Economia nova: abas no topo, cartão com espessura, baú e missões em lin
   await expect(page).toHaveURL(/\/progresso\?tab=missoes/);
 });
 
-test('Loja: cartões da carteira com preço, raridade e compra (Assinante usa o dourado, arco-íris bloqueado)', async ({ page }) => {
+test('Loja: cartões da carteira com preço e compra, sem raridade (Assinante usa o dourado, arco-íris bloqueado)', async ({ page }) => {
   await page.route('**/api/**', handler);
   let eco = { coins: 2000, gems: 2, dailyStreak: 0, streakRequired: 5, accountLevel: 3, cardStyle: 'GOLD', cardStyles: ['DEFAULT', 'EMERALD', 'GOLD'] };
   await page.route('**/api/economy', (r) => json(r, eco));
@@ -303,9 +302,8 @@ test('Loja: cartões da carteira com preço, raridade e compra (Assinante usa o 
   await expect(page.getByRole('heading', { name: 'Cartão da carteira' })).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.wcs-option')).toHaveCount(6);
   await expect(page.locator('.wcs-option.is-current .wcard--gold')).toHaveCount(1);
-  // Letreiro de raridade em cada cartão (texto de verdade, não imagem).
-  await expect(page.locator('.wcs-option .rarity-tag')).toHaveCount(6);
-  await expect(page.locator('.wcs-option .rarity-tag.r-ULTRA')).toHaveText('Ultra Lendário');
+  // Raridade saiu da Loja (dez/2026).
+  await expect(page.locator('.rarity-tag')).toHaveCount(0);
   await expect(page.locator('.wcs-option.is-exclusive .wcard--rainbow')).toHaveCount(1);
   // Comprar o Sakura com moedas (confirma antes) e já poder usar.
   const sakura = page.locator('.wcs-option').filter({ hasText: 'Cartão Sakura' });

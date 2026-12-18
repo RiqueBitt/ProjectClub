@@ -1,10 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { handler, imageHandler } from './mock-api.mjs';
 
-// Loja reformulada: logo que é botão, menu de categorias com a pílula que
-// desliza, ícone próprio do Cartão da carteira, caixinha 3D que gira de
-// verdade (quadros renderizados no Blender), botões num padrão só, checkout
-// com etapas e linhas animadas — e o menu de amigos novo.
+// Loja (dez/2026, desenho do dono): logo que é botão, menu de categorias,
+// ícone próprio do Cartão da carteira, cards lisos (prévia, selo, nome, tipo
+// e preço), checkout com etapas e linhas animadas — e o menu de amigos novo.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     try {
@@ -19,77 +18,64 @@ test.beforeEach(async ({ page }) => {
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 });
 
-test('Loja: logo volta pro início, a pílula acompanha a categoria e o Cartão da carteira tem ícone de cartão', async ({ page }) => {
+test('Loja: logo volta pro início, o menu marca a categoria e o Cartão da carteira tem ícone de cartão', async ({ page }) => {
   await page.goto('/loja');
-  await expect(page.locator('.room-card').first()).toBeVisible({ timeout: 20_000 });
-  const pill = page.locator('.room-nav-pill');
-  const pillBox = async () => pill.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), o: getComputedStyle(el).opacity }; });
-  await expect.poll(async () => (await pillBox()).o).toBe('1');
-  const antes = await pillBox();
+  await expect(page.locator('.lj-card').first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator('.lj-nav-item', { hasText: 'Início' })).toHaveAttribute('aria-current', 'page');
 
-  // Trocar de categoria: o item fica ativo e a pílula vai até ele.
-  const efeitos = page.locator('.room-nav-item', { hasText: 'Efeitos de texto' });
+  const efeitos = page.locator('.lj-nav-item', { hasText: 'Efeitos de texto' });
   await efeitos.click();
   await expect(efeitos).toHaveAttribute('aria-current', 'page');
-  await expect.poll(async () => { const b = await pillBox(); return b.x !== antes.x || b.y !== antes.y; }).toBe(true);
-  await expect.poll(async () => {
-    const [p, m] = [await pill.boundingBox(), await efeitos.boundingBox()];
-    return Math.abs(p.x - m.x) < 3 && Math.abs(p.y - m.y) < 3;
-  }).toBe(true);
+  await expect(efeitos).toHaveClass(/active/);
 
   // O ícone do Cartão da carteira é um cartão (retângulo com a tarja), não a moeda.
-  const cartao = page.locator('.room-nav-item', { hasText: 'Cartão da carteira' });
+  const cartao = page.locator('.lj-nav-item', { hasText: 'Cartão da carteira' });
   const d = await cartao.locator('svg path').first().getAttribute('d');
   expect(d).toContain('M3 9.5h18');
   expect(await cartao.locator('svg circle').count()).toBe(0);
 
   // A logo é um botão de verdade: leva pro início da Loja.
   await page.getByRole('button', { name: /Loja — voltar ao início/ }).click();
-  await expect(page.locator('.room-nav-item', { hasText: 'Início' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.lj-nav-item', { hasText: 'Início' })).toHaveAttribute('aria-current', 'page');
+  // Passe do clube e Loja dos criadores saíram.
+  await expect(page.getByText('Passe do clube')).toHaveCount(0);
+  await expect(page.getByText('Criadores', { exact: true })).toHaveCount(0);
 });
 
-test('Loja: a caixinha é o modelo 3D do Blender desenhado ao vivo e gira com o mouse', async ({ page }, testInfo) => {
+test('Loja: cards lisos no desenho novo (prévia, selo, nome, tipo e preço), sem caixinha 3D', async ({ page }, testInfo) => {
   await page.goto('/loja');
-  await page.locator('.room-nav-item', { hasText: 'Efeitos de texto' }).click();
-  const card = page.locator('.room-card', { hasText: 'Brasa' });
-  await expect(card).toBeVisible({ timeout: 20_000 });
-  // o motor 3D liga (canvas com o modelo) e o item ganha a matriz da pose
-  const pack = card.locator('.room-pack');
-  await expect(pack).toHaveClass(/\bp3d\b/, { timeout: 20_000 });
-  await expect(pack.locator('canvas.room-pack-3d')).toHaveCount(1);
-  const fundo = () => pack.locator('.room-pack-back').evaluate((el) => el.style.transform);
-  await expect.poll(fundo, { timeout: 15000 }).toContain('matrix3d(');
-  // sem placa de vídeo (como no CI) a caixinha fica parada de propósito
-  const animates = await page.evaluate(() => { const c = document.createElement('canvas').getContext('webgl'); const i = c?.getExtension('WEBGL_debug_renderer_info'); return !(i && /swiftshader|llvmpipe|software/i.test(String(c.getParameter(i.UNMASKED_RENDERER_WEBGL)))); });
-  test.skip(testInfo.project.name === 'celular' || !animates, 'passar o mouse — só no PC com placa de vídeo');
-  const parado = await fundo();
-  const box = await card.boundingBox();
-  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.3);
-  await page.mouse.move(box.x + box.width * 0.97, box.y + box.height * 0.3, { steps: 8 });
-  await expect.poll(fundo, { timeout: 4000 }).not.toBe(parado);
-});
-
-test('Loja: todos os botões da cartela seguem o mesmo padrão', async ({ page }) => {
-  await page.goto('/loja');
-  await page.locator('.room-nav-item', { hasText: 'Efeitos de texto' }).click();
-  await expect(page.locator('.room-card').first()).toBeVisible({ timeout: 20_000 });
-  const estilos = await page.locator('.room-card .room-card-foot .room-btn').evaluateAll((els) => els.map((el) => {
-    const st = getComputedStyle(el);
-    return [el.textContent.trim(), st.height, st.borderRadius, st.fontWeight, st.fontSize, st.borderTopWidth].join('|');
-  }));
-  expect(estilos.length).toBeGreaterThan(1);
-  expect(estilos.some((s) => s.startsWith('Pôr na cesta'))).toBe(true);
-  // mesma altura, canto, peso, tamanho de letra e borda em todos
-  const formas = new Set(estilos.map((s) => s.split('|').slice(1).join('|')));
-  expect([...formas]).toHaveLength(1);
+  const shelf = page.locator('.lj-section', { has: page.getByRole('heading', { name: 'Novidades' }) });
+  const cards = shelf.locator('.lj-card');
+  await expect(cards.first()).toBeVisible({ timeout: 20_000 });
+  expect(await cards.count()).toBeLessThanOrEqual(4);
+  const first = cards.first();
+  await expect(first.locator('.lj-card-art')).toBeVisible();
+  await expect(first.locator('.lj-card-body strong')).not.toBeEmpty();
+  await expect(first.locator('.lj-card-body small')).toHaveText(/Efeito de texto|Fonte do nome|Estilo de perfil/);
+  await expect(page.locator('.room-pack, .room-hook, canvas.room-pack-3d')).toHaveCount(0);
+  await expect(page.locator('.lj-flag.new').first()).toHaveText(/Novo/i);
+  if (testInfo.project.name === 'pc') {
+    // no PC a prateleira é uma fileira de cards da mesma altura
+    const boxes = await cards.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }));
+    expect(new Set(boxes.map((b) => b[0])).size).toBe(1);
+    expect(new Set(boxes.map((b) => b[1])).size).toBe(1);
+  } else {
+    // no celular a prateleira rola de lado e o menu vira pílulas
+    const rola = await shelf.locator('.lj-shelf').evaluate((el) => getComputedStyle(el).overflowX);
+    expect(rola).toBe('auto');
+    await expect(page.locator('.lj-nav-label').first()).toBeHidden();
+  }
 });
 
 test('Checkout: etapas acompanham o que acontece e a linha some com animação ao tirar', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.removeItem('shopBasket:v1'); } catch { /* ok */ } });
   await page.goto('/loja');
-  await page.locator('.room-nav-item', { hasText: 'Efeitos de texto' }).click();
+  await page.locator('.lj-nav-item', { hasText: 'Efeitos de texto' }).click();
   for (const nome of ['Brasa', 'Aurora Boreal']) {
-    await page.locator('.room-card', { hasText: nome }).getByRole('button', { name: new RegExp(`Pôr ${nome} na cestinha`) }).click();
+    await page.locator('.lj-main .lj-card', { hasText: nome }).locator('.lj-card-art').click();
+    const dlg = page.getByRole('dialog', { name: nome });
+    await dlg.getByRole('button', { name: /Pôr na cestinha/ }).click();
+    await dlg.getByRole('button', { name: 'Fechar' }).click();
   }
   await page.locator('.shop-basket-fab').click();
   await expect(page.getByRole('heading', { level: 1, name: 'Checkout' })).toBeVisible();
@@ -110,7 +96,7 @@ test('Checkout: etapas acompanham o que acontece e a linha some com animação a
   await expect(page.locator('.shop-receipt-row')).toHaveCount(0);
   await expect(etapa(0)).toHaveAttribute('aria-current', 'step');
   await page.getByRole('button', { name: /Ver os itens da Loja/ }).click();
-  await expect(page.locator('.room-nav-item', { hasText: 'Início' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('.lj-nav-item', { hasText: 'Início' })).toHaveAttribute('aria-current', 'page');
 });
 
 test('Amigos: barra no jeito do Discord, abas trocam, linhas limpas e ações funcionando', async ({ page }, testInfo) => {

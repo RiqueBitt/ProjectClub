@@ -58,9 +58,12 @@ test('loja: coração da lista de desejos, presentes e códigos, comparar planos
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/loja');
-  await expect(page.locator('.shop-room .room-card').first()).toBeVisible();
+  await expect(page.locator('.shop-room .lj-card').first()).toBeVisible();
   await page.getByRole('button', { name: /Efeitos de texto/ }).first().click();
-  await expect(page.locator('.room-wish').first()).toBeVisible();
+  // A lista de desejos fica no detalhe do item (o card ficou limpo no desenho novo).
+  await page.locator('.lj-main .lj-card', { hasText: 'Brasa' }).locator('.lj-card-art').click();
+  await expect(page.getByRole('dialog').locator('.room-wish-btn')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Fechar' }).click();
   await expect(page.getByRole('button', { name: /Embaralhar/ })).toBeVisible();
   await shot(page, 'loja-catalogo', info);
   await page.getByRole('button', { name: /Presentes e códigos/ }).click();
@@ -147,7 +150,9 @@ test('visual clássico: barra estilo Discord à esquerda com as seções colorid
   // Dez/2026 (revisão de UI/UX): a barra de ícones vale pra todos os visuais.
   await expect(page.locator('.club-rail')).toBeVisible({ timeout: 20_000 });
   await expect(page.locator('.club-rail-btn[data-sec="inicio"]')).toBeVisible();
-  for (const sec of ['amigos', 'loja', 'shop', 'jogos', 'progresso']) await expect(page.locator(`.club-rail-btn[data-sec="${sec}"]`)).toBeVisible();
+  for (const sec of ['amigos', 'shop', 'jogos', 'progresso']) await expect(page.locator(`.club-rail-btn[data-sec="${sec}"]`)).toBeVisible();
+  // Economia saiu da barra (dez/2026): fica só a Loja, que já tem o cartão e o baú.
+  await expect(page.locator('.club-rail-btn[data-sec="loja"]')).toHaveCount(0);
   await expect(page.locator('.club-rail-btn.rail-gold-crown')).toBeVisible();
   // Amigos é laranja (cada seção na sua cor).
   const amigos = await page.locator('.club-rail-btn[data-sec="amigos"]').evaluate((el) => getComputedStyle(el).color);

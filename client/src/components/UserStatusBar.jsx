@@ -140,7 +140,7 @@ export default function UserStatusBar() {
             <NavIcon name="user" size={16} /> <span>Ver meu perfil</span>
           </button>
           {(user.platformRole === 'ADMIN' || !disabledSystems.includes('economia')) && (
-            <button type="button" role="menuitem" className="usb-menu-item usb-menu-wallet" onClick={() => { setMenuOpen(false); useStore.getState().closeMobileSidebar?.(); navigate('/economia'); }}>
+            <button type="button" role="menuitem" className="usb-menu-item usb-menu-wallet" onClick={() => { setMenuOpen(false); useStore.getState().closeMobileSidebar?.(); navigate('/loja'); }}>
               <NavIcon name="coin" size={16} /> <span>Economia</span>
               {wallet && (
                 <span className="usb-wallet">

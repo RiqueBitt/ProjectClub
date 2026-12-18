@@ -80,7 +80,7 @@ for (const vp of VIEWPORTS) {
       ] }));
       await page.route('**/api/economy/daily', (r) => json(r, { chestName: 'Épico', chestImageOpened: 'http://localhost:4173/mock-img/chest-open.png', coins: 38, tickets: 5, megaAwarded: false }));
       await page.route('**/api/missions', (r) => json(r, { missions: [], resets: {} }));
-      await page.goto('/economia');
+      await page.goto('/loja'); // o baú diário fica no topo da Loja (dez/2026)
       const claim = page.getByRole('button', { name: /Resgatar baú diário/ });
       await expect(claim).toBeVisible({ timeout: 20_000 });
       await claim.click();

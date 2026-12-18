@@ -99,7 +99,6 @@ const ProfilePage = lazy(() => import('./ProfilePage.jsx'));
 const NotificationsPage = lazy(() => import('./NotificationsPage.jsx'));
 const SearchPage = lazy(() => import('./SearchPage.jsx'));
 const AdminPanel = lazy(() => import('./AdminPanel.jsx'));
-const EconomyPage = lazy(() => import('./EconomyPage.jsx'));
 // Item pedido: "Ranks e Conquistas ficam dentro da mesma categoria
 // (Progresso)" — RankPage.jsx/AchievementsPage.jsx continuam
 // existindo (importados dentro de ProgressPage.jsx), só não têm mais
@@ -121,6 +120,13 @@ const InicioPage = lazy(() => import('./InicioPage.jsx'));
 const CommunityEventsPage = lazy(() => import('./CommunityEventsPage.jsx'));
 const AtividadePage = lazy(() => import('./AtividadePage.jsx'));
 const LojaPage = lazy(() => import('./LojaPage.jsx'));
+// Economia (dez/2026): virou parte da Loja. Links antigos vão pra Loja; o de
+// Missões (?aba=missoes) continua indo pro Progresso.
+function EconomiaRedirect() {
+  const { search } = useLocation();
+  const aba = new URLSearchParams(search).get('aba');
+  return <Navigate to={aba === 'missoes' ? '/progresso?tab=missoes' : '/loja'} replace />;
+}
 const AnunciosPage = lazy(() => import('./AnunciosPage.jsx'));
 const AnunciosEventosPage = lazy(() => import('./AnunciosEventosPage.jsx'));
 const DeepLinkPage = lazy(() => import('./DeepLinkPage.jsx'));
@@ -463,7 +469,7 @@ export default function MainApp() {
   useEffect(() => {
     if (!isReady) return undefined;
     return preloadPages([
-      InicioPage, LojaPage, ProfilePage, NotificationsPage, AmigosPage, EconomyPage, ProgressPage,
+      InicioPage, LojaPage, ProfilePage, NotificationsPage, AmigosPage, ProgressPage,
       CommunityEventsPage, CommunityGalleryPage, TicketsPage,
       AnunciosPage, AnunciosEventosPage, AtividadePage, SearchPage, UserProfileModal, UserSettingsModal,
     ]);
@@ -521,7 +527,7 @@ export default function MainApp() {
                 <Route path="/notifications" element={<NotificationsPage />} />
                 <Route path="/search" element={<SearchPage />} />
                 <Route path="/admin" element={<AdminPanel />} />
-                <Route path="/economia" element={<EconomyPage />} />
+                <Route path="/economia" element={<EconomiaRedirect />} />
                 {/* Missões moram no Progresso desde nov/2026. */}
                 <Route path="/missoes" element={<Navigate to="/progresso?tab=missoes" replace />} />
                 {/* Item pedido: "Ranks e Conquistas ficam dentro da
@@ -542,7 +548,7 @@ export default function MainApp() {
                 <Route path="/rank" element={<Navigate to="/progresso" replace />} />
                 <Route path="/conquistas" element={<Navigate to="/progresso" replace />} />
                 {/* Casas e Figurinhas desligadas no código (utils/features.js) — rota antiga cai na Economia. */}
-                <Route path="/casas" element={isFeatureEnabled('houses') ? <HousesPage /> : <Navigate to="/economia" replace />} />
+                <Route path="/casas" element={isFeatureEnabled('houses') ? <HousesPage /> : <Navigate to="/loja" replace />} />
                 {/* Figurinhas colecionáveis viraram a Guerra das Cartas (Guerra das Cartas). */}
                 <Route path="/figurinhas" element={<Navigate to="/cartas" replace />} />
                 {/* Desligada no código: /cartas (inclusive ?sala=, ?partida=) mostra "Em breve". */}
@@ -578,7 +584,7 @@ export default function MainApp() {
                 <Route path="/loja" element={<LojaPage />} />
                 <Route path="/loja/colecao/:colecao" element={<LojaPage />} />
                 <Route path="/loja/criadores" element={<Navigate to="/loja" replace />} />
-                <Route path="/meu-pinguim" element={isFeatureEnabled('profilePet') ? <MeuPinguimPage /> : <Navigate to="/economia" replace />} />
+                <Route path="/meu-pinguim" element={isFeatureEnabled('profilePet') ? <MeuPinguimPage /> : <Navigate to="/loja" replace />} />
                 {/* Club Penguin (Praça e Mini-Jogos) removido em nov/2026: links antigos vão pro início. */}
                 <Route path="/praca" element={<Navigate to="/inicio" replace />} />
                 <Route path="/minijogos" element={<Navigate to="/inicio" replace />} />
@@ -608,9 +614,9 @@ export default function MainApp() {
                 {/* "Participar" (Bora Jogar, Interesses, Convites, Reputação) e Retrospectiva saíram (nov/2026). */}
                 <Route path="/participar" element={<Navigate to="/inicio" replace />} />
                 {/* Sorteio removido (nov/2026): link antigo leva pra Economia. */}
-                <Route path="/sorteio" element={<Navigate to="/economia" replace />} />
+                <Route path="/sorteio" element={<Navigate to="/loja" replace />} />
                 {/* Link do cartão mostrado no chat: abre a Economia (o cartão aparece na própria mensagem). */}
-                <Route path="/carteira/:id" element={<Navigate to="/economia" replace />} />
+                <Route path="/carteira/:id" element={<Navigate to="/loja" replace />} />
                 <Route path="/retrospectiva" element={<Navigate to="/inicio" replace />} />
                 <Route path="/retrospectiva/:mes" element={<Navigate to="/inicio" replace />} />
                 {/* Navegador do Project Club (desligado em utils/features.js). */}

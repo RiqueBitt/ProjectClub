@@ -11,7 +11,7 @@ import { isChannelPath, isDmPath } from '../utils/prettyLinks';
 const ITEMS = [
   { to: '/', icon: '💬', label: 'Canais', dropdown: 'channels' },
   { to: '/dms', icon: '👥', label: 'Amigos', dropdown: 'friends' },
-  { to: '/economia', icon: '💰', label: 'Economia' },
+  { to: '/loja', icon: '💰', label: 'Loja' },
   { to: '/rank', icon: '🏆', label: 'Rank' },
   { to: '/casas', icon: '🧊', label: 'Casas', feature: 'houses' },
   { to: '/cartas', icon: '🃏', label: 'Guerra das Cartas', feature: 'cardsWar' },

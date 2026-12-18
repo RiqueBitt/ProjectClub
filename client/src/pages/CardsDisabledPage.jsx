@@ -15,7 +15,7 @@ export default function CardsDisabledPage() {
           title="Em breve"
           text="O Guerra das Cartas está temporariamente desativado. Suas cartas, baralhos e progresso continuam guardados — avisaremos quando ele voltar!"
           action={(
-            <button type="button" className="pk-btn primary" onClick={() => navigate('/economia')}>
+            <button type="button" className="pk-btn primary" onClick={() => navigate('/loja')}>
               Ir para a Economia
             </button>
           )}
