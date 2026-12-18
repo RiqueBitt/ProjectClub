@@ -55,8 +55,9 @@ test('Loja: cards lisos no desenho novo (prévia, selo, nome, tipo e preço), se
   await expect(page.locator('.room-pack, .room-hook, canvas.room-pack-3d')).toHaveCount(0);
   await expect(page.locator('.lj-flag.new').first()).toHaveText(/Novo/i);
   if (testInfo.project.name === 'pc') {
-    // no PC a prateleira é uma fileira de cards da mesma altura
-    const boxes = await cards.evaluateAll((els) => els.map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }));
+    // no PC a prateleira é uma fileira de cards da mesma altura (em tela média cabem 3: o 4º fica escondido)
+    const boxes = await cards.evaluateAll((els) => els.filter((el) => el.offsetParent).map((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; }));
+    expect(boxes.length).toBeGreaterThanOrEqual(3);
     expect(new Set(boxes.map((b) => b[0])).size).toBe(1);
     expect(new Set(boxes.map((b) => b[1])).size).toBe(1);
   } else {

@@ -187,12 +187,12 @@ class ScreenShots {
         }
     }
 
-    // Loja igual à do site: parede perfurada, cartelas e caixinhas com a faixa da raridade.
+    // Loja: parede perfurada, cartelas e caixinhas (a faixa da raridade saiu em dez/2026).
     @Test fun lojaParede() {
-        fun item(id: String, name: String, coins: Int?, rarity: String?, owned: Boolean = false, isNew: Boolean = false, color: String? = null) =
+        fun item(id: String, name: String, coins: Int?, @Suppress("UNUSED_PARAMETER") rarity: String?, owned: Boolean = false, isNew: Boolean = false, color: String? = null) =
             com.projectclub.android.ui.store.ShopItem(
                 id, com.projectclub.android.ui.store.Kind.Font, name, null, coins, null, owned, false, isNew, null,
-                fontJson = null, color = color, rarity = rarity,
+                fontJson = null, color = color,
             )
         val rows = listOf(
             listOf(item("a", "Aurora Boreal", 300, null, isNew = true), item("b", "Brasa", 900, "EPICA")),
