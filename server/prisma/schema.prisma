@@ -574,6 +574,9 @@ model PlatformSettings {
   brandIconUrl        String?
   brandAndroidIconUrl String?
   brandUpdatedAt      DateTime?
+  // Loja: quando as coleções com 2 itens ou menos foram desativadas (uma vez
+  // só; services/shopCollectionsPrune.js). Nulo = ainda não rodou.
+  shopSmallCollectionsOffAt DateTime?
 }
 
 // Item pedido: "sistema de eventos integrado ao painel da Staff" — só

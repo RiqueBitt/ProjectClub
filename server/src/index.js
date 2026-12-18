@@ -173,12 +173,18 @@ require('./services/walletCard').ensureCardItems().then((r) => {
   if (r.created) console.log(`[loja] cartões: ${r.created} novo(s), ${r.granted} dado(s) a quem já usava`);
 }).catch((err) => console.warn('[loja] cartões:', err.message));
 // Loja: coleção "Fonte Mania" (fontes do DaFont/Fontesk), se os arquivos já vieram.
-require('./services/natalCollection').ensureNatalCollection().catch((err) => {
+const natalBoot = require('./services/natalCollection').ensureNatalCollection().catch((err) => {
   console.warn('[natal] coleção Noite Feliz:', err.message);
 });
-require('./services/pixelsGalore').ensurePixelsGalore().then((r) => {
+const fontManiaBoot = require('./services/pixelsGalore').ensurePixelsGalore().then((r) => {
   if (r.created) console.log(`[loja] Fonte Mania: ${r.created} fonte(s) nova(s)`);
 }).catch((err) => console.warn('[loja] Fonte Mania:', err.message));
+// Coleções com 2 itens ou menos saem da Loja, uma vez só (dez/2026). Espera as
+// coleções embutidas acima pra contar os itens delas já no lugar.
+Promise.allSettled([natalBoot, fontManiaBoot])
+  .then(() => require('./services/shopCollectionsPrune').pruneSmallCollections())
+  .then((r) => { if (r.done) console.log(`[loja] coleções pequenas desativadas: ${r.disabled.join(', ') || 'nenhuma'}`); })
+  .catch((err) => console.warn('[loja] coleções pequenas:', err.message));
 seedAchievements().catch((err) => {
   console.error('\x1b[31m[achievements-seed]\x1b[0m falhou:', err.message);
 });
