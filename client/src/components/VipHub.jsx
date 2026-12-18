@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Ico } from './PagesKit.jsx';
 import UserAvatar from './UserAvatar.jsx';
 import { useStore } from '../store/useStore';
-import { getMissionSeason, listPersonalStickers } from '../api/endpoints';
+import { listPersonalStickers } from '../api/endpoints';
 import { PLANS, TIER_NAME } from '../utils/subscriptionPlans';
 import '../styles/vip-hub.css';
 
@@ -23,7 +23,6 @@ function fmtDate(iso) {
 export default function VipHub({ user, tier, supporter }) {
   const navigate = useNavigate();
   const openProfileEditor = useStore((s) => s.openProfileEditor);
-  const [season, setSeason] = useState(null);
   const [stickers, setStickers] = useState(null);
   const isSuper = tier === 'SUPER';
   const plan = PLANS.find((p) => p.id === tier) || PLANS[0];
@@ -31,7 +30,6 @@ export default function VipHub({ user, tier, supporter }) {
 
   useEffect(() => {
     let alive = true;
-    getMissionSeason().then((d) => { if (alive) setSeason(d); }).catch(() => {});
     listPersonalStickers().then((d) => { if (alive) setStickers(d); }).catch(() => {});
     return () => { alive = false; };
   }, []);
@@ -45,13 +43,11 @@ export default function VipHub({ user, tier, supporter }) {
   const stats = [
     { label: 'Desconto na Loja', value: `${discount}%`, hint: 'em todos os itens' },
     { label: 'Bônus de XP', value: `+${xpBonus}%`, hint: 'em tudo que dá XP' },
-    { label: 'Passe do clube', value: season ? `Nv ${season.level}` : '—', hint: season ? `de ${season.maxLevel} · ${season.name || 'temporada'}` : 'temporada do mês' },
     { label: 'Figurinhas', value: `${stickerCount}/${stickerLimit}`, hint: 'suas, no chat' },
   ];
 
   const perks = [
     { icon: 'store', title: 'Loja exclusiva', text: 'Itens que não são vendidos pra mais ninguém.', cta: 'Abrir', go: () => navigate('/loja?secao=exclusive') },
-    { icon: 'trophy', title: 'Passe do clube', text: season ? `Você está no nível ${season.level}. Resgate as recompensas do lado VIP.` : 'Recompensas a cada nível da temporada.', cta: 'Ver passe', go: () => navigate('/economia?aba=temporada') },
     { icon: 'palette', title: 'Visual do perfil', text: 'Armário com 6 visuais, quadradinho da call, pingente e placa.', cta: 'Personalizar', go: () => openProfileEditor?.('PROFILE') },
     { icon: 'sticker', title: 'Figurinhas personalizadas', text: `Envie as suas no seletor de figurinhas do chat (${stickerCount} de ${stickerLimit}).`, cta: 'Ir pro chat', go: () => navigate('/dms') },
     { icon: 'crown', title: 'Insígnia e decoração', text: `As de ${TIER_NAME[tier]} já são suas. Escolha na Loja.`, cta: 'Escolher', go: () => navigate('/loja?secao=exclusive') },

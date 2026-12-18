@@ -1,4 +1,6 @@
-// Loja dos criadores (Fase 8).
+// Loja dos criadores (Fase 8). A loja saiu em dez/2026 (pedido do dono): as
+// rotas de enviar, comprar e aprovar foram tiradas (routes/creatorShop.js);
+// ficam as leituras do que já foi comprado. O resto fica pros testes e dados.
 //
 // Membros enviam criações (emoji, figurinha ou moldura de avatar) com nome e
 // preço em moedas. A equipe aprova ou recusa (com motivo). Itens aprovados
@@ -133,7 +135,7 @@ async function usableItems(userId, kind, { db = getPrisma() } = {}) {
 // Emojis da loja no formato que o seletor de emoji já entende.
 async function usableEmojisFor(userId, opts = {}) {
   const list = await usableItems(userId, 'EMOJI', opts);
-  return list.map((e) => ({ id: `criador-${e.id}`, name: e.name, url: e.url, category: HIDDEN_COLLECTION_NAME, collectionId: null, allowedRoleId: null, creatorShop: true }));
+  return list.map((e) => ({ id: `criador-${e.id}`, name: e.name, url: e.url, category: 'Criações compradas', collectionId: null, allowedRoleId: null, creatorShop: true }));
 }
 
 async function publicEmojiMap({ db = getPrisma() } = {}) {

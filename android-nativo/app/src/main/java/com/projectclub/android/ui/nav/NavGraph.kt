@@ -143,7 +143,7 @@ class AppNavigator(
             "dms", "amigos" -> onHome(2)
             "notifications" -> onHome(3)
             "loja" -> when {
-                seg.getOrNull(1) == "criadores" -> go("creator-shop")
+                seg.getOrNull(1) == "criadores" -> store(null)
                 seg.getOrNull(1) == "colecao" && seg.getOrNull(2) != null -> store("colecao:" + seg[2])
                 tab == "trocas" -> trades()
                 else -> store(tab)
@@ -252,7 +252,6 @@ fun NavGraphBuilder.featureScreens(repo: Repository, nav: AppNav) {
     screen("wiki/{slug}", listOf("slug")) { com.projectclub.android.ui.extra.WikiPageScreen(repo, nav, it?.getString("slug").orEmpty()) }
     screen("status") { com.projectclub.android.ui.extra.StatusScreen(repo, nav) }
     screen("stickers") { com.projectclub.android.ui.extra.StickersScreen(repo, nav) }
-    screen("creator-shop") { com.projectclub.android.ui.extra.CreatorShopScreen(repo, nav) }
     screen("wallet/{id}", listOf("id")) { com.projectclub.android.ui.extra.WalletCardScreen(repo, nav, it?.getString("id").orEmpty()) }
     screen("games/{id}", listOf("id")) { com.projectclub.android.ui.activity.GamesScreen(repo, nav, it?.getString("id").orEmpty()) }
     // Game Hub (promoções, partidas, clipes, builds e mods do celular)

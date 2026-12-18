@@ -149,7 +149,6 @@ const SecurityShortcutPage = lazy(() => import('./SecurityShortcutPage.jsx'));
 // Fase 4 — comunidade e economia.
 // Fase 8: mascote pinguim e Loja dos criadores. A Praça é o Club Penguin (Waddle Forever).
 const MeuPinguimPage = lazy(() => import('./MeuPinguimPage.jsx'));
-const LojaCriadoresPage = lazy(() => import('./LojaCriadoresPage.jsx'));
 
 // Interface com UMA barra lateral principal só (MainSidebar.jsx —
 // Chat/Amigos/Perfil/Notificações/Ranks/Busca/Suporte). A antiga dupla
@@ -578,7 +577,7 @@ export default function MainApp() {
                 <Route path="/atividade" element={<AtividadePage />} />
                 <Route path="/loja" element={<LojaPage />} />
                 <Route path="/loja/colecao/:colecao" element={<LojaPage />} />
-                <Route path="/loja/criadores" element={<LojaCriadoresPage />} />
+                <Route path="/loja/criadores" element={<Navigate to="/loja" replace />} />
                 <Route path="/meu-pinguim" element={isFeatureEnabled('profilePet') ? <MeuPinguimPage /> : <Navigate to="/economia" replace />} />
                 {/* Club Penguin (Praça e Mini-Jogos) removido em nov/2026: links antigos vão pro início. */}
                 <Route path="/praca" element={<Navigate to="/inicio" replace />} />

@@ -25,7 +25,7 @@ export default function CreatorStickersSection({ query = '', onPickSticker, onCl
   if (list.length === 0) return null;
   return (
     <div className="creator-stickers">
-      <div className="emoji-picker-group-label creator-stickers-label"><span>Loja dos criadores</span></div>
+      <div className="emoji-picker-group-label creator-stickers-label"><span>Criações compradas</span></div>
       <div className="sticker-picker-grid">
         {list.map((s) => (
           <button key={s.id} type="button" title={s.name} onClick={() => { onPickSticker({ id: `criador-${s.id}`, name: s.name, url: s.url }); onClose?.(); }}>
