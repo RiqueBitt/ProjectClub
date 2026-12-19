@@ -283,3 +283,25 @@ test('Game Hub sem o BLACKOUT; BLACKOUT com aba própria (barra no PC, destaque 
   await expect.poll(() => sessions).toBe(1);
   await expect(page.frameLocator('iframe.blackout-frame').locator('#bo')).toHaveText('Compêndio BLACKOUT');
 });
+
+test('PC: ícones das instâncias ficam alinhados com os da barra e a Central rola com a roda do mouse', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'pc', 'barra de servidores só no PC');
+  await mockInstances(page);
+  await page.goto('/');
+  await expect(page.locator('.server-rail-btn')).toHaveCount(3, { timeout: 20_000 });
+  // Antes o botão herdava o padding do navegador e o rosto de 44px saía ~3,5px pra direita.
+  const centros = await page.evaluate(() => {
+    const cx = (el) => { const r = el.getBoundingClientRect(); return r.x + r.width / 2; };
+    return { rosto: cx(document.querySelector('.server-rail-face')), icone: cx(document.querySelector('.club-rail .rail-sec')) };
+  });
+  expect(Math.abs(centros.rosto - centros.icone)).toBeLessThan(1);
+
+  // Central: a moldura (.hub-frame) precisa limitar a altura, senão o .home nunca rola.
+  await page.locator('.club-rail .rail-sec').first().click();
+  await expect(page).toHaveURL(/\/inicio/);
+  const home = page.locator('.home');
+  await expect(home).toBeVisible();
+  await page.mouse.move(800, 450);
+  await page.mouse.wheel(0, 700);
+  await expect.poll(() => home.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+});

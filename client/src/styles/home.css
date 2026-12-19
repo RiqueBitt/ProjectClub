@@ -282,6 +282,11 @@ button.hs-tile:hover { background: var(--bg-modifier-hover); }
    menores e lista de próximos eventos com data em bloquinho.
    ============================================================ */
 .central-hub .home { padding-top: 16px; }
+/* Moldura da Central: o `.home` rola por dentro dela (height:100% + overflow:auto).
+   Estas duas regras estavam no hub-tabs.css, apagado junto com as abas da Economia
+   (dez/2026): sem elas a moldura crescia com o conteúdo e a roda do mouse não rolava. */
+.hub-frame { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.hub-frame > * { flex: 1 1 auto; min-height: 0; height: auto; }
 .central-hub .home-hero-inner { padding: 18px 22px; min-height: 0; gap: 14px; }
 .central-hub .home-hero-icon { width: 48px; height: 48px; border-radius: 13px; padding: 6px; }
 .central-hub .home-hero h1 { font-size: clamp(20px, 2.4vw, 26px); }

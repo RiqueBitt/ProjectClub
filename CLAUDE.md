@@ -143,7 +143,9 @@ pequeno ("Pública ▾", `components/InstanceSwitcher.jsx`) continua no topo. To
 lido em `pages/MainApp.jsx`). No Android é `ui/home/InstanceRail.kt` (dentro da `ChannelsTab.kt`). Ícone de instância sempre
 com `<StyledEmoji>` (emoji "cru" vira quadradinho no Linux).
 
-Central (`client/src/pages/InicioPage.jsx`, `styles/home.css`): enxuta desde dez/2026. Em cima o carrossel; logo
+Central (`client/src/pages/InicioPage.jsx`, `styles/home.css`): a página fica dentro de `.hub-frame` (`AnunciosEventosPage.jsx`), que limita a altura
+pra o `.home` rolar por dentro; essa regra mora no `home.css` (já sumiu uma vez junto com o `hub-tabs.css` e a roda do mouse parou de rolar).
+Enxuta desde dez/2026. Em cima o carrossel; logo
 abaixo uma faixa de resumo com três azulejos (seu nível, quem está online ou em chamada, próximo evento); depois
 Novidades, o presente da temporada, os Desafios (fechados numa linha; abrem ao clicar) e os vídeos (3, com "Ver mais").
 Na lateral só Eventos (lista dos próximos; o calendário do mês abre no botão) e Atualizações (uma linha cada; o texto
