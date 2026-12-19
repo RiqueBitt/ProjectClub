@@ -405,6 +405,13 @@ export const useStore = create((set, get) => ({
   setQuickSwitcherOpen: (open) => set((s) => ({ quickSwitcherOpen: typeof open === 'function' ? open(s.quickSwitcherOpen) : !!open })),
   // Gaveta de canais no celular (gesto de deslizar da borda esquerda).
   openMobileChannelList: () => set({ mobileChannelListOpen: true, mobileSidebarOpen: true, mobileMembersOpen: false }),
+  // Trocar de instância pelos servidores da gaveta leva a pessoa pro início do
+  // chat (o canal aberto era da outra instância) e a raiz "/" ainda pula sozinha
+  // pro primeiro canal da instância nova: são 2 navegações seguidas, e cada uma
+  // fecharia a gaveta (MainApp.jsx). Ela tem que ficar aberta pra pessoa já ver
+  // os canais novos, então durante esta janelinha de tempo a gaveta não fecha.
+  keepMobileDrawerUntil: 0,
+  keepMobileDrawerForNextNav: () => set({ keepMobileDrawerUntil: Date.now() + 1500 }),
 
   setConversations: (conversations) => set({ conversations, conversationsLoaded: true }),
   upsertConversation: (conversation) => set((s) => ({

@@ -25,7 +25,7 @@
   background: color-mix(in srgb, var(--brand) 12%, transparent);
 }
 .instance-switcher-btn svg { opacity: .75; }
-.instance-switcher-icon { font-size: 13px; line-height: 1; }
+.instance-switcher-icon { font-size: 13px; line-height: 1; display: inline-grid; place-items: center; }
 .instance-switcher-name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .instance-switcher-menu {
@@ -60,7 +60,6 @@
   animation: instance-spin .7s linear infinite;
 }
 @keyframes instance-spin { to { transform: rotate(360deg); } }
-.instance-switcher-error { margin: 6px 8px 2px; font-size: 12px; color: var(--red, #f23f43); }
 
 @media (max-width: 720px) {
   .instance-switcher-name { max-width: 90px; }

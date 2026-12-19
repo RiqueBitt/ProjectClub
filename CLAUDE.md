@@ -134,6 +134,15 @@ e carrega `client/src/styles/club.css` (a base) e, por cima, `client/src/styles/
   LEIA-ME de lá). Gerar de novo: `python3 client/scripts/fontes-pc.py`.
 - Mexeu numa regra do `club.css`? Confira se o `fusao.css` não tem uma por cima (o seletor dele é mais forte).
 
+Instâncias (Pública, Amigos, Empresarial…, `server/src/services/instances.js`): no PC são a **barra de servidores** na
+`components/ClubRail.jsx` (rosto redondo que vira quadradinho, pílula na borda, bolinha de mensagem nova; estilos em
+`styles/server-rail.css`, com regras próprias pra Fusão). No celular (≤600px) a barra vira uma coluna só com os servidores
+dentro da gaveta de canais, e o nome da instância aparece no título da gaveta (`.sidebar-header-instance`); o seletor
+pequeno ("Pública ▾", `components/InstanceSwitcher.jsx`) continua no topo. Toda troca passa por `useInstanceSwitch()`
+(trava contra duplo clique, aviso se der erro, e no celular a gaveta não fecha: `keepMobileDrawerForNextNav` na store,
+lido em `pages/MainApp.jsx`). No Android é `ui/home/InstanceRail.kt` (dentro da `ChannelsTab.kt`). Ícone de instância sempre
+com `<StyledEmoji>` (emoji "cru" vira quadradinho no Linux).
+
 Central (`client/src/pages/InicioPage.jsx`, `styles/home.css`): enxuta desde dez/2026. Em cima o carrossel; logo
 abaixo uma faixa de resumo com três azulejos (seu nível, quem está online ou em chamada, próximo evento); depois
 Novidades, o presente da temporada, os Desafios (fechados numa linha; abrem ao clicar) e os vídeos (3, com "Ver mais").

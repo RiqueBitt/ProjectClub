@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useStore, isChannelUnread, useMyRoleIds } from '../store/useStore';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -8,7 +8,7 @@ import { useSectionBadges, sectionCount, badgeLabel } from '../utils/sectionBadg
 import { useBadges } from '../utils/navBadges';
 import { isChannelPath } from '../utils/prettyLinks';
 import { api } from '../api/client';
-import { switchInstance } from './InstanceSwitcher.jsx';
+import { useInstanceSwitch } from './InstanceSwitcher.jsx';
 import StyledEmoji from './StyledEmoji.jsx';
 import '../styles/server-rail.css';
 
@@ -89,8 +89,8 @@ export default function ClubRail() {
   const disabledSystems = useStore((s) => s.disabledSystems) || [];
   const instanceId = useStore((s) => s.community?.instance) || 'publica';
   const instanceList = useStore((s) => s.community?.instances) || [];
-  const instUnread = useInstanceUnread(instanceList.length > 1);
-  const [switching, setSwitching] = useState(null);
+  const instUnread = useInstanceUnread(instanceList.length > 1, instanceId);
+  const { switching, pick: pickInstance } = useInstanceSwitch();
   const categories = useStore((s) => s.categories);
   const channels = useStore((s) => s.channels);
   const channelReadAt = useStore((s) => s.channelReadAt);
@@ -170,34 +170,31 @@ export default function ClubRail() {
     const active = current && onChannels;
     const unread = current ? (!active && unreadChannels) : !!instUnread[inst.id];
     const initials = inst.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-    const pick = async () => {
-      if (current) { go('/'); return; }
-      setSwitching(inst.id);
-      try { await switchInstance(inst.id); navigate('/'); } catch { /* fica onde estava */ } finally { setSwitching(null); }
-    };
+    const pick = () => { if (current) go('/'); else pickInstance(inst.id); };
     return (
       <button
         key={`inst-${inst.id}`} type="button" onClick={pick} disabled={!!switching}
-        className={`club-rail-btn server-rail-btn${active ? ' is-active' : ''}${current ? ' is-current' : ''}${switching === inst.id ? ' is-busy' : ''}`}
-        aria-label={`${inst.name}${unread ? ' — mensagens novas' : ''}`} aria-current={active ? 'page' : undefined}
-        data-tip={inst.name} data-tip-side="right" data-sec="comunidade"
+        className={`club-rail-btn server-rail-btn${active ? ' is-active' : ''}${current ? ' is-current' : ''}${switching === inst.id ? ' is-busy' : ''}${inst.isPublic ? '' : ' is-private'}`}
+        aria-label={`${inst.name}${unread ? ' — mensagens novas' : ''}`} aria-current={current ? 'true' : undefined}
+        data-tip={inst.name} data-tip-side="right" data-sec="comunidade" data-instance={inst.id}
       >
         <i className="server-rail-pill" aria-hidden="true" />
         <span className="server-rail-face" aria-hidden="true">
           {inst.icon ? <StyledEmoji emoji={inst.icon} size={22} /> : initials}
         </span>
         {unread && <i className="club-rail-dot" aria-hidden="true" />}
+        {switching === inst.id && <i className="server-rail-spin" aria-hidden="true" />}
       </button>
     );
   };
 
   return (
-    <nav className="club-rail" aria-label="Seções do Project Club">
+    <nav className={`club-rail${servers ? ' has-servers' : ''}`} aria-label="Seções do Project Club">
       {top.length > 0 && <div className="club-rail-group">{top.map(button)}</div>}
       {servers && (
         <>
           <span className="club-rail-sep" role="separator" />
-          <div className="club-rail-group" aria-label="Servidores">{instanceList.map(serverButton)}</div>
+          <div className="club-rail-group club-rail-servers" role="group" aria-label="Instâncias">{instanceList.map(serverButton)}</div>
           <span className="club-rail-sep" role="separator" />
         </>
       )}
@@ -219,22 +216,38 @@ export default function ClubRail() {
 }
 
 // Bolinha de mensagem nova nas outras instâncias (server/src/controllers/
-// instancesController.js → unreadByInstance). Atualiza a cada 30 s e quando
-// a janela volta pro foco; a instância aberta usa o estado ao vivo dos canais.
-function useInstanceUnread(enabled) {
+// instancesController.js → unreadByInstance). Atualiza a cada 30 s, quando a
+// janela volta pro foco e logo depois de trocar de instância; a instância
+// aberta usa o estado ao vivo dos canais.
+// Dez/2026: antes ela só atualizava a cada 30 s — saía de "Amigos" e a bolinha
+// de Amigos voltava na hora (o dado guardado ainda dizia "tem mensagem nova"),
+// só sumindo na próxima rodada. Agora a instância aberta zera na hora, e a que
+// a pessoa acabou de deixar é conferida de novo no servidor.
+function useInstanceUnread(enabled, currentId) {
   const [unread, setUnread] = useState({});
+  const prevId = useRef(currentId);
   useEffect(() => {
     if (!enabled) return undefined;
     let alive = true;
     const load = () => {
       if (document.hidden) return;
-      api.get('/community/instances/unread').then((r) => { if (alive) setUnread(r.data?.unread || {}); }).catch(() => {});
+      api.get('/community/instances/unread').then((r) => {
+        if (alive) setUnread({ ...(r.data?.unread || {}), [currentId]: false });
+      }).catch(() => {});
     };
+    // A que ela acabou de abrir não tem mais "novidade" a mostrar.
+    setUnread((u) => (u[currentId] ? { ...u, [currentId]: false } : u));
+    // A que ela acabou de deixar começa limpa (leu tudo) até o servidor dizer o contrário.
+    if (prevId.current !== currentId) {
+      const left = prevId.current;
+      setUnread((u) => (u[left] ? { ...u, [left]: false } : u));
+      prevId.current = currentId;
+    }
     load();
     const t = setInterval(load, 30000);
     window.addEventListener('focus', load);
     return () => { alive = false; clearInterval(t); window.removeEventListener('focus', load); };
-  }, [enabled]);
+  }, [enabled, currentId]);
   return unread;
 }
 

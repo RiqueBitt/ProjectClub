@@ -281,6 +281,11 @@ export default function ChannelSidebar({
       {/* O banner da comunidade saiu em dez/2026 (pedido do dono): a barra começa direto no nome. */}
       <div className="sidebar-header" onClick={() => setMenuOpen((v) => !v)}>
         <span className="truncate">{community.name || 'Project Club'}</span>
+        {/* Celular: com a barra de servidores na gaveta, o título diz em qual instância você está. */}
+        {(community.instances?.length || 0) > 1 && (() => {
+          const cur = community.instances.find((i) => i.id === (community.instance || 'publica'));
+          return cur ? <span className="sidebar-header-instance truncate" title={`Instância: ${cur.name}`}>{cur.name}</span> : null;
+        })()}
         {/* No Normal 2.0 o seletor fica no topo, ao lado de "Comunidade". */}
         {layoutStyle !== 'normal2' && <InstanceSwitcher className="in-sidebar-header" />}
         {canManage && (

@@ -280,7 +280,11 @@ export default function MainApp() {
   const currentChannelIdFromUrl = hasChannelOpen ? (jumpRoom?.channelId || null) : null;
   const mobileChannelListOpen = useStore((s) => s.mobileChannelListOpen);
   const closeMobileChannelList = useStore((s) => s.closeMobileChannelList);
-  useEffect(() => { closeMobileChannelList(); }, [location.pathname]);
+  useEffect(() => {
+    // Troca de instância pela gaveta: ela continua aberta (ver keepMobileDrawerForNextNav).
+    if (Date.now() < useStore.getState().keepMobileDrawerUntil) return;
+    closeMobileChannelList();
+  }, [location.pathname]);
 
   // Item pedido: "enquanto estiver no perfil completo, ao clicar em
   // qualquer outra categoria fecha o perfil" — o modal de perfil
@@ -403,7 +407,8 @@ export default function MainApp() {
   const lastSoundAtRef = useRef(0);
   const SOUND_COOLDOWN_MS = 400;
   useEffect(() => {
-    closeMobileSidebar();
+    // Troca de instância pela gaveta: ela continua aberta (ver keepMobileDrawerForNextNav).
+    if (Date.now() >= useStore.getState().keepMobileDrawerUntil) closeMobileSidebar();
     closeMobileMembers();
     if (isFirstRouteRef.current) { isFirstRouteRef.current = false; lastSoundedPathRef.current = location.pathname; return; }
     if (location.pathname === lastSoundedPathRef.current) return;

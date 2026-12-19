@@ -73,6 +73,115 @@ test('troca de instância pela barra de servidores (PC) ou pelo seletor (celular
   await expect(btn).toHaveClass(/is-private/);
 });
 
+// Simula as instâncias (e o "mensagem nova" delas) por cima da API de mentira.
+async function mockInstances(page, { failSwitch = false, unread = { amigos: true } } = {}) {
+  const state = { current: 'publica', puts: [], unreadCalls: 0, read: new Set() };
+  await page.route('**/api/bootstrap**', (r) => r.fulfill({ status: 404, contentType: 'application/json', body: '{}' }));
+  await page.route('**/api/community', async (route) => {
+    let raw;
+    await handler({ request: () => route.request(), fulfill: (o) => { raw = o.body; } });
+    const body = JSON.parse(raw);
+    const amigos = state.current === 'amigos';
+    return route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({
+        ...body,
+        categories: amigos
+          ? [{ id: 'cat-amg', name: 'Só os amigos', position: 0, instanceId: 'amigos', channels: [{ id: 'ch-amg', name: 'papo-dos-amigos', type: 'TEXT', categoryId: 'cat-amg', instanceId: 'amigos', position: 0 }] }]
+          : body.categories,
+        community: { ...body.community, instance: state.current, instances: INSTANCES },
+      }),
+    });
+  });
+  await page.route('**/api/community/instances/unread', (r) => {
+    state.unreadCalls += 1;
+    // Quem já foi aberto (e lido) some da lista, como no servidor.
+    const now = { ...unread }; delete now[state.current]; state.read.forEach((id) => delete now[id]);
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ unread: now }) });
+  });
+  await page.route('**/api/community/instance', async (route) => {
+    const { instanceId } = route.request().postDataJSON();
+    state.puts.push(instanceId);
+    if (failSwitch) return route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: 'Você não tem acesso a essa instância.' }) });
+    await new Promise((ok) => setTimeout(ok, 250));
+    state.current = instanceId;
+    state.read.add(instanceId);
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ instance: instanceId }) });
+  });
+  return state;
+}
+
+test('PC: duplo clique em um servidor manda um pedido só e a barra segue o estado', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'pc', 'barra de servidores só no PC');
+  const st = await mockInstances(page);
+  await page.goto('/');
+  const amigos = page.locator('.server-rail-btn[data-instance="amigos"]');
+  await expect(amigos).toBeVisible({ timeout: 20_000 });
+  await amigos.dblclick();
+  await expect(page.locator('.server-rail-btn.is-current')).toHaveAttribute('data-instance', 'amigos');
+  expect(st.puts).toEqual(['amigos']);
+  // O servidor aberto não fica com o "ativo" quadrado atrás do rosto redondo.
+  await expect(page.locator('.server-rail-btn.is-active')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(page.locator('.server-rail-btn.is-active .server-rail-face')).toHaveCSS('width', '44px');
+});
+
+test('PC: instância que dá erro mostra aviso e continua na que estava', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'pc', 'barra de servidores só no PC');
+  await mockInstances(page, { failSwitch: true });
+  await page.goto('/');
+  await page.locator('.server-rail-btn[data-instance="empresarial"]').click({ timeout: 20_000 });
+  await expect(page.locator('.notice-toast-stack')).toContainText('Você não tem acesso a essa instância.');
+  await expect(page.locator('.server-rail-btn.is-current')).toHaveAttribute('data-instance', 'publica');
+  await expect(page.locator('.server-rail-btn.is-busy')).toHaveCount(0);
+});
+
+test('PC: bolinha de mensagem nova some ao abrir a instância e não volta ao sair dela', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'pc', 'barra de servidores só no PC');
+  await mockInstances(page);
+  await page.goto('/');
+  const dot = (id) => page.locator(`.server-rail-btn[data-instance="${id}"] .club-rail-dot`);
+  await expect(dot('amigos')).toBeVisible({ timeout: 20_000 });
+  await page.locator('.server-rail-btn[data-instance="amigos"]').click();
+  await expect(page.locator('.server-rail-btn.is-current')).toHaveAttribute('data-instance', 'amigos');
+  await expect(dot('amigos')).toHaveCount(0);
+  // Volta pra Pública: Amigos foi lido, então a bolinha não pode reaparecer.
+  await page.locator('.server-rail-btn[data-instance="publica"]').click();
+  await expect(page.locator('.server-rail-btn.is-current')).toHaveAttribute('data-instance', 'publica');
+  await page.waitForTimeout(600);
+  await expect(dot('amigos')).toHaveCount(0);
+});
+
+test('celular: a gaveta tem a barra de servidores, troca de instância e continua aberta', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'celular', 'gaveta só no celular');
+  const st = await mockInstances(page);
+  await page.goto('/');
+  await expect(page.locator('.top-search-bar')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Abrir canais e categorias' }).click();
+  const rail = page.locator('.club-rail.has-servers');
+  await expect(rail).toBeVisible();
+  // Só os servidores aparecem na gaveta (o resto continua nos atalhos da lista).
+  await expect(rail.locator('.server-rail-btn')).toHaveCount(3);
+  await expect(rail.locator('.club-rail-group:visible')).toHaveCount(1);
+  await expect(page.locator('.sidebar-header-instance')).toHaveText('Pública');
+  await rail.locator('.server-rail-btn[data-instance="amigos"]').click();
+  await expect(rail.locator('.server-rail-btn.is-current')).toHaveAttribute('data-instance', 'amigos');
+  expect(st.puts).toEqual(['amigos']);
+  await expect(page.locator('.sidebar-header-instance')).toHaveText('Amigos');
+  await expect(page.getByText('papo-dos-amigos').first()).toBeVisible();
+  // A gaveta não fechou sozinha e o ☰ continua dizendo "fechar".
+  await expect(page.getByRole('button', { name: 'Fechar menu' })).toBeVisible();
+  await expect(rail).toBeInViewport();
+});
+
+test('celular: com uma instância só, a gaveta não ganha barra de servidores', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'celular', 'gaveta só no celular');
+  await page.goto('/');
+  await expect(page.locator('.top-search-bar')).toBeVisible({ timeout: 20_000 });
+  await page.getByRole('button', { name: 'Abrir canais e categorias' }).click();
+  await expect(page.locator('.sidebar-header-instance')).toHaveCount(0);
+  await expect(page.locator('.club-rail')).toBeHidden();
+});
+
 test('painel: gerenciamento de instâncias lista Amigos e Empresarial e libera alguém', async ({ page }) => {
   const added = [];
   let members = [];

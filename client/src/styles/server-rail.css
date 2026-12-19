@@ -40,27 +40,69 @@
 }
 
 /* Servidores (instâncias): rosto redondo que fica quadradinho quando aberto,
-   com a "pílula" branca na borda esquerda, como no Discord. */
-.server-rail-btn { width: 48px; height: 48px; background: none; }
-.server-rail-btn:hover { background: none; }
+   com a "pílula" branca na borda esquerda, como no Discord.
+   Dez/2026 (revisão): o botão agora ganha de `.club-rail-btn.is-active` e de
+   `:hover` (antes o quadrado do "ativo" aparecia atrás do rosto redondo); o
+   rosto tem o mesmo tamanho dos outros ícones da barra (44px); tem anel de
+   foco pra quem usa o teclado (Linux/PC) e um aro enquanto troca. */
+.club-rail-btn.server-rail-btn {
+  width: 48px; height: 48px; border-radius: 0; background: none; box-shadow: none;
+  color: var(--header-primary); -webkit-tap-highlight-color: transparent;
+}
+.club-rail-btn.server-rail-btn:hover, .club-rail-btn.server-rail-btn.is-active { background: none; }
 .server-rail-face {
-  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
   background: var(--bg-secondary); color: var(--header-primary); font-weight: 700; font-size: 15px;
-  transition: border-radius .2s ease, background-color .15s ease;
+  transition: border-radius .2s ease, background-color .15s ease, transform .12s ease, opacity .15s ease;
 }
 .server-rail-btn:hover .server-rail-face, .server-rail-btn.is-current .server-rail-face { border-radius: 15px; }
+.server-rail-btn:active .server-rail-face { transform: scale(.94); }
 .server-rail-btn.is-active .server-rail-face { background: var(--brand); color: #fff; }
-.server-rail-btn.is-busy { opacity: .6; cursor: progress; }
+.server-rail-btn.is-busy .server-rail-face { opacity: .55; }
+.server-rail-btn:disabled { cursor: progress; }
+.server-rail-btn:focus-visible { outline: none; }
+.server-rail-btn:focus-visible .server-rail-face { outline: 2px solid color-mix(in srgb, var(--brand) 75%, #fff); outline-offset: 2px; }
 .server-rail-pill {
-  position: absolute; left: -11px; top: 50%; width: 4px; height: 0; border-radius: 0 4px 4px 0;
+  position: absolute; left: -10px; top: 50%; width: 4px; height: 0; border-radius: 0 4px 4px 0;
   background: var(--header-primary); transform: translateY(-50%); transition: height .15s ease;
 }
 .server-rail-btn:hover .server-rail-pill { height: 18px; }
 .server-rail-btn.is-current .server-rail-pill { height: 36px; }
 .server-rail-btn .club-rail-dot { top: auto; bottom: 4px; right: 2px; width: 10px; height: 10px; }
+.server-rail-spin {
+  position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, .25); border-top-color: #fff; pointer-events: none;
+  animation: server-rail-spin .7s linear infinite;
+}
+@keyframes server-rail-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .server-rail-spin { animation-duration: 1.6s; } }
 
+/* Fusão: o botão segue o azulejo dela (quadradinho com a cor da seção); o
+   rosto fica sem fundo e a barrinha da borda é a dela, não a pílula branca. */
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .club-rail-btn.server-rail-btn { width: 44px; height: 44px; border-radius: 14px; }
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .server-rail-pill { display: none; }
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .server-rail-face { width: 100%; height: 100%; background: none; border-radius: 0; color: inherit; }
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .server-rail-btn .club-rail-dot { top: -3px; bottom: auto; right: -3px; }
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .server-rail-btn:focus-visible .server-rail-face { outline: 0; }
+html:root[data-visual='club'][data-fusao] .club-rail.club-rail .server-rail-btn:focus-visible { outline: 2px solid color-mix(in srgb, var(--fz-c) 75%, #fff); outline-offset: 2px; }
+
+/* Celular: só os servidores (instâncias) viram uma coluna na gaveta, no mesmo
+   estilo do PC; o resto da barra continua nos atalhos da lista de canais.
+   Sem mais de uma instância a barra nem aparece. */
 @media (max-width: 600px) {
-  .club-rail { display: none; }
+  .club-rail:not(.has-servers) { display: none; }
+  .club-rail.has-servers { flex-basis: 68px; width: 68px; padding: 14px 0 16px; gap: 8px; }
+  .club-rail.has-servers > :not(.club-rail-servers) { display: none; }
+  .club-rail-servers { gap: 10px; }
+  .club-rail-btn.server-rail-btn { width: 56px; height: 52px; }
+  .server-rail-face { width: 48px; height: 48px; }
+  .server-rail-pill { left: -6px; }
+  .server-rail-spin { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+  .sidebar-header-instance {
+    flex: 0 1 auto; min-width: 0; max-width: 45%; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: var(--text-muted); background: var(--bg-modifier-hover);
+  }
+  html:root[data-visual='club'][data-fusao] .club-rail.club-rail .club-rail-btn.server-rail-btn { width: 48px; height: 48px; }
 }
 /* No PC a barra já mostra as instâncias: sai o seletor pequeno ("Pública ▾").
    Os atalhos de cima dos canais continuam (pedido do dono). */
@@ -72,6 +114,8 @@
      num espaço vazio da lista (ChannelSidebar.jsx). */
   .app-shell:has(.club-rail) .sidebar > .sidebar-header { display: none; }
 }
+/* O nome da instância no cabeçalho só faz sentido no celular (no PC o cabeçalho nem aparece). */
+@media (min-width: 601px) { .sidebar-header-instance { display: none; } }
 
 /* Assinatura: coroa dourada brilhando. */
 .club-rail-btn.rail-gold-crown {

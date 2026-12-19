@@ -113,7 +113,10 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
             rosters[ch.id].orEmpty(), repo::user,
         ) { open(ch) }
 
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        // Instâncias (dez/2026): barra de servidores à esquerda, igual à do site (só com 2+ instâncias).
+        Row(Modifier.fillMaxSize()) {
+        InstanceRail(repo, c.community)
+        LazyColumn(Modifier.weight(1f).fillMaxHeight(), contentPadding = PaddingValues(bottom = 24.dp)) {
             item(key = "banner") { CommunityHeader(c.community?.name ?: "Project Club", c.community?.iconUrl) }
             item(key = "featured") {
                 Column(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -141,6 +144,7 @@ fun ChannelsTab(repo: Repository, actions: HomeActions) {
                 val visible = if (isCollapsed) list.filter { ChatLogic.isChannelUnread(states[it.id]) || rosters[it.id].orEmpty().isNotEmpty() } else list
                 items(visible, key = { it.id }) { row(it) }
             }
+        }
         }
     }
 }
