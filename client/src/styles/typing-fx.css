@@ -1,0 +1,67 @@
+/* Indicador de digitação de Assinante (components/TypingFx.jsx). Só
+   transform/opacity: a placa de vídeo anima sem repintar. */
+.typing-fx { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; line-height: 1; }
+.typing-fx-emoji { display: inline-grid; place-items: center; width: var(--tfx-size, 16px); height: var(--tfx-size, 16px); }
+.typing-fx-emoji img, .typing-fx-emoji > * { width: var(--tfx-size, 16px); height: var(--tfx-size, 16px); object-fit: contain; font-size: var(--tfx-size, 16px); }
+.typing-fx:not(.anim-none) .typing-fx-emoji { animation-duration: 1.2s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-delay: calc(var(--i) * .15s); will-change: transform; }
+.typing-fx.anim-bounce .typing-fx-emoji { animation-name: tfx-bounce; }
+.typing-fx.anim-wave .typing-fx-emoji { animation-name: tfx-wave; animation-duration: 1.4s; }
+.typing-fx.anim-pulse .typing-fx-emoji { animation-name: tfx-pulse; }
+.typing-fx.anim-shake .typing-fx-emoji { animation-name: tfx-shake; animation-duration: .5s; }
+.typing-fx.anim-spin .typing-fx-emoji { animation-name: tfx-spin; animation-duration: 1.6s; animation-timing-function: linear; animation-delay: 0s; }
+@keyframes tfx-bounce { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-30%); } }
+@keyframes tfx-wave { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-20%) rotate(-10deg); } 75% { transform: translateY(10%) rotate(10deg); } }
+@keyframes tfx-pulse { 0%, 100% { transform: scale(.85); opacity: .7; } 40% { transform: scale(1.12); opacity: 1; } }
+@keyframes tfx-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-12%) rotate(-6deg); } 75% { transform: translateX(12%) rotate(6deg); } }
+@keyframes tfx-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .typing-fx .typing-fx-emoji { animation: none !important; } }
+html.reduce-motion .typing-fx .typing-fx-emoji { animation: none !important; }
+.chat-typing .typing-fx { margin-right: 1px; }
+
+/* Configurações → Indicador de digitação (components/settings/TypingIndicatorSettings.jsx). */
+.tfx-settings { display: flex; flex-direction: column; gap: 14px; }
+.tfx-title { display: flex; align-items: center; gap: 10px; }
+.tfx-title h4 { margin: 0; }
+.tfx-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  letter-spacing: .04em; text-transform: uppercase; color: #1d1300; background: linear-gradient(135deg, #ffd86b, #f5b62b);
+}
+.tfx-label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 700; color: var(--header-primary); }
+.tfx-preview-box {
+  display: flex; flex-direction: column; gap: 6px; padding: 18px 16px 14px; border-radius: 12px;
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--bg-tertiary, #000) 55%, transparent);
+}
+.tfx-preview-line { padding: 0 4px; }
+.tfx-fake-input {
+  display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 14px; border-radius: 10px;
+  background: var(--bg-secondary); color: var(--text-muted); font-size: 14px;
+}
+.tfx-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.tfx-row-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tfx-row-text strong { color: var(--header-primary); font-size: 14.5px; }
+.tfx-row-text .dim { font-size: 13px; }
+.tfx-row-text .link-btn { padding: 0; border: 0; background: none; color: var(--text-link, #5aa9ff); cursor: pointer; font: inherit; }
+.tfx-slots { display: flex; gap: 8px; flex-shrink: 0; }
+.tfx-slot {
+  width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-secondary);
+}
+.tfx-slot:hover:not(:disabled), .tfx-slot.on { border-color: var(--brand, #5865f2); }
+.tfx-slot:disabled { cursor: default; opacity: .6; }
+.tfx-select {
+  flex: 0 0 240px; max-width: 50%; height: 42px; padding: 0 12px; border-radius: 10px; font: inherit; font-size: 14px;
+  border: 1px solid var(--border); background: var(--bg-secondary); color: var(--text-normal);
+}
+.tfx-select:disabled { opacity: .6; }
+.tfx-cta {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid color-mix(in srgb, #f5b62b 45%, var(--border)); background: color-mix(in srgb, #f5b62b 10%, transparent);
+  font-size: 13.5px; color: var(--text-normal);
+}
+.tfx-cta .btn-primary { display: inline-flex; align-items: center; gap: 6px; }
+.tfx-status { margin: 0; font-size: 13px; color: var(--text-positive, #3ba55d); }
+.tfx-status.bad { color: var(--text-danger, #f23f43); }
+@media (max-width: 600px) {
+  .tfx-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .tfx-select { flex: none; max-width: none; width: 100%; }
+}

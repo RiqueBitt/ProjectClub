@@ -489,7 +489,7 @@ export function SocketProvider({ children }) {
       logout();
     });
 
-    socket.on('typing:start', ({ userId, ...room }) => setTypingUser(roomKeyFor(room), userId, true));
+    socket.on('typing:start', ({ userId, fx, ...room }) => setTypingUser(roomKeyFor(room), userId, true, fx));
     socket.on('typing:stop', ({ userId, ...room }) => setTypingUser(roomKeyFor(room), userId, false));
 
     socket.on('community:update', () => refreshCommunity());

@@ -56,7 +56,7 @@ const SETTINGS_TABS = [
   ['PROFILE', 'perfil avatar banner bio'], ['MINI_PROFILE', 'mini perfil cartão'], ['PROFILE_CONTENT', 'perfil completo enquetes álbum'],
   ['COLUMNS', 'colunas perfil'], ['ACCOUNT', 'conta email usuário'], ['SECURITY', 'senha 2fa segurança sessões'],
   ['ACCOUNT_STATUS', 'status conta'], ['PRIVACY', 'privacidade dados dm'], ['NOTIFICATIONS', 'notificações sons avisos'],
-  ['VOICE', 'voz vídeo microfone áudio'], ['APPEARANCE', 'aparência tema layout cores'], ['ACCESSIBILITY', 'acessibilidade movimento'],
+  ['VOICE', 'voz vídeo microfone áudio'], ['APPEARANCE', 'aparência tema layout cores'], ['TYPING', 'indicador de digitação digitando emojis assinante'], ['ACCESSIBILITY', 'acessibilidade movimento'],
   ['SYSTEM', 'sistema desenvolvedor'], ['LANGUAGE', 'idioma horário língua'], ['GAMES', 'jogos apps atividade'],
 ];
 

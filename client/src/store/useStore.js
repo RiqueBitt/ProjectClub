@@ -82,6 +82,7 @@ export const useStore = create((set, get) => ({
     return { activities: next };
   }),
   typing: {}, // roomKey -> Set(userId) (mantido como array simples)
+  typingFx: {}, // userId -> indicador de Assinante {e, a, t} (vem no 'typing:start'; components/TypingFx.jsx)
   messagesByRoom: {}, // roomKey -> Message[]
   channelReadAt: {}, // channelId -> ISO date string (override local, feedback instantâneo ao abrir)
   // Estado de leitura vindo do servidor (GET /community/channels/read-states):
@@ -813,10 +814,13 @@ export const useStore = create((set, get) => ({
     },
   })),
 
-  setTypingUser: (roomKey, userId, isTyping) => set((s) => {
+  setTypingUser: (roomKey, userId, isTyping, fx) => set((s) => {
     const current = new Set(s.typing[roomKey] || []);
     if (isTyping) current.add(userId); else current.delete(userId);
-    return { typing: { ...s.typing, [roomKey]: Array.from(current) } };
+    const next = { typing: { ...s.typing, [roomKey]: Array.from(current) } };
+    // Indicador de Assinante: chega junto com o 'typing:start' (sem ele = pontinhos).
+    if (isTyping && (fx || s.typingFx[userId])) next.typingFx = { ...s.typingFx, [userId]: fx || null };
+    return next;
   }),
 
   markChannelReadLocal: (channelId) => set((s) => {

@@ -326,6 +326,10 @@ model User {
   // Fonte do nome comprada na Loja (JSON {id, family, url}). Quando existe,
   // vale no lugar de profileNameFont (as fontes grátis de sempre).
   profileFont         String?   @db.Text
+  // Indicador de digitação de Assinante (dez/2026; services/typingIndicator.js):
+  // JSON {e: [3 emojis], a: animação, t: texto}. Só aparece pros outros
+  // enquanto a assinatura vale; o que foi escolhido fica guardado se vencer.
+  typingIndicator     String?   @db.Text
   // Estilo de perfil da Loja (chave: win2000, anime, terror, bugado,
   // nostalgia...) — muda o visual do perfil e do miniperfil inteiros.
   profileStyle        String?   @db.VarChar(32)

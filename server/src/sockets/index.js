@@ -30,6 +30,7 @@ const voiceModeration = require('../services/voiceModeration');
 const { createSpeakingRelay } = require('../utils/speakingRelay');
 const voiceAfk = require('../services/voiceAfk');
 const voiceRoster = require('../services/voiceRoster');
+const typingIndicator = require('../services/typingIndicator');
 
 // Quem está online agora (Redis) — lido no máximo a cada 5s e
 // compartilhado entre conexões: depois de um deploy, centenas de sockets
@@ -546,7 +547,10 @@ function initSockets(httpServer) {
     socket.on('typing:start', async ({ conversationId, channelId } = {}) => {
       if (!typingBucket()) return;
       if (!(await canRelayTyping({ conversationId, channelId }))) return;
-      socket.to(roomFor({ conversationId, channelId })).emit('typing:start', { userId, conversationId, channelId });
+      // Indicador de Assinante (emojis, animação e texto) vai junto; sem ele
+      // (ou se der erro) os outros veem os três pontinhos de sempre.
+      const fx = await typingIndicator.forUser(userId).catch(() => null);
+      socket.to(roomFor({ conversationId, channelId })).emit('typing:start', fx ? { userId, conversationId, channelId, fx } : { userId, conversationId, channelId });
     });
     socket.on('typing:stop', async ({ conversationId, channelId } = {}) => {
       if (!typingBucket()) return;
