@@ -108,6 +108,7 @@ import WardrobeSettings from '../profileEditor/WardrobeSettings.jsx';
 import BlackoutSettings from '../BlackoutSettings.jsx';
 import { useOwnedShop, ShopTileGrid, NameFontGrid, MoreGrid } from '../profileEditor/ProfileShopPickers.jsx';
 const ClipsSettings = lazy(() => import('../settings/ClipsSettings.jsx'));
+const TypingIndicatorSettings = lazy(() => import('../settings/TypingIndicatorSettings.jsx'));
 
 // Item pedido: separar "Edição do Perfil" das "Configurações gerais" da
 // aplicação, e dentro de Perfil, separar a EDIÇÃO (avatar/banner/bio/
@@ -137,7 +138,7 @@ const TAB_GROUPS = [
   { label: 'Conta', tabs: ['ACCOUNT', 'SECURITY', 'ACCOUNT_STATUS'] },
   { label: 'Dados e privacidade', tabs: ['PRIVACY'] },
   { label: 'Notificações', tabs: ['NOTIFICATIONS'] },
-  { label: 'Experiência', tabs: ['VOICE', 'APPEARANCE', 'ACCESSIBILITY', 'SYSTEM', 'LANGUAGE'] },
+  { label: 'Experiência', tabs: ['VOICE', 'APPEARANCE', 'TYPING', 'ACCESSIBILITY', 'SYSTEM', 'LANGUAGE'] },
   { label: 'Jogos e apps', tabs: ['GAMES'] },
   // Só administração (atualizar o site do BLACKOUT) — components/BlackoutSettings.jsx.
   { label: 'BLACKOUT', tabs: ['BLACKOUT'], adminOnly: true },
@@ -156,6 +157,7 @@ const TAB_KEYWORDS = {
   NOTIFICATIONS: 'notificacoes avisos sons som email alertas',
   VOICE: 'voz video audio microfone saida fone alto-falante teste redutor ruido apertar pra falar push to talk legendas nivelar volume reacoes gravar',
   APPEARANCE: 'aparencia tema layout zoom emoji fundo cores interface eventos natal festas enfeites',
+  TYPING: 'indicador de digitacao digitando emojis animacao texto assinante',
   ACCESSIBILITY: 'acessibilidade movimento reduzido contraste fonte tamanho leitura',
   SYSTEM: 'sistema ajuda tour boas-vindas atalhos teclado inicializacao bandeja iniciar com o windows versao atualizacao atualizar sobre apk',
   LANGUAGE: 'idioma lingua horario hora data formato',
@@ -174,6 +176,7 @@ const TAB_DESCRIPTION = {
   NOTIFICATIONS: 'Quando e como o Project Club te avisa.',
   VOICE: 'Microfone, saída, redutor de ruído, apertar pra falar e legendas.',
   APPEARANCE: 'Tema, layout, zoom, estilo dos emojis e dos eventos.',
+  TYPING: 'Os emojis, a animação e o texto que aparecem quando você digita. Exclusivo de Assinante.',
   ACCESSIBILITY: 'Movimento, contraste e leitura confortável.',
   SYSTEM: 'Atalhos e comportamento do aplicativo.',
   LANGUAGE: 'Idioma e formato de data e hora.',
@@ -1748,6 +1751,12 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
           usado pro tema); textScale e saturation viram variáveis CSS
           (--font-scale, --saturation) que o CSS global usa em toda a
           interface, não só nesta tela. */}
+      {tab === 'TYPING' && (
+        <div className="settings-grid">
+          <Suspense fallback={<div className="settings-block"><p className="dim">Carregando…</p></div>}><TypingIndicatorSettings user={user} /></Suspense>
+        </div>
+      )}
+
       {tab === 'ACCESSIBILITY' && (
         <div className="settings-grid">
           {!userSettings ? <SettingsSkeleton /> : (
@@ -2357,7 +2366,7 @@ export default function UserSettingsModal({ onClose, mode = 'settings', initialT
 function labelFor(tabKey, translate) {
   return {
     PROFILE: translate('settings.tabs.PROFILE'), PROFILE_CONTENT: translate('settings.tabs.PROFILE_CONTENT'), COLUMNS: translate('settings.tabs.COLUMNS'), MINI_PROFILE: translate('settings.tabs.MINI_PROFILE'), ACCOUNT: translate('settings.tabs.ACCOUNT'), VOICE: translate('settings.tabs.VOICE'), SECURITY: translate('settings.tabs.SECURITY'), APPEARANCE: translate('settings.tabs.APPEARANCE'),
-    ACCOUNT_STATUS: translate('settings.tabs.ACCOUNT_STATUS'), PRIVACY: translate('settings.tabs.PRIVACY'), NOTIFICATIONS: translate('settings.tabs.NOTIFICATIONS'), ACCESSIBILITY: translate('settings.tabs.ACCESSIBILITY'), SYSTEM: translate('settings.tabs.SYSTEM'), LANGUAGE: translate('settings.tabs.LANGUAGE'), GAMES: translate('settings.tabs.GAMES'), BLACKOUT: 'BLACKOUT',
+    ACCOUNT_STATUS: translate('settings.tabs.ACCOUNT_STATUS'), PRIVACY: translate('settings.tabs.PRIVACY'), NOTIFICATIONS: translate('settings.tabs.NOTIFICATIONS'), ACCESSIBILITY: translate('settings.tabs.ACCESSIBILITY'), SYSTEM: translate('settings.tabs.SYSTEM'), LANGUAGE: translate('settings.tabs.LANGUAGE'), GAMES: translate('settings.tabs.GAMES'), BLACKOUT: 'BLACKOUT', TYPING: translate('settings.tabs.TYPING'),
   }[tabKey];
 }
 
@@ -2373,6 +2382,7 @@ function iconFor(t) {
     NOTIFICATIONS: settingsNotificationsIcon, ACCESSIBILITY: settingsAccessibilityIcon, SYSTEM: settingsSystemIcon,
     LANGUAGE: settingsLanguageIcon, GAMES: settingsGamesIcon, VOICE: micIcon,
   };
+  if (t === 'TYPING') return <UiIcon name="dots" size={16} />;
   if (t === 'BLACKOUT') return <img src="/apps/blackout/icon.png" alt="" width={16} height={16} style={{ borderRadius: 4, display: 'block' }} />;
   return <IconGlyph src={ICONS[t]} size={16} />;
 }

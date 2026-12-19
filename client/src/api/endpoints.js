@@ -259,6 +259,10 @@ export const uploadCommunityIcon = (file) => {
 // --- Economia (adaptado do bot Robbie — moedas + baú diário; loja de
 // cores, empregos e cassino foram removidos por pedido do usuário) ---
 export const getMyEconomy = () => api.get('/economy').then((r) => r.data);
+// Indicador de digitação de Assinante (server/src/routes/typingIndicator.js).
+export const getTypingIndicator = () => api.get('/typing-indicator').then((r) => r.data);
+export const saveTypingIndicator = (body) => api.put('/typing-indicator', body).then((r) => r.data);
+export const resetTypingIndicator = () => api.delete('/typing-indicator').then((r) => r.data);
 // Cartão da carteira: estilo (Loja) e "Mostrar cartão" no chat.
 export const setWalletCardStyle = (style) => api.put('/economy/card-style', { style }).then((r) => r.data);
 export const shareWalletCard = () => api.post('/economy/card/share').then((r) => r.data);

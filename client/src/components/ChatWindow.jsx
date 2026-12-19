@@ -61,6 +61,7 @@ import '../styles/nav.css';
 import '../styles/speed.css';
 import { channelPath } from '../utils/prettyLinks';
 import { requestSummary as requestPinguSummary } from '../utils/pinguEphemeral';
+import TypingFx from './TypingFx.jsx';
 // Tela de canal de voz: pacote próprio, baixado só ao abrir um canal de voz.
 const VoiceChannelView = lazy(() => import('./VoiceChannelView.jsx'));
 
@@ -266,6 +267,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
   }, [messages]);
   const setRoomMessages = useStore((s) => s.setRoomMessages);
   const typingUserIds = useStore((s) => s.typing[roomKey] || EMPTY_TYPING);
+  const typingFxByUser = useStore((s) => s.typingFx);
   const conversations = useStore((s) => s.conversations);
   const categories = useStore((s) => s.categories);
   const channels = useStore((s) => s.channels);
@@ -1515,8 +1517,11 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
     || dmConvo?.members.find((mm) => mm.id === id)?.displayName
     || 'Alguém'
   ));
+  // Indicador de Assinante (dez/2026): com uma pessoa só digitando, os
+  // emojis e o texto que ela escolheu (components/TypingFx.jsx).
+  const typingFx = typingOthers.length === 1 ? typingFxByUser[typingOthers[0]] : null;
   const typingText = typingNames.length === 0 ? ''
-    : typingNames.length === 1 ? <><b>{typingNames[0]}</b> está digitando…</>
+    : typingNames.length === 1 ? <><b>{typingNames[0]}</b> {typingFx?.t || 'está digitando…'}</>
       : typingNames.length === 2 ? <><b>{typingNames[0]}</b> e <b>{typingNames[1]}</b> estão digitando…</>
         : 'Várias pessoas estão digitando…';
 
@@ -1980,7 +1985,7 @@ function ChatWindowInner({ conversationId, channelId, callChat = false }) {
         <div className="chat-typing" aria-live="polite">
           {typingOthers.length > 0 && (
             <>
-              <span className="chat-typing-dots" aria-hidden="true"><i /><i /><i /></span>
+              {typingFx ? <TypingFx fx={typingFx} size={15} /> : <span className="chat-typing-dots" aria-hidden="true"><i /><i /><i /></span>}
               <span className="truncate">{typingText}</span>
             </>
           )}
