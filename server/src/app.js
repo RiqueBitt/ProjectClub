@@ -411,6 +411,8 @@ function createApp() {
   app.use('/api', maskInvisibleResponses);
 
   app.get('/api/health', (req, res) => res.json({ ok: true, env: env.NODE_ENV }));
+  // Analog horror (página secreta): capítulos guardados no servidor, fora do GitHub.
+  app.use('/api/ah', require('./routes/analogHorror'));
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/friends', friendRoutes);

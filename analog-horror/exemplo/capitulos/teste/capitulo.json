@@ -1,0 +1,16 @@
+{
+  "id": "teste",
+  "nome": "Capítulo de teste (sem história)",
+  "publicado": true,
+  "ordem": 0,
+  "arquivos": [
+    { "caminho": "C:/Documents and Settings/Administrator/My Documents/Teste/LEIA-ME.txt",
+      "texto": "Arquivo de teste do Project Club.\r\nSe você está lendo isto, os capítulos estão chegando do servidor.\r\n",
+      "criado": "1999-11-29T03:17:00", "modificado": "1999-11-29T03:17:44" },
+    { "caminho": "C:/Documents and Settings/Administrator/My Documents/Teste/barras-de-teste.jpg",
+      "arquivo": "barras-de-teste.jpg", "criado": "1999-11-28T22:00:00" },
+    { "caminho": "C:/Documents and Settings/Administrator/My Documents/Teste/tom-de-teste.mp3",
+      "arquivo": "tom-de-teste.mp3", "criado": "1999-11-28T22:01:00" },
+    { "caminho": "C:/Temp/escondido.txt", "texto": "Arquivo oculto de teste.", "oculto": true }
+  ]
+}
