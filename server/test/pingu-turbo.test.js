@@ -606,7 +606,7 @@ test('pingu ao vivo: posta "digitando…" na hora, atualiza aos poucos e grava a
   // Prefixo fixo, contexto no fim, opções que não recarregam o modelo.
   assert.equal(bodies[0].messages[0].content, bot._test.systemPrompt());
   assert.equal(bodies[0].stream, true);
-  assert.equal(bodies[0].options.num_ctx, 1024);
+  assert.equal(bodies[0].options.num_ctx, 2048);
   assert.equal(bodies[0].options.num_thread, 2);
   assert.equal(bodies[0].options.temperature, 0.3);
 });

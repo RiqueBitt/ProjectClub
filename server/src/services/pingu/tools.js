@@ -14,6 +14,7 @@ const MONTH = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 // Lista de comandos (o chat e o popover "Comandos do Pingu" usam a mesma).
 const COMMANDS = [
   { group: 'Perguntas', cmd: '@pingu <pergunta>', desc: 'Respondo na hora, escrevendo ao vivo. Responda uma mensagem minha pra continuar o assunto.' },
+  { group: 'Perguntas', cmd: '@pingu pesquisa <assunto>', desc: 'Procuro na internet e respondo com as fontes. Notícias, preços, resultados e "quem é" eu já pesquiso sozinho.' },
   { group: 'Perguntas', cmd: '@pingu explica / resume isso / melhora esse texto', desc: 'Respondendo a mensagem de alguém: explico, resumo ou reescrevo ela.' },
   { group: 'Imagens', cmd: '@pingu desenhe <descrição>', desc: 'Crio uma imagem (também: crie uma imagem, gere, imagem, draw). Diga "quadrada", "paisagem" ou "retrato".' },
   { group: 'Imagens', cmd: '@pingu de novo', desc: 'Outra versão da sua última imagem (nova semente).' },
@@ -194,7 +195,9 @@ function tryLocalTool(question, { now = Date.now(), rng = Math.random, pages = [
   text = diceAnswer(f, rng);
   if (text) return { tool: 'dice', text };
   const conv = convert(raw, { rates });
-  if (conv) return { tool: 'convert', text: `📏 ${conv.text}` };
+  // Moeda sem cotação fixa: com a pesquisa na internet ligada, a IA busca a
+  // cotação de agora (web.js) em vez de mandar procurar num buscador.
+  if (conv && !(conv.noRate && require('./web').enabled())) return { tool: 'convert', text: `📏 ${conv.text}` };
   text = mathAnswer(raw);
   if (text) return { tool: 'calc', text };
   const faq = wikiFaq(raw, pages, wiki);

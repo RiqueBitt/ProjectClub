@@ -225,3 +225,18 @@ Environment="OLLAMA_MAX_QUEUE=16"
   memória e o fluxo ao vivo do `pinguBot` com banco/socket de mentira: streaming, cache, carona,
   cancelamento, volta ao modo normal, instantâneas e DM). Nada acessa rede, banco nem Ollama.
 - Cliente: `client/test/pingu-turbo.test.mjs`.
+
+
+## Pesquisa na internet (dez/2026)
+
+`server/src/services/pingu/web.js`. Antes de responder, o Pingu decide se a pergunta precisa de coisa de fora:
+
+- **Pesquisa sozinho**: notícias, "hoje/agora/atual", preços e cotações, resultados e tabelas, lançamentos, clima, "quem é / o que é / quando foi / onde fica".
+- **Pesquisa porque pediram**: "@pingu pesquisa …", "procura na internet …", "no google".
+- **Não pesquisa**: conversa ("oi", "valeu"), pedido criativo (piada, poema), coisas do Project Club (essas vêm da wiki).
+
+Os 3 melhores resultados (título + trecho, no máximo ~620 letras, pra VPS ler em 3-4 s) vão na pergunta como `[Internet — busca feita agora]`, junto da data. A mensagem mostra "🔎 Pesquisando na internet…" enquanto busca. As fontes (links de verdade) são coladas pelo servidor no fim da resposta, então a IA não tem como inventar link.
+
+Buscadores, na ordem: `PINGU_SEARXNG_URL` (SearXNG próprio) → `PINGU_BRAVE_KEY` (Brave Search) → DuckDuckGo (sem chave) → Wikipédia em português (sem chave). Resultado fica 10 min em cache. `PINGU_WEB=0` desliga.
+
+Resposta com pesquisa não entra no cache de respostas (é coisa que muda). `PINGU_NUM_CTX` passou de 1024 pra 2048, pra caber o system prompt, as instruções da equipe e o resultado da busca sem cortar o começo.
